@@ -1,0 +1,453 @@
+---
+// Kapalı Tohumlu Bitkilerde Çifte Döllenme ve Tohum-Meyve Oluşumu Simülasyonu
+---
+
+<ab-dfert class="widget">
+  <div class="widget-header">🌸 Simülasyon: Kapalı Tohumlularda Çifte Döllenme (2n Zigot + 3n Endosperm)</div>
+  <div class="widget-body">
+    <canvas aria-label="Tozlaşma, polen tüpü gelişimi, çifte döllenme ve tohum-meyve oluşumu aşamaları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Süreç İlerlemesi <output data-for="prog" data-unit="%"></output></label>
+        <input type="range" name="prog" min="0" max="100" step="1" value="15" />
+      </div>
+      <div class="control btn-row" role="group" aria-label="Çifte döllenme aşamaları">
+        <button type="button" class="btn-secondary active" data-step="10">1. Tozlaşma</button>
+        <button type="button" class="btn-secondary" data-step="42">2. Polen Tüpü</button>
+        <button type="button" class="btn-secondary" data-step="72">3. Çifte Döllenme</button>
+        <button type="button" class="btn-secondary" data-step="96">4. Tohum & Meyve</button>
+        <button type="button" class="btn-secondary" data-play="1">▶️ Oynat</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Aktif Aşama: <b data-r="stage">1. Tozlaşma</b></span>
+      <span class="readout">Zigot / Embriyo: <b data-r="zyg">Henüz oluşmadı</b></span>
+      <span class="readout">Endosperm: <b data-r="endo">Henüz oluşmadı</b></span>
+    </div>
+    <p class="sim-note">Kapalı tohumlulara (<i>Angiospermae</i>) özgü <b>çifte döllenmede</b> polen tüpünden gelen iki sperm çekirdeğinden biri yumurtayla birleşip <b>2n zigotu</b>, diğeri iki polar çekirdekle birleşip besin deposu <b>3n endospermi</b> oluşturur.</p>
+  </div>
+</ab-dfert>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbDfert extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="prog"]')!;
+      const progIn = bindRange(this, 'prog', () => { syncActiveBtn(); draw(); }, 0);
+      let cv = fitCanvas(canvas, 0.54);
+
+      const stepBtns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-step]'));
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-play]')!;
+      let playing = false;
+      let pulse = 0;
+      let rafId = 0;
+
+      const syncActiveBtn = () => {
+        const p = progIn();
+        const idx = p < 25 ? 0 : p < 58 ? 1 : p < 84 ? 2 : 3;
+        stepBtns.forEach((b, i) => b.classList.toggle('active', i === idx));
+      };
+
+      stepBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          playing = false;
+          playBtn.textContent = '▶️ Oynat';
+          slider.value = b.dataset.step!;
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        if (playing && progIn() >= 99) {
+          slider.value = '0';
+          slider.dispatchEvent(new Event('input'));
+        }
+        playBtn.textContent = playing ? '⏸️ Duraklat' : '▶️ Oynat';
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const p = progIn();
+        const stage = p < 25 ? 1 : p < 58 ? 2 : p < 84 ? 3 : 4;
+
+        const pad = 14;
+        const splitX = W * 0.62;
+        const boxW = splitX - pad * 1.5;
+        const boxH = H - pad * 2;
+
+        // Left chamber: Pistil / Ovule / Fruit cross-section
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, boxW, boxH);
+        ctx.strokeRect(pad, pad, boxW, boxH);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const titles = [
+          '1. TOZLAŞMA (Polen Tepeciğe Konar)',
+          '2. POLEN TÜPÜ (Generatif Çekirdek -> 2 Sperm)',
+          '3. ÇİFTE DÖLLENME (Zigot 2n + Endosperm 3n)',
+          '4. TOHUM & MEYVE GELİŞİMİ',
+        ];
+        ctx.fillText(titles[stage - 1], pad + 10, pad + 8);
+
+        const cx = pad + boxW * 0.5;
+        const topY = pad + 42;
+        const ovaryCy = pad + boxH * 0.68;
+        const ovaryRx = Math.min(boxW * 0.28, 72);
+        const ovaryRy = Math.min(boxH * 0.26, 62);
+
+        if (stage < 4) {
+          // Draw Pistil (Stigma + Style + Ovary)
+          ctx.save();
+          ctx.fillStyle = 'rgba(116, 184, 22, 0.22)';
+          ctx.strokeStyle = '#5c940d';
+          ctx.lineWidth = 2;
+
+          ctx.beginPath();
+          // Stigma top
+          ctx.moveTo(cx - 26, topY + 6);
+          ctx.quadraticCurveTo(cx, topY - 12, cx + 26, topY + 6);
+          ctx.quadraticCurveTo(cx + 18, topY + 18, cx + 11, topY + 24);
+          // Style right down to ovary
+          ctx.lineTo(cx + 11, ovaryCy - ovaryRy + 6);
+          // Ovary right & bottom & left
+          ctx.bezierCurveTo(
+            cx + ovaryRx + 14, ovaryCy - ovaryRy + 12,
+            cx + ovaryRx + 14, ovaryCy + ovaryRy + 8,
+            cx, ovaryCy + ovaryRy + 8,
+          );
+          ctx.bezierCurveTo(
+            cx - ovaryRx - 14, ovaryCy + ovaryRy + 8,
+            cx - ovaryRx - 14, ovaryCy - ovaryRy + 12,
+            cx - 11, ovaryCy - ovaryRy + 6,
+          );
+          // Style left up to stigma
+          ctx.lineTo(cx - 11, topY + 24);
+          ctx.quadraticCurveTo(cx - 18, topY + 18, cx - 26, topY + 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Ovule (Tohum taslağı) & Embryo sac (Embriyo kesesi) inside ovary
+          const sacRx = ovaryRx * 0.56;
+          const sacRy = ovaryRy * 0.64;
+
+          // Integuments (outer ovule coat with micropyle opening at bottom)
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 243, 191, 0.45)';
+          ctx.strokeStyle = '#e67700';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(cx, ovaryCy, sacRx + 10, sacRy + 9, 0, -Math.PI * 0.4, Math.PI * 1.4);
+          ctx.fill();
+          ctx.stroke();
+
+          // Embryo sac
+          ctx.fillStyle = c.bg;
+          ctx.strokeStyle = '#f08c00';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(cx, ovaryCy, sacRx, sacRy, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // 3 Antipodal cells at top of sac
+          for (let i = -1; i <= 1; i++) {
+            ctx.fillStyle = '#adb5bd';
+            ctx.beginPath();
+            ctx.arc(cx + i * 10, ovaryCy - sacRy + 10, 4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 2 Polar nuclei at center (or fused 3n endosperm in stage 3)
+          const fertFrac = stage === 3 ? Math.min(1, (p - 58) / 20) : 0;
+          if (stage < 3 || fertFrac < 0.65) {
+            ctx.fillStyle = '#7950f2';
+            ctx.beginPath();
+            ctx.arc(cx - 5, ovaryCy, 5.2, 0, Math.PI * 2);
+            ctx.arc(cx + 5, ovaryCy, 5.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // 3n Endosperm nucleus glowing
+            const glowR = 10 + Math.sin(pulse * 4) * 2;
+            ctx.fillStyle = 'rgba(121, 80, 242, 0.25)';
+            ctx.beginPath(); ctx.arc(cx, ovaryCy, glowR + 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#7048e8';
+            ctx.beginPath(); ctx.arc(cx, ovaryCy, 8.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 8.5px system-ui';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('3n', cx, ovaryCy + 0.5);
+          }
+
+          // Egg cell (Yumurta) at bottom of sac + 2 synergids
+          ctx.fillStyle = '#ced4da';
+          ctx.beginPath();
+          ctx.arc(cx - 12, ovaryCy + sacRy - 11, 3.8, 0, Math.PI * 2);
+          ctx.arc(cx + 12, ovaryCy + sacRy - 11, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (stage < 3 || fertFrac < 0.65) {
+            ctx.fillStyle = '#e64980';
+            ctx.beginPath();
+            ctx.arc(cx, ovaryCy + sacRy - 12, 6, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // 2n Zygote glowing
+            const glowR = 9.5 + Math.sin(pulse * 4) * 2;
+            ctx.fillStyle = 'rgba(230, 73, 128, 0.25)';
+            ctx.beginPath(); ctx.arc(cx, ovaryCy + sacRy - 12, glowR + 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#d6336c';
+            ctx.beginPath(); ctx.arc(cx, ovaryCy + sacRy - 12, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 8.5px system-ui';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('2n', cx, ovaryCy + sacRy - 11.5);
+          }
+
+          // Pollen grain on stigma
+          const pollenLandY = topY + 2 - Math.max(0, (12 - p) * 1.4);
+          ctx.fillStyle = '#fab005';
+          ctx.strokeStyle = '#e67700';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(cx + 4, pollenLandY, 8.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Pollen tube path from stigma down style, around ovule, into micropyle
+          const tubeFrac = Math.max(0, Math.min(1, (p - 18) / 42));
+          if (tubeFrac > 0) {
+            const pathPts = [
+              { x: cx + 4, y: topY + 9 },
+              { x: cx + 3, y: ovaryCy - ovaryRy },
+              { x: cx + sacRx + 17, y: ovaryCy },
+              { x: cx + 8, y: ovaryCy + sacRy + 14 },
+              { x: cx, y: ovaryCy + sacRy - 4 },
+            ];
+            const drawTube = (frac: number) => {
+              const totalSegs = pathPts.length - 1;
+              const target = frac * totalSegs;
+              ctx.save();
+              ctx.strokeStyle = '#f59f00';
+              ctx.lineWidth = 3.2;
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              ctx.moveTo(pathPts[0].x, pathPts[0].y);
+              let tipX = pathPts[0].x;
+              let tipY = pathPts[0].y;
+              for (let i = 0; i < totalSegs; i++) {
+                if (target >= i + 1) {
+                  ctx.lineTo(pathPts[i + 1].x, pathPts[i + 1].y);
+                  tipX = pathPts[i + 1].x;
+                  tipY = pathPts[i + 1].y;
+                } else if (target > i) {
+                  const u = target - i;
+                  tipX = pathPts[i].x + (pathPts[i + 1].x - pathPts[i].x) * u;
+                  tipY = pathPts[i].y + (pathPts[i + 1].y - pathPts[i].y) * u;
+                  ctx.lineTo(tipX, tipY);
+                }
+              }
+              ctx.stroke();
+              ctx.restore();
+              return { tipX, tipY };
+            };
+
+            const tip = drawTube(tubeFrac);
+
+            // Two sperm nuclei traveling inside tube or fusing in stage 3
+            if (stage === 2) {
+              ctx.fillStyle = '#1971c2';
+              ctx.beginPath();
+              ctx.arc(tip.tipX, tip.tipY - 5, 3.6, 0, Math.PI * 2);
+              ctx.arc(tip.tipX, tip.tipY - 14, 3.6, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (stage === 3 && fertFrac < 0.65) {
+              const u = fertFrac / 0.65;
+              const s1x = cx + (1 - u) * 8;
+              const s1y = ovaryCy + sacRy - 4 - u * 8;
+              const s2x = cx;
+              const s2y = ovaryCy + sacRy - 4 - u * (sacRy - 4);
+              ctx.fillStyle = '#1971c2';
+              ctx.beginPath();
+              ctx.arc(s1x, s1y, 4, 0, Math.PI * 2);
+              ctx.arc(s2x, s2y, 4, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Labels inside diagram
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px system-ui';
+          ctx.textAlign = 'left';
+          ctx.fillText('Tepecik', cx + 30, topY + 6);
+          ctx.fillText('Yumurtalık', cx + ovaryRx + 16, ovaryCy - 18);
+          ctx.fillText('Mikropil', cx + 16, ovaryCy + sacRy + 16);
+        } else {
+          // Stage 4: Mature Fruit (Pericarp) & Seed (Testa + 3n Endosperm + 2n Embryo)
+          const frX = cx;
+          const frY = pad + boxH * 0.56;
+          const frR = Math.min(boxW * 0.34, boxH * 0.36, 78);
+
+          // Fruit flesh (Ovary wall -> Pericarp)
+          ctx.fillStyle = 'rgba(255, 107, 107, 0.28)';
+          ctx.strokeStyle = '#e03131';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.ellipse(frX, frY, frR * 1.12, frR, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Stem at top of fruit
+          ctx.strokeStyle = '#5c940d';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(frX, frY - frR);
+          ctx.quadraticCurveTo(frX + 6, frY - frR - 18, frX + 16, frY - frR - 20);
+          ctx.stroke();
+
+          // Seed coat (Testa, 2n)
+          ctx.fillStyle = '#fff3bf';
+          ctx.strokeStyle = '#b06400';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(frX, frY + 4, frR * 0.58, frR * 0.48, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 3n Endosperm nutrient tissue
+          ctx.fillStyle = 'rgba(121, 80, 242, 0.22)';
+          ctx.beginPath();
+          ctx.ellipse(frX + 10, frY + 2, frR * 0.32, frR * 0.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 2n Embryo (miniature root + cotyledons)
+          ctx.fillStyle = '#2f9e44';
+          ctx.beginPath();
+          ctx.ellipse(frX - 16, frY + 6, 12, 7, -0.4, 0, Math.PI * 2);
+          ctx.ellipse(frX - 10, frY - 4, 11, 6, 0.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Labels
+          ctx.fillStyle = '#c92a2a';
+          ctx.font = 'bold 10.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText('MEYVE (Yumurtalık duvarından — 2n)', frX, frY - frR + 14);
+          ctx.fillStyle = '#5f3dc4';
+          ctx.fillText('Endosperm (3n)', frX + 16, frY + 2);
+          ctx.fillStyle = '#2b8a3e';
+          ctx.fillText('Embriyo (2n)', frX - 18, frY + 24);
+          ctx.fillStyle = '#8d5524';
+          ctx.fillText('Tohum Kabuğu (2n)', frX, frY + frR * 0.48 + 14);
+        }
+
+        // Right panel: Ploidy Ledger
+        const rx = splitX + 4;
+        const ry = pad;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Kromozom (Ploidi) Tablosu', rx + rw / 2, ry + 8);
+
+        const rows = [
+          { name: 'Polen / 2 Sperm', val: 'n + n', color: '#1971c2', active: stage >= 1 },
+          { name: 'Yumurta Hücresi', val: 'n', color: '#e64980', active: stage >= 1 },
+          { name: '2 Polar Çekirdek', val: 'n + n', color: '#7950f2', active: stage >= 1 },
+          { name: 'Zigot (Sperm + Yumurta)', val: '2n', color: '#d6336c', active: stage >= 3 },
+          { name: 'Endosperm (Sperm + 2 Polar)', val: '3n', color: '#7048e8', active: stage >= 3 },
+          { name: 'Tohum Kabuğu & Meyve', val: '2n (Ana bitki)', color: '#2b8a3e', active: stage >= 4 },
+        ];
+
+        const rowStart = ry + 34;
+        const rowH = Math.min(32, (rh - 46) / rows.length);
+        rows.forEach((r, idx) => {
+          const y = rowStart + idx * rowH;
+          ctx.globalAlpha = r.active ? 1 : 0.35;
+          ctx.fillStyle = r.color;
+          ctx.beginPath();
+          ctx.arc(rx + 14, y + rowH * 0.42, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = c.text;
+          ctx.font = '10.5px system-ui';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(r.name, rx + 24, y + rowH * 0.42);
+
+          ctx.fillStyle = r.color;
+          ctx.font = 'bold 10.5px system-ui';
+          ctx.textAlign = 'right';
+          ctx.fillText(r.val, rx + rw - 10, y + rowH * 0.42);
+        });
+        ctx.globalAlpha = 1;
+
+        // Readouts
+        const stageNames = [
+          '1. Tozlaşma',
+          '2. Polen Tüpü & Mitoz',
+          '3. Çifte Döllenme',
+          '4. Tohum & Meyve',
+        ];
+        out('stage').textContent = `${stageNames[stage - 1]} (%${fmt(p, 0)})`;
+        out('zyg').textContent = stage >= 3 ? (stage === 4 ? 'Embriyo (2n)' : 'Zigot (2n) oluştu!') : 'Henüz oluşmadı';
+        out('endo').textContent = stage >= 3 ? 'Triploit (3n) besin dokusu' : 'Henüz oluşmadı';
+      };
+
+      const tick = () => {
+        pulse += 0.04;
+        if (playing) {
+          const cur = progIn();
+          if (cur < 100) {
+            slider.value = String(Math.min(100, cur + 0.35));
+            slider.dispatchEvent(new Event('input'));
+          } else {
+            playing = false;
+            playBtn.textContent = '▶️ Oynat';
+          }
+        }
+        draw();
+        rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      rafId = requestAnimationFrame(tick);
+      this.addEventListener('disconnected', () => cancelAnimationFrame(rafId));
+    }
+  }
+  if (!customElements.get('ab-dfert')) customElements.define('ab-dfert', AbDfert);
+</script>
+
+<style>
+  ab-dfert { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active {
+    background: var(--primary, #2b8a3e);
+    color: #fff;
+    border-color: var(--primary, #2b8a3e);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

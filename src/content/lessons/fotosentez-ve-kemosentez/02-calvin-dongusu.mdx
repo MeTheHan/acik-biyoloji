@@ -1,0 +1,159 @@
+---
+title: "Calvin Döngüsü ve Karbon Özümleme"
+description: "Kloroplast stromasında gerçekleşen Calvin döngüsünün üç evresini, RuBisCO enzimini, 6 CO₂ + 18 ATP + 12 NADPH → 1 Glikoz stokiometrisini ve G3P'den organik molekül sentezini öğren."
+unit: fotosentez-ve-kemosentez
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Calvin döngüsünün Karbon Tutulması, İndirgenme ve RuBP Yenilenmesi evrelerini karbon atomu sayılarıyla takip etmek"
+  - "1 molekül glikoz sentezi için neden tam 6 CO₂, 18 ATP ve 12 NADPH harcandığını stokiometrik olarak hesaplamak"
+  - "Işıktan bağımsız tepkimelerin neden karanlıkta uzun süre devam edemediğini ve G3P'nin tüm organik besinlerin başlangıç noktası olduğunu açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CalvinCycleSim from '../../../components/sims/CalvinCycleSim.astro';
+
+## Havadaki görünmez bir gaz nasıl tatlı bir elmaya dönüşür?
+
+Bir elma ağacının gövdesindeki tonlarca odun ve tatlı meyveler nereden gelir? Çoğu kişi "topraktan" der; oysa bir ağacın kuru kütlesinin %90'ından fazlası **havadaki karbondioksit ($\text{CO}_2$) gazından** inşa edilir! Kloroplast **stromasında** çalışan **Calvin döngüsü**, inorganik $\text{CO}_2$'yi organik şekerlere dönüştüren moleküler montaj hattıdır.
+
+Işığa bağımlı tepkimeler güneş ışığını **ATP** ve **NADPH** paketlerine çevirmişti. Şimdi bu enerji karbon atomlarını birleştirmek için harcanır. Eski kaynaklar bu evreye "karanlık tepkimeler" dese de bu ad yanıltıcıdır: Calvin döngüsü foton soğurmaz ama ATP ve NADPH için ışığa bağımlı evreye göbekten bağlıdır. Bu yüzden **ışıktan bağımsız tepkimeler** (Calvin döngüsü) terimi çok daha doğrudur.
+
+### Calvin Döngüsünün Üç Evresi: Karbon Sayımıyla Adım Adım
+
+Döngüyü anlamanın en kolay yolu, $1$ net glikoz ($\text{C}_6\text{H}_{12}\text{O}_6$) üretmek için içeri aynı anda **$6\ \text{CO}_2$** molekülü girdiğini hayal edip karbon atomlarını tek tek saymaktır:
+
+1. **Evre — Karbon Tutulması (Fiksasyon):**
+   Stromadaki $5\text{C}$'lu **ribuloz bifosfat ($\text{RuBP}$)** molekülüne, **RuBisCO** enzimiyle $\text{CO}_2$ bağlanır. $6\,\text{RuBP}$ ($30\text{C}$) ve $6\,\text{CO}_2$ ($6\text{C}$) birleşince oluşan kararsız ara ürün ikiye bölünür ve **$12$ adet $3$-fosfogliserat ($3\text{-PGA}$, $3\text{C}$)** ortaya çıkar.
+2. **Evre — İndirgenme (Redüksiyon):**
+   Her $3\text{-PGA}$, $1\ \text{ATP}$'den fosfat alır ($12\ \text{ATP}$), ardından $1\ \text{NADPH}$'tan elektron ve hidrojen kazanır ($12\ \text{NADPH}$). Böylece $12$ adet yüksek enerjili $3\text{C}$'lu şeker olan **gliseraldehit-$3$-fosfat ($\text{G3P}$ / PGAL)** sentezlenir.
+3. **Evre — RuBP Yenilenmesi (Rejenerasyon):**
+   Oluşan $12\ \text{G3P}$'nin yalnızca **$2$ tanesi** ($6\text{C}$) net ürün olarak ayrılıp $1$ **glikoz** yapımına gider. Kalan **$10\ \text{G3P}$** ($30\text{C}$), **$6\ \text{ATP}$** harcanarak yeniden **$6\ \text{RuBP}$** ($30\text{C}$) molekülüne dönüştürülür.
+
+| Calvin Döngüsü Evresi | Giren Moleküller ($1$ Glikoz için) | Çıkan Moleküller | Harcanan ATP / NADPH |
+| :--- | :--- | :--- | :--- |
+| **1. Karbon Tutulması** | $6\,\text{CO}_2 + 6\,\text{RuBP}\ (5\text{C})$ | $12\,\text{3-PGA}\ (3\text{C})$ | $0\ \text{ATP},\ 0\ \text{NADPH}$ |
+| **2. İndirgenme** | $12\,\text{3-PGA}\ (3\text{C})$ | $12\,\text{G3P}\ (3\text{C})$ | **$12\ \text{ATP},\ 12\ \text{NADPH}$** |
+| **Net Çıkış (Besin)** | $2\,\text{G3P}\ (3\text{C})$ döngüden ayrılır | $1\ \text{Glikoz}\ (\text{C}_6\text{H}_{12}\text{O}_6)$ eşdeğeri | — |
+| **3. RuBP Yenilenmesi** | $10\,\text{G3P}\ (3\text{C})$ | $6\,\text{RuBP}\ (5\text{C})$ | **$6\ \text{ATP},\ 0\ \text{NADPH}$** |
+| **TOPLAM (1 Glikoz)** | **$6\,\text{CO}_2$** | **$1\,\text{C}_6\text{H}_{12}\text{O}_6$** | **$18\ \text{ATP},\ 12\ \text{NADPH}$** |
+
+### G3P: Sadece Glikozun Değil, Tüm Besinlerin Anası
+
+Bir bitki sadece glikozdan oluşmaz; yapraklarında protein, tohumlarında yağ, köklerinde nişasta ve hücre duvarında selüloz bulunur. Calvin döngüsünün gerçek doğrudan ürünü glikoz değil, $3$ karbonlu **$\text{G3P}$ (PGAL)** molekülüdür. Bitki hücresi, $\text{G3P}$ moleküllerini birleştirerek glikoz, fruktoz, sükroz ve nişasta üretebildiği gibi; topraktan aldığı **azotlu tuzları** ($\text{NO}_3^-$, $\text{NH}_4^+$) ekleyerek **amino asitlere**, **azotlu organik bazlara** ve **vitaminlere**, ya da farklı enzim yollarıyla **yağ asitleri ve gliserole** dönüştürebilir.
+
+<Callout type="formul" title="Calvin Döngüsü Net Stokiometrisi (1 Mol Glikoz İçin)">
+$$
+6\,\text{CO}_2 + 18\,\text{ATP} + 12\,\text{NADPH} + 12\,\text{H}^+ \longrightarrow \text{C}_6\text{H}_{12}\text{O}_6 + 18\,\text{ADP} + 18\,\text{P}_i + 12\,\text{NADP}^+ + 6\,\text{H}_2\text{O}
+$$
+**Altın Oran (Her $1\ \text{CO}_2$ Başına):**
+- **$3\ \text{ATP}$** ($2$'si indirgenmede, $1$'i $\text{RuBP}$ yenilenmesinde)
+- **$2\ \text{NADPH}$** (tamamı indirgenme evresinde)
+- $3\ \text{CO}_2$ girdiğinde **$1$ net $\text{G3P}$** ($3\text{C}$), $6\ \text{CO}_2$ girdiğinde **$2$ net $\text{G3P} = 1\ \text{Glikoz}$** ($6\text{C}$) üretilir!
+</Callout>
+
+<Callout type="dikkat" title="En sık yapılan iki sınav hatası!">
+Birincisi, "Calvin döngüsü gece karanlıkta çalışır" düşüncesi **yanlıştır**! Çoğu bitkide Calvin döngüsü **gündüz**, ışığa bağımlı tepkimelerle eş zamanlı çalışır; çünkü ışık kesildiğinde stromadaki ATP ve NADPH deposu birkaç saniye içinde tükenir ve RuBisCO dâhil birçok döngü enzimi karanlıkta inaktif hâle geçer. İkincisi, Calvin döngüsünde **$\text{O}_2$ üretilmez** ve **su fotolizi yapılmaz**; ayrıca **ATP üretilmez, aksine bolca ATP tüketilir**!
+</Callout>
+
+## Simülasyonla keşfet: CO₂ ve ATP/NADPH dengesiyle glikoz sentezi
+
+Aşağıdaki Calvin döngüsü simülasyonunda 3 adımlı deneyi yaparak stokiometriyi canlı olarak test et:
+
+1. **1 Net G3P üretimini gör:** **🧪 1 Net G3P (3 CO₂)** butonuna tıkla; $6\ \text{G3P}$'den $5$'inin $\text{RuBP}$ yenilediğini, **$1\ \text{G3P}$**'nin ($0{,}50$ glikoz) net kazanç kaldığını gör.
+2. **Tam glikoz bilançosunu doğrula:** **🍬 1 Glikoz (6 CO₂)** butonuna bas; tam **$18\ \text{ATP}$ ve $12\ \text{NADPH}$** harcandığını ($12 + 6\ \text{ATP}$) doğrula.
+3. **Işık kesilince ne olur?** **🌑 ATP/NADPH Yok** butonuna tıkla; bol $\text{CO}_2$ olsa bile yakıt olmadan döngünün durduğunu gözlemle.
+
+<CalvinCycleSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Calvin döngüsünde $\text{ATP}$ ve $\text{NADPH}$ tüketim oranı daima **$18 : 12 = 3 : 2$** olarak sabit kalır. Ayrıca giren her $6$ karbondan oluşan $12$ adet $\text{G3P}$ molekülünün **$\tfrac{5}{6}$'sı** ($10$ tanesi) döngüyü döndürmek ($\text{RuBP}$ yenilemek) için içeride tutulur; yalnızca **$\tfrac{1}{6}$'sı** ($2$ tanesi) dışarıya net şeker olarak çıkar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Stromada pH ve Mg²⁺ ile enzim aktivasyonu">
+Işık vurduğunda tilakoit zarı stromadan lümene $\text{H}^+$ pompalar; stromanın pH'ı $7{,}0$'dan $8{,}0$'a yükselir ve lümenden stromaya $\text{Mg}^{2+}$ geçer. PS I'den gelen elektronlar ayrıca **tiyoredoksin** proteinini indirger. Yüksek pH, artan $\text{Mg}^{2+}$ ve indirgenmiş tiyoredoksin, Calvin enzimlerini yalnızca aydınlıkta aktif tutarak gece ATP israfını önler.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Çoklu glikoz sentezinde ATP ve NADPH hesabı">
+Bir bitki hücresinin kloroplast stromasında Calvin döngüsüyle **$3$ mol glikoz ($\text{C}_6\text{H}_{12}\text{O}_6$)** sentezlenmektedir. Bu süreçte toplam kaç mol $\text{CO}_2$, $\text{ATP}$ ve $\text{NADPH}$ harcanır?
+
+<Fragment slot="cozum">
+**1. Adım — $1$ mol glikoz için standart stokiometriyi hatırla:**
+- $\text{CO}_2$: $6\ \text{mol}$
+- $\text{ATP}$: $18\ \text{mol}$
+- $\text{NADPH}$: $12\ \text{mol}$
+
+**2. Adım — $3$ mol glikoz için tüm değerleri $3$ ile çarp:**
+$$
+\text{CO}_2 = 3 \times 6 = 18\ \text{mol}
+$$
+$$
+\text{ATP} = 3 \times 18 = 54\ \text{mol}
+$$
+$$
+\text{NADPH} = 3 \times 12 = 36\ \text{mol}
+$$
+
+**Kontrol:** $\text{ATP} / \text{NADPH} = 54 / 36 = 3/2$ ve her $\text{CO}_2$ başına $3\ \text{ATP}$, $2\ \text{NADPH}$ harcandı. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Toplam G3P ile Net G3P farkı">
+Calvin döngüsünde **$1$ molekül glikoz** sentezlenirken, döngünün **RuBP yenilenmesi** evresinde yeniden $\text{RuBP}$'ye dönüştürülen **$\text{G3P}$** sayısı kaçtır ve yalnızca bu yenilenme evresinde kaç **$\text{ATP}$** harcanır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Soruda "toplam harcanan ATP" ($18$) veya "net çıkan G3P" ($2$) değil, özellikle **3. evre olan RuBP yenilenmesi** soruluyor!
+
+**1. Adım — 2. evre sonundaki G3P dağılımını yaz:**
+$6\,\text{CO}_2$ bağlandığında $12$ adet $\text{G3P}$ oluşur.
+- Bunlardan **$2$ adet $\text{G3P}$** ($6$ karbon) net ürün olarak glikoz sentezine gider.
+- Geriye kalan **$10$ adet $\text{G3P}$** ($30$ karbon) $6$ adet $\text{RuBP}$ ($30$ karbon) oluşturmak üzere 3. evreye aktarılır.
+
+**2. Adım — Sadece 3. evrede harcanan ATP'yi ayır:**
+Toplam $18\ \text{ATP}$'nin:
+- $12\ \text{ATP}$'si **2. evrede (İndirgenme)** harcanır.
+- **$6\ \text{ATP}$'si** **3. evrede (RuBP Yenilenmesi)** harcanır.
+
+**Kontrol:** $10\ \text{G3P} \times 3\text{C} = 30\text{C} = 6\ \text{RuBP} \times 5\text{C}$ (karbon korunumu tam!) ve $12 + 6 = 18\ \text{ATP}$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Calvin döngüsünde $1$ molekül glikoz ($\text{C}_6\text{H}_{12}\text{O}_6$) sentezlenirken karbon atomları hangi sırayla moleküllere katılır?"
+  options={[
+    "CO₂ → G3P → 3-PGA → RuBP",
+    "CO₂ → 3-PGA → G3P → Glikoz (ve RuBP yenilenmesi)",
+    "RuBP → Glikoz → 3-PGA → CO₂",
+    "G3P → CO₂ → RuBP → 3-PGA"
+  ]}
+  answer={1}
+  explanation="RuBisCO, CO₂'yi RuBP'ye bağlayarak önce 3-PGA oluşturur; ATP ve NADPH harcanarak 3-PGA, G3P'ye indirgenir; G3P'nin bir kısmı glikoza giderken çoğunluğu RuBP'yi yeniler."
+/>
+
+<NumericQuestion
+  question="Calvin döngüsünde $1$ molekül net $\text{G3P}$ ($3$ karbonlu şeker) üretmek için kaç molekül $\text{ATP}$ harcanır?"
+  answer={9}
+  tolerance={0.1}
+  unit="ATP"
+  hint="1 net G3P için $3\ \text{CO}_2$ gerekir ve her $\text{CO}_2$ başına $3\ \text{ATP}$ harcanır."
+  explanation="$1$ glikoz ($2$ net G3P) için $18\ \text{ATP}$ harcanır; dolayısıyla $1$ net G3P ($3\ \text{CO}_2$) için $18 / 2 = 9\ \text{ATP}$ gerekir."
+/>
+
+<NumericQuestion
+  question="Bir kloroplast stromasında Calvin döngüsü sırasında $24$ molekül $\text{NADPH}$ yükseltgenerek $\text{NADP}^+$'ya dönüşmüştür. Bu süreçte kaç molekül glikoz ($\text{C}_6\text{H}_{12}\text{O}_6$) sentezlenmiştir?"
+  answer={2}
+  tolerance={0.05}
+  unit="molekül glikoz"
+  hint="Her $1$ molekül glikoz için $12$ molekül $\text{NADPH}$ harcanır."
+  explanation="$1$ glikoz için $12\ \text{NADPH}$ gerektiğinden $24 / 12 = 2$ molekül glikoz sentezlenir."
+/>
+
+## Özet
+
+- **Calvin döngüsü** kloroplast stromasında yürür ve üç evreden oluşur: **1. Karbon Tutulması (RuBisCO)**, **2. İndirgenme (ATP + NADPH)** ve **3. RuBP Yenilenmesi (ATP)**.
+- $1$ molekül glikoz sentezi için tam **$6\,\text{CO}_2 + 18\,\text{ATP} + 12\,\text{NADPH}$** harcanır; döngüde oluşan $12\ \text{G3P}$'nin $2$'si net ürün olur, $10$'u $\text{RuBP}$'yi yeniler.
+- Doğrudan ışık gerektirmese de ATP ve NADPH kaynağı ışığa bağımlı tepkimeler olduğu için Calvin döngüsü karanlıkta uzun süre devam edemez.

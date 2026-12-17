@@ -1,0 +1,381 @@
+---
+// DNA Replikasyon Çatalı (Helikaz, DNA Pol III, Okazaki + Ligaz) & Meselson-Stahl Deneyi
+---
+
+<ab-repfork class="widget">
+  <div class="widget-header">🔬 Simülasyon: Replikasyon Çatalı (Okazaki Parçaları) ve Meselson–Stahl Deneyi</div>
+  <div class="widget-body">
+    <canvas aria-label="DNA replikasyon çatalında kesintisiz ve kesintili zincir sentezi veya Meselson-Stahl santrifüj bantları"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-mode="fork">🧬 Replikasyon Çatalı</button>
+        <button type="button" class="btn-secondary" data-mode="ms">🧪 Meselson–Stahl (¹⁵N / ¹⁴N)</button>
+      </div>
+      <div class="control" data-panel="fork">
+        <label>Çatal İlerlemesi (Helikaz) <output data-for="prog" data-unit="%"></output></label>
+        <input type="range" name="prog" min="10" max="95" step="5" value="55" />
+      </div>
+      <div class="control btn-row" data-panel="ms" style="display:none;">
+        <button type="button" class="btn-secondary" data-gen="0">G₀ (Başlangıç ¹⁵N)</button>
+        <button type="button" class="btn-secondary" data-gen="1">G₁ (1. Bölünme)</button>
+        <button type="button" class="btn-secondary" data-gen="2">G₂ (2. Bölünme)</button>
+        <button type="button" class="btn-secondary" data-gen="3">G₃ (3. Bölünme)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Aktif Görünüm: <b data-r="view">Replikasyon Çatalı</b></span>
+      <span class="readout">Enzim / Bant Durumu: <b data-r="status">DNA Pol III (5'→3') + 2 Okazaki</b></span>
+      <span class="readout">Oran / Yön: <b data-r="ratio">Her iki zincirde 5'→3' sentez</b></span>
+    </div>
+    <p class="sim-note"><b>DNA Polimeraz III</b> yalnızca serbest <b>3'-OH</b> ucuna nükleotit ekleyebilir; bu yüzden yeni sentez her zaman <b>5'→3'</b> yönünde yürür. Kesintili zincirde oluşan <b>Okazaki parçaları</b>, <b>DNA Ligaz</b> ile birleştirilir.</p>
+  </div>
+</ab-repfork>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbRepFork extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const forkPanel = this.querySelector<HTMLElement>('[data-panel="fork"]')!;
+      const msPanel = this.querySelector<HTMLElement>('[data-panel="ms"]')!;
+
+      let mode: 'fork' | 'ms' = 'fork';
+      let gen = 1;
+      const progIn = bindRange(this, 'prog', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.50);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode as 'fork' | 'ms';
+          forkPanel.style.display = mode === 'fork' ? '' : 'none';
+          msPanel.style.display = mode === 'ms' ? '' : 'none';
+          draw();
+        });
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-gen]').forEach((b) => {
+        b.addEventListener('click', () => {
+          gen = Number(b.dataset.gen);
+          draw();
+        });
+      });
+
+      const drawFork = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        const prog = progIn() / 100;
+
+        // Çatal noktası (soldan sağa açılıyor)
+        const forkX = 80 + prog * (W - 180);
+        const midY = H * 0.50;
+        const openGap = Math.min(72, H * 0.27);
+
+        // Sağ tarafta henüz açılmamış çift sarmal
+        ctx.strokeStyle = '#1971c2';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(forkX, midY - 6);
+        ctx.lineTo(W - 26, midY - 6);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#364fc7';
+        ctx.beginPath();
+        ctx.moveTo(forkX, midY + 6);
+        ctx.lineTo(W - 26, midY + 6);
+        ctx.stroke();
+
+        // Açılmamış baz basamakları
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 2;
+        for (let bx = forkX + 12; bx < W - 30; bx += 14) {
+          ctx.beginPath();
+          ctx.moveTo(bx, midY - 5);
+          ctx.lineTo(bx, midY + 5);
+          ctx.stroke();
+        }
+
+        // Üst kalıp zincir (3' -> 5' soldan sağa)
+        const topY = midY - openGap;
+        ctx.strokeStyle = '#1971c2';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(26, topY);
+        ctx.lineTo(forkX - 38, topY);
+        ctx.quadraticCurveTo(forkX - 12, topY, forkX, midY - 6);
+        ctx.stroke();
+
+        // Alt kalıp zincir (5' -> 3' soldan sağa)
+        const botY = midY + openGap;
+        ctx.strokeStyle = '#364fc7';
+        ctx.beginPath();
+        ctx.moveTo(26, botY);
+        ctx.lineTo(forkX - 38, botY);
+        ctx.quadraticCurveTo(forkX - 12, botY, forkX, midY + 6);
+        ctx.stroke();
+
+        // Kalıp uç etiketleri
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText("3' (Kalıp)", 10, topY - 10);
+        ctx.fillText("5' (Kalıp)", 10, botY + 18);
+        ctx.textAlign = 'right';
+        ctx.fillText("5'", W - 10, midY - 11);
+        ctx.fillText("3'", W - 10, midY + 19);
+
+        // Helikaz (üçgen/kama şeklinde açıcı enzim)
+        ctx.fillStyle = '#f08c00';
+        ctx.beginPath();
+        ctx.moveTo(forkX - 16, midY - 16);
+        ctx.lineTo(forkX + 16, midY);
+        ctx.lineTo(forkX - 16, midY + 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('HEL', forkX - 4, midY + 3);
+        ctx.fillStyle = '#e8590c';
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.fillText('Helikaz →', forkX + 8, midY - 22);
+
+        // Kesintisiz (Leading) yeni zincir: 5' -> 3' çatala doğru
+        const leadEndX = Math.max(46, forkX - 28);
+        ctx.strokeStyle = '#0ca678';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(34, topY + 14);
+        ctx.lineTo(leadEndX, topY + 14);
+        ctx.stroke();
+        // Ok ucu (sağa)
+        ctx.fillStyle = '#0ca678';
+        ctx.beginPath();
+        ctx.moveTo(leadEndX + 8, topY + 14);
+        ctx.lineTo(leadEndX - 2, topY + 9);
+        ctx.lineTo(leadEndX - 2, topY + 19);
+        ctx.closePath();
+        ctx.fill();
+
+        // DNA Pol III (Leading)
+        ctx.fillStyle = '#2b8a3e';
+        ctx.beginPath();
+        ctx.arc(leadEndX - 4, topY + 14, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 8px system-ui, sans-serif';
+        ctx.fillText('Pol', leadEndX - 4, topY + 17);
+
+        ctx.fillStyle = '#0ca678';
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText("Kesintisiz (Leading) 5' → 3'", 34, topY + 32);
+
+        // Kesintili (Lagging) yeni zincir: Okazaki parçaları (çataldan uzağa 5' -> 3', yani sola doğru!)
+        const availLen = Math.max(0, forkX - 58);
+        const fragSpan = 82;
+        const fragCount = Math.max(1, Math.floor(availLen / fragSpan));
+        for (let i = 0; i < fragCount; i++) {
+          const xRight = 36 + (i + 1) * fragSpan - 12;
+          const xLeft = 36 + i * fragSpan + 4;
+          if (xRight > forkX - 18) break;
+
+          // RNA primeri (sağ başta, 5' ucu)
+          ctx.strokeStyle = '#e03131';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(xRight, botY - 14);
+          ctx.lineTo(xRight - 14, botY - 14);
+          ctx.stroke();
+
+          // Okazaki DNA parçası (sola doğru 3' ucu)
+          ctx.strokeStyle = '#ae3ec9';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(xRight - 14, botY - 14);
+          ctx.lineTo(xLeft + 6, botY - 14);
+          ctx.stroke();
+
+          // Ok ucu (sola)
+          ctx.fillStyle = '#ae3ec9';
+          ctx.beginPath();
+          ctx.moveTo(xLeft - 2, botY - 14);
+          ctx.lineTo(xLeft + 7, botY - 19);
+          ctx.lineTo(xLeft + 7, botY - 9);
+          ctx.closePath();
+          ctx.fill();
+
+          // Ligaz etiketi (parçalar arası boşlukta)
+          if (i > 0) {
+            ctx.fillStyle = '#e8590c';
+            ctx.beginPath();
+            ctx.arc(xLeft - 4, botY - 14, 5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.fillStyle = '#ae3ec9';
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText("Kesintili (Lagging): Okazaki Parçaları (← 3' — 5') + RNA Primeri (kırmızı) + Ligaz (turuncu)", 24, botY - 28);
+
+        out('view').textContent = 'Replikasyon Çatalı';
+        out('status').textContent = `Helikaz %${Math.round(prog * 100)} açık | ${fragCount} Okazaki parçası`;
+        out('ratio').textContent = "Her iki zincirde de 5'→3' sentez";
+      };
+
+      const drawMeselsonStahl = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+
+        // Toplam DNA molekülü = 2^gen
+        // G0: 1 ağır (15N/15N)
+        // G1: 2 melez (15N/14N) -> %100 melez
+        // G2: 2 melez + 2 hafif -> %50 melez, %50 hafif
+        // G3: 2 melez + 6 hafif -> %25 melez, %75 hafif
+        const total = Math.pow(2, gen);
+        const heavy = gen === 0 ? 1 : 0;
+        const hybrid = gen === 0 ? 0 : 2;
+        const light = gen === 0 ? 0 : total - 2;
+
+        const pHeavy = (heavy / total) * 100;
+        const pHybrid = (hybrid / total) * 100;
+        const pLight = (light / total) * 100;
+
+        // Sol: Santrifüj Tüpü (CsCl yoğunluk gradyanı)
+        const tubeX = 56;
+        const tubeW = 86;
+        const tubeY = 34;
+        const tubeH = H - 64;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(tubeX, tubeY, tubeW, tubeH, [4, 4, 34, 34]);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`CsCl Tüpü (G${gen})`, tubeX + tubeW / 2, 22);
+
+        const yLight = tubeY + tubeH * 0.28;
+        const yHybrid = tubeY + tubeH * 0.54;
+        const yHeavy = tubeY + tubeH * 0.78;
+
+        const drawBand = (y: number, pct: number, col: string, label: string) => {
+          ctx.strokeStyle = c.border;
+          ctx.setLineDash([3, 3]);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(tubeX + 4, y);
+          ctx.lineTo(tubeX + tubeW - 4, y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (pct > 0) {
+            const bh = Math.max(5, (pct / 100) * 16);
+            ctx.fillStyle = col;
+            ctx.fillRect(tubeX + 6, y - bh / 2, tubeW - 12, bh);
+          }
+
+          ctx.fillStyle = pct > 0 ? c.text : c.muted;
+          ctx.font = pct > 0 ? 'bold 10px system-ui, sans-serif' : '10px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${label}: %${fmt(pct, 0)}`, tubeX + tubeW + 12, y + 4);
+        };
+
+        drawBand(yLight, pLight, '#339af0', '¹⁴N/¹⁴N (Hafif)');
+        drawBand(yHybrid, pHybrid, '#7950f2', '¹⁵N/¹⁴N (Melez)');
+        drawBand(yHeavy, pHeavy, '#1864ab', '¹⁵N/¹⁵N (Ağır)');
+
+        // Sağ: Molekül şemaları
+        const mX = Math.max(295, W * 0.52);
+        const mW = W - mX - 16;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(mX, tubeY, mW, tubeH);
+        ctx.strokeRect(mX, tubeY, mW, tubeH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Yarı Korunumlu DNA Molekülleri (${total} adet)`, mX + mW / 2, 22);
+
+        const cols = total <= 2 ? total : 4;
+        const rows = Math.ceil(total / cols);
+        const cellW = mW / cols;
+        const cellH = (tubeH - 28) / rows;
+
+        for (let i = 0; i < total; i++) {
+          const r = Math.floor(i / cols);
+          const colIdx = i % cols;
+          const cx = mX + colIdx * cellW + cellW / 2;
+          const cy = tubeY + 14 + r * cellH + cellH / 2;
+
+          let s1 = '#339af0';
+          let s2 = '#339af0';
+          if (gen === 0) {
+            s1 = '#1864ab';
+            s2 = '#1864ab';
+          } else if (i < 2) {
+            s1 = '#1864ab';
+            s2 = '#339af0';
+          }
+
+          const hLen = Math.min(44, cellH * 0.65);
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = s1;
+          ctx.beginPath();
+          ctx.moveTo(cx - 5, cy - hLen / 2);
+          ctx.lineTo(cx - 5, cy + hLen / 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = s2;
+          ctx.beginPath();
+          ctx.moveTo(cx + 5, cy - hLen / 2);
+          ctx.lineTo(cx + 5, cy + hLen / 2);
+          ctx.stroke();
+        }
+
+        // Alt renk anahtarı
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1864ab';
+        ctx.fillText('┃ Ağır ¹⁵N (Eski Kalıp)   ', mX + mW * 0.30, tubeY + tubeH - 8);
+        ctx.fillStyle = '#339af0';
+        ctx.fillText('┃ Hafif ¹⁴N (Yeni İplik)', mX + mW * 0.72, tubeY + tubeH - 8);
+
+        out('view').textContent = `Meselson–Stahl (G${gen})`;
+        out('status').textContent = gen === 0 ? '%100 Ağır (¹⁵N/¹⁵N)' : gen === 1 ? '%100 Melez (¹⁵N/¹⁴N)' : `%${fmt(pHybrid, 0)} Melez + %${fmt(pLight, 0)} Hafif`;
+        out('ratio').textContent = `${hybrid}/${total} melez DNA`;
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        ctx.clearRect(0, 0, W, H);
+        if (mode === 'fork') drawFork();
+        else drawMeselsonStahl();
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.50);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('ab-repfork')) customElements.define('ab-repfork', AbRepFork);
+</script>
+
+<style>
+  ab-repfork { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

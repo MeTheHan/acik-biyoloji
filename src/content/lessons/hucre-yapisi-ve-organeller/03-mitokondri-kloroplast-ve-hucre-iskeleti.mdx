@@ -1,0 +1,158 @@
+---
+title: "Mitokondri, Kloroplast ve Hücre İskeleti"
+description: "Hücrenin enerji dönüştürücü çift zarlı organelleri mitokondri ve kloroplastın iç anatomisi, plastit dönüşümleri ile mikrotübül, mikrofilament ve ara filamentlerden oluşan hücre iskeleti."
+unit: hucre-yapisi-ve-organeller
+order: 3
+duration: 17
+level: Orta
+objectives:
+  - "Mitokondrinin krista ve matriks yapısını, kloroplastın ise tilakoit, grana ve stroma yapısıyla karşılaştırmak"
+  - "Kloroplast, kromoplast ve lökoplast gibi plastit çeşitlerinin görevlerini ve birbirine dönüşümünü açıklamak"
+  - "Mikrofilament, ara filament ve mikrotübüllerin hücre şekli, hareketi ve bölünmesindeki rollerini ayırt etmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import MitoChloroSim from '../../../components/sims/MitoChloroSim.astro';
+
+## Hücrenin elektrik santrali, güneş paneli ve çelik kirişleri nelerdir?
+
+Canlı bir hücreyi modern bir kente benzetirsen, kentin çalışması için iki şey kesintisiz sürmelidir: **enerji üretimi** ve **yapısal destek-ulaşım ağı**. Ökaryot hücrede enerji dönüşümünü çift zarlı iki efsanevi organel üstlenir: besinlerdeki kimyasal enerjiyi hücrenin harcayabileceği ATP parasına çeviren **mitokondri** ve bitkilerde güneş ışığını yakalayıp organik besin üreten **kloroplast**. Kentin çelik kirişlerini, kargo raylarını ve hareket motorlarını ise sitoplazma boyunca uzanan protein liflerinden kurulu **hücre iskeleti** oluşturur.
+
+### Mitokondri: Hücrenin Oksijenli Solunum Santrali
+
+Mitokondri, olgun memeli alyuvarları hariç neredeyse tüm ökaryot hücrelerde (bitkiler, hayvanlar, mantarlar ve protistler dâhil!) bulunur. Enerji ihtiyacı yüksek olan kalp kası, iskelet kası, sinir ve karaciğer hücrelerinde tek bir hücrenin içinde binlerce mitokondri yer alır.
+
+Yapısı **çift zarlıdır**: dış zar düz ve geçirgendir; iç zar ise içeriye doğru derin kıvrımlar (**krista**) yapar. Bu kıvrımların tek bir amacı vardır: Elektron Taşıma Sistemi (ETS) ve ATP sentaz enzimlerinin dizildiği yüzey alanını devasa ölçüde artırarak aynı hacimde çok daha fazla ATP üretmek! İç zarın çevrelediği sıvı boşluğa **matriks** denir; burada Krebs döngüsü enzimleri, mitokondrinin kendi **halkasal DNA'sı**, RNA'ları ve **$70\text{S}$ ribozomları** yer alır.
+
+### Kloroplast ve Diğer Plastitler: Işıktan Besin Üretimi
+
+**Kloroplast**, bitkilerin yeşil kısımlarında ve alglerde bulunan, fotosentez yapan çift zarlı organeldir. İçindeki renksiz sıvıya **stroma** denir (halkasal DNA, $70\text{S}$ ribozom ve Calvin döngüsü enzimleri buradadır). Stromanın içinde üçüncü bir zar sistemi daha vardır: klorofil pigmentlerini taşıyan madeni para şeklindeki **tilakoit** kesecikleri! Bu kesecikler üst üste dizilerek **grana** (tekili *granum*) sütunlarını oluşturur; ışığa bağımlı tepkimeler ve oksijen çıkışı burada gerçekleşir.
+
+Bitkilerde kloroplastın iki kuzeni daha vardır (**plastitler**):
+- **Kromoplast:** Sarı (*ksantofil*), turuncu (*karoten*) ve kırmızı (*likopen*) pigmentler taşıyarak çiçeklere ve olgun meyvelere renk verir (tozlaşma ve tohum yayılımı için).
+- **Lökoplast:** Renksizdir; kök, yumru ve tohumlarda nişasta (patates), yağ (ayçiçeği) veya protein (fasulye) depolar. **Önemli:** Plastitler birbirine dönüşebilir! Yeşil domates olgunlaşıp kızarırken kloroplast $\to$ kromoplast, güneş ışığında kalan patates yeşerirken lökoplast $\to$ kloroplast dönüşümü yaşanır.
+
+| Özellik | Mitokondri | Kloroplast |
+| :--- | :--- | :--- |
+| **Bulunduğu Ökaryotlar** | Hayvan, bitki, mantar, protist | Yalnızca bitki ve fotosentetik protistler (algler) |
+| **Temel Görevi** | Oksijenli solunum ($\text{Besin} + \text{O}_2 \to \text{CO}_2 + \text{H}_2\text{O} + \text{ATP}$) | Fotosentez ($\text{CO}_2 + \text{H}_2\text{O} \xrightarrow{\text{ışık}} \text{Besin} + \text{O}_2$) |
+| **İç Zar Yapısı** | Kıvrımlı iç zar (**krista**) | Düz iç zar + ayrı **tilakoit / grana** zar sistemi |
+| **Sıvı Kısmı** | **Matriks** | **Stroma** |
+| **ATP Kullanımı** | Ürettiği ATP tüm hücre metabolizmasında kullanılır | Ürettiği ATP **yalnızca kendi içinde** (besin sentezinde) harcanır! |
+| **Ortak Endosimbiyoz İzleri** | Çift zar, halkasal DNA, $70\text{S}$ ribozom, ikiye bölünme | Çift zar, halkasal DNA, $70\text{S}$ ribozom, ikiye bölünme |
+
+### Hücre İskeleti: Mikrofilament, Ara Filament ve Mikrotübül
+
+Eskiden sitoplazmanın içi rastgele yüzen organellerle dolu bir çorba sanılırdı. Oysa ökaryot hücreler, kalınlıkları ve görevleri farklı üç protein lifinden oluşan dinamik bir **hücre iskeletine** sahiptir:
+
+1. **Mikrofilamentler (Aktin — $\approx 7\ \text{nm}$, en ince):** Sürekli uzayıp kısalabilir. Kas kasılması, amip hareketi (yalancı ayak), ince bağırsak mikrovilluslarının desteklenmesi ve hayvan hücresinde sitoplazmanın boğumlanarak bölünmesi (sitokinez) aktin mikrofilamentleriyle gerçekleşir.
+2. **Ara Filamentler ($\approx 8\text{–}12\ \text{nm}$, en kararlı):** Kopmaya karşı çelik halat gibi dirençlidir; keratin gibi proteinlerden oluşur. Çekirdeğin ve organellerin hücre içindeki konumunu sabitler, hücreye mekanik dayanıklılık kazandırır.
+3. **Mikrotübüller (Tübülin — $\approx 25\ \text{nm}$, en kalın):** İçi boş protein borucuklardır. Hücre bölünmesinde kromozomları kutuplara çeken **iğ ipliklerini**, hareketi sağlayan **sil ve kamçıları** ve organellerin/keseciklerin üzerinde taşındığı hücre içi otoyolları oluşturur. Hayvan hücrelerinde mikrotübülleri düzenleyen merkez **sentrozom** (bir çift *sentriyol*) organelidir.
+
+<Callout type="formul" title="Enerji Dönüşümünün İki Karşıt Denklemi">
+**Kloroplast (Fotosentez — Işık enerjisini bağ enerjisine depolar):**
+$$
+6\,\text{CO}_2 + 6\,\text{H}_2\text{O} \xrightarrow{\text{ışık, klorofil}} \text{C}_6\text{H}_{12}\text{O}_6 + 6\,\text{O}_2
+$$
+**Mitokondri (Oksijenli Solunum — Bağ enerjisini ATP'ye dönüştürür):**
+$$
+\text{C}_6\text{H}_{12}\text{O}_6 + 6\,\text{O}_2 \longrightarrow 6\,\text{CO}_2 + 6\,\text{H}_2\text{O} + \text{ATP} + \text{Isı}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Bitki hücresi ve ATP hakkında en büyük sınav tuzağı!">
+1. **"Bitkilerde mitokondri yoktur, ATP'yi kloroplast üretir" ifadesi KESİNLİKLE YANLIŞTIR!** Kloroplastın ışığa bağımlı tepkimelerde ürettiği ATP yalnızca kloroplastın kendi içinde glikoz sentezlemek için harcanır; dışarıya (sitoplazmaya) gönderilmez! Bitkiler de gece-gündüz aktif taşıma, protein sentezi ve büyüme için gereken ATP'yi **mitokondrilerinde** üretirler.
+2. **İnsanlarda mitokondriyal DNA (mtDNA) yalnızca ANNEDEN geçer!** Döllenmede spermin yalnızca baş kısmı (çekirdek DNA'sı) yumurtaya girer; yumurtanın sitoplazmasındaki mitokondriler embriyoya aktarılır.
+</Callout>
+
+## Simülasyonla keşfet: Mitokondri ve kloroplastın iç anatomisini karşılaştır
+
+Aşağıdaki etkileşimli keşif aracında iki enerji organelini inceleyerek 3 adımlı deneyi tamamla:
+
+1. **Mitokondriyi çöz:** **🔥 Mitokondri** seçiliyken **Çift Zar &amp; Kıvrım** ve **Matriks / Stroma** düğmelerine tıkla. İç zarın *krista* kıvrımlarıyla yüzey alanını nasıl artırdığını ve Krebs tepkimelerinin matrikste gerçekleştiğini gör.
+2. **Kloroplasta geç:** **🌿 Kloroplast** düğmesine basıp aynı sekmeleri incele. İç zarın düz olduğunu, ancak içeride klorofil taşıyan **tilakoit / grana** disklerinin bulunduğunu karşılaştır.
+3. **Endosimbiyoz izlerini yakala:** Her iki organelde **Endosimbiyoz Kanıtları** düğmesine tıklayarak ikisinde de ortak olan **halkasal DNA** ve **$70\text{S}$ ribozomları** vurgulu biçimde doğrula.
+
+<MitoChloroSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Mitokondri ve kloroplast zıt yönlü enerji dönüşümleri yapsa da şaşırtıcı bir mimari paralellik paylaşır: ikisi de **çift zarlıdır**, ikisi de proton gradyanı kurmak için geniş iç zar yüzeyine (*krista* vs *tilakoit*) sahiptir ve ikisi de bakteriyel kökenli **halkasal DNA + 70S ribozom** taşır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Motor Proteinler (Kinezin ve Dinein)">
+Salgı kesecikleri ER'den Golgi'ye ya da Golgi'den hücre zarına rastgele difüzyonla sürüklenmez! **Kinezin** ve **dinein** adı verilen iki ayaklı *motor proteinler*, ATP hidroliziyle elde ettikleri enerjiyle **mikrotübül** rayları üzerinde adeta yürüyerek kargo keseciklerini saniyede mikrometrelerce uzağa taşırlar. Sinir hücrelerinin $1\ \text{metreye}$ ulaşan aksonları boyunca nörotransmitter keseciklerinin taşınması tamamen bu mikrotübül-motor protein otoyoluna bağlıdır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Mitokondri ve kloroplastta ortak olaylar">
+Işıklı ortamda bulunan yeşil bir yaprak hücresindeki **mitokondri** ve **kloroplast** organelleri için aşağıdaki olaylardan hangileri **ortaktır**?
+I. ATP sentezi ve tüketimi (fosforilasyon ve defosforilasyon)
+II. DNA eşlenmesi ve protein sentezi
+III. $\text{CO}_2$ tüketimi ve $\text{O}_2$ üretimi
+
+<Fragment slot="cozum">
+**1. Adım — I. ifadeyi kontrol et:**
+Hem mitokondri (oksidatif fosforilasyon) hem kloroplast (fotofosforilasyon) ATP sentezler; ayrıca ikisi de kendi içinde protein sentezi ve DNA eşlenmesi gibi işlerde ATP tüketir. **Ortak! ✓**
+
+**2. Adım — II. ifadeyi kontrol et:**
+Her ikisi de kendi halkasal DNA'sına ve $70\text{S}$ ribozomlarına sahip olduğundan kendi DNA'sını eşleyebilir ve kendi enzimlerinin bir kısmını sentezleyebilir. **Ortak! ✓**
+
+**3. Adım — III. ifadeyi kontrol et:**
+$\text{CO}_2$ tüketip $\text{O}_2$ üretmek yalnızca **kloroplasta** (fotosentez) özgüdür; mitokondri tam tersini ($\text{O}_2$ tüketip $\text{CO}_2$ üretme) yapar. **Ortak değil! ✗**
+
+**Sonuç:** **I ve II** ortaktır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Hücre iskeletini hedefleyen ilaçların etkileri">
+Kanser araştırmalarında kullanılan iki farklı molekül hücre kültürüne ayrı ayrı uygulanıyor:
+- **Madde X:** Tübülin proteinlerinin birleşmesini engelleyerek **mikrotübül** oluşumunu durduruyor.
+- **Madde Y:** Aktin proteinlerini bloke ederek **mikrofilament** işlevini durduruyor.
+
+Bu iki maddenin hayvan hücresinin bölünmesi üzerindeki etkisi nasıl farklılaşır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** İki madde de hücre bölünmesini bozar, ama **farklı aşamaları** hedef alır!
+
+- **Madde X (Mikrotübül engelleyicisi):** İğ iplikleri mikrotübüllerden oluşur. Mikrotübüller oluşamazsa kardeş kromatitler kutuplara çekilemez ve **mitoz (çekirdek bölünmesi)** metafazda kilitlenir! (Kanser tedavisinde kullanılan *paklitaksel* ve *vinkristin* bu mekanizmayla çalışır.)
+- **Madde Y (Mikrofilament engelleyicisi):** Çekirdek bölünmesi (iğ iplikleri) normal gerçekleşir; ancak hayvan hücresinde sitoplazmayı ortadan ikiye boğumlayan halka aktin mikrofilamentlerinden oluştuğu için **sitokinez (sitoplazma bölünmesi)** durur ve **çok çekirdekli** dev hücreler ortaya çıkar! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki hücresel olaylardan hangisi **hücre iskeletinin en kalın elemanı olan mikrotübüllerin** doğrudan görevleri arasında yer alır?"
+  options={[
+    "Hayvan hücresinde sitokinezin boğumlanma halkasıyla tamamlanması",
+    "Hücre bölünmesi sırasında kromozomları kutuplara çeken iğ ipliklerinin oluşturulması",
+    "Hücre zarından glikozun kolaylaştırılmış difüzyonla geçirilmesi",
+    "Çekirdekte DNA'dan mRNA sentezlenmesi"
+  ]}
+  answer={1}
+  explanation="Tübülin proteinlerinden oluşan mikrotübüller (~25 nm) hücre bölünmesinde iğ ipliklerini, sil-kamçı yapısını ve organel taşıma raylarını oluşturur. Boğumlanma ise aktin mikrofilamentlerinin görevidir."
+/>
+
+<NumericQuestion
+  question="Hücre iskeletini oluşturan üç temel lif türünden en kalını olan **mikrotübüllerin** ortalama çapı yaklaşık kaç nanometredir ($\text{nm}$)? (Mikrofilament $\approx 7\ \text{nm}$, ara filament $\approx 10\ \text{nm}$)"
+  answer={25}
+  tolerance={2}
+  unit="nm"
+  hint="Mikrotübüller mikrofilamentlerin yaklaşık 3–4 katı kalınlığında içi boş borucuklardır."
+  explanation="Mikrotübüller yaklaşık $25\ \text{nm}$ çapıyla hücre iskeletinin en kalın elemanlarıdır."
+/>
+
+<NumericQuestion
+  question="Kloroplastta $2$ molekül glikoz ($\text{C}_6\text{H}_{12}\text{O}_6$) sentezlemek için fotosentez denklemine göre toplam kaç molekül karbondioksit ($\text{CO}_2$) tüketilir?"
+  answer={12}
+  tolerance={0.05}
+  unit="CO₂"
+  hint="$6\,\text{CO}_2 + 6\,\text{H}_2\text{O} \to \text{C}_6\text{H}_{12}\text{O}_6 + 6\,\text{O}_2$ denkleminde $1$ glikoz için $6\,\text{CO}_2$ gerekir."
+  explanation="Her glikoz molekülünde $6$ karbon atomu bulunduğu için $2$ glikoz sentezinde $2 \times 6 = 12$ molekül $\text{CO}_2$ tüketilir."
+/>
+
+## Özet
+
+- **Mitokondri**, krista kıvrımlarında ETS ve matrikste Krebs döngüsüyle oksijenli solunum yaparak tüm hücrenin kullanacağı **ATP'yi** üretir.
+- **Kloroplast**, tilakoit/grana ve stroma yapılarıyla fotosentez yapar; ürettiği ATP'yi yalnızca kendi içinde besin sentezinde harcar. Kloroplast, kromoplast ve lökoplast koşullara göre birbirine dönüşebilir.
+- **Hücre iskeleti** üç protein lifinden oluşur: **mikrofilament** (aktin, $7\ \text{nm}$, hareket ve boğumlanma), **ara filament** ($8\text{–}12\ \text{nm}$, mekanik dayanıklılık ve çekirdek sabitleme) ve **mikrotübül** (tübülin, $25\ \text{nm}$, iğ iplikleri, sil-kamçı ve kargo rayları).

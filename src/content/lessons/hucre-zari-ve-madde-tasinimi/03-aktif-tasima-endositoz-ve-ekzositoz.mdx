@@ -1,0 +1,155 @@
+---
+title: "Aktif Taşıma, Endositoz ve Ekzositoz"
+description: "Derişim farkına karşı ATP harcanarak yapılan aktif taşıma, Na+/K+-ATPaz pompası ve zar yüzeyi değişimine yol açan büyük molekül taşınımı (endositoz ve ekzositoz)."
+unit: hucre-zari-ve-madde-tasinimi
+order: 3
+duration: 16
+level: Orta
+objectives:
+  - "Aktif taşımanın pasif taşımadan temel farklarını (ATP tüketimi, enzim ve taşıyıcı protein kullanımı, canlılık şartı) açıklamak"
+  - "Na+/K+-ATPaz pompasının 4 adımlı döngüsünü ve elektrojenik zar potansiyeli oluşturmasını kavramak"
+  - "Endositoz (fagositoz, pinositoz) ile ekzositozun mekanizmasını ve hücre zar yüzey alanına etkilerini karşılaştırmak"
+  - "Hücre çeperinin endositozu neden engellediğini, ancak ekzositoza neden izin verdiğini yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ActivePumpSim from '../../../components/sims/ActivePumpSim.astro';
+
+## Nehir akıntısına karşı yüzmek neden enerji ister?
+
+Bir kayığı nehir akıntısına bıraktığında hiç kürek çekmeden aşağı doğru süzülürsün; işte pasif taşıma budur. Peki akıntıya **ters yönde** yukarı çıkmak istersen? O zaman mutlaka motor çalıştırman veya kürek çekmen gerekir. Canlı hücreler de yaşamak için çoğu zaman doğal dengeye **karşı** koymak zorundadır: Sinir hücrelerin içeride potasyum ($\text{K}^+$) biriktirip dışarıya sodyum ($\text{Na}^+$) pompalar, deniz yosunları deniz suyundan bin kat daha yüksek oranda iyot depolar, bağırsak hücrelerin son glikoz molekülünü bile kana çeker.
+
+Küçük moleküllerin **az yoğun oldukları ortamdan çok yoğun oldukları ortama** (veya iki ortam eşit derişimdeyken) **ATP enerjisi** harcanarak, taşıyıcı proteinler ve enzimler yardımıyla taşınmasına **aktif taşıma** denir. Aktif taşıma yalnızca **canlı hücrelerde** gerçekleşir; oksijen kesilir veya zehirlerle ATP üretimi durdurulursa aktif taşıma da anında durur.
+
+### $\text{Na}^+/\text{K}^+$-ATPaz Pompası: Hücrenin Elektrojenik Motoru
+
+Hayvan hücrelerinin neredeyse tamamında bulunan ve dinlenme hâlindeki toplam ATP tüketiminin yaklaşık **%25–30'unu** tek başına harcayan en ünlü aktif taşıma sistemi **sodyum-potasyum ($\text{Na}^+/\text{K}^+$) pompasıdır**. Bu pompa, hem $\text{Na}^+$ hem de $\text{K}^+$ iyonlarını derişim farklarına **zıt** yönde taşır ve tek bir döngüde şu 4 adımı izler:
+
+1. Sitoplazmadaki **$3\ \text{Na}^+$** iyonu, hücre içine açık konumda duran pompa proteinine yüksek ilgiyle bağlanır.
+2. **$1\ \text{ATP}$** molekülü hidroliz olur ($\text{ATP} \to \text{ADP} + \text{P}_i$). Serbest kalan fosfat grubu ($\text{P}_i$) pompaya bağlanarak proteinin üç boyutlu şeklini değiştirir (fosforilasyon); pompa hücre dışına açılır ve **$3\ \text{Na}^+$ dışarı** bırakılır.
+3. Dışarı açık hâldeki pompaya hücre dışından **$2\ \text{K}^+$** iyonu bağlanır.
+4. Fosfat grubu ($\text{P}_i$) pompadan ayrılır (defosforilasyon); pompa eski şekline döner ve **$2\ \text{K}^+$ sitoplazmaya** bırakılır.
+
+Döngünün en kritik sonucuna dikkat et: Her turda dışarı **$3$ pozitif yük** atılırken içeri yalnızca **$2$ pozitif yük** alınır! Bu eşitsizlik sayesinde hücre içi dışarıya göre **net $-1$ yük** daha negatif hâle gelir. İşte bu yüzden $\text{Na}^+/\text{K}^+$ pompası **elektrojenik** bir pompadır ve sinir impulsunun (aksiyon potansiyeli) temelini oluşturan dinlenme zar potansiyelini (yaklaşık $-70\ \text{mV}$) korur.
+
+### Büyük Moleküllerin Taşınması: Endositoz ve Ekzositoz
+
+Proteinler, polisakkaritler, hormonlar veya bütün bir bakteri, zar proteinlerinin dar kanallarından geçemeyecek kadar büyüktür. Hücre bu makromolekülleri **zarın kendisini kofula (veziküle) dönüştürerek** taşır. Bu süreçlerde **ATP harcanır** ve yalnızca **canlı hücrelerde** görülür; ancak derişim farkı (çoktan aza ya da azdan çoğa) önemli değildir ve zardaki taşıyıcı proteinler kullanılmaz!
+
+- **Endositoz (İçeri Alma):** Hücre zarı içeri doğru çökerek (veya yalancı ayak uzatarak) büyük maddeyi sarar ve kopup sitoplazmaya geçen bir **besin kofulu** oluşturur. Zardan parça koptuğu için **hücre zarının yüzey alanı küçülür**.
+  - **Fagositoz (Hücre yemesi):** Katı ve büyük parçaların (örneğin akyuvarların bakterileri, amipin besinleri yutması) yalancı ayaklarla sarılıp alınmasıdır.
+  - **Pinositoz (Hücre içmesi):** Sıvı içinde çözünmüş büyük moleküllerin (yağ damlacıkları, büyük proteinler) zarın içeri doğru cep oluşturmasıyla alınmasıdır.
+- **Ekzositoz (Dışarı Verme):** Hücre içinde Golgi aygıtında paketlenen salgı kofulları hücre zarına yaklaşır, zarla kaynaşır ve içeriğini (sindirim enzimleri, hormonlar, mukus, nörotransmitterler) hücre dışına boşaltır. Koful zarı plazma zarına eklendiği için **hücre zarının yüzey alanı büyür**.
+
+| Özellik | Pasif Taşıma | Aktif Taşıma | Endositoz | Ekzositoz |
+| :--- | :---: | :---: | :---: | :---: |
+| **Taşınan madde** | Küçük (monomer, iyon, gaz) | Küçük (monomer, iyon) | Büyük (polimer, bakteri) | Büyük (salgı, enzim, atık) |
+| **ATP harcanır mı?** | Hayır | **Evet** | **Evet** | **Evet** |
+| **Taşıyıcı protein** | Kolaylaştırılmışta var | **Var** | Yok (Koful oluşur) | Yok (Koful kaynaşır) |
+| **Zar yüzey alanı** | Değişmez | Değişmez | **Küçülür** | **Büyür** |
+| **Hücre çeperli hücrelerde** | Görülür | Görülür | **Genellikle görülmez** | **Görülür** (ör. böcekçil bitki) |
+
+<Callout type="formul" title="Na⁺/K⁺-ATPaz Pompası Stokiyometrisi">
+Her $n$ tam pompa döngüsü için madde ve enerji bilançosu kesin oranlarla hesaplanır:
+$$
+\text{Dışarı atılan } \text{Na}^+ = 3n \qquad \text{İçeri alınan } \text{K}^+ = 2n \qquad \text{Harcanan ATP} = n
+$$
+$$
+\text{Hücre içi net yük değişimi} = 2n - 3n = -n
+$$
+</Callout>
+
+<Callout type="dikkat" title="Büyük sınav tuzağı: Bitkilerde endositoz ve ekzositoz!">
+Sert selüloz **hücre çeperi**, zarın dışa doğru yalancı ayak uzatmasını ve içeriye cep yapmasını mekanik olarak engellediği için bitki, mantar ve bakteri hücrelerinde **endositoz görülmez** (özel istisnalar dışında lise müfredatında kesinlikle görülmez kabul edilir). Buna karşılık **ekzositoz**, çeperli hücrelerde (bitki ve mantarlarda) **görülür**! Örneğin böcekçil bitkilerin böceği sindirmek için dışarı enzim salgılaması veya mantarların saprofit sindirim enzimlerini dışarı vermesi ekzositozdur.
+</Callout>
+
+## Simülasyonla keşfet: $\text{Na}^+/\text{K}^+$ pompasını adım adım çalıştır
+
+Aşağıdaki $\text{Na}^+/\text{K}^+$-ATPaz simülasyonunda 3 adımlı deneyi uygula:
+
+1. **İlk yarıyı izle (Fosforilasyon):** **Sonraki Adım** butonuna bir kez tıkla. $1\ \text{ATP}$ harcandığında fosfatın ($\text{P}_i$) pompaya yapıştığını, pompanın yukarı (hücre dışına) açıldığını ve $3\ \text{Na}^+$ iyonunun yüksek derişimli dış ortama fırlatıldığını gör.
+2. **Döngüyü tamamla (Defosforilasyon):** **Sonraki Adım** butonuna iki kez daha basarak $2\ \text{K}^+$ iyonunun bağlanıp içeri bırakılışını izle. 1 tam döngü sonunda **Net İç Yük Farkı** göstergesinin **$-1$** olduğunu doğrula.
+3. **Otomatik çalıştır:** **Otomatik Döngü** butonunu açıp birkaç tur izle. Harcanan her ATP başına dışarı atılan $\text{Na}^+$ ile içeri alınan $\text{K}^+$ sayılarının daima $3:2$ oranını koruduğunu gör.
+
+<ActivePumpSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Pompanın her turda net $1$ pozitif yükü fazladan dışarı atması, hücre zarının iç yüzeyini negatif ($-$), dış yüzeyini ise pozitif ($+$) tutar. Bu elektrokimyasal enerji, hücrenin bir batarya gibi şarj olmasını sağlar ve pek çok ikincil taşınım mekanizmasına güç verir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Sekonder aktif taşıma (Kotransport) ve reseptör aracılı endositoz">
+Bazı taşıyıcılar ATP'yi doğrudan harcamaz; bunun yerine $\text{Na}^+/\text{K}^+$ pompasının oluşturduğu $\text{Na}^+$ gradyanından yararlanır (**sekonder aktif taşıma**). Örneğin ince bağırsak epitelindeki **SGLT1** taşıyıcısı, $\text{Na}^+$ iyonunun hücre içine doğal akışıyla açığa çıkan enerjiyi kullanarak glikozu derişim farkına karşı içeri çeker (**simport**). Endositozun en seçici türü olan **reseptör aracılı endositozda** ise hücre zarındaki **klatrin** kaplı çukurlarda yer alan özel reseptörler yalnızca hedef ligandı (örneğin kandaki LDL kolesterol paketlerini) yakalayıp içeri alır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Pompa döngüsü ve iyon sayıları">
+Bir sinir hücresindeki $\text{Na}^+/\text{K}^+$ pompaları belirli bir sürede toplam **$15\ \text{ATP}$** harcadığına göre:
+1. Hücre dışına kaç adet $\text{Na}^+$ pompalanmıştır?
+2. Hücre içine kaç adet $\text{K}^+$ alınmıştır?
+
+<Fragment slot="cozum">
+**1. Adım — Döngü sayısını belirle:**
+Her tam döngüde $1\ \text{ATP}$ harcandığından toplam döngü sayısı $n = 15$'tir.
+
+**2. Adım — İyon sayılarını hesapla:**
+- Dışarı atılan $\text{Na}^+ = 3n = 3 \times 15 = \mathbf{45}$ adet.
+- İçeri alınan $\text{K}^+ = 2n = 2 \times 15 = \mathbf{30}$ adet.
+
+**Kontrol:** Oran $45 / 30 = 3 / 2$ ve net iç yük değişimi $30 - 45 = -15$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Taşıma yöntemlerini ayırt etme">
+Bir deneyde, canlı bir hayvan hücresinin sitoplazmasında %0,5 glikoz bulunurken, dış ortamda %0,2 glikoz ve %2 protein çözeltisi vardır. Hücrenin dış ortamdan hem **glikoz** hem de **protein** aldığı gözlemleniyor. Bu iki maddenin alınma mekanizmalarını ve ortak/farklı özelliklerini belirleyiniz.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Her iki madde de ATP harcanarak alınıyor; bu yüzden öğrenciler ikisine de "aktif taşıma" deme hatasına düşer! Oysa molekül büyüklüğü belirleyicidir.
+
+**1. Adım — Glikozun geçişi:**
+Glikoz küçük bir monomerdir ve az yoğun (%0,2) dış ortamdan çok yoğun (%0,5) iç ortama geçmektedir. Dolayısıyla mekanizma **aktif taşımadır** (ATP + taşıyıcı protein + enzim kullanılır; zar yüzeyi değişmez).
+
+**2. Adım — Proteinin geçişi:**
+Protein, zar porlarından geçemeyecek kadar büyük bir polimerdir (dışarıda %2 olması yani daha yoğun olması bile basit difüzyonu mümkün kılmaz!). Dolayısıyla mekanizma **endositozdur** (pinositoz; ATP harcanır, taşıyıcı protein kullanılmaz, zar yüzey alanı **küçülür**).
+
+**Ortak özellik:** İkisinde de ATP harcanır ve canlılık şarttır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki taşıma olaylarından hangisinde hem **ATP harcanır** hem de **hücre zarının yüzey alanı artar**?"
+  options={[
+    "Kolaylaştırılmış difüzyon ile glikoz alınması",
+    "Na⁺/K⁺ pompası ile iyon taşınması",
+    "Akyuvar hücresinin bakteriyi fagositozla yutması",
+    "Pankreas hücresinin ürettiği insülin hormonunu kana salgılaması"
+  ]}
+  answer={3}
+  explanation="İnsülin büyük bir protein hormondur ve hücre dışına **ekzositoz** ile salgılanır. Ekzositozda ATP harcanır ve salgı kofulu plazma zarıyla kaynaştığı için **zar yüzey alanı artar**. Fagositozda ise zar yüzeyi küçülür."
+/>
+
+<NumericQuestion
+  question="Bir hücre zarındaki $\text{Na}^+/\text{K}^+$ pompası aracılığıyla hücre dışına toplam $36$ adet $\text{Na}^+$ iyonu pompalandığında, aynı döngüler boyunca hücre içine kaç adet $\text{K}^+$ iyonu alınmıştır?"
+  answer={24}
+  tolerance={0.01}
+  unit="adet"
+  hint="Her döngüde $3\ \text{Na}^+$ dışarı atılır. Önce döngü sayısını ($36 / 3 = 12$) bul, sonra $2$ ile çarp."
+  explanation="Döngü sayısı $n = 36 / 3 = 12$. Alınan $\text{K}^+ = 2 \times 12 = 24$ adet."
+/>
+
+<NumericQuestion
+  question="Bir sinir hücresinde $\text{Na}^+/\text{K}^+$ pompaları $20$ tam döngü yaptığında, hücre içine giren ve çıkan iyonlar arasındaki **mutlak** net yük farkı kaç birimdir?"
+  answer={20}
+  tolerance={0.01}
+  unit="birim"
+  hint="Her döngüde $3$ pozitif yük çıkar, $2$ pozitif yük girer; yani her döngüde $1$ birim net yük farkı oluşur."
+  explanation="Her döngüde $|2 - 3| = 1$ birim yük farkı oluşur. $20$ döngüde toplam $20$ birim (hücre içi $-20$) net yük farkı doğar."
+/>
+
+## Özet
+
+- **Aktif taşıma**, küçük moleküllerin derişim farkına karşı **ATP**, enzim ve taşıyıcı proteinlerle taşınmasıdır; yalnızca canlı hücrelerde gerçekleşir.
+- **$\text{Na}^+/\text{K}^+$-ATPaz pompası** her $1\ \text{ATP}$ karşılığında **$3\ \text{Na}^+$ dışarı, $2\ \text{K}^+$ içeri** pompalayarak elektrojenik zar potansiyelini korur.
+- **Endositoz** (fagositoz, pinositoz) büyük maddeleri koful içinde içeri alır ve zar yüzeyini **küçültür**; **ekzositoz** büyük salgıları dışarı verir ve zar yüzeyini **büyütür**.
+- Çeperli hücrelerde endositoz görülmez, ancak ekzositoz görülür.

@@ -1,0 +1,285 @@
+---
+// Azot ve Karbon Biyojeokimyasal Döngüsü + Fosil Yakıt & Ormansızlaşma Simülasyonu
+---
+
+<ab-ncycle class="widget">
+  <div class="widget-header">🔄 Simülasyon: Azot Döngüsü ve Karbon–Sera Etkisi Dengesi</div>
+  <div class="widget-body">
+    <canvas aria-label="Azot döngüsü basamakları ve fosil yakıt ile ormansızlaşmanın atmosferik karbondioksit düzeyine etkisi"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-step="all">🔄 Tüm Azot Döngüsü</button>
+        <button type="button" class="btn-secondary" data-step="fix">⚡ 1. Fiksasyon</button>
+        <button type="button" class="btn-secondary" data-step="nit">🦠 2. Nitrifikasyon</button>
+        <button type="button" class="btn-secondary" data-step="ass">🌱 3. Özümleme</button>
+        <button type="button" class="btn-secondary" data-step="den">💨 4. Denitrifikasyon</button>
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-fossil="toggle">🏭 Fosil Yakıt & Ormansızlaşma: <span data-r="fstate">KAPALI (Doğal Denge)</span></button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Aktif Azot Aşaması: <b data-r="nstage">Dengeli Döngü</b></span>
+      <span class="readout">Atmosfer CO₂: <b data-r="co2">280</b> ppm</span>
+      <span class="readout">Sera Isınması: <b data-r="temp">+0,0</b> °C</span>
+    </div>
+    <p class="sim-note">Atmosferin <b>%78'i</b> azot gazı (N₂) olsa da bitkiler bunu doğrudan kullanamaz; <i>Rhizobium</i> bakterileri ve nitrifikasyon bakterileri azotu <b>nitrat (NO₃⁻)</b> formuna çevirir. <b>Fosil yakıt ve ormansızlaşma</b> düğmesine basarak karbon döngüsünün bozulmasını incele!</p>
+  </div>
+</ab-ncycle>
+
+<script>
+  import { fitCanvas, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbNCycle extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const stepBtns = this.querySelectorAll<HTMLButtonElement>('[data-step]');
+      const fossilBtn = this.querySelector<HTMLButtonElement>('[data-fossil]')!;
+
+      let activeStep = 'all';
+      let fossilOn = false;
+      let anim = 0;
+      let rafId = 0;
+      let cv = fitCanvas(canvas, 0.52);
+
+      stepBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          activeStep = b.dataset.step!;
+          stepBtns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      fossilBtn.addEventListener('click', () => {
+        fossilOn = !fossilOn;
+        fossilBtn.classList.toggle('active', fossilOn);
+        out('fstate').textContent = fossilOn ? 'AÇIK (Kriz Modu!)' : 'KAPALI (Doğal Denge)';
+        draw();
+      });
+
+      const drawBox = (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        title: string,
+        sub: string,
+        fill: string,
+        border: string,
+        highlight: boolean,
+      ) => {
+        ctx.save();
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = border;
+        ctx.lineWidth = highlight ? 3 : 1.5;
+        ctx.beginPath();
+        ctx.roundRect(x - w / 2, y - h / 2, w, h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(title, x, y - 6);
+        ctx.font = '9px system-ui';
+        ctx.fillText(sub, x, y + 8);
+        ctx.restore();
+      };
+
+      const drawFlowArrow = (
+        ctx: CanvasRenderingContext2D,
+        x1: number,
+        y1: number,
+        x2: number,
+        y2: number,
+        color: string,
+        label: string,
+        active: boolean,
+      ) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = active ? 3 : 1.5;
+        ctx.globalAlpha = active ? 1 : 0.35;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        // Moving pulse dot along arrow
+        if (active) {
+          const t = (anim * 0.35) % 1;
+          const px = x1 + (x2 - x1) * t;
+          const py = y1 + (y2 - y1) * t;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Arrowhead
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - 8 * Math.cos(ang - 0.4), y2 - 8 * Math.sin(ang - 0.4));
+        ctx.lineTo(x2 - 8 * Math.cos(ang + 0.4), y2 - 8 * Math.sin(ang + 0.4));
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = color;
+        ctx.font = active ? 'bold 9.5px system-ui' : '9px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(label, (x1 + x2) / 2, (y1 + y2) / 2 - 4);
+        ctx.restore();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 12;
+        const splitX = W * 0.66;
+
+        // Left: Nitrogen Cycle Diagram
+        const lx = pad;
+        const ly = pad;
+        const lw = splitX - pad * 1.5;
+        const lh = H - pad * 2;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(lx, ly, lw, lh);
+        ctx.strokeRect(lx, ly, lw, lh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Azot Döngüsü (Toprak – Atmosfer)', lx + 10, ly + 8);
+
+        // Node coordinates
+        const nTop = { x: lx + lw * 0.5, y: ly + lh * 0.24 };
+        const nLeft = { x: lx + lw * 0.23, y: ly + lh * 0.68 };
+        const nMid = { x: lx + lw * 0.52, y: ly + lh * 0.80 };
+        const nRight = { x: lx + lw * 0.78, y: ly + lh * 0.54 };
+
+        const bw = Math.min(110, lw * 0.27);
+        const bh = 36;
+
+        // Arrows
+        drawFlowArrow(ctx, nTop.x - 24, nTop.y + 18, nLeft.x, nLeft.y - 20, '#339af0', '1. Fiksasyon', activeStep === 'all' || activeStep === 'fix');
+        drawFlowArrow(ctx, nLeft.x + bw * 0.4, nLeft.y + 6, nMid.x - bw * 0.4, nMid.y, '#f08c00', '2. Nitrifikasyon', activeStep === 'all' || activeStep === 'nit');
+        drawFlowArrow(ctx, nMid.x + bw * 0.35, nMid.y - 12, nRight.x - 10, nRight.y + 18, '#2f9e44', '3. Özümleme', activeStep === 'all' || activeStep === 'ass');
+        drawFlowArrow(ctx, nRight.x - 18, nRight.y - 18, nTop.x + 26, nTop.y + 18, '#e03131', '4. Denitrifikasyon', activeStep === 'all' || activeStep === 'den');
+
+        // Boxes
+        drawBox(ctx, nTop.x, nTop.y, bw + 12, bh, 'Atmosfer N₂ (%78)', 'Gaz hâlinde azot', '#1c7ed6', c.border, activeStep === 'fix' || activeStep === 'den');
+        drawBox(ctx, nLeft.x, nLeft.y, bw, bh, 'Amonyum (NH₄⁺)', 'Rhizobium / Saprofit', '#1971c2', c.border, activeStep === 'fix');
+        drawBox(ctx, nMid.x, nMid.y, bw, bh, 'Nitrat (NO₃⁻)', 'Nitrit → Nitrat bakt.', '#d9480f', c.border, activeStep === 'nit');
+        drawBox(ctx, nRight.x, nRight.y, bw, bh, 'Bitki & Hayvan', 'Protein / DNA sentezi', '#2b8a3e', c.border, activeStep === 'ass');
+
+        // Right: Carbon & Greenhouse Panel
+        const rx = splitX + 4;
+        const ry = pad;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = fossilOn ? c.danger : c.border;
+        ctx.lineWidth = fossilOn ? 2 : 1.2;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = fossilOn ? c.danger : c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(fossilOn ? '⚠️ Karbon Dengesizliği' : '🌿 Karbon Dengesi', rx + rw / 2, ry + 8);
+
+        // CO2 gauge bar
+        const co2Val = fossilOn ? 425 : 280;
+        const tempVal = fossilOn ? 1.5 : 0.0;
+        const barX = rx + 22;
+        const barW = rw - 44;
+        const barY = ry + 42;
+        const barH = 16;
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText('Atmosfer CO₂ Düzeyi', barX, barY - 12);
+        ctx.fillStyle = c.border;
+        ctx.fillRect(barX, barY, barW, barH);
+        ctx.fillStyle = fossilOn ? '#e03131' : '#2f9e44';
+        ctx.fillRect(barX, barY, barW * (co2Val / 500), barH);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${co2Val} ppm`, barX + (barW * (co2Val / 500)) / 2, barY + barH / 2);
+
+        // Visual greenhouse trap
+        const boxY = ry + 78;
+        const boxH = rh - 92;
+        ctx.fillStyle = fossilOn ? 'rgba(224, 49, 49, 0.14)' : 'rgba(47, 158, 68, 0.10)';
+        ctx.fillRect(rx + 12, boxY, rw - 24, boxH);
+        ctx.strokeStyle = fossilOn ? c.danger : c.success;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(rx + 12, boxY, rw - 24, boxH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(fossilOn ? '🏭 Fosil Yakıt ↑  🌲 Orman ↓' : '🌲 Fotosentez ≈ Solunum', rx + rw / 2, boxY + 10);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        const lines = fossilOn
+          ? ['Kömür/petrol yanması karbonu', 'hızla atmosfere salar.', 'Kızılötesi ısı hapsolur →', 'Küresel ısınma (+1,5 °C)!']
+          : ['Ormanlar ve okyanuslar', 'fazla CO₂ gazını emer.', 'Isı dengeli biçimde uzaya', 'geri yayılır (+0,0 °C).'];
+        lines.forEach((ln, idx) => {
+          ctx.fillText(ln, rx + rw / 2, boxY + 32 + idx * 15);
+        });
+
+        // Readouts
+        const stageNames: Record<string, string> = {
+          all: 'Tüm Döngü Aktif',
+          fix: 'Azot Fiksasyonu (N₂ → NH₄⁺)',
+          nit: 'Nitrifikasyon (NH₄⁺ → NO₃⁻)',
+          ass: 'Özümleme (Bitki Proteini)',
+          den: 'Denitrifikasyon (NO₃⁻ → N₂)',
+        };
+        out('nstage').textContent = stageNames[activeStep];
+        out('co2').textContent = String(co2Val);
+        out('temp').textContent = `+${fmt(tempVal, 1)}`;
+      };
+
+      const tick = () => {
+        anim += 0.04;
+        draw();
+        rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      rafId = requestAnimationFrame(tick);
+
+      this.addEventListener('disconnected', () => cancelAnimationFrame(rafId));
+    }
+  }
+  if (!customElements.get('ab-ncycle')) customElements.define('ab-ncycle', AbNCycle);
+</script>
+
+<style>
+  ab-ncycle { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { outline: 2px solid var(--primary); font-weight: 600; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

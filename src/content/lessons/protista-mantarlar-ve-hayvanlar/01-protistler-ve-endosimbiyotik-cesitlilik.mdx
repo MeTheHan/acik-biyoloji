@@ -1,0 +1,154 @@
+---
+title: "Protistler ve Endosimbiyotik Çeşitlilik"
+description: "Ökaryot yaşamın en şaşırtıcı alemi olan protistlerin hareket yapıları, beslenme stratejileri, kontraktil koful homeostazisi ve endosimbiyoz kuramıyla ökaryotik çeşitliliğin kökeni."
+unit: protista-mantarlar-ve-hayvanlar
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Protistlerin tek hücreli, koloni ya da çok hücreli ökaryot canlılardan oluşan olağanüstü çeşitliliğini sınıflandırmak"
+  - "Amip, öglena ve paramesyumun hareket organellerini, beslenme biçimlerini ve tatlı sudaki kontraktil koful işlevini karşılaştırmak"
+  - "Seri endosimbiyoz kuramıyla mitokondri ve kloroplastın evrimsel kökenini açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ProtistLocomotionSim from '../../../components/sims/ProtistLocomotionSim.astro';
+
+## Bir damla göl suyunda saklı gizli mikroskop evreni
+
+Bir yaz günü durgun bir göletin kıyısından tek bir damla su alıp ışık mikroskobunun altına koyduğunu hayal et. Çıplak gözle berrak görünen o damla, merceği odakladığında bir anda hareketli bir şehre dönüşür: şeffaf vücudunu sürekli akıtarak ilerleyen bir **amip**, incecik kamçısını kırbaç gibi sallayarak pencereden gelen ışığa doğru yüzen zümrüt yeşili bir **öglena** ve etrafındaki yüzlerce silli kürekle terlik gibi süzülen bir **paramesyum**! İşte bitki, hayvan ya da mantar alemlerinin hiçbirine tam sığmayan bu baş döndürücü ökaryot topluluğuna **Protista** diyoruz.
+
+Protistler tarihsel olarak "diğer tüm ökaryotlar" sepeti gibi görülse de modern moleküler filogenetik onların aslında ökaryot yaşam ağacının en köklü ve en zengin dallarını oluşturduğunu ortaya koydu. Bakterilerden farklı olarak her protist gerçek bir **çekirdek zarına** ve zarlı organellere (mitokondri, endoplazmik retikulum, Golgi) sahiptir. Çoğu mikroskobik tek hücrelidir; ancak $60\ \text{m}$ boyuna ulaşabilen dev deniz yosunları (*kelp* — kahverengi algler) da bu grupta yer alır!
+
+### Protist Grupları, Hareket ve Beslenme Stratejileri
+
+Protistleri hem hareket organellerine hem de ekolojik rollerine göre altı ana başlıkta incelemek kavramayı çok kolaylaştırır:
+
+- **Kök ayaklılar (Amip, Foraminifera):** Belirli bir hücre şekilleri yoktur. Sitoplazma akışıyla oluşturdukları **yalancı ayaklar (psödopod)** sayesinde hem sürünerek hareket eder hem de besin parçacıklarını sarıp **fagositozla** hücre içine alırlar.
+- **Kamçılılar (Öglena, Trypanosoma):** Bir veya daha fazla **kamçı (flagellum)** ile yüzerler. Öglena, biyolojinin en ünlü "ikili yaşam" örneğidir: ışık varken kloroplastlarıyla **fotosentez** (ototrof) yapar, kırmızı **göz lekesi (stigma)** ile ışığa yönelir; karanlıkta ise dışarıdan organik madde alarak **heterotrof** beslenir. *Trypanosoma* ise çeçe sineğiyle bulaşan uyku hastalığı parazitidir.
+- **Silliler (Paramesyum):** Hücre yüzeyini kaplayan çok sayıda kısa **sil** sayesinde son derece hızlı ve koordineli yüzerler. İki farklı çekirdek taşırlar: **büyük çekirdek (makronükleus)** günlük metabolizmayı ve eşeysiz bölünmeyi yönetirken, **küçük çekirdek (mikronükleus)** genetik çeşitlilik sağlayan **konjugasyon** sürecini yürütür.
+- **Sporlular (Plazmodyum):** Hareket organelleri yoktur; tamamı omurgalı veya omurgasız canlılarda **zorunlu parazit** olarak yaşar. *Plasmodium* türleri, dişi *Anopheles* sivrisineği aracılığıyla insanlara bulaşarak **sıtma** hastalığına yol açar ve yaşam döngülerinde eşeyli-eşeysiz üreme birbirini izler (*metagenez*).
+- **Algler (Su yosunları):** Fotosentetik protistlerdir; yeşil, kırmızı, kahverengi algler ve silis kabuklu **diyatomeler** dünyadaki atmosferik oksijenin yaklaşık yarısını üretir. Gerçek kök, gövde ve yaprakları yoktur.
+- **Cıvık mantarlar:** Gerçek mantar değildir! Hücre çeperleri yoktur; amip gibi yalancı ayaklarla hareket edip fagositozla beslenen, çok çekirdekli ayrıştırıcı protistlerdir.
+
+| Protist Örneği | Hareket Yapısı | Beslenme Biçimi | Ayırt Edici Yapısal Özellik |
+| :--- | :--- | :--- | :--- |
+| **Amip** | Yalancı ayak (Psödopod) | Heterotrof (Fagositoz) | Sabit şekli yok, tatlı suda kontraktil koful var |
+| **Öglena** | Kamçı (Flagellum) | Hem ototrof hem heterotrof | Kloroplast, göz lekesi (stigma), esnek pelikula |
+| **Paramesyum** | Siller (Cilia) | Heterotrof (Hücre ağzı) | Çift çekirdek (makro + mikro), konjugasyon |
+| **Plazmodyum** | Yok (Pasif taşınım) | Zorunlu parazit | Spor oluşturma, sıtma etkeni, kontraktil koful yok |
+| **Diyatom / Alg** | Çoğu hareketsiz (bazısı kamçılı) | Ototrof (Fotosentez) | Selüloz veya silis çeper, küresel $\text{O}_2$ kaynağı |
+
+### Tatlı Su Homeostazisi: Kontraktil Koful ve Ozmoz
+
+Tatlı suda yaşayan amip, öglena ve paramesyumun sitoplazması, içinde bulundukları göl suyuna göre çok daha yoğundur (**hipertonik**). Bu nedenle su, **ozmoz** kuralları gereği hücre zarından durmaksızın içeri dolar. Bitki hücreleri gibi sert bir hücre çeperine sahip olmadıkları için, eğer bu fazla suyu dışarı atamasalardı kısa sürede şişip patlarlardı (**hemoliz/lizis**).
+
+İşte bu tehlikeyi önleyen kurtarıcı organel **kontraktil (vurgan) kofuldur**. Yıldız biçimindeki kanallarıyla fazla suyu toplar ve **ATP harcayarak** ritmik biçimde dışarı pompalar. Ortamın tuzluluğu arttıkça içeri giren su azalır ve kontraktil kofulun atım hızı yavaşlar; denizde yaşayan protistlerde veya parazit plazmodyumda ise ozmotik su girişi sorunu olmadığı için kontraktil koful **bulunmaz**.
+
+<Callout type="formul" title="Ozmotik Basınç Farkı ve Kontraktil Koful İş Yükü">
+Tatlı su protistine birim zamanda ozmozla giren su akışı ($J_w$), hücre içi ($C_{\text{iç}}$) ve dış ortam ($C_{\text{dış}}$) çözünen derişimleri arasındaki farkla doğru orantılıdır:
+$$
+J_w \propto \Delta \Pi = R \cdot T \cdot (C_{\text{iç}} - C_{\text{dış}})
+$$
+Dış ortam ne kadar seyreltik ($C_{\text{dış}}$ ne kadar küçük) ise içeri giren su ($J_w$) o kadar artar; hücrenin hacmini sabit tutmak için kontraktil kofulun dakikadaki atım sayısı ve harcadığı **ATP miktarı** da aynı oranda yükselir.
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda iki büyük tuzak: Cıvık mantar ve Paramesyum konjugasyonu">
+Birincisi, **cıvık mantarlar** adında "mantar" geçse de Mantarlar aleminde değil **Protista** alemindedir; kitin çeperleri yoktur ve fagositoz yaparlar. İkincisi, Paramesyumda görülen **konjugasyon** sırasında birey sayısı artmaz (2 paramesyum yan yana gelir, küçük çekirdek genlerini değiştirir ve ayrılır; sadece **genetik çeşitlilik** sağlanır). Bakteri konjugasyonundan farkı ise karşılıklı (çift yönlü) gen alışverişi olması ve mayoz içermesidir!
+</Callout>
+
+## Simülasyonla keşfet: Mikroskop altında üç protisti incele
+
+Aşağıdaki etkileşimli mikroskop laboratuvarında **Amip**, **Öglena** ve **Paramesyum** arasında geçiş yaparak 3 adımlı deneyi uygula:
+
+1. **Fagositozu izle:** **🫧 Amip** modunda yalancı ayakların besin parçacığını nasıl sarıp besin kofuluna dönüştürdüğünü ve çekirdeğin yanındaki kontraktil kofulun ritmik atımını gözle.
+2. **Işık yönelimini test et:** **🌿 Öglena** moduna geç. Işık şiddeti sürgüsünü önce `%80`'de tutup kloroplastların aktif hâlde ışığa yönelişini (pozitif fototaksi) izle; sonra sürgüyü `%0`'a indirerek öglenanin karanlıkta nasıl heterotrof moda geçtiğini gör.
+3. **Ozmotik dengeyi ölç:** **🦠 Paramesyum** moduna geç. Ortam tuzluluğunu `30 mOsm` (tatlı su) değerinden `300 mOsm` (izotonik) değerine doğru yavaşça yükselt; kontraktil kofulun dakikadaki atım hızının nasıl dramatik biçimde düştüğünü kaydet.
+
+<ProtistLocomotionSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Paramesyumun bulunduğu ortamın tuzluluğu hücre içi derişime (`~300 mOsm`) yaklaştıkça ozmozla giren su neredeyse sıfırlanır ve kontraktil koful neredeyse durur. Bu gözlem, kontraktil kofulun doğrudan **ozmoregülasyon** (su dengesi) için çalıştığının kesin kanıtıdır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Seri Endosimbiyoz ve İkincil Plastitler">
+Lynn Margulis'in **Endosimbiyoz Kuramı**na göre ökaryot hücreler, yaklaşık $1{,}8$–$2$ milyar yıl önce oksijenli solunum yapan bir *alfa-proteobakteriyi* fagositozla yutup sindirmeyerek **mitokondriyi**, ardından fotosentetik bir *siyanobakteriyi* bünyelerine katarak **kloroplastı** kazandılar. Mitokondri ve kloroplastın çift zarlı olması, halkasal DNA taşıması ve prokaryot tip $70\text{S}$ ribozomlara sahip olması bu kökenin en güçlü kanıtlarıdır. Öglena ve kahverengi alglerde ise kloroplastlar **üç veya dört zarla** çevrilidir; çünkü bunlar fotosentetik bir *ökaryotik algi* yutan **ikincil endosimbiyoz** ürünleridir!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Tuzluluk değişiminin kontraktil kofula etkisi">
+Tatlı su göletinden alınan bir paramesyum, sırasıyla üç farklı kaba konuluyor:
+- **1. Kap:** Saf su ($0\ \text{mOsm}$)
+- **2. Kap:** Gölet suyu ($30\ \text{mOsm}$)
+- **3. Kap:** İzotonik tuz çözeltisi ($290\ \text{mOsm}$)
+
+Paramesyumun kontraktil kofulunun dakikadaki atım hızını ve ATP tüketimini bu üç kap için büyükten küçüğe sırala.
+
+<Fragment slot="cozum">
+**1. Adım — Ozmotik su girişini karşılaştır:**
+Hücre içi derişim yaklaşık $290$–$300\ \text{mOsm}$'dur. Dış ortam ne kadar hipotonik (az tuzlu) ise derişim farkı ($\Delta C = C_{\text{iç}} - C_{\text{dış}}$) o kadar büyüktür:
+- 1. Kap (Saf su): En büyük fark $\implies$ en hızlı su girişi.
+- 2. Kap (Gölet suyu): Orta-yüksek fark $\implies$ hızlı su girişi.
+- 3. Kap (İzotonik): Fark $\approx 0 \implies$ net su girişi yok.
+
+**2. Adım — Atım hızı ve ATP tüketimini sırala:**
+İçeri giren suyu dışarı pompalamak için kontraktil kofulun çalışma hızı ve harcadığı ATP miktarı su girişiyle doğru orantılıdır:
+$$
+\text{1. Kap} > \text{2. Kap} > \text{3. Kap}
+$$
+
+**Kontrol:** 3. kapta kontraktil koful neredeyse tamamen durur; 1. kapta ise hücreyi patlamaktan kurtarmak için maksimum hızda çalışır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Öglena'nın aydınlık ve karanlık ortam karşılaştırması">
+Sadece su, $\text{CO}_2$, inorganik mineraller ve çözünmüş glikoz içeren kapalı bir deney tüpüne öglena kültürü ekleniyor. Tüp önce $12$ saat güçlü ışık altında, ardından $12$ saat tam karanlıkta bekletiliyor. Her iki evrede öglena hücrelerinde **kesinlikle ortak** olarak gerçekleşen olaylar nelerdir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öglena hem ototrof hem heterotrof olabildiği için öğrenciler bazen "ışıkta solunum durur" veya "karanlıkta canlılık durur" yanılgısına düşer.
+
+- **Aydınlık evre:** Öglena kloroplastlarıyla **fotosentez** yapar ($\text{CO}_2$ tüketir, $\text{O}_2$ üretir), aynı zamanda **hücresel solunum**, **protein sentezi** ve **kontraktil kofulla su atımı** devam eder.
+- **Karanlık evre:** Fotosentez durur; ancak tüpte glikoz bulunduğu için öglena **heterotrof** beslenmeye geçer. **Hücresel solunum**, **ATP üretimi**, **protein sentezi** ve **kontraktil koful etkinliği** kesintisiz sürer.
+
+**Sonuç:** Fotosentez yalnızca aydınlıkta gerçekleşirken; **hücresel solunum, ATP sentezi, protein sentezi ve ozmoregülasyon** her iki evrede kesinlikle ortaktır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki özelliklerden hangisi tatlı suda yaşayan Paramesyum, Öglena ve Amip türlerinin üçünde de ortak olarak bulunur?"
+  options={[
+    "Kloroplast taşıyarak ışık varlığında fotosentez yapabilme",
+    "Çift çekirdek (makronükleus ve mikronükleus) ile konjugasyon yapma",
+    "Kontraktil koful yardımıyla ATP harcayarak fazla suyu hücre dışına atma",
+    "Selüloz yapılı sert hücre çeperi ile ozmotik patlamayı engelleme"
+  ]}
+  answer={2}
+  explanation="Her üçü de tatlı suda yaşayan çepersiz ökaryot tek hücrelilerdir. Ozmozla içeri dolan fazla suyu ATP harcayarak dışarı atan kontraktil koful üçünde de ortaktır. Kloroplast yalnızca öglenada, çift çekirdek ise paramesyumda bulunur."
+/>
+
+<NumericQuestion
+  question="Bir tatlı su paramesyumunun kontraktil kofulu normal göl suyunda dakikada $18$ kez kasılmakta ve her kasılmada yaklaşık $2{,}5\ \text{pL}$ (pikolitre) suyu dışarı atmaktadır. Bu paramesyum $10$ dakika boyunca toplam kaç $\text{pL}$ su dışarı pompalar?"
+  answer={450}
+  tolerance={1}
+  unit="pL"
+  hint="Önce 1 dakikada atılan suyu ($18 \times 2{,}5$), ardından $10$ dakikadaki toplam hacmi hesapla."
+  explanation="Dakikada $18 \times 2{,}5 = 45\ \text{pL}$ su atılır. $10$ dakikada toplam $45 \times 10 = 450\ \text{pL}$ su dışarı pompalanır."
+/>
+
+<NumericQuestion
+  question="İkincil endosimbiyoz geçirmiş bir protist olan Öglena'nın kloroplastını çevreleyen zar sayısı en az kaçtır? (Birincil plastitlerde $2$ zar bulunur; ikincil endosimbiyozda buna en az $1$ ek zar daha eklenir.)"
+  answer={3}
+  tolerance={0.05}
+  unit="zar"
+  hint="Birincil kloroplast $2$ zarlıdır; öglena gibi ikincil endosimbiyoz ürünlerinde $3$ (veya bazı alglerde $4$) zar bulunur; soru en az sayıyı istiyor."
+  explanation="Öglena, fotosentetik bir yeşil algi yutan ikincil endosimbiyoz ürünüdür ve kloroplastı $3$ zarla çevrilidir."
+/>
+
+## Özet
+
+- **Protistler**, çekirdekli ve zarlı organelli ökaryot canlılardır; tek hücreli amip-öglena-paramesyumdan dev deniz yosunlarına kadar olağanüstü bir çeşitlilik sergilerler.
+- **Amip** yalancı ayakla (fagositoz), **Öglena** kamçıyla (ışıkta ototrof, karanlıkta heterotrof), **Paramesyum** sillerle (çift çekirdek + konjugasyon), **Plazmodyum** ise hareket organelsiz zorunlu parazit olarak yaşar.
+- Tatlı su protistlerinde ozmozla giren fazla su, **kontraktil koful** tarafından **ATP harcanarak** dışarı atılır; ortam tuzluluğu arttıkça koful atım hızı azalır.
+- **Endosimbiyoz kuramı**, mitokondri ve kloroplastın antik prokaryotların ökaryot hücrelerce yutulmasıyla evrimleştiğini açıklar.

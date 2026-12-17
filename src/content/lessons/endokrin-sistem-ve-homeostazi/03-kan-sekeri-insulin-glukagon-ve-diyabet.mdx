@@ -1,0 +1,155 @@
+---
+title: "Kan Şekeri Dengesi: İnsülin, Glukagon ve Diyabet"
+description: "Pankreasın Langerhans adacıklarındaki alfa ve beta hücreleri, insülin ve glukagonun karaciğerdeki antagonist etkisi, Tip 1 ve Tip 2 diyabetin hücresel nedenleri ve metabolik sonuçları."
+unit: endokrin-sistem-ve-homeostazi
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Pankreasın karma bez yapısını ve Langerhans adacıklarından salgılanan insülin ile glukagonun kan glikozunu nasıl dengelediğini açıklamak"
+  - "Yemek sonrası (hiperglisemi) ve açlık/egzersiz (hipoglisemi) durumlarında karaciğerde glikojen sentezi ve yıkımını ilişkilendirmek"
+  - "Tip 1 diyabet (otoimmün insülin eksikliği) ile Tip 2 diyabet (insülin direnci) arasındaki biyolojik farkları karşılaştırmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import GlucoseHomeoSim from '../../../components/sims/GlucoseHomeoSim.astro';
+
+## Öğle yemeğinde bir tabak makarna yedikten 30 dakika sonra kanında ne olur?
+
+İnsan beyni neredeyse yalnızca **glikoz** yakarak çalışan, son derece seçici bir organdır. Kanındaki glikoz derişimi çok fazla düşerse (**hipoglisemi**, $<70\ \text{mg/dL}$) beyin hücreleri enerjisiz kalır ve bayılma gelişebilir; uzun süre aşırı yüksek kalırsa (**hiperglisemi**, $>126\ \text{mg/dL}$ açlık) ise fazla glikoz kan damarlarının iç yüzeyine, böbreklere, retinaya ve sinir uçlarına zarar verir. Buna rağmen sağlıklı bir insanda ister ziyafet çeksin ister $12$ saat aç kalsın, kan şekeri şaşırtıcı bir hassasiyetle **$70\text{–}110\ \text{mg/dL}$** dar aralığında sabit tutulur!
+
+Bu kusursuz homeostazinin başrol oyuncusu, midenin hemen altında yer alan karma bir bez olan **pankreastır**. Pankreasın ekzokrin kısmı ince bağırsağa sindirim enzimleri gönderirken, endokrin kısmını oluşturan **Langerhans adacıkları** doğrudan kana iki zıt (antagonist) hormon salgılar:
+
+1. **İnsülin ($\beta$ / Beta hücrelerinden):** Kan şekeri **yükseldiğinde** (örneğin yemekten sonra) salgılanır. İnsülin adeta hücre kapılarını açan bir **anahtar** gibidir:
+   - Vücut hücrelerinin (özellikle çizgili kas ve yağ dokusu) zarlarındaki **glikoz taşıyıcı kanalların (GLUT4)** açılmasını sağlayarak glikozun kandan hücre içine girmesini hızlandırır. *(Not: Beyin hücreleri glikozu insülinden bağımsız alabilir!)*
+   - Karaciğer ve kas hücrelerinde fazla glikozun **glikojen** hâlinde depolanmasını (**glikojenez**) uyarır.
+   - Sonuçta kan glikozu normal seviyeye ($90\ \text{mg/dL}$) **iner**.
+
+2. **Glukagon ($\alpha$ / Alfa hücrelerinden):** Kan şekeri **düştüğünde** (uzun süreli açlık veya yoğun egzersiz sırasında) salgılanır:
+   - **Karaciğer** hücrelerini uyararak depolanmış **glikojenin glikoza parçalanmasını (glikojenoliz)** ve kana verilmesini sağlar.
+   - Ayrıca karaciğerde amino asit ve yağ asitlerinden yeni glikoz sentezini destekler.
+   - Sonuçta kan glikozu normal seviyeye **yükselir**.
+
+### Diyabet (Şeker Hastalığı): Tip 1 ve Tip 2 Arasındaki Kritik Fark
+
+Kan şekeri düzenleme mekanizması bozulduğunda ortaya çıkan kronik metabolik hastalığa **diabetes mellitus (şeker hastalığı)** denir. İki ana tipi bambaşka hücresel mekanizmalara dayanır:
+
+| Karşılaştırma Ölçütü | Tip 1 Diyabet (İnsüline Bağımlı) | Tip 2 Diyabet (İnsülin Direnci) |
+| :--- | :--- | :--- |
+| **Temel Biyolojik Neden** | **Otoimmün hastalık:** Bağışıklık sistemi pankreasın **beta hücrelerini** tahrip eder | Pankreas insülin üretir, ancak hedef hücrelerdeki **insülin reseptörleri duyarsızlaşır** |
+| **Kandaki İnsülin Düzeyi** | Çok düşük veya **sıfıra yakın** | Başlangıçta **normal veya yüksek**, ileri evrede düşebilir |
+| **Başlangıç Yaşı & Oranı** | Genellikle çocukluk / gençlik (tüm vakaların $\approx \%5\text{–}10$'u) | Genellikle erişkinlik / ileri yaş (tüm vakaların $\approx \%90$'ı) |
+| **Risk Faktörleri** | Genetik yatkınlık ve çevresel tetikleyiciler | Obezite, hareketsiz yaşam, yüksek kalorili beslenme, genetik |
+| **Temel Tedavi** | Dışarıdan **insülin enjeksiyonu** (yaşamsal zorunluluk) | Beslenme düzeni, **düzenli egzersiz**, kilo kontrolü, ağızdan ilaçlar |
+
+Peki diyabetli bir hastada kan şekeri çok yükseldiğinde neden **sık idrara çıkma**, **aşırı susama** ve **halsizlik** görülür? Kanda glikoz derişimi böbreklerin geri emilim eşiği olan yaklaşık **$180\ \text{mg/dL}$**'yi aştığında, fazla glikoz **idrarla atılmaya** başlar (**glikozüri**). İdrardaki yoğun glikoz ozmozla bol miktarda suyu da beraberinde sürükler; bu yüzden hasta sık idrara çıkar ve çok susar. Aynı zamanda glikoz hücre içine giremediği için hücreler enerji üretmek amacıyla **yağları ve proteinleri** yakmaya başlar; bu da kilo kaybına ve kanda **keton cisimciklerinin** birikmesine (asidoz) yol açabilir.
+
+<Callout type="formul" title="İnsülin–Glukagon Antagonist Döngüsü ve Normal Eşikler">
+$$
+\text{Kan Glikozu} > 110\ \text{mg/dL} \implies \text{Pankreas }\beta\text{ hücresi (İnsülin)} \implies \text{Glikoz} \to \text{Glikojen (Karaciğer)}
+$$
+$$
+\text{Kan Glikozu} < 70\ \text{mg/dL} \implies \text{Pankreas }\alpha\text{ hücresi (Glukagon)} \implies \text{Glikojen} \to \text{Glikoz (Karaciğer)}
+$$
+$$
+\text{Sağlıklı Açlık Kan Şekeri: } 70\text{–}110\ \text{mg/dL} \qquad \text{Böbrek Glikoz Eşiği: } \approx 180\ \text{mg/dL}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda sık sorulan 2 kritik detay!">
+1. **Kas glikojeni kana glikoz vermez!** Hem karaciğer hem de iskelet kasları insülin etkisiyle glikojen depolar; ancak **yalnızca karaciğer** glukagon uyarısıyla glikojenini kana serbest glikoz olarak verebilir. İskelet kaslarındaki glikojen yalnızca kasın kendi kasılması için kullanılır!
+2. **İnsülin ağızdan hap olarak alınamaz!** İnsülin **protein (peptit)** yapılı bir hormon olduğu için ağızdan alındığında mide ve ince bağırsaktaki sindirim enzimleri (pepsin, tripsin) tarafından amino asitlere parçalanarak etkisini yitirir; bu nedenle enjeksiyonla uygulanır.
+</Callout>
+
+## Simülasyonla keşfet: Yemek ve egzersize 3 farklı metabolizma nasıl yanıt verir?
+
+Aşağıdaki kan şekeri homeostazisi simülasyonunda 3 adımlı deneyi uygula:
+
+1. **Sağlıklı Homeostazi:** **💚 Sağlıklı** modunda önce **🍽️ Yemek Ye (+Glikoz)** düğmesine bas. Kırmızı kan glikozu eğrisi yükselince mavi **insülin** eğrisinin hızla yükseldiğini ve glikozu yeniden yeşil normal banda ($70\text{–}110\ \text{mg/dL}$) çektiğini gör. Sonra **🏃 Egzersiz Yap (-Glikoz)** ile turuncu **glukagon** yükselişini izle.
+2. **Tip 1 Diyabet:** **💉 Tip 1 Diyabet** moduna geç ve **🍽️ Yemek Ye** düğmesine tıkla. Mavi insülin çizgisinin neredeyse **sıfırda** kaldığını, bu yüzden kan glikozunun $200\ \text{mg/dL}$'nin üzerine fırlayıp normal banda dönemediğini gözlemle!
+3. **Tip 2 Diyabet (İnsülin Direnci):** **🧱 Tip 2 Diyabet** moduna geç ve yemek ver. Mavi insülin çizgisinin **çok yüksek** olmasına rağmen (pankreas çalışıyor!) hücre reseptörleri dirençli olduğu için kan şekerinin ne kadar yavaş düştüğünü incele.
+
+<GlucoseHomeoSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Tip 2 diyabette **🏃 Egzersiz Yap** düğmesine bastığında kan şekerinin hızla düştüğünü fark ettin mi? Aktif olarak kasılan iskelet kasları, **insülinden bağımsız** mekanizmalarla da kandan glikoz çekebilir; bu yüzden düzenli fiziksel egzersiz Tip 2 diyabet tedavisinde ilaç kadar güçlü bir biyolojik araçtır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: HbA1c Testi ve Glikoz Tolerans Testi (OGTT)">
+Klinik biyokimyada tek bir anlık kan şekeri ölçümü yerine son $2\text{–}3$ aylık ortalama kan glikozunu gösteren **HbA1c (glikozillenmiş hemoglobin)** testi altın standarttır. Kırmızı kan hücrelerinin ömrü yaklaşık $120$ gün olduğundan, kanda sürekli yüksek seyreden glikoz hemoglobin moleküllerine enzimatik olmayan yolla bağlanır. Sağlıklı bireylerde HbA1c $<\%5{,}7$ iken, $\ge \%6{,}5$ değeri diyabet tanısını doğrular.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Kan hacmindeki toplam glikoz kütlesi">
+Kan hacmi $5\ \text{L}$ ($50\ \text{dL}$) olan sağlıklı bir bireyin açlık kan glikozu $90\ \text{mg/dL}$'dir. Bu bireyin tüm kan dolaşımında toplam kaç **gram** glikoz bulunur?
+
+<Fragment slot="cozum">
+**1. Adım — Toplam glikozu miligram cinsinden bul:**
+$1\ \text{L} = 10\ \text{dL}$ olduğundan $5\ \text{L} = 50\ \text{dL}$'dir:
+$$
+m_{\text{glikoz}} = 90\ \text{mg/dL} \times 50\ \text{dL} = 4500\ \text{mg}
+$$
+
+**2. Adım — Grama çevir ($1\ \text{g} = 1000\ \text{mg}$):**
+$$
+m_{\text{glikoz}} = \frac{4500}{1000} = 4{,}5\ \text{g}
+$$
+
+**Kontrol:** Tüm kanında yalnızca yaklaşık **1 çay kaşığı ($4{,}5\ \text{g}$)** glikoz dolaşır! Bu kadar küçük bir miktarı sürekli sabit tutmak pankreasın ne kadar hassas çalıştığını gösterir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Tip 1 ve Tip 2 diyabet tanısı">
+Açlık kan şekeri $210\ \text{mg/dL}$ ölçülen iki hastadan:
+- **Hasta A**'nın kanındaki insülin düzeyi normalin çok **altındadır** (neredeyse sıfır).
+- **Hasta B**'nin kanındaki insülin düzeyi normalin **üzerindedir**, ancak glikoz hücrelere geçememektedir.
+
+Bu iki hastanın diyabet türleri sırasıyla nedir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** "Diyabet = her zaman insülin eksikliği" yanılgısına düşme!
+
+- **Hasta A:** Beta hücreleri hasarlı olduğu için insülin üretemiyor → **Tip 1 Diyabet**.
+- **Hasta B:** Pankreas fazlasıyla insülin salgılıyor ama hedef hücre reseptörleri yanıt vermiyor (insülin direnci) → **Tip 2 Diyabet**.
+
+**Sonuç:** Hasta A **Tip 1**, Hasta B **Tip 2** diyabettir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Tip 1 diyabet hastalarının kullandığı insülin hormonunun ağızdan hap şeklinde değil de enjeksiyonla verilmesinin temel biyolojik nedeni aşağıdakilerden hangisidir?"
+  options={[
+    "İnsülinin steroid yapılı olması nedeniyle suda çözünememesi",
+    "İnsülinin protein (peptit) yapılı olması ve sindirim kanalındaki enzimlerle parçalanarak etkisini yitirmesi",
+    "İnsülinin yalnızca böbrekler tarafından emilebilmesi",
+    "Mide asidinin insülini glukagona dönüştürmesi"
+  ]}
+  answer={1}
+  explanation="İnsülin protein (peptit) yapılı bir hormondur; ağızdan alınırsa mide ve ince bağırsaktaki proteaz enzimleri (pepsin, tripsin) onu amino asitlere ayırır ve hormon işlevini kaybeder."
+/>
+
+<NumericQuestion
+  question="Kan hacmi $50\ \text{dL}$ olan bir bireyin kan şekeri yemekten sonra $90\ \text{mg/dL}$'den $150\ \text{mg/dL}$'ye çıkıyor. İnsülinin kanı tekrar $90\ \text{mg/dL}$'ye indirmesi için toplam kaç **gram** glikozu kandan uzaklaştırması gerekir?"
+  answer={3}
+  tolerance={0.05}
+  unit="g"
+  hint="Önce $\Delta C = 150 - 90 = 60\ \text{mg/dL}$ farkını $50\ \text{dL}$ ile çarp, sonra $1000$'e bölerek grama çevir."
+  explanation="Uzaklaştırılması gereken glikoz: $60\ \text{mg/dL} \times 50\ \text{dL} = 3000\ \text{mg} = 3\ \text{g}$."
+/>
+
+<NumericQuestion
+  question="Sağlıklı bir yetişkinin normal açlık kan glikozu $70\text{–}110\ \text{mg/dL}$ aralığındadır. Bu aralığın tam orta noktası (tipik hedef açlık değeri) kaç $\text{mg/dL}$'dir?"
+  answer={90}
+  tolerance={0.5}
+  unit="mg/dL"
+  hint="$(70 + 110) / 2$ ortalamasını hesapla."
+  explanation="Normal açlık aralığının orta noktası $(70 + 110) / 2 = 90\ \text{mg/dL}$'dir."
+/>
+
+## Özet
+
+- **Pankreas** karma bir bezdir; **Langerhans adacıklarındaki** $\beta$ hücreleri **insülin**, $\alpha$ hücreleri **glukagon** salgılayarak kan şekerini $70\text{–}110\ \text{mg/dL}$ aralığında tutar.
+- **İnsülin** glikozun hücrelere girişini ve karaciğerde glikojen depolanmasını artırarak kan şekerini **düşürür**; **glukagon** ise karaciğerdeki glikojeni yıkarak kan şekerini **yükseltir**.
+- **Tip 1 diyabet** beta hücrelerinin tahribiyle oluşan **insülin eksikliği**, **Tip 2 diyabet** ise hedef hücrelerin insüline yanıt vermemesi (**insülin direnci**) sonucu gelişir.

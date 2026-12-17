@@ -1,0 +1,389 @@
+---
+// Su Polaritesi, Hidrojen Bağları ve Buz Yoğunluğu Simülasyonu (-10 °C – 100 °C)
+---
+
+<ab-water class="widget">
+  <div class="widget-header">💧 Simülasyon: Suyun Hidrojen Bağları, Sıcaklık ve Buzun Yüzmesi</div>
+  <div class="widget-body">
+    <canvas aria-label="Sıcaklığa bağlı su molekülleri, hidrojen bağları ve yoğunluk değişimi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Sıcaklık <output data-for="temp" data-unit="°C"></output></label>
+        <input type="range" name="temp" min="-10" max="100" step="1" value="4" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-t="-5">❄️ Buz (-5 °C)</button>
+        <button type="button" class="btn-secondary" data-t="4">💧 En Yoğun Su (+4 °C)</button>
+        <button type="button" class="btn-secondary" data-t="25">🌡️ Oda (25 °C)</button>
+        <button type="button" class="btn-secondary" data-t="100">💨 Buhar (100 °C)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Faz: <b data-r="phase">Sıvı (Maksimum Yoğunluk)</b></span>
+      <span class="readout">Yoğunluk: <b data-r="dens">1,000</b> g/cm³</span>
+      <span class="readout">Ort. H-Bağı / Molekül: <b data-r="hb">3,6</b></span>
+    </div>
+    <p class="sim-note">0 °C'nin altında su molekülleri her biri <b>4 hidrojen bağı</b> yapan geniş, altıgen bir kristal kafes oluşturur; boşluklar arttığı için buzun yoğunluğu düşer (0,917 g/cm³) ve <b>buz suyun üstünde yüzer!</b></p>
+  </div>
+</ab-water>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbWater extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="temp"]')!;
+      const tempIn = bindRange(this, 'temp', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+      let phaseAnim = 0;
+      let rafId = 0;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-t]').forEach((b) => {
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.t!;
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const calcDensity = (t: number) => {
+        if (t <= 0) return 0.917 + (t + 10) * 0.00015;
+        if (t >= 100) return 0.0006;
+        // Parabolic approximation peaking at +4 °C (1.000 g/cm³)
+        return Math.max(0.958, 1.0 - 0.0000046 * (t - 4) * (t - 4));
+      };
+
+      const calcHbonds = (t: number) => {
+        if (t <= 0) return 4.0;
+        if (t >= 100) return 0.1;
+        return Math.max(0.4, 3.65 - (t / 100) * 2.2);
+      };
+
+      const drawWaterMol = (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        angle: number,
+        r: number,
+        c: ReturnType<typeof themeColors>,
+      ) => {
+        const hDist = r * 1.35;
+        const a1 = angle - 0.91; // ~104.5 deg / 2
+        const a2 = angle + 0.91;
+        const hx1 = x + Math.cos(a1) * hDist;
+        const hy1 = y + Math.sin(a1) * hDist;
+        const hx2 = x + Math.cos(a2) * hDist;
+        const hy2 = y + Math.sin(a2) * hDist;
+
+        // Covalent bonds
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y); ctx.lineTo(hx1, hy1);
+        ctx.moveTo(x, y); ctx.lineTo(hx2, hy2);
+        ctx.stroke();
+
+        // Oxygen (δ-)
+        ctx.fillStyle = '#e03131';
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = `bold ${Math.round(r * 0.95)}px system-ui`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('O', x, y + 0.5);
+
+        // Hydrogens (δ+)
+        [
+          [hx1, hy1],
+          [hx2, hy2],
+        ].forEach(([hx, hy]) => {
+          ctx.fillStyle = '#339af0';
+          ctx.beginPath(); ctx.arc(hx, hy, r * 0.62, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = `bold ${Math.round(r * 0.68)}px system-ui`;
+          ctx.fillText('H', hx, hy + 0.5);
+        });
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const t = tempIn();
+        const dens = calcDensity(t);
+        const hb = calcHbonds(t);
+
+        // Left box: molecular view, Right box: density-temperature curve
+        const splitX = W * 0.64;
+        const pad = 14;
+
+        // Molecular chamber
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+        ctx.strokeRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+
+        const boxW = splitX - pad * 1.5;
+        const boxH = H - pad * 2;
+        const cx = pad + boxW / 2;
+        const cy = pad + boxH / 2;
+
+        // Title inside chamber
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const modeLabel =
+          t <= 0
+            ? 'ALTİGEN BUZ KRİSTALİ (Geniş boşluklu kafes)'
+            : t >= 100
+              ? 'SU BUHARI (H-bağları kopmuş, hızlı hareket)'
+              : t <= 8
+                ? 'SIVI SU +4 °C (En sıkı paketlenme!)'
+                : 'SIVI SU (Sürekli kırılıp yeniden kurulan H-bağları)';
+        ctx.fillText(modeLabel, pad + 10, pad + 8);
+
+        if (t <= 0) {
+          // Hexagonal open ice lattice (2 rings / 12 molecules)
+          const R = Math.min(boxW, boxH) * 0.28;
+          const pts: { x: number; y: number; a: number }[] = [];
+          for (let i = 0; i < 6; i++) {
+            const ang = (i * Math.PI) / 3 - Math.PI / 6;
+            const jitter = Math.sin(phaseAnim * 2 + i) * 1.2;
+            pts.push({
+              x: cx + Math.cos(ang) * R + jitter,
+              y: cy + Math.sin(ang) * R + jitter * 0.7,
+              a: ang + Math.PI / 2,
+            });
+          }
+          // Outer spokes to show open lattice
+          const outer: { x: number; y: number; a: number }[] = [];
+          for (let i = 0; i < 6; i++) {
+            const ang = (i * Math.PI) / 3 - Math.PI / 6;
+            outer.push({
+              x: cx + Math.cos(ang) * R * 1.62,
+              y: cy + Math.sin(ang) * R * 1.62,
+              a: ang + Math.PI,
+            });
+          }
+
+          // Dashed H-bonds around hexagon + spokes
+          ctx.save();
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const p1 = pts[i];
+            const p2 = pts[(i + 1) % 6];
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            if (outer[i].x > pad + 16 && outer[i].x < pad + boxW - 16 && outer[i].y > pad + 26 && outer[i].y < pad + boxH - 16) {
+              ctx.moveTo(p1.x, p1.y);
+              ctx.lineTo(outer[i].x, outer[i].y);
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Center "empty space" annotation
+          ctx.fillStyle = c.primary;
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('BOŞLUK', cx, cy - 6);
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px system-ui';
+          ctx.fillText('(Düşük yoğunluk)', cx, cy + 8);
+
+          pts.forEach((p) => drawWaterMol(ctx, p.x, p.y, p.a, 9, c));
+          outer.forEach((p) => {
+            if (p.x > pad + 16 && p.x < pad + boxW - 16 && p.y > pad + 26 && p.y < pad + boxH - 16) {
+              drawWaterMol(ctx, p.x, p.y, p.a, 8, c);
+            }
+          });
+        } else if (t < 100) {
+          // Liquid water: closer molecules, especially dense near 4 °C
+          const spread = 0.85 + (Math.abs(t - 4) / 96) * 0.25;
+          const speed = 0.6 + (t / 100) * 2.4;
+          const pts: { x: number; y: number; a: number }[] = [];
+          const count = 13;
+          for (let i = 0; i < count; i++) {
+            const ring = i < 4 ? 0.22 : 0.56;
+            const idx = i < 4 ? i : i - 4;
+            const total = i < 4 ? 4 : count - 4;
+            const baseAng = (idx / total) * Math.PI * 2 + (i < 4 ? 0.4 : 0);
+            const rx = Math.min(boxW, boxH) * 0.42 * ring * spread;
+            const ry = Math.min(boxW, boxH) * 0.42 * ring * spread;
+            const wx = Math.sin(phaseAnim * speed + i * 1.7) * (4 + t * 0.08);
+            const wy = Math.cos(phaseAnim * speed * 1.1 + i * 2.1) * (4 + t * 0.08);
+            pts.push({
+              x: cx + Math.cos(baseAng) * rx + wx,
+              y: cy + 8 + Math.sin(baseAng) * ry + wy,
+              a: baseAng + Math.sin(phaseAnim * speed + i) * 0.8,
+            });
+          }
+
+          // Transient H-bonds between close neighbors
+          const maxDist = Math.min(boxW, boxH) * (0.31 - (t / 100) * 0.07);
+          ctx.save();
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          for (let i = 0; i < pts.length; i++) {
+            for (let j = i + 1; j < pts.length; j++) {
+              const d = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+              if (d < maxDist) {
+                ctx.globalAlpha = Math.max(0.25, 1 - d / maxDist);
+                ctx.beginPath();
+                ctx.moveTo(pts[i].x, pts[i].y);
+                ctx.lineTo(pts[j].x, pts[j].y);
+                ctx.stroke();
+              }
+            }
+          }
+          ctx.restore();
+
+          pts.forEach((p) => drawWaterMol(ctx, p.x, p.y, p.a, 8.5, c));
+        } else {
+          // Steam: widely separated fast molecules escaping upward
+          for (let i = 0; i < 8; i++) {
+            const x = pad + 34 + ((i * 73 + phaseAnim * 42) % (boxW - 68));
+            const y = pad + boxH - 22 - ((i * 51 + phaseAnim * 55) % (boxH - 52));
+            drawWaterMol(ctx, x, y, phaseAnim * 2 + i, 8, c);
+            // motion streak
+            ctx.strokeStyle = c.muted;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x - 10, y + 12);
+            ctx.lineTo(x - 18, y + 20);
+            ctx.stroke();
+          }
+        }
+
+        // Right panel: Mini Density vs Temperature Graph (-10 to 100 °C)
+        const gx = splitX + 4;
+        const gy = pad;
+        const gw = W - gx - pad;
+        const gh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(gx, gy, gw, gh);
+        ctx.strokeRect(gx, gy, gw, gh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Yoğunluk – Sıcaklık', gx + gw / 2, gy + 8);
+
+        const px0 = gx + 32;
+        const py0 = gy + gh - 26;
+        const pw = gw - 42;
+        const ph = gh - 56;
+
+        // Axes
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(px0, py0 - ph);
+        ctx.lineTo(px0, py0);
+        ctx.lineTo(px0 + pw, py0);
+        ctx.stroke();
+
+        const mapX = (temp: number) => px0 + ((temp + 10) / 110) * pw;
+        const mapY = (d: number) => py0 - ((Math.max(0.9, Math.min(1.01, d)) - 0.9) / 0.11) * ph;
+
+        // Ice segment (-10 to 0)
+        ctx.strokeStyle = '#339af0';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(mapX(-10), mapY(0.917));
+        ctx.lineTo(mapX(0), mapY(0.917));
+        ctx.stroke();
+
+        // Jump at 0 °C (dashed)
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = c.muted;
+        ctx.beginPath();
+        ctx.moveTo(mapX(0), mapY(0.917));
+        ctx.lineTo(mapX(0), mapY(0.9998));
+        ctx.stroke();
+        ctx.restore();
+
+        // Liquid curve (0 to 99)
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let tt = 0; tt <= 99; tt += 2) {
+          const dd = calcDensity(tt);
+          const x = mapX(tt);
+          const y = mapY(dd);
+          if (tt === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Peak marker at +4 °C
+        const p4x = mapX(4);
+        const p4y = mapY(1.0);
+        ctx.fillStyle = c.success;
+        ctx.beginPath(); ctx.arc(p4x, p4y, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 9.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText('+4°C (1,00)', p4x + 5, p4y - 4);
+
+        // Current temperature dot
+        const curX = mapX(t);
+        const curY = t >= 100 ? py0 - 4 : mapY(dens);
+        ctx.fillStyle = c.danger;
+        ctx.beginPath(); ctx.arc(curX, curY, 5.5, 0, Math.PI * 2); ctx.fill();
+
+        // Axis labels
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('0°C', mapX(0), py0 + 12);
+        ctx.fillText('100°C', mapX(100) - 8, py0 + 12);
+        ctx.textAlign = 'right';
+        ctx.fillText('1,00', px0 - 4, mapY(1.0) + 3);
+        ctx.fillText('0,92', px0 - 4, mapY(0.92) + 3);
+
+        // Readouts
+        out('phase').textContent =
+          t <= 0
+            ? 'Katı (Buz — Yüzer!)'
+            : t >= 100
+              ? 'Gaz (Su Buharı)'
+              : t >= 2 && t <= 6
+                ? 'Sıvı (Maksimum Yoğunluk)'
+                : 'Sıvı Su';
+        out('dens').textContent = t >= 100 ? '0,0006' : fmt(dens, 3);
+        out('hb').textContent = fmt(hb, 1);
+      };
+
+      const tick = () => {
+        phaseAnim += 0.03;
+        draw();
+        rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      rafId = requestAnimationFrame(tick);
+
+      this.addEventListener('disconnected', () => cancelAnimationFrame(rafId));
+    }
+  }
+  if (!customElements.get('ab-water')) customElements.define('ab-water', AbWater);
+</script>
+
+<style>
+  ab-water { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

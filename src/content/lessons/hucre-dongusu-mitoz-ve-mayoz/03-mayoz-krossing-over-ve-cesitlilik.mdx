@@ -1,0 +1,160 @@
+---
+title: "Mayoz Bölünme, Krossing-Over ve Genetik Çeşitlilik"
+description: "Eşeyli üreyen canlılarda kromozom sayısının nesiller boyu nasıl sabit kaldığını, Mayoz I ve Mayoz II aşamalarını, sinapsis-tetrat-krossing-over mekanizmasını ve mitoz ile mayoz farklarını keşfet."
+unit: hucre-dongusu-mitoz-ve-mayoz
+order: 3
+duration: 18
+level: Orta
+objectives:
+  - "Mayoz I'de homolog kromozomların ayrılmasıyla kromozom sayısının neden yarıya indiğini (2n -> n) ve Mayoz II'nin neden mitoza benzediğini açıklamak"
+  - "Profaz I'deki sinapsis, tetrat, kiyazma ve krossing-over olaylarının rekombinant gametler oluşturarak genetik çeşitliliği nasıl artırdığını yorumlamak"
+  - "Mitoz ve mayoz bölünmeyi amaç, oluşan hücre sayısı, kromozom sayısı ve kalıtsal çeşitlilik açısından karşılaştırmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import MeiosisCrossingSim from '../../../components/sims/MeiosisCrossingSim.astro';
+
+## Aynı anne ve babanın çocukları neden birbirinin aynısı değildir?
+
+Eğer üreme hücrelerimiz (sperm ve yumurta) mitozla üretilseydi ne olurdu? İnsan vücut hücresi $46$ kromozomludur; $46$ kromozomlu bir sperm ile $46$ kromozomlu bir yumurta birleşseydi ilk kuşakta $92$, ikinci kuşakta $184$, üçüncü kuşakta $368$ kromozomlu canlılar ortaya çıkardı ve yaşam birkaç nesilde çökerdi! Doğa bu sorunu **mayoz bölünme** ile çözer: Mayoz, eşey ana hücrelerindeki kromozom sayısını tam yarıya ($2n \to n$) indirir; böylece döllenme ($n + n \to 2n$) gerçekleştiğinde türün kromozom sayısı nesiller boyu sabit kalır.
+
+Üstelik mayoz yalnızca bir sayı azaltma işlemi değildir — aynı zamanda evrimin en güçlü **genetik karıştırma (rekombinasyon) makinesidir**. Tek yumurta ikizleri dışında aynı anne ve babadan doğan kardeşlerin farklı göz renklerine, boy uzunluklarına ve bağışıklık özelliklerine sahip olmasının temel sebebi mayozda gizlidir.
+
+### Mayoz I (İndirgeme Bölünmesi): Çeşitliliğin Doğduğu Sahne
+
+Mayoz öncesinde hücre yalnızca **bir kez interfaz** geçirir; yani DNA **sadece Mayoz I öncesinde** eşlenir ($2C \to 4C$). Mayoz I ile Mayoz II arasında asla DNA eşlenmesi olmaz!
+
+- **Profaz I (En Uzun ve En Kritik Evre):** Biri anneden, biri babadan gelen ve aynı karakterlere ait genleri taşıyan **homolog kromozomlar** yan yana gelip birbirine sarılır (**sinapsis**). Her homolog çift iki kromozom ve **dört kromatitten** oluştuğu için bu yapıya **tetrat** denir. İşte bu temas noktalarında (**kiyazma**), homolog kromozomların **kardeş olmayan kromatitleri** arasında karşılıklı gen parçası değişimi gerçekleşir. Bu olaya **krossing-over** adı verilir! Krossing-over sonucunda anne ve baba alellerini aynı kromozom üzerinde birleştiren **rekombinant kromozomlar** doğar.
+- **Metafaz I:** Tetratlar (homolog çiftler) hücrenin ekvatoral düzlemine **çift sıra hâlinde** dizilir. Hangi homolog kromozomun hangi kutba bakacağı tamamen rastgeledir (**bağımsız dağılım**). İnsanda $23$ homolog çift bulunduğundan, krossing-over olmasa bile yalnızca bu rastgele dizilim $2^{23} \approx 8{,}4\ \text{milyon}$ farklı gamet kombinasyonu yaratır!
+- **Anafaz I:** İğ iplikleri **homolog kromozomları** (hâlâ çift kromatitli hâlde) zıt kutuplara çeker. Sentromerler bu evrede bölünmez!
+- **Telofaz I ve Sitokinez I:** Her biri **$n$ kromozomlu** (haploit), ancak kromozomları hâlâ çift kromatitli olan **$2$ yavru hücre** oluşur. Kromozom sayısı tam bu noktada yarıya inmiştir ($2n \to n$).
+
+### Mayoz II (Eşit Bölünme): Kardeş Kromatitlerin Ayrılması
+
+Mayoz I sonunda oluşan $2$ haploit hücre, **DNA eşlenmesi yapmadan** doğrudan Mayoz II'ye girer. Mayoz II mekanik olarak haploit bir hücrenin mitozuna benzer: **Profaz II**'de iğ iplikleri yeniden kurulur, **Metafaz II**'de $n$ kromozom ekvatora tek sıra dizilir, **Anafaz II**'de **kardeş kromatitler** zıt kutuplara ayrılır ve **Telofaz II / Sitokinez II** sonunda genetik olarak birbirinden farklı, **$n$ kromozomlu $4$ haploit gamet** elde edilir.
+
+| Karşılaştırma Ölçütü | Mitoz Bölünme | Mayoz Bölünme |
+| :--- | :--- | :--- |
+| **Gerçekleştiği Hücreler** | $n$, $2n$ veya $3n$ vücut (somatik) hücreleri | Yalnızca $2n$ diploit **eşey ana hücreleri** (üreme organlarında) |
+| **Bölünme ve DNA Eşlenme Sayısı** | $1$ DNA eşlenmesi, $1$ çekirdek/sitoplazma bölünmesi | $1$ DNA eşlenmesi, **$2$ ardışık bölünme** (Mayoz I ve II) |
+| **Oluşan Hücre Sayısı ve Ploidi** | $2$ hücre (kromozom sayısı korunur: $2n \to 2n$) | **$4$ hücre** (kromozom sayısı yarıya iner: $2n \to n$) |
+| **Sinapsis, Tetrat, Krossing-Over** | Kesinlikle görülmez | **Profaz I'de** görülür (genetik çeşitlilik kaynağı) |
+| **Anafazda Ayrılan Yapılar** | Kardeş kromatitler | Anafaz I'de **homolog kromozomlar**, Anafaz II'de **kardeş kromatitler** |
+| **Genetik Çeşitlilik** | Yoktur (mutasyon hariç özdeş klonlar) | **Vardır** (krossing-over + bağımsız dağılım) |
+
+<Callout type="formul" title="Mayozda Tetrat, Kromozom ve Gamet Çeşidi Bağıntıları">
+Diploit kromozom sayısı $2n$ olan bir eşey ana hücresinde:
+$$
+\text{Tetrat Sayısı} = n, \qquad \text{Kromatit Sayısı (Profaz I)} = 4n
+$$
+Krossing-over olmadan yalnızca homolog kromozomların **bağımsız dağılımıyla** oluşabilecek maksimum farklı gamet çeşidi:
+$$
+\text{Gamet Çeşidi} = 2^n
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavların klasik tuzağı: Krossing-over şart mıdır?">
+"Her mayoz bölünmede mutlaka krossing-over gerçekleşir" ifadesi **yanlıştır**! Krossing-over genetik çeşitliliği büyük ölçüde artıran çok yaygın bir olaydır, ancak her gen çifti için her mayozda zorunlu değildir. Krossing-over hiç olmasa bile, **Anafaz I'de homolog kromozomların rastgele kutuplara dağılması** mayozda genetik çeşitliliği tek başına garanti eder!
+</Callout>
+
+## Simülasyonla keşfet: Sinapsis, kiyazma ve 4 benzersiz gamet
+
+Aşağıdaki simülasyonda $2n = 4$ kromozomlu bir eşey ana hücresinin Mayoz I ve Mayoz II aşamalarını 3 adımda karşılaştır:
+
+1. **Krossing-over açıkken izle:** **Profaz I (Sinapsis)** evresinde anne ($A, B$) ve baba ($a, b$) homologlarının kiyazma noktasında uç parçalarını değiştirdiğini gör; ardından **4 Gamet ($n = 2$)** butonuna basıp 4 farklı kombinasyonu (**AB, Ab, aB, ab**) not et.
+2. **Krossing-over'ı kapat ve kıyasla:** **🔀 Krossing-Over** butonunu KAPALI yap. Oluşan 4 gametin bu kez yalnızca 2 ebeveyn tipine (**AB** ve **ab**) düştüğünü gözlemle!
+3. **Kromozom yarılanmasını yakala:** **Anafaz I / Mayoz I Sonu** butonuna basarak kromozom sayısının daha Mayoz I biterken $2n = 4$'ten **$n = 2$'ye** düştüğünü doğrula.
+
+<MeiosisCrossingSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Krossing-over açıkken ortadaki iki gamet (**Ab** ve **aB**) hem kırmızı hem mavi segment taşıyan **rekombinant kromozomlara** sahip oldu. İşte bu yeni alel kombinasyonları, popülasyonların değişen çevre koşullarına ve yeni hastalıklara karşı uyum sağlamasını kolaylaştırır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Oogenez ve Spermatogenezde Sitokinez Asimetrisi">
+İnsanda erkeklerdeki **spermatogenez** sürecinde $1$ diploit spermatogoniyumdan eşit sitoplazmalı **$4$ işlevsel sperm** oluşur. Dişilerdeki **oogenezde** ise sitokinez son derece asimetriktir: Mayoz I ve II sonunda neredeyse tüm besin ve organelleri tek bir hücre alır (**$1$ işlevsel yumurta**), diğer küçük hücreler (**kutup cisimcikleri**) zamanla eriyerek kaybolur.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Tetrat ve gamet kromozom hesabı">
+Diploit kromozom sayısı $2n = 46$ olan bir insan eşey ana hücresinde mayoz bölünmenin **Profaz I** evresinde kaç **tetrat** oluşur ve Mayoz II tamamlandığında oluşan her bir gamette kaç **kromozom** bulunur?
+
+<Fragment slot="cozum">
+**1. Adım — Haploit sayı ($n$) üzerinden tetrat sayısını bul:**
+Her tetrat $1$ çift homolog kromozomdan ($2$ kromozomdan) oluşur; dolayısıyla tetrat sayısı doğrudan $n$'e eşittir:
+$$
+2n = 46 \implies n = 23\ \text{tetrat}
+$$
+
+**2. Adım — Gamet kromozom sayısını yaz:**
+Mayoz sonunda kromozom sayısı yarıya iner ($2n \to n$). Bu nedenle oluşan $4$ gametin her biri **$n = 23$** kromozom taşır.
+
+**Kontrol:** $23$ tetratın her birinde $4$ kromatit bulunur: $23 \times 4 = 92$ kromatit. Bu $92$ kromatit $4$ gamete eşit dağılınca her gamete $92 / 4 = 23$ kromozom düşer. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Mayozda DNA miktarı (4C → 2C → C) takibi">
+$\text{G}_1$ evresindeki DNA miktarı $12\ \text{pg}$ olan diploit bir eşey ana hücresi mayoz bölünme geçiriyor. Bu hücrenin **Profaz I**, **Metafaz II** (oluşan iki hücreden birinde) ve **Mayoz II sonundaki bir gametteki** DNA miktarları sırasıyla kaç $\text{pg}$'dır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler Mayoz I sonunda DNA'nın başlangıç değerinin yarısına ($6\ \text{pg}$) indiğini sanabilir! Oysa Mayoz I öncesinde DNA iki katına çıkmıştı.
+
+**1. Adım — İnterfaz ($\text{S}$ evresi) sonrası Profaz I:**
+$\text{G}_1$'de $12\ \text{pg}$ ($2C$) olan DNA, $\text{S}$ evresinde iki katına çıkar:
+$$
+\text{Profaz I DNA} = 2 \times 12 = 24\ \text{pg}\ (4C)
+$$
+
+**2. Adım — Mayoz I sonu ve Metafaz II:**
+Sitokinez I ile $24\ \text{pg}$ DNA iki hücreye eşit bölünür ve arada DNA eşlenmesi olmaz:
+$$
+\text{Metafaz II DNA} = \frac{24}{2} = 12\ \text{pg}\ (2C)
+$$
+
+**3. Adım — Mayoz II sonundaki her bir gamet:**
+Sitokinez II ile $12\ \text{pg}$ DNA yeniden ikiye bölünür:
+$$
+\text{Gamet DNA} = \frac{12}{2} = 6\ \text{pg}\ (C)
+$$
+
+**Kontrol:** Gametteki DNA miktarı ($6\ \text{pg}$), başlangıçtaki $\text{G}_1$ vücut hücresinin ($12\ \text{pg}$) tam yarısıdır ($C = 2C / 2$). ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Mayoz bölünme sırasında genetik çeşitliliğe doğrudan katkı sağlayan krossing-over (parça değişimi) olayı hangi evrede ve hangi yapılar arasında gerçekleşir?"
+  options={[
+    "Metafaz I — Aynı kromozomun kardeş kromatitleri arasında",
+    "Profaz I — Homolog kromozomların kardeş olmayan kromatitleri arasında",
+    "Anafaz II — Kardeş kromatitlerin sentromerleri arasında",
+    "Profaz II — Homolog olmayan rastgele kromozomlar arasında"
+  ]}
+  answer={1}
+  explanation="Krossing-over, Profaz I evresinde sinapsis yaparak tetrat oluşturan homolog kromozomların kardeş olmayan kromatitleri arasında gerçekleşir."
+/>
+
+<NumericQuestion
+  question="Diploit kromozom sayısı $2n = 16$ olan bir eşey ana hücresinin Mayoz I Profaz evresinde kaç adet tetrat gözlenir?"
+  answer={8}
+  tolerance={0.1}
+  unit="tetrat"
+  hint="Tetrat sayısı haploit kromozom sayısına ($n$) eşittir."
+  explanation="$2n = 16$ olduğundan $n = 8$ çift homolog kromozom vardır; yani tam $8$ tetrat oluşur."
+/>
+
+<NumericQuestion
+  question="Diploit kromozom sayısı $2n = 6$ ($n = 3$) olan bir canlıda, krossing-over gerçekleşmediği varsayıldığında yalnızca homolog kromozomların bağımsız dağılımıyla en fazla kaç çeşit gamet oluşabilir?"
+  answer={8}
+  tolerance={0.1}
+  unit="çeşit gamet"
+  hint="Bağımsız dağılım formülü $2^n$'dir."
+  explanation="$n = 3$ için bağımsız dağılımla $2^3 = 8$ farklı gamet çeşidi oluşabilir."
+/>
+
+## Özet
+
+- **Mayoz bölünme**, $2n$ diploit eşey ana hücrelerinden $n$ haploit **$4$ farklı gamet** üreterek eşeyli üreyen canlılarda tür içi kromozom sayısının nesiller boyu sabit kalmasını sağlar.
+- **Mayoz I**'de homolog kromozomlar ayrıldığı için kromozom sayısı yarıya iner ($2n \to n$); **Mayoz II**'de ise DNA eşlenmesi olmadan kardeş kromatitler ayrılır.
+- Profaz I'deki **krossing-over** ve Anafaz I'deki **bağımsız dağılım**, eşeyli üremedeki muazzam genetik çeşitliliğin temel motorlarıdır.

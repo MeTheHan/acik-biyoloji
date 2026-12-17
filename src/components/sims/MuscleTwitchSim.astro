@@ -1,0 +1,249 @@
+---
+// Kas Sarsısı, Merdiven/Toplama ve Fizyolojik Tetanoz + Enerji Kullanım Sırası Simülasyonu
+---
+
+<ab-twitch class="widget">
+  <div class="widget-header">⚡ Simülasyon: Kas Sarsısı (Miyogram), Fizyolojik Tetanoz ve Enerji Kaynakları</div>
+  <div class="widget-body">
+    <canvas aria-label="Uyarı frekansına göre kas sarsısı, toplama, fizyolojik tetanoz grafiği ve ATP, kreatin fosfat, glikojen çubukları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Uyarı Frekansı <output data-for="freq" data-unit="Hz"></output></label>
+        <input type="range" name="freq" min="1" max="50" step="1" value="2" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-f="2">🔹 Tek Uyarı (2 Hz)</button>
+        <button type="button" class="btn-secondary" data-f="14">📈 Dalga Toplaması (14 Hz)</button>
+        <button type="button" class="btn-secondary" data-f="45">🔥 Tam Tetanoz (45 Hz)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Durum: <b data-r="mode">Tek Kas Sarsısı</b></span>
+      <span class="readout">Tepe Gerilim: <b data-r="force">28</b> %</span>
+      <span class="readout">Aktif Enerji Yolu: <b data-r="energy">Hazır ATP + Kreatin Fosfat</b></span>
+    </div>
+    <p class="sim-note">Tek bir eşik üstü uyarı <b>gizli (latent) → kasılma → gevşeme</b> evrelerini oluşturur. Uyarı frekansı arttıkça kas gevşemeye fırsat bulamaz ve <b>fizyolojik tetanoza (kramp)</b> girer; enerji sırayla <b>ATP → Kreatin Fosfat → Glikojen (O₂'li / Laktik Asit)</b> şeklinde tüketilir.</p>
+  </div>
+</ab-twitch>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbTwitch extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="freq"]')!;
+      const freqIn = bindRange(this, 'freq', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) => {
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.f!;
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      // Single twitch response kernel (t in ms): latent 10ms, peak ~50ms, relaxation ~120ms
+      const twitchKernel = (dt: number) => {
+        if (dt < 10 || dt > 160) return 0;
+        const u = (dt - 10) / 38;
+        return u * Math.exp(1 - u);
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const freq = freqIn(); // 1..50 Hz
+        const pad = 12;
+        const splitX = W * 0.68;
+
+        // Left panel: Myogram (Force vs Time, 0..500 ms)
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+        ctx.strokeRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+
+        const gx = pad + 34;
+        const gy = pad + 26;
+        const gw = splitX - pad * 1.5 - 46;
+        const gh = H - pad * 2 - 58;
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('MİYOGRAM (Kas Gerilimi – Zaman)', pad + 10, pad + 7);
+
+        // Compute stimulus times (ms) in 0..500 ms window
+        const tMax = 500;
+        const period = 1000 / freq;
+        const stims: number[] = [];
+        if (freq <= 3) {
+          stims.push(40);
+          if (40 + period < 430) stims.push(40 + period);
+        } else {
+          for (let t = 40; t <= 420; t += period) stims.push(t);
+        }
+
+        // Compute summed tension curve
+        const samples = 220;
+        const pts: { t: number; f: number }[] = [];
+        let maxF = 0;
+        for (let i = 0; i <= samples; i++) {
+          const t = (i / samples) * tMax;
+          let sum = 0;
+          for (const st of stims) {
+            if (t >= st) sum += twitchKernel(t - st) * 0.28;
+          }
+          // Saturating physiological tetanus ceiling (~1.0)
+          const f = Math.min(1.0, 1 - Math.exp(-sum * 1.45));
+          if (f > maxF) maxF = f;
+          pts.push({ t, f });
+        }
+
+        // Highlight single-twitch phases when freq <= 3
+        const mapX = (t: number) => gx + (t / tMax) * gw;
+        const mapY = (f: number) => gy + gh - f * gh;
+
+        if (freq <= 3) {
+          const bands = [
+            { t1: 40, t2: 50, color: 'rgba(134, 142, 150, 0.22)', label: 'Gizli' },
+            { t1: 50, t2: 90, color: 'rgba(224, 49, 49, 0.14)', label: 'Kasılma' },
+            { t1: 90, t2: 185, color: 'rgba(51, 154, 240, 0.14)', label: 'Gevşeme' },
+          ];
+          bands.forEach((b) => {
+            ctx.fillStyle = b.color;
+            ctx.fillRect(mapX(b.t1), gy, mapX(b.t2) - mapX(b.t1), gh);
+            ctx.fillStyle = c.muted;
+            ctx.font = 'bold 9.5px system-ui';
+            ctx.textAlign = 'center';
+            ctx.fillText(b.label, (mapX(b.t1) + mapX(b.t2)) / 2, gy + 4);
+          });
+        }
+
+        // Axes
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx, gy + gh);
+        ctx.lineTo(gx + gw, gy + gh);
+        ctx.stroke();
+
+        // Stimulus ticks below x-axis
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 1.6;
+        stims.forEach((st) => {
+          const sx = mapX(st);
+          ctx.beginPath();
+          ctx.moveTo(sx, gy + gh + 2);
+          ctx.lineTo(sx, gy + gh + 10);
+          ctx.stroke();
+        });
+
+        // Tension curve
+        ctx.strokeStyle = freq >= 32 ? c.danger : freq >= 8 ? '#d97706' : c.primary;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const x = mapX(p.t);
+          const y = mapY(p.f);
+          if (idx === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Axis labels
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Zaman (ms) — Alttaki çizgiler: Sinir Uyarıları', gx + gw / 2, gy + gh + 15);
+        ctx.textAlign = 'right';
+        ctx.fillText('%100', gx - 4, gy + 3);
+        ctx.fillText('%50', gx - 4, gy + gh / 2 + 3);
+        ctx.fillText('0', gx - 4, gy + gh + 3);
+
+        // Right panel: Energy Reserve Consumption Bars
+        const rx = splitX + 2;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, pad, rw, rh);
+        ctx.strokeRect(rx, pad, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Enerji Rezervleri', rx + rw / 2, pad + 8);
+
+        // Energy depletion model based on frequency demand
+        const demand = freq / 50; // 0..1
+        const atpLeft = Math.max(25, 95 - demand * 55);
+        const cpLeft = Math.max(10, 96 - demand * 84);
+        const glycLeft = Math.max(20, 98 - Math.max(0, demand - 0.25) * 90);
+        const lactate = Math.min(100, Math.max(0, (demand - 0.45) * 175));
+
+        const items = [
+          { name: '1. Hazır ATP', val: atpLeft, col: c.primary },
+          { name: '2. Kreatin Fosfat', val: cpLeft, col: c.success },
+          { name: '3. Glikojen', val: glycLeft, col: '#d97706' },
+          { name: 'Laktik Asit Birikimi', val: lactate, col: c.danger },
+        ];
+
+        const bx = rx + 12;
+        const bw = rw - 24;
+        items.forEach((it, idx) => {
+          const y0 = pad + 32 + idx * 38;
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 9.5px system-ui';
+          ctx.textAlign = 'left';
+          ctx.fillText(it.name, bx, y0);
+          ctx.textAlign = 'right';
+          ctx.fillText(`%${fmt(it.val, 0)}`, bx + bw, y0);
+          ctx.fillStyle = c.border;
+          ctx.fillRect(bx, y0 + 13, bw, 12);
+          ctx.fillStyle = it.col;
+          ctx.fillRect(bx, y0 + 13, bw * (it.val / 100), 12);
+        });
+
+        // Readouts
+        const mode =
+          freq < 7
+            ? 'Tek Kas Sarsısı'
+            : freq < 22
+              ? 'Dalga Toplaması (Merdiven)'
+              : freq < 34
+                ? 'Yarım Tetanoz'
+                : 'Tam Fizyolojik Tetanoz!';
+        const energyTxt =
+          freq < 10
+            ? 'Hazır ATP + Kreatin Fosfat'
+            : freq < 30
+              ? 'Kreatin Fosfat + O₂\'li Solunum'
+              : 'Glikoliz + Laktik Asit Fermantasyonu';
+
+        out('mode').textContent = mode;
+        out('force').textContent = fmt(maxF * 100, 0);
+        out('energy').textContent = energyTxt;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-twitch')) customElements.define('ab-twitch', AbTwitch);
+</script>
+
+<style>
+  ab-twitch { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

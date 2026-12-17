@@ -1,0 +1,360 @@
+---
+// Hücre Döngüsü Kontrol Noktaları (G1, G2, M), DNA Hasarı ve p53 Mutasyonu (Kanser)
+---
+
+<ab-cellcyc class="widget">
+  <div class="widget-header">🔬 Simülasyon: Hücre Döngüsü Kontrol Noktaları, p53 ve Kanser Biyolojisi</div>
+  <div class="widget-body">
+    <canvas aria-label="G1, S, G2 ve M evrelerini, DNA hasarında p53 kontrol noktasının durdurmasını ve p53 mutasyonunda kontrolsüz bölünmeyi gösteren simülasyon"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Döngü Hızı <output data-for="speed" data-unit="×"></output></label>
+        <input type="range" name="speed" min="0.4" max="2.4" step="0.2" value="1.0" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-toggle="damage">☢️ DNA Hasarı: KAPALI</button>
+        <button type="button" class="btn-secondary" data-toggle="p53">🧬 p53 Mutasyonu (Kanser): KAPALI</button>
+        <button type="button" class="btn-secondary" data-action="reset">↺ Sıfırla</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Aktif Evre: <b data-r="phase">G₁ (Büyüme)</b></span>
+      <span class="readout">DNA Miktarı: <b data-r="dna">2C</b></span>
+      <span class="readout">Kontrol Durumu: <b data-r="status">Normal Bölünme ✓</b></span>
+      <span class="readout">Hücre Sayısı: <b data-r="count">1</b></span>
+    </div>
+    <p class="sim-note">Sağlıklı bir hücrede <b>p53 proteini</b> ("genomun bekçisi"), DNA hasarı algıladığında döngüyü <b>G₁ kontrol noktasında</b> durdurur. p53 mutasyona uğradığında ise hasarlı hücreler freni patlamış bir araba gibi kontrolsüz çoğalarak <b>tümör</b> oluşturur.</p>
+  </div>
+</ab-cellcyc>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface CellDot {
+    x: number;
+    y: number;
+    r: number;
+    mutated: boolean;
+  }
+
+  class AbCellCyc extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const dmgBtn = this.querySelector<HTMLButtonElement>('[data-toggle="damage"]')!;
+      const p53Btn = this.querySelector<HTMLButtonElement>('[data-toggle="p53"]')!;
+      const resetBtn = this.querySelector<HTMLButtonElement>('[data-action="reset"]')!;
+      const speedIn = bindRange(this, 'speed', () => {}, 1);
+      let cv = fitCanvas(canvas, 0.5);
+
+      let angle = 0; // 0 .. 2*PI (0=G1 start, 0.40=S, 0.72=G2, 0.90=M)
+      let dnaDamage = false;
+      let p53Mutated = false;
+      let arrested = false;
+      let flashTimer = 0;
+      let cells: CellDot[] = [{ x: 0.5, y: 0.5, r: 10, mutated: false }];
+
+      const syncButtons = () => {
+        dmgBtn.textContent = dnaDamage ? '☢️ DNA Hasarı: AÇIK' : '☢️ DNA Hasarı: KAPALI';
+        p53Btn.textContent = p53Mutated ? '🧬 p53 Mutasyonu (Kanser): AÇIK' : '🧬 p53 Mutasyonu (Kanser): KAPALI';
+        dmgBtn.style.borderColor = dnaDamage ? '#e8590c' : '';
+        p53Btn.style.borderColor = p53Mutated ? '#e03131' : '';
+      };
+
+      const spawnCell = (mut: boolean) => {
+        if (cells.length >= 42) return;
+        const idx = cells.length;
+        const ring = Math.sqrt(idx) * 0.085;
+        const theta = idx * 2.39996; // altın açı dağılımı
+        const cx = 0.5 + Math.cos(theta) * ring;
+        const cy = 0.5 + Math.sin(theta) * ring;
+        cells.push({
+          x: Math.max(0.12, Math.min(0.88, cx)),
+          y: Math.max(0.16, Math.min(0.84, cy)),
+          r: mut ? 8.5 + (idx % 3) * 1.4 : 9.5,
+          mutated: mut,
+        });
+      };
+
+      dmgBtn.addEventListener('click', () => {
+        dnaDamage = !dnaDamage;
+        if (!dnaDamage) arrested = false;
+        syncButtons();
+      });
+
+      p53Btn.addEventListener('click', () => {
+        p53Mutated = !p53Mutated;
+        if (p53Mutated) arrested = false;
+        syncButtons();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        angle = 0;
+        arrested = false;
+        flashTimer = 0;
+        cells = [{ x: 0.5, y: 0.5, r: 10, mutated: p53Mutated && dnaDamage }];
+      });
+
+      const getPhaseInfo = (frac: number) => {
+        if (frac < 0.40) return { name: 'G₁ (Büyüme ve Hazırlık)', dna: '2C', dnaNum: 2 };
+        if (frac < 0.72) {
+          const sProg = (frac - 0.40) / 0.32;
+          const val = 2 + 2 * sProg;
+          return { name: 'S (DNA Eşlenmesi)', dna: `${fmt(val, 1)}C`, dnaNum: val };
+        }
+        if (frac < 0.88) return { name: 'G₂ (Son Kontrol)', dna: '4C', dnaNum: 4 };
+        return { name: 'M (Mitoz ve Sitokinez)', dna: frac < 0.96 ? '4C' : '4C → 2C', dnaNum: frac < 0.96 ? 4 : 2 };
+      };
+
+      const updateReadouts = () => {
+        const frac = (angle / (Math.PI * 2)) % 1;
+        const info = getPhaseInfo(frac);
+        out('phase').textContent = info.name;
+        out('dna').textContent = info.dna;
+        out('count').textContent = String(cells.length);
+        if (arrested) {
+          out('status').textContent = 'G₁ Durduruldu! (p53 DNA Onarımı)';
+        } else if (dnaDamage && p53Mutated) {
+          out('status').textContent = 'Kontrolsüz Bölünme! (Tümör Riski)';
+        } else if (p53Mutated) {
+          out('status').textContent = 'p53 Bozuk (Fren Devre Dışı)';
+        } else {
+          out('status').textContent = 'Kontrol Noktaları Aktif ✓';
+        }
+      };
+
+      let lastT = performance.now();
+
+      const draw = (now: number) => {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        const baseSpeed = speedIn();
+        const mult = dnaDamage && p53Mutated ? 2.1 : 1.0;
+        const prevFrac = angle / (Math.PI * 2);
+
+        if (!arrested) {
+          angle += dt * 0.95 * baseSpeed * mult;
+          const newFrac = angle / (Math.PI * 2);
+
+          // G1 kontrol noktası (frac = 0.36)
+          if (dnaDamage && !p53Mutated && prevFrac < 0.36 && newFrac >= 0.36) {
+            angle = 0.36 * Math.PI * 2;
+            arrested = true;
+          } else if (dnaDamage && p53Mutated && prevFrac < 0.36 && newFrac >= 0.36) {
+            flashTimer = 0.8;
+          }
+
+          if (angle >= Math.PI * 2) {
+            angle -= Math.PI * 2;
+            if (dnaDamage && p53Mutated) {
+              spawnCell(true);
+              spawnCell(true);
+              spawnCell(true);
+            } else {
+              if (cells.length < 8) spawnCell(false);
+            }
+          }
+        }
+        if (flashTimer > 0) flashTimer = Math.max(0, flashTimer - dt);
+
+        updateReadouts();
+
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Sol panel: Dairesel Hücre Döngüsü
+        const leftW = W * 0.56;
+        const cx = leftW * 0.5;
+        const cy = H * 0.52;
+        const R = Math.min(leftW * 0.36, H * 0.38);
+
+        const segs = [
+          { start: 0, end: 0.40, color: '#228be6', label: 'G₁' },
+          { start: 0.40, end: 0.72, color: '#12b886', label: 'S' },
+          { start: 0.72, end: 0.88, color: '#fab005', label: 'G₂' },
+          { start: 0.88, end: 1.00, color: '#fa5252', label: 'M' },
+        ];
+
+        const startOffset = -Math.PI / 2;
+
+        // Dış İnterfaz yayı göstergesi
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, R + 16, startOffset, startOffset + 0.88 * Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        segs.forEach((s) => {
+          const a0 = startOffset + s.start * Math.PI * 2;
+          const a1 = startOffset + s.end * Math.PI * 2;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, a0, a1);
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = 22;
+          ctx.stroke();
+
+          const mid = (a0 + a1) / 2;
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(s.label, cx + Math.cos(mid) * R, cy + Math.sin(mid) * R);
+        });
+
+        // Kontrol noktaları (G1, G2, M)
+        const checkpoints = [
+          { frac: 0.36, label: 'G₁ Kontrol', isG1: true },
+          { frac: 0.85, label: 'G₂ Kontrol', isG1: false },
+          { frac: 0.94, label: 'M Kontrol', isG1: false },
+        ];
+
+        checkpoints.forEach((cp) => {
+          const a = startOffset + cp.frac * Math.PI * 2;
+          const x1 = cx + Math.cos(a) * (R - 15);
+          const y1 = cy + Math.sin(a) * (R - 15);
+          const x2 = cx + Math.cos(a) * (R + 15);
+          const y2 = cy + Math.sin(a) * (R + 15);
+          ctx.strokeStyle = cp.isG1 && arrested ? '#e8590c' : cp.isG1 && p53Mutated ? '#e03131' : c.text;
+          ctx.lineWidth = cp.isG1 ? 3.5 : 2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+
+          const lx = cx + Math.cos(a) * (R + 30);
+          const ly = cy + Math.sin(a) * (R + 28);
+          ctx.fillStyle = cp.isG1 && arrested ? '#e8590c' : c.muted;
+          ctx.font = cp.isG1 ? 'bold 10px system-ui, sans-serif' : '9.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(cp.label, lx, ly);
+        });
+
+        // İlerleme imleci
+        const curA = startOffset + angle;
+        const px = cx + Math.cos(curA) * R;
+        const py = cy + Math.sin(curA) * R;
+        ctx.fillStyle = arrested ? '#e8590c' : dnaDamage && p53Mutated ? '#e03131' : c.text;
+        ctx.beginPath();
+        ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.surface;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Merkez bilgi
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        if (arrested) {
+          ctx.fillStyle = '#e8590c';
+          ctx.fillText('⛔ G₁ DURAKLATILDI', cx, cy - 8);
+          ctx.font = '10.5px system-ui, sans-serif';
+          ctx.fillStyle = c.muted;
+          ctx.fillText('p53 DNA hasarını onarıyor', cx, cy + 10);
+        } else if (dnaDamage && p53Mutated) {
+          ctx.fillStyle = '#e03131';
+          ctx.fillText('⚠️ p53 DEVRE DIŞI', cx, cy - 8);
+          ctx.font = '10.5px system-ui, sans-serif';
+          ctx.fillText('Kontrolsüz tümör bölünmesi!', cx, cy + 10);
+        } else {
+          ctx.fillText('HÜCRE DÖNGÜSÜ', cx, cy - 8);
+          ctx.font = '10.5px system-ui, sans-serif';
+          ctx.fillStyle = c.muted;
+          ctx.fillText('İnterfaz (~%90) + M (~%10)', cx, cy + 10);
+        }
+
+        if (flashTimer > 0) {
+          ctx.strokeStyle = `rgba(224, 49, 49, ${flashTimer})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R + 22, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Sağ panel: Doku Kültürü & DNA Miktarı
+        const rX = leftW + 10;
+        const rY = 24;
+        const rW = W - rX - 16;
+        const rH = H - 72;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = dnaDamage && p53Mutated ? '#e03131' : c.border;
+        ctx.lineWidth = dnaDamage && p53Mutated ? 1.8 : 1;
+        ctx.fillRect(rX, rY, rW, rH);
+        ctx.strokeRect(rX, rY, rW, rH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(
+          dnaDamage && p53Mutated ? 'Doku Alanı: Kontrolsüz Tümör Kütlesi' : 'Doku Alanı: Kontrollü Hücre Topluluğu',
+          rX + rW / 2,
+          rY - 8,
+        );
+
+        // Hücre noktaları
+        cells.forEach((cell) => {
+          const x = rX + cell.x * rW;
+          const y = rY + cell.y * rH;
+          ctx.fillStyle = cell.mutated ? 'rgba(224, 49, 49, 0.35)' : 'rgba(18, 184, 134, 0.32)';
+          ctx.strokeStyle = cell.mutated ? '#e03131' : '#0ca678';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(x, y, cell.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Çekirdek
+          ctx.fillStyle = cell.mutated ? '#c92a2a' : '#099268';
+          ctx.beginPath();
+          ctx.arc(x, y, cell.r * 0.38, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Alt DNA 2C-4C çubuğu
+        const frac = (angle / (Math.PI * 2)) % 1;
+        const dnaNum = getPhaseInfo(frac).dnaNum;
+        const barY = rY + rH + 14;
+        const barW = rW - 12;
+        const barH = 12;
+        ctx.fillStyle = c.border;
+        ctx.fillRect(rX + 6, barY, barW, barH);
+        ctx.fillStyle = dnaNum > 2.2 ? '#12b886' : '#228be6';
+        ctx.fillRect(rX + 6, barY, barW * (dnaNum / 4), barH);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Hücredeki DNA İçeriği: ${fmt(dnaNum, 1)}C (S evresinde 2C → 4C)`, rX + rW / 2, barY + 24);
+
+        this.rafId = requestAnimationFrame(draw);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', updateReadouts);
+      syncButtons();
+      updateReadouts();
+      this.rafId = requestAnimationFrame(draw);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-cellcyc')) customElements.define('ab-cellcyc', AbCellCyc);
+</script>
+
+<style>
+  ab-cellcyc { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

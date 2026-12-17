@@ -1,0 +1,276 @@
+---
+// Safra ile Emülsifikasyon (Mekanik Sindirim) ve Pankreas Lipazı Kinetiği Simülasyonu
+---
+
+<ab-bile class="widget">
+  <div class="widget-header">🫧 Simülasyon: Safra Tuzlarıyla Emülsifikasyon ve Lipaz Sindirim Hızı</div>
+  <div class="widget-body">
+    <canvas aria-label="Safra varlığında büyük yağ damlacığının küçük misellere ayrılması ve lipaz tepkime hızı"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-bile="0">❌ Safra YOK (Büyük Yağ Damlası)</button>
+        <button type="button" class="btn-secondary" data-bile="1">✅ Safra VAR (Emülsifikasyon)</button>
+      </div>
+      <div class="control">
+        <label>Pankreas Lipazı Derişimi <output data-for="lip" data-unit="%"></output></label>
+        <input type="range" name="lip" min="10" max="100" step="5" value="60" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Durum: <b data-r="state">Safra VAR (Emülsifiye)</b></span>
+      <span class="readout">Toplam Yüzey Alanı: <b data-r="area">6,0×</b></span>
+      <span class="readout">Lipaz Sindirim Hızı: <b data-r="rate">84</b> µmol/dk</span>
+    </div>
+    <p class="sim-note"><b>Safra bir enzim değildir!</b> Karaciğerde üretilip safra kesesinde depolanan safra tuzları, büyük yağ damlalarını küçük damlacıklara bölerek (<b>mekanik sindirim / emülsifikasyon</b>) yüzey alanını katlar ve pankreas <b>lipazının</b> yağları parçalama hızını dramatik biçimde artırır.</p>
+  </div>
+</ab-bile>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbBile extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const lipIn = bindRange(this, 'lip', () => draw(), 0);
+      let bileOn = true;
+      let cv = fitCanvas(canvas, 0.5);
+      let anim = 0;
+      let rafId = 0;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-bile]').forEach((b) => {
+        b.addEventListener('click', () => {
+          bileOn = b.dataset.bile === '1';
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const lip = lipIn(); // 10..100
+        const areaMult = bileOn ? 6.0 : 1.0;
+        // Reaction rate proportional to surface area and lipase (with Michaelis-Menten saturation)
+        const vMax = bileOn ? 115 : 22;
+        const rate = (vMax * lip) / (25 + lip);
+
+        const pad = 12;
+        const splitX = W * 0.62;
+
+        // Left chamber: Lipid droplets + Bile salts + Lipase enzymes
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+        ctx.strokeRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+
+        const bx = pad;
+        const bw = splitX - pad * 1.5;
+        const bh = H - pad * 2;
+        const cx = bx + bw / 2;
+        const cy = pad + bh / 2 + 8;
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(
+          bileOn
+            ? 'SAFRA VAR: Küçük Yağ Damlacıkları (Geniş Yüzey Alanı)'
+            : 'SAFRA YOK: Tek Büyük Yağ Damlası (Dar Yüzey Alanı)',
+          bx + 10,
+          pad + 8,
+        );
+
+        if (!bileOn) {
+          // One large oil droplet
+          const R = Math.min(bw, bh) * 0.28;
+          ctx.fillStyle = 'rgba(245, 159, 0, 0.45)';
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Büyük Trigliserit', cx, cy - 6);
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px system-ui';
+          ctx.fillText('Lipaz içeri giremez!', cx, cy + 9);
+
+          // Lipase enzymes bouncing around outer edge only
+          const nLip = Math.round(4 + lip / 14);
+          for (let i = 0; i < nLip; i++) {
+            const ang = (i / nLip) * Math.PI * 2 + anim * 0.8;
+            const dist = R + 14 + Math.sin(anim * 3 + i) * 5;
+            const lx = cx + Math.cos(ang) * dist;
+            const ly = cy + Math.sin(ang) * dist;
+            ctx.fillStyle = c.primary;
+            ctx.beginPath();
+            ctx.arc(lx, ly, 5.5, 0.2, Math.PI * 1.8);
+            ctx.lineTo(lx, ly);
+            ctx.closePath();
+            ctx.fill();
+          }
+        } else {
+          // 14 small emulsified micelles coated with green bile-salt ticks
+          const count = 12;
+          const rSmall = Math.min(bw, bh) * 0.085;
+          for (let i = 0; i < count; i++) {
+            const ring = i < 4 ? 0.24 : 0.62;
+            const idx = i < 4 ? i : i - 4;
+            const tot = i < 4 ? 4 : count - 4;
+            const ang = (idx / tot) * Math.PI * 2 + (i < 4 ? 0.3 : 0);
+            const mx = cx + Math.cos(ang) * (bw * 0.36 * ring) + Math.sin(anim * 1.4 + i) * 3;
+            const my = cy + Math.sin(ang) * (bh * 0.35 * ring) + Math.cos(anim * 1.5 + i) * 3;
+
+            // Lipid core
+            ctx.fillStyle = 'rgba(245, 159, 0, 0.55)';
+            ctx.strokeStyle = c.success;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(mx, my, rSmall, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Bile salt amphipathic coat dots
+            for (let k = 0; k < 5; k++) {
+              const ba = (k / 5) * Math.PI * 2 + anim * 0.5;
+              ctx.fillStyle = c.success;
+              ctx.beginPath();
+              ctx.arc(mx + Math.cos(ba) * (rSmall + 2.5), my + Math.sin(ba) * (rSmall + 2.5), 2.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Active lipase enzymes attacking micelles everywhere
+          const nLip = Math.round(5 + lip / 10);
+          for (let i = 0; i < nLip; i++) {
+            const ang = (i / nLip) * Math.PI * 2 - anim * 1.1;
+            const rad = (i % 2 === 0 ? 0.17 : 0.38) * Math.min(bw, bh);
+            const lx = cx + Math.cos(ang) * rad;
+            const ly = cy + Math.sin(ang) * rad;
+            ctx.fillStyle = c.primary;
+            ctx.beginPath();
+            ctx.arc(lx, ly, 5, 0.25, Math.PI * 1.75);
+            ctx.lineTo(lx, ly);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Legend bottom-left
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 9.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('● Lipaz Enzimi', bx + 10, pad + bh - 6);
+        ctx.fillStyle = c.success;
+        ctx.fillText('● Safra Tuzu (Amfipatik)', bx + 105, pad + bh - 6);
+
+        // Right panel: Reaction Rate Comparison Graph (Safra VAR vs YOK)
+        const rx = splitX + 2;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, pad, rw, rh);
+        ctx.strokeRect(rx, pad, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Lipaz Kinetiği (Hız – Enzim)', rx + rw / 2, pad + 8);
+
+        const gx = rx + 28;
+        const gy = pad + 32;
+        const gw = rw - 40;
+        const gh = rh - 64;
+
+        // Axes
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx, gy + gh);
+        ctx.lineTo(gx + gw, gy + gh);
+        ctx.stroke();
+
+        const mapX = (l: number) => gx + (l / 100) * gw;
+        const mapY = (v: number) => gy + gh - (v / 110) * gh;
+
+        // Curve 1: Safra VAR (high)
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = bileOn ? 2.8 : 1.5;
+        ctx.beginPath();
+        for (let l = 0; l <= 100; l += 4) {
+          const v = (115 * l) / (25 + l);
+          if (l === 0) ctx.moveTo(mapX(l), mapY(v));
+          else ctx.lineTo(mapX(l), mapY(v));
+        }
+        ctx.stroke();
+
+        // Curve 2: Safra YOK (low)
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = !bileOn ? 2.8 : 1.5;
+        ctx.beginPath();
+        for (let l = 0; l <= 100; l += 4) {
+          const v = (22 * l) / (25 + l);
+          if (l === 0) ctx.moveTo(mapX(l), mapY(v));
+          else ctx.lineTo(mapX(l), mapY(v));
+        }
+        ctx.stroke();
+
+        // Current point dot
+        ctx.fillStyle = bileOn ? c.success : c.danger;
+        ctx.beginPath();
+        ctx.arc(mapX(lip), mapY(rate), 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Curve labels
+        ctx.fillStyle = c.success;
+        ctx.font = 'bold 9.5px system-ui';
+        ctx.textAlign = 'right';
+        ctx.fillText('Safra VAR', gx + gw - 2, mapY(88) - 4);
+        ctx.fillStyle = c.danger;
+        ctx.fillText('Safra YOK', gx + gw - 2, mapY(18) - 6);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Lipaz Derişimi (%)', gx + gw / 2, gy + gh + 14);
+
+        // Readouts
+        out('state').textContent = bileOn ? 'Safra VAR (Emülsifiye)' : 'Safra YOK (Büyük Damla)';
+        out('area').textContent = `${fmt(areaMult, 1)}×`;
+        out('rate').textContent = fmt(rate, 0);
+      };
+
+      const tick = () => {
+        anim += 0.025;
+        draw();
+        rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      rafId = requestAnimationFrame(tick);
+      this.addEventListener('disconnected', () => cancelAnimationFrame(rafId));
+    }
+  }
+  if (!customElements.get('ab-bile')) customElements.define('ab-bile', AbBile);
+</script>
+
+<style>
+  ab-bile { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

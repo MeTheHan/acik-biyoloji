@@ -1,0 +1,145 @@
+---
+title: "Proteinler ve Enzimler: Hücrenin Biyolojik Katalizörleri"
+description: "Amino asit yapısı, peptit bağları, proteinlerin dört katlanma düzeyi, denatürasyon, enzimlerin aktivasyon enerjisini düşürmesi ve sıcaklık-pH etkisi."
+unit: yasamin-temelleri-ve-biyomolekuller
+order: 3
+duration: 18
+level: Orta
+objectives:
+  - "Amino asitlerin ortak yapısını, R grubunun çeşitliliğini ve proteinlerin dört katlanma düzeyini açıklamak"
+  - "Enzimlerin aktivasyon enerjisini düşürerek tepkimeleri nasıl hızlandırdığını ve substrat özgüllüğünü kavramak"
+  - "Sıcaklık, pH, substrat derişimi ve inhibitörlerin enzim aktivitesi üzerindeki etkilerini grafiklerle yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EnzymeActivitySim from '../../../components/sims/EnzymeActivitySim.astro';
+
+## Hücredeki binlerce kimyasal tepkime nasıl 37 °C'ta saniyeler içinde biter?
+
+Masadaki bir küp şekeri oksijenle yakıp karbondioksit ve suya dönüştürmek istersen çakmakla yüzlerce dereceye kadar ısıtman gerekir. Oysa senin hücrelerin aynı glikoz molekülünü yalnızca $37\ ^\circ\text{C}$ vücut sıcaklığında, tek bir kıvılcım çıkarmadan saniyeler içinde parçalar! Bu mucizenin mimarları **proteinler** ve özellikle de biyolojik katalizör görevi gören **enzimlerdir**.
+
+Proteinler hücrenin gerçek işçileridir: kasların kasılmasını (*aktin, miyozin*), kanda oksijen taşınmasını (*hemoglobin*), mikroplara karşı savunmayı (*antikorlar*), hücre zarındaki geçitleri (*kanal proteinleri*) ve neredeyse tüm metabolik tepkimelerin hızlanmasını (*enzimler*) proteinler üstlenir. Her protein, DNA'daki genetik şifreye göre ribozomlarda sentezlenir; bu yüzden protein benzerliği canlılar arasındaki akrabalık derecesinin en doğrudan göstergesidir.
+
+### Amino Asitler ve Proteinlerin Dört Katlanma Düzeyi
+
+Doğada proteinlerin yapısına katılan **$20$ çeşit amino asit** vardır. Her amino asitte merkezdeki bir karbon atomuna ($\alpha$-karbon) dört yapı bağlıdır: bir **amino grubu** ($-\text{NH}_2$), bir **karboksil grubu** ($-\text{COOH}$), bir hidrojen atomu ($-\text{H}$) ve amino asidin kimliğini belirleyen değişken **radikal grup ($-\text{R}$)**. İnsan vücudu bu $20$ amino asitten $12$'sini kendi sentezleyebilir; kalan $8$'ini ise mutlaka besinlerle dışarıdan almak zorundadır (**temel / esansiyel amino asitler**).
+
+İki amino asit birleşirken birincinin karboksil grubuyla ikincinin amino grubu arasında dehidrasyonla **peptit bağı** kurulur ve $1$ molekül su çıkar. Ancak bir proteinin işlevsel olabilmesi için düz bir polipeptit zinciri olması yetmez; tıpkı bir kâğıt parçasının origamiyle kuşa dönüşmesi gibi hassas bir **üç boyutlu (3B) şekle** katlanması gerekir:
+
+| Katlanma Düzeyi | Temel Yapı | Yapıyı Koruyan Bağlar | Biyolojik Örnek |
+| :--- | :--- | :--- | :--- |
+| **Birincil (Primer)** | Amino asitlerin doğrusal sırası | **Peptit bağları** (kovalent) | İnsülin zincirindeki amino asit dizilimi |
+| **İkincil (Sekonder)** | $\alpha$-sarmal veya $\beta$-kırmalı tabaka | Omurga arası **hidrojen bağları** | Saçtaki keratin, ipek fibroini |
+| **Üçüncül (Tersiyer)** | Tek zincirin özgün 3B katlanması | R grupları arası H-bağı, iyonik, hidrofobik ve **disülfit ($-\text{S}-\text{S}-$) köprüleri** | Miyoglobin, çoğu tek zincirli enzim |
+| **Dördüncül (Kuarterner)** | İki veya daha fazla polipeptitin birleşimi | Alt birimler arası zayıf bağlar ve disülfit bağları | Hemoglobin ($4$ alt birim), antikorlar |
+
+Yüksek sıcaklık, aşırı pH değişimi, ağır metaller veya yüksek tuz derişimi proteinin üç boyutlu yapısını koruyan zayıf bağları koparır; protein açılır ve biyolojik görevini yitirir (**denatürasyon**). Tava üzerinde pişen yumurta akının şeffaf sıvıdan beyaz katıya dönüşmesi bunun en bilindik örneğidir. Dikkat: denatürasyonda **peptit bağları kopmaz**, yani birincil yapı ve besin değeri korunur!
+
+### Enzimler: Aktivasyon Enerjisini İndiren Hassas Makineler
+
+Bir kimyasal tepkimenin başlayabilmesi için tepkimeye giren moleküllerin aşması gereken minimum enerji engeline **aktivasyon enerjisi ($E_a$)** denir. **Enzimler**, tepkimeye giren ve çıkan maddelerin toplam enerjisini ($\Delta G$) değiştirmeden yalnızca bu **aktivasyon enerjisi engelini düşürerek** tepkimeyi milyonlarca kat hızlandırırlar. Üstelik tepkimeden hiçbir değişikliğe uğramadan çıkar ve tekrar tekrar kullanılırlar.
+
+Enzimin etki ettiği maddeye **substrat**, substratın enzime üç boyutlu olarak tam oturduğu cebe ise **aktif merkez** denir. Eskiden bu uyum katı bir "anahtar-kilit" gibi düşünülürdü; bugün ise enzimin substrata bağlanırken hafifçe şekil değiştirip onu daha sıkı kavradığını biliyoruz (**indüklenmiş uyum modeli**). Bazı enzimler yalnızca proteinden (*basit enzim*, örneğin pepsin), bazıları ise protein kısım (*apoenzim*) artı yardımcı kısımdan (*bileşik enzim / holoenzim*) oluşur. Yardımcı kısım mineral ise **kofaktör** ($\text{Mg}^{2+}, \text{Zn}^{2+}, \text{Fe}^{2+}$), vitamin gibi organik bir molekül ise **koenzim** ($\text{NAD}^+$, B vitaminleri) adını alır.
+
+<Callout type="formul" title="Enzim Kinetiği ve Temel Kural">
+$$
+\text{E} + \text{S} \rightleftharpoons \text{ES}\ (\text{Enzim-Substrat Kompleksi}) \longrightarrow \text{E} + \text{P}\ (\text{Ürün})
+$$
+- **Peptit bağı sayısı:** $n$ amino asitten oluşan tek polipeptitte $\text{Peptit bağı} = \text{Su} = n - 1$.
+- **Enzimler tepkimeyi başlatmaz**, yalnızca başlamış veya termodinamik olarak mümkün olan tepkimeyi hızlandırır ve **denge noktasını değiştirmez**!
+</Callout>
+
+<Callout type="dikkat" title="Sıcaklık ve pH grafiklerindeki en büyük sınav tuzağı!">
+$0\ ^\circ\text{C}$'ta enzim aktivitesi neredeyse sıfıra iner, ama enzim **denatüre olmaz**! Sıcaklık tekrar $37\ ^\circ\text{C}$'a çıkarıldığında enzim kaldığı yerden çalışmaya devam eder (buzdolabında gıdaların saklanma mantığı budur). Buna karşılık $55\text{–}60\ ^\circ\text{C}$'ın üzerine çıkıldığında aktif merkez **geri dönüşsüz olarak denatüre olur**; ortamı tekrar soğutsan bile tepkime hızı artık sıfırda kalır!
+</Callout>
+
+## Simülasyonla keşfet: Sıcaklık denatürasyonu ve 3 farklı enzimin optimum pH'ı
+
+Aşağıdaki simülasyonda sıcaklık ve pH sürgülerini hareket ettirerek 3 adımlı deneyi uygula:
+
+1. **Mide enzimini incele:** **Mide: Pepsin (pH 2)** seçiliyken sıcaklığı $37\ ^\circ\text{C}$'ta tut. Bağıl hızın %100 olduğunu gör; ardından pH sürgüsünü $7{,}0$'a (nötr) çek ve pepsinin nötr ortamda tamamen durduğunu gözlemle.
+2. **İnce bağırsağa geç:** **İnce Bağırsak: Tripsin (pH 8)** düğmesine tıkla. Üç farklı enzimin (Pepsin pH 2, Amilaz pH 7, Tripsin pH 8) çan eğrilerinin farklı pH aralıklarına uzmanlaştığını karşılaştır.
+3. **Soğuk ile sıcağı kıyasla:** Sıcaklık sürgüsünü önce $2\ ^\circ\text{C}$'a (yavaş ama bozulmamış), sonra $65\ ^\circ\text{C}$'a (kırmızı denatürasyon bölgesi, hız %0) kaydır ve aktif merkez durumundaki farkı oku.
+
+<EnzymeActivitySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Her enzimin çalıştığı dokuya özgü bir **optimum pH** aralığı vardır: midede asidik ortamda çalışan pepsin ($\text{pH} \approx 2$) ince bağırsağa geçtiğinde ($\text{pH} \approx 8$) durur, yerini tripsine bırakır. Sıcaklık eğrisi ise asimetriktir: $37\ ^\circ\text{C}$'a kadar kinetik enerji artışıyla kademeli yükselir, $45\ ^\circ\text{C}$ sonrası denatürasyonla hızla çöker.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Yarışmalı ve Yarışmasız İnhibisyon">
+Enzim hızını düşüren moleküllere **inhibitör** denir. **Yarışmalı (kompetitif) inhibitörler** substrata yapısal olarak benzer ve aktif merkez için doğrudan yarışır; bu nedenle ortama bolca substrat ekleyerek yarışmalı inhibisyonu yenebilirsin ($V_{\max}$ değişmez, görünür $K_m$ artar). **Yarışmasız (non-kompetitif) inhibitörler** ise aktif merkez dışındaki bir (*allosterik*) bölgeye bağlanarak enzimin şeklini bozar; ne kadar substrat eklersen ekle maksimum hız ($V_{\max}$) düşer. Birçok ilaç (örneğin statinler ve penisilin) hedef enzimlerin seçici inhibitörleridir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Polipeptit sentezinde bağ, su ve çeşitlilik">
+Bir hücrede $250$ amino asitten oluşan tek zincirli bir protein (enzim) sentezleniyor. Bu sentez sırasında kaç peptit bağı kurulur, kaç molekül su açığa çıkar ve bu proteinde en fazla kaç farklı çeşit amino asit bulunabilir?
+
+<Fragment slot="cozum">
+**1. Adım — Peptit bağı ve su sayısını hesapla:**
+$n$ amino asit doğrusal bir polipeptit oluştururken $n - 1$ peptit bağı kurulur ve $n - 1$ molekül su çıkar:
+$$
+\text{Peptit bağı} = \text{H}_2\text{O} = 250 - 1 = 249
+$$
+
+**2. Adım — En fazla kaç çeşit amino asit bulunabilir?**
+Doğada proteinlerin yapısına katılan standart amino asit sayısı $20$'dir. Dolayısıyla zincir $250$ birim uzunluğunda olsa bile içinde **en fazla $20$ farklı çeşit** amino asit bulunabilir (aynı amino asitler defalarca tekrarlanır).
+
+**Kontrol:** $249$ peptit bağı, $249$ su ve en fazla $20$ çeşit amino asit. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Sıcaklık deney tüpleri yorumu">
+Özdeş iki deney tüpüne eşit miktarda nişasta, su ve tükürük amilazı ($\text{pH} = 7$) konuyor.
+- **1. tüp** önce $0\ ^\circ\text{C}$'ta $10$ dakika bekletilip ardından $37\ ^\circ\text{C}$'a getiriliyor.
+- **2. tüp** önce $80\ ^\circ\text{C}$'ta $10$ dakika bekletilip ardından $37\ ^\circ\text{C}$'a soğutuluyor.
+
+Her iki tüpte $37\ ^\circ\text{C}$'ta maltoz oluşumu gözlenir mi? Neden?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** İki tüp de sonuçta aynı optimum sıcaklığa ($37\ ^\circ\text{C}$) getiriliyor; ancak geçmişte yaşadıkları sıcaklık şokunun etkileri tamamen farklıdır!
+
+- **1. tüpte maltoz OLUŞUR:** $0\ ^\circ\text{C}$'ta amilaz enzimi denatüre olmamış, yalnızca moleküler çarpışmalar yavaşladığı için geçici olarak inaktif kalmıştır. Sıcaklık $37\ ^\circ\text{C}$'a çıkınca enzim normal hızıyla nişastayı maltoza parçalar.
+- **2. tüpte maltoz OLUŞMAZ:** $80\ ^\circ\text{C}$'ta amilazın üç boyutlu yapısı ve aktif merkezi **geri dönüşsüz olarak denatüre olmuştur**. Sıcaklık sonradan $37\ ^\circ\text{C}$'a indirilse bile enzim artık substratını bağlayamaz.
+
+**Kontrol:** Düşük sıcaklık geri dönüşlüdür, yüksek sıcaklık geri dönüşsüzdür. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir enzimin katalizlediği biyokimyasal tepkimeyle ilgili aşağıdaki ifadelerden hangisi yanlıştır?"
+  options={[
+    "Enzim, tepkimenin başlaması için gereken aktivasyon enerjisini düşürür.",
+    "Enzim tepkimeden kimyasal yapısı değişmeden çıkar ve tekrar kullanılır.",
+    "Enzim, tepkimenin sonunda oluşan toplam ürün miktarını artırır.",
+    "Enzimlerin çalışması için ortamda en az %15 oranında su bulunması gerekir."
+  ]}
+  answer={2}
+  explanation="Enzimler yalnızca tepkimenin hızını artırır (birim zamanda oluşan ürün miktarını artırır); substrat miktarı sabitken tepkime sonunda elde edilecek toplam ürün miktarını değiştirmezler."
+/>
+
+<NumericQuestion
+  question="İki ayrı polipeptit zincirinden oluşan (kuarterner yapılı) bir proteinin birinci zincirinde $60$, ikinci zincirinde $80$ amino asit bulunmaktadır. Bu iki zincirin sentezi sırasında toplam kaç molekül su açığa çıkmıştır?"
+  answer={138}
+  tolerance={0.05}
+  unit="H₂O"
+  hint="Her zincir için ayrı ayrı $(n - 1)$ formülünü uygula: $(60 - 1) + (80 - 1)$."
+  explanation="Birinci zincirde $59$, ikinci zincirde $79$ peptit bağı kurulur; toplam $59 + 79 = 138$ molekül su açığa çıkar (zincir sayısı $k$ ise toplam su $N_{\text{toplam}} - k = 140 - 2 = 138$'dir)."
+/>
+
+<NumericQuestion
+  question="İnsan midesinde protein sindirimini başlatan pepsin enziminin optimum çalışma pH değeri yaklaşık kaçtır?"
+  answer={2}
+  tolerance={0.5}
+  unit="pH"
+  hint="Mide öz suyu kuvvetli asidik hidroklorik asit ($\text{HCl}$) içerir."
+  explanation="Pepsin enzimi kuvvetli asidik mide ortamında ($\text{pH} \approx 1{,}5\text{–}2{,}0$) maksimum aktivite gösterir."
+/>
+
+## Özet
+
+- **Proteinler**, $20$ çeşit amino asidin **peptit bağlarıyla** birleşip birincil, ikincil, üçüncül ve dördüncül düzeylerde özgün 3B şekle katlanmasıyla oluşur; yüksek ısı ve aşırı pH **denatürasyona** yol açar.
+- **Enzimler**, aktivasyon enerjisini düşürerek tepkimeleri hızlandıran, substratına aktif merkeziyle özgü biçimde bağlanan ve tepkimeden değişmeden çıkan biyolojik katalizörlerdir.
+- Enzim hızı **sıcaklık** (optimum $\approx 37\ ^\circ\text{C}$, $>55\ ^\circ\text{C}$ geri dönüşsüz denatürasyon), **pH** (Pepsin 2, Amilaz 7, Tripsin 8), su oranı ($\ge \%15$), substrat derişimi ve inhibitörlerden doğrudan etkilenir.

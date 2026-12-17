@@ -1,0 +1,149 @@
+---
+title: "Döllenme, Segmentasyon, Gastrulasyon ve Organogenez"
+description: "Fallopi tüpünde döllenme ve polispermi engeli, zigottan morula ve blastosiste hızlı mitoz bölünmeler (segmentasyon), gastrulasyonda ektoderm-mezoderm-endoderm oluşumu ve organogenez."
+unit: ureme-ve-embriyonik-gelisim
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Sperm akrozom tepkimesini, zona pellusida sertleşmesiyle polispermi engelini ve fallopi tüpünde zigot oluşumunu açıklamak"
+  - "Segmentasyon evresinde hücre sayısı artarken tek tek hücre hacminin ve toplam embriyo kütlesinin neden değişmediğini veya azaldığını yorumlamak"
+  - "Gastrulasyon sırasında oluşan ektoderm, mezoderm ve endoderm germ yapraklarından hangi temel doku ve organların geliştiğini eşleştirmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EmbryoStagesSim from '../../../components/sims/EmbryoStagesSim.astro';
+
+## Tek bir hücre nasıl olup da 37 trilyon hücreli bir insana dönüşür?
+
+Şu an bu satırları okuyan beynin, düzenli atan kalbin, nefes alan akciğerlerin ve ellerindeki sinir uçları — bunların tamamı bir zamanlar toplu iğne ucundan daha küçük, tek bir diploit hücreden (**zigot**) doğdu! Biyolojinin belki de en büyüleyici sorusu şudur: Genetik kodu tamamen aynı olan hücreler nasıl çoğalır, nasıl organize olur ve nasıl bir kısmı göz merceğine, bir kısmı kemik iliğine, bir kısmı ise karaciğere dönüşür? Gel, bu yolculuğun ilk 3 haftasını adım adım izleyelim.
+
+### 1. Döllenme (Fertilizasyon) ve Polispermi Engeli
+
+İnsanlarda döllenme rahimde değil, yumurtalıkla rahmi bağlayan **fallopi tüpünde (yumurta kanalı)** gerçekleşir. Ovulasyonla fallopi tüpüne atılan ikincil oositin etrafı glikoprotein yapılı koruyucu bir zarla (**zona pellusida**) çevrilidir. Milyonlarca spermden yumurtaya ulaşan ilk sperm, baş kısmındaki **akrozom** keseciğinden sindirim enzimleri (*hiyalüronidaz* ve *akrozin*) salgılayarak zona pellusidayı deler ve yumurta zarına temas eder.
+
+Bu temas anında çok kritik bir güvenlik kilidi devreye girer: yumurtaya **ikinci bir spermin girmesi (polispermi)** kromozom sayısını $3n$'e çıkarıp embriyoyu öldüreceği için, ilk spermin zarla kaynaşmasıyla yumurta zarında elektriksel yük değişimi ve **kortikal reaksiyon** gerçekleşir. Zona pellusida kimyasal olarak sertleşir ve diğer tüm spermlere kapıyı kapatır. Spermin haploit çekirdeği ($n = 23$) ile yumurtanın haploit çekirdeği ($n = 23$) kaynaşır ve diploit **zigot ($2n = 46$)** oluşur. Unutma: spermin kuyruğu ve mitokondrileri dışarıda kalır (ya da parçalanır); bu yüzden tüm **mitokondriyal DNA'mızı annemizden** alırız!
+
+### 2. Segmentasyon: Büyümeden Hızlı Bölünme
+
+Zigot fallopi tüpünden rahme doğru ilerlerken, art arda çok hızlı **mitoz bölünmeler** geçirir. Bu aşamaya **segmentasyon** denir. Segmentasyonun en çarpıcı özelliği, hücre döngüsündeki **G1 ve G2 büyüme evrelerinin neredeyse tamamen atlanmasıdır**. Yani zigot $2, 4, 8, 16, 32\dots$ hücreye (**blastomer**) bölünürken:
+- Hücre sayısı üstel olarak ($2^n$) **artar**,
+- Her bir hücrenin hacmi ve sitoplazma miktarı **küçülür**,
+- Embriyonun toplam hacmi artmaz; hatta hücreler vitellüsteki hazır besini hücresel solunumda tükettiği için **toplam kuru ağırlık hafifçe azalır**!
+
+Döllenmeden 3–4 gün sonra oluşan dut görünümlü, içi dolu 16–64 hücrelik topa **morula** denir. 5–6. günlerde hücreler kenarlara göç ederek içi sıvı dolu bir boşluk (**blastosöl**) oluşturur; bu evreye **blastula** (memelilerde **blastosist**) adı verilir. Blastosistin dışındaki **trofoblast** hücreleri ileride plasentayı, içeride kümelenen **iç hücre kitlesi (embriyoblast)** ise bebeğin kendisini oluşturur. Blastosist 6–7. günde rahim duvarına (endometriyuma) gömülür (**implantasyon**).
+
+### 3. Gastrulasyon ve Organogenez: Üç Germ Yaprağı
+
+Rahme tutunan embriyoda 2–3. haftalarda hücreler düzenli göç hareketleriyle (**invaginasyon**) içeri kıvrılır ve **gastrula** evresine geçilir. Bu aşamada artık hücresel farklılaşma ve büyüme başlar; embriyoda tüm organların atası olan **3 embriyonik tabaka (germ yaprağı)** şekillenir:
+
+| Embriyonik Tabaka (Germ Yaprağı) | Konumu | Gelişen Başlıca Doku, Organ ve Sistemler |
+| :--- | :--- | :--- |
+| **Ektoderm** | En dış tabaka | Beyin, omurilik, tüm sinir sistemi; deri üst tabakası (epidermis), saç, tırnak; göz merceği/retina, duyu organları; diş minesi |
+| **Mezoderm** | Orta tabaka | Kemikler, kıkırdak, tüm kaslar (iskelet, kalp, düz); kalp, kan damarları ve kan hücreleri; böbrekler, üreme organları; dermis |
+| **Endoderm** | En iç tabaka | Sindirim kanalı iç epiteli; karaciğer ve pankreas; soluk borusu ve akciğer alveol epiteli; tiroid ve paratiroid bezleri |
+
+Gastrulasyonu izleyen **organogenez** evresinde (3–8. haftalar) embriyonik tabakalardan organ taslakları oluşur. İlk gelişen organ sistemlerinin başında **sinir sistemi** (nöral tüp oluşumu — *nörülasyon*) ve **dolaşım sistemi** (4. haftada atmaya başlayan kalp) gelir. Hücrelerin birbirine kimyasal sinyaller göndererek komşu dokuların kaderini belirlemesine **embriyonik indüksiyon** denir.
+
+<Callout type="formul" title="Segmentasyon Hücre Sayısı ve Kalıtsal Özdeşlik">
+Zigot $k$ kez eşzamanlı mitoz bölünme geçirdiğinde oluşan blastomer sayısı:
+$$
+N = 2^k
+$$
+Segmentasyon tamamen **mitoz** olduğu için (mutasyon hariç) morula ve blastuladaki tüm blastomerlerin kromozom sayısı ($2n$) ve **DNA dizilimi %100 aynıdır**!
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda sık çıkan iki tuzak: Tek Yumurta İkizi vs. Çift Yumurta İkizi ve Kütle Değişimi">
+Birincisi, **morula** aşamasına kadar toplam embriyo ağırlığı **artmaz, hafifçe azalır** (çünkü anne kanına henüz bağlanmamıştır ve kendi besin deposunu solunumla harcar); büyüme ancak implantasyon sonrası başlar! İkincisi, **tek yumurta ikizleri** tek bir zigotun erken segmentasyonda ikiye ayrılmasıyla oluştuğu için DNA'ları, cinsiyetleri ve kan grupları **kesinlikle aynıdır**; **çift yumurta ikizleri** ise iki farklı yumurtanın iki farklı spermle döllenmesiyle oluşur ve sıradan kardeşler kadar benzerdir (cinsiyetleri farklı olabilir).
+</Callout>
+
+## Simülasyonla keşfet: Zigottan üç germ yaprağına yolculuk
+
+Aşağıdaki embriyonik gelişim simülasyonunda 4 evreyi ve 3 germ yaprağını inceleyerek 3 adımlı deneyi uygula:
+
+1. **Zigot ve Morula'yı karşılaştır:** **1. Zigot** ve **2. Morula** düğmeleri arasında geçiş yap. Toplam daire çapının (embriyo hacminin) büyümediğine, aksine aynı alanın daha küçük blastomerlere bölündüğüne dikkat et.
+2. **Blastosist yapısını incele:** **3. Blastula (Blastosist)** düğmesine tıkla. Yeşil dış halkanın (**trofoblast** — plasenta öncülü), ortadaki sıvı dolu **blastosöl** boşluğunun ve turuncu **iç hücre kitlesinin** (embriyo öncülü) yerleşimini gözle.
+3. **Germ yapraklarının organlarını keşfet:** **4. Gastrula** düğmesine bas, ardından sırasıyla **🔵 Ektoderm**, **🔴 Mezoderm** ve **🟡 Endoderm** düğmelerine tıklayarak her tabakanın hangi organ sistemlerini oluşturduğunu doğrula.
+
+<EmbryoStagesSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Germ yapraklarını ezberlemenin pratik kuralı: **Ektoderm** seni dış dünyaya bağlar (*deri + sinir sistemi + duyu organları*), **Endoderm** iç borularını döşer (*sindirim + solunum içi + karaciğer/pankreas*), **Mezoderm** ise aradaki tüm destek ve taşıma yapılarını yapar (*kemik + kas + kalp/kan + böbrek*).
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Programlanmış Hücre Ölümü (Apoptozis) ve Nöral Tüp">
+Organogenez yalnızca hücre bölünmesi ve göçüyle değil, aynı zamanda **apoptozis** adı verilen programlanmış hücre ölümüyle de şekillenir. Örneğin insan embriyosunun elleri başlangıçta ördek ayağı gibi perdelidir; parmak aralarındaki hücrelerin kontrollü biçimde kendini yok etmesiyle 5 ayrı parmak ortaya çıkar. Ayrıca 3–4. haftalarda nöral tüpün sağlıklı kapanabilmesi için anne adayının yeterli **folik asit (B9 vitamini)** alması hayati önem taşır; eksikliğinde *spina bifida* gibi nöral tüp defektleri görülebilir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Segmentasyon bölünme sayısı ve genetik yapı">
+Döllenmeyle oluşan bir zigot ($2n = 46$), segmentasyon sırasında art arda $5$ eşzamanlı mitoz bölünme geçiriyor. Oluşan embriyoda toplam kaç blastomer vardır, her bir blastomerin kromozom sayısı kaçtır ve embriyonun kuru ağırlığı zigota göre nasıl değişmiştir?
+
+<Fragment slot="cozum">
+**1. Adım — Blastomer sayısını hesapla:**
+$$
+N = 2^k = 2^5 = 32\ \text{blastomer}
+$$
+
+**2. Adım — Kromozom sayısını belirle:**
+Segmentasyon mitoz bölünmelerle gerçekleştiği için kromozom sayısı sabit kalır: her blastomer **$2n = 46$** kromozomludur.
+
+**3. Adım — Kuru ağırlık değişimini yorumla:**
+Embriyo henüz rahim duvarına tutunup anneden besin almadığı, bunun yerine vitellüsündeki besinleri hücresel solunumla ($\text{CO}_2 + \text{H}_2\text{O}$) harcadığı için **toplam kuru ağırlık zigota göre hafifçe azalmıştır**. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Germ yaprakları ve farklılaşma mekanizması">
+Aynı insan embriyosundaki bir **beyin nöronu** (ektoderm), bir **kalp kası hücresi** (mezoderm) ve bir **karaciğer hücresi** (endoderm) karşılaştırıldığında aşağıdakilerden hangileri üç hücrede de **aynı**, hangileri **farklıdır**?
+I. Çekirdek DNA'sındaki nükleotit dizilimi
+II. Aktif (transkribe edilen) gen çeşitleri
+III. Sentezledikleri özelleşmiş protein ve enzimler
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Farklı organlar farklı germ yapraklarından gelse bile hepsi tek bir zigotun mitoz torunlarıdır!
+
+- **I (DNA nükleotit dizilimi):** Üç hücrede de **AYNIDIR**.
+- **II (Aktif gen çeşitleri):** Farklılaşma sırasında her hücre kendi görevine özgü genleri açıp diğerlerini susturduğu için **FARKLIDIR**.
+- **III (Özelleşmiş proteinler):** Farklı aktif genler farklı mRNA ve proteinler üreteceği için **FARKLIDIR**.
+
+**Sonuç:** **I** aynı, **II ve III** farklıdır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="İnsanda zigotun döllenmeden hemen sonra geçirdiği segmentasyon (zigot → morula → blastula) evresiyle ilgili aşağıdaki ifadelerden hangisi yanlıştır?"
+  options={[
+    "Hücre sayısı hızlı mitoz bölünmelerle katlanarak artar",
+    "Bölünme sonucunda oluşan tek tek blastomerlerin hacmi zigota göre küçülür",
+    "Morula evresindeki embriyonun toplam kuru ağırlığı, zigotun kuru ağırlığından fazladır",
+    "Oluşan tüm blastomerlerin kromozom sayısı 2n ve genetik yapısı özdeştir"
+  ]}
+  answer={2}
+  explanation="Segmentasyon sırasında hücreler büyümeden bölünür ve dışarıdan besin almadan kendi vitellüs depolarını solunumla harcarlar. Bu nedenle morulanın toplam kuru ağırlığı zigottan fazla değil, aksine hafifçe daha azdır."
+/>
+
+<NumericQuestion
+  question="Bir zigot, segmentasyon başlangıcında art arda $6$ kez eşzamanlı mitoz bölünme geçirdiğinde embriyoda toplam kaç adet blastomer oluşur?"
+  answer={64}
+  tolerance={0.1}
+  unit="blastomer"
+  hint="$N = 2^6$ işlemini hesapla."
+  explanation="$2^6 = 64$ adet diploit blastomer oluşur."
+/>
+
+<NumericQuestion
+  question="İnsanda gastrulasyon evresi tamamlandığında tüm doku ve organların köken aldığı kaç adet temel embriyonik tabaka (germ yaprağı) oluşur?"
+  answer={3}
+  tolerance={0.05}
+  unit="tabaka"
+  hint="Dış, orta ve iç olmak üzere ektoderm, mezoderm ve endoderm."
+  explanation="Gastrulasyon sonunda ektoderm, mezoderm ve endoderm olmak üzere toplam 3 temel germ yaprağı oluşur."
+/>
+
+## Özet
+
+- **Döllenme** fallopi tüpünde gerçekleşir; ilk spermin girişiyle **zona pellusida** sertleşerek ikinci bir spermin girmesini (**polispermi**) engeller ve diploit **zigot ($2n$)** oluşur.
+- **Segmentasyon** sırasında zigot büyümeden hızlı mitozlarla **morula** ve içi sıvı dolu **blastulaya (blastosist)** dönüşür; hücre sayısı artarken hücre hacmi küçülür ve toplam ağırlık artmaz.
+- **Gastrulasyonda** oluşan **ektoderm** (sinir sistemi, epidermis), **mezoderm** (kas, kemik, kan, böbrek) ve **endoderm** (sindirim ve solunum iç epiteli, karaciğer, pankreas) tüm organların (**organogenez**) temelini atar.

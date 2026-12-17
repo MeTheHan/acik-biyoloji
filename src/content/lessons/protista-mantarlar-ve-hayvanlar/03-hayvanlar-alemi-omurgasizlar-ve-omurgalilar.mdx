@@ -1,0 +1,146 @@
+---
+title: "Hayvanlar Alemi: Omurgasızlar ve Omurgalılar"
+description: "Hayvanlar aleminin temel vücut planları (simetri, germ tabakaları, sölom), başlıca omurgasız şubeleri, kordalıların dört ayırt edici özelliği ve omurgalılarda 2-3-4 odacıklı kalp evrimi."
+unit: protista-mantarlar-ve-hayvanlar
+order: 3
+duration: 19
+level: İleri
+objectives:
+  - "Hayvanlar alemini ayıran çok hücreli heterotrof yapı, hücre çeperinin olmayışı ve temel vücut planlarını (simetri, sölom) açıklamak"
+  - "Süngerlerden eklembacaklılara başlıca omurgasız şubelerinin yapısal yeniliklerini karşılaştırmak"
+  - "Omurgalı sınıflarında solunum, boşaltım, vücut sıcaklığı ve 2-3-4 odacıklı kalp evrimini metabolik hızla ilişkilendirmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import AnimalHeartSim from '../../../components/sims/AnimalHeartSim.astro';
+
+## Deniz tabanındaki süngerden gökyüzündeki şahine: Hayvan vücut planının evrimi
+
+Bir mercan resifinde sabit duran sünger ile saatte $300\ \text{km}$ hızla dalış yapan bir gökdoğanı aynı alemde — **Hayvanlar (Animalia)** aleminde — buluşturan ortak payda nedir? Tüm hayvanlar **çok hücreli**, **ökaryot** ve **heterotrof** canlılardır; hücrelerinde **hücre çeperi bulunmaz**, fazla glikozu **glikojen** olarak depolarlar ve neredeyse tamamı yaşamlarının en az bir döneminde aktif hareket edebilir. Ayrıca gelişimleri sırasında *blastula* adı verilen içi boş küresel bir embriyo evresinden geçerler.
+
+Hayvanlar aleminin yaklaşık **%95'ini omurgasızlar**, yalnızca **%5'ini omurgalılar** oluşturur. Bu devasa çeşitliliği anlamanın anahtarı, evrim boyunca eklenen üç temel vücut planı yeniliğini izlemektir:
+
+1. **Vücut Simetrisi:** Süngerler asimetriktir; denizanasında olduğu gibi **ışınsal (radyal) simetri** suda sürüklenen canlılara her yönden gelen uyarılara tepki verme avantajı sağlar. Solucanlardan insanlara kadar uzanan **iki yanlı (bilateral) simetri** ise ön-arka eksenini ve duyu organlarının baş bölgesinde toplanmasını (**sefalizasyon**) doğurmuştur.
+2. **Embriyonik Tabakalar ve Sölom (Vücut Boşluğu):** Çoğu hayvan üç embriyonik tabakadan (ektoderm, mezoderm, endoderm) gelişir ve iç organlarını yastıklayan **sölom** boşluğuna sahiptir.
+3. **İskelet ve Dolaşım:** Dış iskelet (eklembacaklıların kitini), hidrostatik iskelet (solucanlar) veya iç iskelet (derisidikenliler ve omurgalılar) hareket ve büyüme sınırlarını belirler.
+
+### Başlıca Omurgasız Şubeleri
+
+- **Süngerler (Porifera):** Gerçek doku ve sinir sistemi yoktur; vücutlarındaki porlardan su süzerek beslenirler.
+- **Sölentereler / Knidliler (Cnidaria):** Hidra, denizanası, mercan. İlk **ağsı sinir sistemi** ve yakıcı kapsüller (*knidosit*) bu grupta görülür; tek açıklıklı sindirim boşlukları vardır.
+- **Solucanlar (Yassı, Yuvarlak, Halkalı):** *Planarya* (yassı) ilk merkezi sinir ipine, *yuvarlak solucanlar* ağız + anüs şeklindeki iki açıklıklı sindirim kanalına, *toprak solucanı* (halkalı) ise **kapalı dolaşım sistemine** ve segmentli vücuda sahiptir.
+- **Yumuşakçalar (Mollusca):** Salyangoz, midye, ahtapot. Kaslı ayak ve manto tabakası taşırlar; kafadanbacaklılar (ahtapot, mürekkep balığı) hariç açık dolaşım görülür.
+- **Eklembacaklılar (Arthropoda):** Böcekler, örümcekler, kabuklular. Yeryüzündeki tüm hayvan türlerinin yaklaşık %80'ini oluştururlar! **Kitin dış iskelet**, eklemli üyeler, açık dolaşım ve böceklerde **trake solunumu** (kan oksijen taşımaz!) en belirgin özellikleridir.
+- **Derisidikenliler (Echinodermata):** Denizyıldızı, denizkestanesi. Tamamı denizeldir, kalker plaklı iç iskelet ve su-damar sistemi taşırlar; embriyolojik olarak omurgalılara en yakın omurgasız şubesidir.
+
+### Kordalılar ve Omurgalıların Beş Sınıfı
+
+Omurgalılar, embriyonik dönemde dört ayırt edici yapıya sahip **Kordalılar (Chordata)** şubesinin alt grubudur: sırt tarafında **notokord** (omurgalılarda yerini kemik/kıkırdak omurgaya bırakır), **sırt sinir kordonu**, **yutak solungaç yarıkları** ve **anüs sonrası kuyruk**. Tüm omurgalılarda **kapalı dolaşım** ve alyuvar içinde **hemoglobin** bulunur.
+
+| Omurgalı Sınıfı | Kalp Odacığı | Solunum Organı | Vücut Isısı | Azotlu Boşaltım Atığı | Önemli Ayırt Edici Özellik |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Balıklar** | $2$ ($1\text{K} + 1\text{Ka}$) | Solungaç | Soğukkanlı (Ektoterm) | Amonyak ($\text{NH}_3$) | Kalpte daima kirli kan; tek dolaşım |
+| **İki Yaşamlılar (Amfibiler)** | $3$ ($2\text{K} + 1\text{Ka}$) | Larva: solungaç; Ergin: akciğer + deri | Soğukkanlı | Larva: $\text{NH}_3$; Ergin: Üre | Başkalaşım (metamorfoz), nemli çıplak deri |
+| **Sürüngenler** | $3$ (Yarım perde; timsahta $4$) | Akciğer | Soğukkanlı | Ürik asit | Keratin pul, kabuklu amniyotik yumurta |
+| **Kuşlar** | $4$ ($2\text{K} + 2\text{Ka}$) | Akciğer + hava keseleri | **Sıcakkanlı** (Endoterm) | Ürik asit | Tüy, içi boş hafif kemikler, uçma adaptasyonu |
+| **Memeliler** | $4$ ($2\text{K} + 2\text{Ka}$) | Alveollü akciğer | **Sıcakkanlı** (Endoterm) | Üre | Kıl, süt bezleri, **kaslı diyafram**, **çekirdeksiz olgun alyuvar** |
+
+<Callout type="formul" title="Kalp Odacığı, Oksijen Sunumu ve Metabolik Güç">
+Dokulara birim zamanda iletilen oksijen miktarı ($\dot{V}_{\text{O}_2}$), kalp debisi ($Q$) ile arteriyel–venöz oksijen derişimi farkının çarpımına eşittir (**Fick İlkesi**):
+$$
+\dot{V}_{\text{O}_2} = Q \cdot (C_a - C_v)
+$$
+Balıklarda kan solungaç kılcallarından geçince basıncı düşer ($Q$ sınırlıdır); kurbağalarda tek karıncıkta kirli ve temiz kan karıştığı için $C_a$ düşer. Kuş ve memelilerdeki **4 odacıklı tam ayrım**, hem yüksek sistemik basınç ($Q$) hem de %100 oksijenli arteriyel kan ($C_a$) sağlayarak sıcakkanlı (endotermik) yaşamın yüksek ATP maliyetini karşılar!
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda iki büyük tuzak: Memelilere özgü yapılar ve Balık kalbi">
+Birincisi, **alveollü akciğer**, **kaslı diyafram**, **süt bezleri**, **kıl** ve **olgun alyuvarların çekirdeksiz olması** yalnızca **memelilere** özgüdür (kuşların alyuvarları çekirdeklidir ve akciğerlerinde alveol değil hava keseleri vardır!). İkincisi, balıklarda kalp $2$ odacıklıdır ve **kalpten daima oksijence fakir (kirli) kan geçer**; kan solungaçlarda temizlendikten sonra kalbe uğramadan doğrudan vücuda gider!
+</Callout>
+
+## Simülasyonla keşfet: 2, 3 ve 4 odacıklı kalpler nasıl çalışır?
+
+Aşağıdaki etkileşimli omurgalı kalp evrimi simülasyonunda üç dolaşım planını karşılaştırarak 3 adımlı deneyi uygula:
+
+1. **Tek dolaşımı incele:** **🐟 Balık: 2 Odacık** düğmesine tıkla. Kalbin her iki odacığının da mavi (oksijence fakir) kanla dolu olduğunu, kanın solungaçlarda kırmızıya dönüp doğrudan vücut kılcallarına gittiğini ve metabolik hız çubuğunun düşük kaldığını gözle.
+2. **Karışık kanı gör:** **🐸 Kurbağa: 3 Odacık** düğmesine bas. Sağ kulakçığa gelen mavi kan ile sol kulakçığa gelen kırmızı kanın tek karıncıkta **mor (karışık)** kana dönüştüğünü ve vücuda kısmen oksijenlenmiş kan pompalandığını incele.
+3. **Tam ayrımı doğrula:** **🦅 Memeli & Kuş: 4 Odacık** düğmesine tıkla. Sağ tarafın sadece kirli kanı akciğerlere, sol tarafın ise %100 temiz kanı yüksek basınçla vücuda pompaladığını ve metabolik hız göstergesinin zirveye çıktığını gözle.
+
+<AnimalHeartSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Çift dolaşım (akciğer devresi + vücut devresi) kanın akciğerlerde kaybettiği basıncı kalbin sol karıncığında yeniden kazanmasını sağlar. 4 odacıklı tam bölme ise oksijenli kanın kirli kanla seyrelmesini tamamen önleyerek aktif uçma ve sabit vücut sıcaklığı için gereken yüksek oksijen akışını garanti eder.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Timsahlarda Panizza Kanalı ve Memeli Alt Sınıfları">
+Sürüngenler içinde **timsahlar** $4$ odacıklı kalbe sahiptir; ancak kalpten çıkan sağ ve sol aort yayları arasında **Panizza kanalı** adı verilen özel bir geçiş bulunur. Timsah su altında uzun süre dalış yaptığında akciğer dolaşımını baypas ederek oksijence fakir kanı doğrudan mideye yönlendirir — bu $\text{CO}_2$'ce zengin kan mide asidi ($\text{HCl}$) salgısını hızlandırarak büyük avların sindirimini kolaylaştırır! Memeliler ise üreme biçimine göre üçe ayrılır: yumurtlayan **gagalı memeliler** (ornitorenk), embriyosunu kesede büyüten **keseli memeliler** (kanguru) ve gelişmiş **plasentalı memeliler** (balina, yarasa, insan).
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Omurgalı sınıfı belirleme anahtarı">
+Bir doğa araştırmacısı yeni keşfettiği bir omurgalı canlıda şu özellikleri kaydediyor:
+- Kalbi $4$ odacıklıdır ve sıcakkanlıdır.
+- Boşaltım atığı olarak üre atar ve vücudunda kıl bulunur.
+- Suda yaşamasına rağmen akciğerleriyle solunum yapar ve yavrularını sütle besler.
+
+Bu canlı hangi omurgalı sınıfındadır? Neden balık ya da kuş olamaz?
+
+<Fragment slot="cozum">
+**1. Adım — Balık olasılığını ele:**
+Canlı suda yaşasa da solungaç değil **akciğer** solunumu yapıyor, sıcakkanlı ve $4$ odacıklı kalbe sahip $\implies$ Balık değildir (tıpkı yunus ve balinalar gibi!).
+
+**2. Adım — Kuş olasılığını ele:**
+Kuşlar da $4$ odacıklı ve sıcakkanlıdır; ancak kuşlarda kıl değil **tüy** bulunur, boşaltım atıkları **ürik asittir** ve süt bezleri yoktur $\implies$ Kuş değildir.
+
+**3. Adım — Memeli tanısı koy:**
+Kıl, süt bezleri, üre boşaltımı, $4$ odacıklı kalp ve sıcakkanlılık birlikte bu canlının **Memeliler (Mammalia)** sınıfında (örneğin bir deniz memelisi) yer aldığını kesin olarak kanıtlar. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Böceklerde dolaşım ve solunum ilişkisi">
+Bir çekirgenin (eklembacaklılar — böcekler sınıfı) dolaşım sıvısı (hemolenf) analiz edildiğinde hemoglobin gibi solunum pigmentlerine rastlanmadığı görülüyor. Buna rağmen çekirgeler son derece yüksek kas aktivitesiyle sıçrayıp uçabiliyor. Bu durum nasıl açıklanır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Omurgalılarda oksijen mutlaka kanla taşındığı için, öğrenciler açık dolaşımlı ve pigmentsiz kanlı bir böceğin nasıl hızlı hareket edebildiğini merak eder.
+
+**Açıklama:** Böceklerde gaz alışverişi dolaşım sisteminden **tamamen bağımsız** olan **trake solunum sistemi** ile gerçekleşir. Vücut yanlarındaki açıklıklardan (*stigma*) giren hava, dallanmış ince borucuklarla (trake ve trakeoller) oksijeni doğrudan her bir kas hücresine kadar taşır. Bu nedenle böcek kanı (hemolenf) besin ve hormon taşır, ancak **solunum gazı ($\text{O}_2/\text{CO}_2$) taşımaz**. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki özelliklerden hangisi yalnızca Memeliler sınıfına özgüdür ve diğer hiçbir omurgalı sınıfında görülmez?"
+  options={[
+    "Dört odacıklı kalbe ve sabit vücut sıcaklığına sahip olma",
+    "İç döllenme yaparak embriyoyu koruma",
+    "Alveollü akciğerler, kaslı diyafram ve çekirdeksiz olgun alyuvar taşıma",
+    "Kapalı dolaşım sisteminde hemoglobin içeren kırmızı kan taşıma"
+  ]}
+  answer={2}
+  explanation="4 odacıklı kalp ve sıcakkanlılık kuşlarda da ortaktır; kapalı dolaşım ve hemoglobin tüm omurgalılarda bulunur. Ancak alveollü akciğer, kaslı diyafram, kıl, süt bezleri ve çekirdeksiz olgun alyuvar yalnızca memelilere özgüdür."
+/>
+
+<NumericQuestion
+  question="Bir omurgalı kalbinin toplam odacık sayıları karşılaştırıldığında; bir balığın kalbindeki odacık sayısı ($N_{\text{balık}}$), bir kurbağanınki ($N_{\text{kurbağa}}$) ve bir memelininki ($N_{\text{memeli}}$) toplandığında kaç eder?"
+  answer={9}
+  tolerance={0.05}
+  unit="odacık"
+  hint="Balıkta $2$, kurbağada $3$, memelide $4$ odacık bulunur."
+  explanation="$2 + 3 + 4 = 9$ odacık eder."
+/>
+
+<NumericQuestion
+  question="Fick ilkesine göre dinlenme hâlindeki bir memelide kalp debisi $Q = 5\ \text{L/dk}$, arteriyel kan oksijen derişimi $C_a = 200\ \text{mL/L}$ ve venöz kan oksijen derişimi $C_v = 150\ \text{mL/L}$ olarak ölçülüyor. Bu memelinin dakikadaki oksijen tüketimi ($\dot{V}_{\text{O}_2}$) kaç $\text{mL/dk}$ olur?"
+  answer={250}
+  tolerance={1}
+  unit="mL/dk"
+  hint="$\dot{V}_{\text{O}_2} = Q \cdot (C_a - C_v)$ formülünde değerleri yerine koy."
+  explanation="$\dot{V}_{\text{O}_2} = 5 \times (200 - 150) = 5 \times 50 = 250\ \text{mL/dk}$ oksijen tüketilir."
+/>
+
+## Özet
+
+- **Hayvanlar alemi**, tamamı çok hücreli, çepersiz, heterotrof ve glikojen depolayan ökaryotlardan oluşur; türlerin %95'i **omurgasızdır**.
+- **Omurgasızlar** süngerlerden eklembacaklılara doğru doku oluşumu, bilateral simetri, sindirim kanalı, kapalı dolaşım (halkalı solucanlar) ve kitin dış iskelet (eklembacaklılar) gibi büyük yenilikler kazanmıştır.
+- **Omurgalılar** (balıklar, amfibiler, sürüngenler, kuşlar, memeliler) kapalı dolaşım ve hemoglobin taşır; kalp odacık sayısının $2 \to 3 \to 4$'e çıkışı temiz ve kirli kanı tamamen ayırarak **sıcakkanlı (endotermik)** yüksek metabolizmayı mümkün kılar.
+- **Alveollü akciğer, kaslı diyafram, kıl, süt bezleri ve çekirdeksiz olgun alyuvar** yalnızca memelilere özgüdür.

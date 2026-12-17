@@ -1,0 +1,347 @@
+---
+// Kimyasal Sinaps İletisi: Ca2+ Girişi, Ekzositoz, EPSP vs. IPSP Simülasyonu
+---
+
+<ab-synapse class="widget">
+  <div class="widget-header">🔬 Simülasyon: Kimyasal Sinaps İletisi (EPSP ve IPSP)</div>
+  <div class="widget-body">
+    <canvas aria-label="Kimyasal sinapsta kalsiyum girişi, ekzositoz, nörotransmitter difüzyonu ve postsinaptik potansiyel"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Nörotransmitter Yoğunluğu <output data-for="nt" data-unit="%"></output></label>
+        <input type="range" name="nt" min="20" max="100" step="10" value="80" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-primary" data-action="pulse">⚡ İmpuls Gönder</button>
+        <button type="button" class="btn-secondary" data-mode="epsp">🟢 Uyarıcı (EPSP — Na⁺ Girişi)</button>
+        <button type="button" class="btn-secondary" data-mode="ipsp">🔴 Durdurucu (IPSP — Cl⁻ Girişi)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Sinaps Türü: <b data-r="mode">Uyarıcı (EPSP)</b></span>
+      <span class="readout">Postsinaptik Zar: <b data-r="vm">-70,0</b> mV</span>
+      <span class="readout">Aşama: <b data-r="stage">Hazır (Dinlenme)</b></span>
+      <span class="readout">Sonuç: <b data-r="res">İmpuls Bekleniyor</b></span>
+    </div>
+    <p class="sim-note">Sinapsta ileti <b>tek yönlüdür</b> (aksondan dendrite) ve <b>kimyasal</b> yolla gerçekleştiği için akson içi elektriksel iletiden daha yavaştır. <b>EPSP</b> zarı eşiğe yaklaştırırken, <b>IPSP</b> hiperpolarize ederek eşikten uzaklaştırır.</p>
+  </div>
+</ab-synapse>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbSynapse extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const ntIn = bindRange(this, 'nt', () => draw(), 0);
+
+      let cv = fitCanvas(canvas, 0.54);
+      let mode: 'epsp' | 'ipsp' = 'epsp';
+      let active = false;
+      let progress = 0; // 0 -> 1 animation cycle
+
+      const modeBtns = this.querySelectorAll<HTMLButtonElement>('[data-mode]');
+      const updateModeUI = () => {
+        modeBtns.forEach((b) => {
+          b.style.outline = b.dataset.mode === mode ? '2px solid var(--primary)' : 'none';
+        });
+        out('mode').textContent = mode === 'epsp' ? 'Uyarıcı (EPSP)' : 'Durdurucu (IPSP)';
+      };
+
+      modeBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode as 'epsp' | 'ipsp';
+          updateModeUI();
+          draw();
+        });
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-action="pulse"]')?.addEventListener('click', () => {
+        active = true;
+        progress = 0;
+      });
+
+      const calcPostVm = (p: number, density: number, m: 'epsp' | 'ipsp') => {
+        // Postsynaptic response starts around p = 0.48, peaks at p = 0.72, decays by 1.0
+        if (p < 0.45) return -70;
+        const env = Math.sin(Math.min(1, (p - 0.45) / 0.55) * Math.PI);
+        const scale = density / 100;
+        if (m === 'epsp') {
+          return -70 + env * 20 * scale; // up to -50 mV (crosses -55 threshold when density >= 75%)
+        } else {
+          return -70 - env * 12 * scale; // down to -82 mV (hyperpolarization)
+        }
+      };
+
+      const stageText = (p: number) => {
+        if (!active) return 'Hazır (Dinlenme)';
+        if (p < 0.22) return '1. Ca²⁺ Kanalları Açıldı';
+        if (p < 0.45) return '2. Ekzositoz (Kesecik Kaynaşması)';
+        if (p < 0.72) return '3. Difüzyon ve Reseptör Bağlanması';
+        return '4. İyon Akışı & Enzimatik Temizlik';
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 14;
+        const splitX = W * 0.62;
+        const density = ntIn();
+        const vm = active ? calcPostVm(progress, density, mode) : -70;
+
+        // Left Panel: Synapse Anatomy
+        const lx = pad;
+        const ly = pad;
+        const lw = splitX - pad * 1.5;
+        const lh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(lx, ly, lw, lh);
+        ctx.strokeRect(lx, ly, lw, lh);
+
+        const cx = lx + lw / 2;
+
+        // Presynaptic bulb (top)
+        const preBotY = ly + lh * 0.46;
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 54, ly + 8);
+        ctx.quadraticCurveTo(cx - 58, preBotY - 35, cx - 86, preBotY - 12);
+        ctx.quadraticCurveTo(cx, preBotY + 12, cx + 86, preBotY - 12);
+        ctx.quadraticCurveTo(cx + 58, preBotY - 35, cx + 54, ly + 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Presinaptik Akson Ucu', cx, ly + 22);
+
+        // Voltage-gated Ca2+ channels on sides of bulb
+        const caActive = active && progress > 0.05 && progress < 0.45;
+        [-68, 68].forEach((dx) => {
+          const chX = cx + dx;
+          const chY = preBotY - 26;
+          ctx.fillStyle = caActive ? '#f59f00' : c.border;
+          ctx.fillRect(chX - 5, chY - 6, 10, 12);
+          if (caActive) {
+            const shift = ((progress - 0.05) / 0.4) * 24;
+            const dir = dx < 0 ? 1 : -1;
+            ctx.fillStyle = '#f59f00';
+            ctx.beginPath();
+            ctx.arc(chX + dir * shift, chY + 2, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = 'bold 9px system-ui';
+            ctx.fillText('Ca²⁺', chX + dir * (shift + 14), chY - 6);
+          }
+        });
+
+        // Synaptic vesicles inside bulb
+        const vesPositions = [-34, 0, 34];
+        vesPositions.forEach((vx, idx) => {
+          const drop = active ? Math.min(1, Math.max(0, (progress - 0.16) / 0.25)) : 0;
+          const vy = preBotY - 46 + drop * 38;
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(cx + vx, vy, 12, 0, Math.PI * 2);
+          ctx.stroke();
+          // Dots inside vesicle before release
+          if (!active || progress < 0.42) {
+            ctx.fillStyle = mode === 'epsp' ? c.success : c.danger;
+            for (let k = -1; k <= 1; k++) {
+              ctx.beginPath();
+              ctx.arc(cx + vx + k * 4, vy + (idx % 2 === 0 ? -2 : 2), 2.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        });
+
+        // Synaptic Cleft label
+        const postTopY = ly + lh * 0.72;
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText('Sinaptik Yarık (~20 nm)', lx + 10, (preBotY + postTopY) / 2 + 2);
+
+        // Postsynaptic membrane (bottom)
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(lx + 18, ly + lh - 8);
+        ctx.lineTo(lx + 18, postTopY + 12);
+        ctx.quadraticCurveTo(cx, postTopY - 10, lx + lw - 18, postTopY + 12);
+        ctx.lineTo(lx + lw - 18, ly + lh - 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Postsinaptik Zar (Dendrit)', cx, ly + lh - 18);
+
+        // Receptors on postsynaptic membrane
+        const recOffsets = [-46, -15, 15, 46];
+        const bound = active && progress >= 0.45 && progress <= 0.88;
+        recOffsets.forEach((rx) => {
+          const x = cx + rx;
+          const y = postTopY + 2;
+          ctx.fillStyle = bound ? (mode === 'epsp' ? c.success : c.danger) : c.muted;
+          ctx.fillRect(x - 6, y - 5, 12, 12);
+
+          // Ion flow through open receptor channel
+          if (bound) {
+            const ionShift = ((progress - 0.45) / 0.43) * 28;
+            ctx.fillStyle = mode === 'epsp' ? c.success : c.danger;
+            ctx.beginPath();
+            ctx.arc(x, y + 8 + ionShift, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        if (bound) {
+          ctx.fillStyle = mode === 'epsp' ? c.success : c.danger;
+          ctx.font = 'bold 10.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            mode === 'epsp' ? 'Na⁺ Girişi (Depolarizasyon)' : 'Cl⁻ Girişi (Hiperpolarizasyon)',
+            cx,
+            postTopY + 42,
+          );
+        }
+
+        // Diffusing neurotransmitter particles across cleft
+        if (active && progress >= 0.35 && progress <= 0.88) {
+          const count = Math.round((density / 100) * 14);
+          const diffP = Math.min(1, (progress - 0.35) / 0.25);
+          ctx.fillStyle = mode === 'epsp' ? c.success : c.danger;
+          for (let i = 0; i < count; i++) {
+            const frac = count > 1 ? i / (count - 1) - 0.5 : 0;
+            const px = cx + frac * 110 + Math.sin(i * 3.1 + progress * 10) * 4;
+            const py = preBotY + 2 + diffP * (postTopY - preBotY - 6);
+            ctx.beginPath();
+            ctx.arc(px, py, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Right Panel: Postsynaptic Potential Trace
+        const gx = splitX + 4;
+        const gy = pad;
+        const gw = W - gx - pad;
+        const gh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(gx, gy, gw, gh);
+        ctx.strokeRect(gx, gy, gw, gh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Postsinaptik Potansiyel', gx + gw / 2, gy + 8);
+
+        const px0 = gx + 34;
+        const py0 = gy + 32;
+        const pw = gw - 44;
+        const ph = gh - 56;
+        const mapY = (v: number) => py0 + ((-45 - v) / 45) * ph; // -45 to -90 mV
+
+        // Threshold (-55) & Resting (-70)
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = c.accent;
+        ctx.beginPath();
+        ctx.moveTo(px0, mapY(-55));
+        ctx.lineTo(px0 + pw, mapY(-55));
+        ctx.stroke();
+
+        ctx.strokeStyle = c.muted;
+        ctx.beginPath();
+        ctx.moveTo(px0, mapY(-70));
+        ctx.lineTo(px0 + pw, mapY(-70));
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('-55', px0 - 4, mapY(-55));
+        ctx.fillText('-70', px0 - 4, mapY(-70));
+        ctx.fillText('-85', px0 - 4, mapY(-85));
+
+        // Curve
+        ctx.strokeStyle = mode === 'epsp' ? c.success : c.danger;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        const maxP = active ? progress : 1;
+        for (let p = 0; p <= maxP; p += 0.02) {
+          const x = px0 + p * pw;
+          const y = mapY(calcPostVm(p, density, mode));
+          if (p === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Live dot
+        if (active) {
+          ctx.fillStyle = c.primary;
+          ctx.beginPath();
+          ctx.arc(px0 + progress * pw, mapY(vm), 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Readouts
+        out('vm').textContent = fmt(vm, 1);
+        out('stage').textContent = stageText(progress);
+        const peakVm = calcPostVm(0.72, density, mode);
+        if (mode === 'epsp') {
+          out('res').textContent =
+            peakVm >= -55 ? 'Eşik Aşıldı → Yeni İmpuls!' : 'Eşik Altı EPSP (Toplama Gerekir)';
+        } else {
+          out('res').textContent = 'Hiperpolarizasyon → İmpuls Baskılandı';
+        }
+      };
+
+      const tick = () => {
+        if (active) {
+          progress += 0.008;
+          if (progress >= 1) {
+            active = false;
+            progress = 0;
+          }
+        }
+        draw();
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      updateModeUI();
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-synapse')) customElements.define('ab-synapse', AbSynapse);
+</script>
+
+<style>
+  ab-synapse { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

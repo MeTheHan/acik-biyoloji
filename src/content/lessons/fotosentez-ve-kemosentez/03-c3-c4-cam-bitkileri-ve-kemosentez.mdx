@@ -1,0 +1,156 @@
+---
+title: "C₃, C₄, CAM Bitkileri ve Kemosentez"
+description: "Sıcak ve kurak iklimlerde fotorespirasyon sorununu, C₄ ve CAM bitkilerinin mekânsal ve zamansal adaptasyonlarını, ayrıca ışık olmadan inorganik maddeleri oksitleyen kemosentezi öğren."
+unit: fotosentez-ve-kemosentez
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Sıcak ve kurak koşullarda stomaların kapanmasıyla ortaya çıkan fotorespirasyonun C₃ bitkilerinde neden enerji kaybına yol açtığını açıklamak"
+  - "C₄ bitkilerinin mekânsal (mezofil–demet kını) ve CAM bitkilerinin zamansal (gece–gündüz) CO₂ ayrıştırma stratejilerini karşılaştırmak"
+  - "Kemosentez yapan prokaryotların enerji kaynağını, fotosentezle benzerlik ve farklarını, ayrıca azot döngüsündeki ekolojik rolünü yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import C3C4CamSim from '../../../components/sims/C3C4CamSim.astro';
+
+## RuBisCO'nun gizli zayıflığı: Sıcak bir günde bitkiler nasıl hayatta kalır?
+
+**RuBisCO** enzimi yeryüzünün en hayati proteinidir; ancak milyarlarca yıl önce oksijensiz atmosferde evrimleştiği için önemli bir kusuru vardır: Aktif bölgesi **$\text{CO}_2$ ile $\text{O}_2$'yi her zaman kusursuz ayırt edemez!**
+
+Sıcak ve kurak bir günde buğday gibi bir **$\text{C}_3$ bitkisi**, su kaybını önlemek için **stomalarını** kapatır. İçeri yeni $\text{CO}_2$ giremezken ışığa bağımlı tepkimeler **$\text{O}_2$ biriktirir**. $\text{O}_2 / \text{CO}_2$ oranı yükseldikçe RuBisCO, $\text{RuBP}$'ye yanlışlıkla **oksijen** bağlar. **Fotorespirasyon (ışık solunumu)** denen bu savurgan süreçte şeker ve ATP üretilmez; üstelik bitki tuttuğu karbonu $\text{CO}_2$ olarak kaybeder ve **ATP harcar**! Sıcak günlerde $\text{C}_3$ bitkileri verimlerinin %25–50'sini fotorespirasyona kurban verebilir.
+
+### Evrimin İki Parlak Çözümü: C₄ (Mekânsal) ve CAM (Zamansal) Stratejileri
+
+Sıcak tropikal otlaklarda ve kavurucu çöllerde yaşayan bitkiler, RuBisCO'yu oksijenden koruyup etrafına yüksek derişimde $\text{CO}_2$ pompalamak için harika bir ön-enzim kullanır: **PEP karboksilaz**. Bu enzimin $\text{O}_2$'ye karşı hiçbir ilgisi yoktur; yalnızca $\text{CO}_2$'yi (bikarbonat, $\text{HCO}_3^-$ biçiminde) yakalar ve $4$ karbonlu **okzaloasetat / malat** asidine dönüştürür. İşte $\text{C}_4$ ve $\text{CAM}$ bitkileri aynı kimyasal hileyi iki farklı eksende uygular:
+
+- **$\text{C}_4$ Bitkileri (Mısır, Şeker Kamışı) — Mekânsal Ayrım:** İlk karbon tutulumu **mezofil hücrelerinde** PEP karboksilaz ile yapılır. Oluşan $4\text{C}$'lu malat, oksijence fakir **demet kını hücrelerine** taşınır; burada $\text{CO}_2$ salınır ve Calvin döngüsü yalnızca demet kını hücrelerinde yürür.
+- **$\text{CAM}$ Bitkileri (Kaktüs, Ananas) — Zamansal Ayrım:** **Gece serinliğinde** stomalarını açıp $\text{CO}_2$'yi malik asit hâlinde **kofullarında** depolarlar. **Gündüz sıcakta** stomaları sımsıkı kapatır, gece biriktirdikleri malik asitten $\text{CO}_2$ salarak güneş ışığıyla Calvin döngüsünü çalıştırırlar!
+
+| Özellik | C₃ Bitkileri (Buğday, Pirinç) | C₄ Bitkileri (Mısır, Şeker Kamışı) | CAM Bitkileri (Kaktüs, Ananas) |
+| :--- | :--- | :--- | :--- |
+| **İlk Karbon Tutan Enzim** | RuBisCO | PEP karboksilaz (Mezofil) | PEP karboksilaz (Gece) |
+| **İlk Kararlı Ürün** | $3$-PGA ($3\text{C}$) | Okzaloasetat / Malat ($4\text{C}$) | Malik asit ($4\text{C}$, kofulda) |
+| **Ayrım Mekanizması** | Ayrım yok (tek hücre, gündüz) | **Mekânsal** (Mezofil $\to$ Demet kını) | **Zamansal** (Gece $\to$ Gündüz) |
+| **Fotorespirasyon Kaybı** | Sıcak ve kurakta **çok yüksek** | Neredeyse **sıfır** | Çok düşük |
+| **Su Kullanım Verimliliği** | Düşük | Yüksek | **En yüksek** (çöl uyumu) |
+| **1 Glikoz Maliyeti (ATP)** | $18\ \text{ATP}$ | Yaklaşık $30\ \text{ATP}$ | Yaklaşık $30\ \text{ATP}$ |
+
+### Güneşin Ulaşmadığı Dünyada Yaşam: Kemosentez
+
+Peki ya güneş ışığının hiç ulaşmadığı derin okyanus tabanlarındaki hidrotermal bacalarda veya toprağın karanlık katmanlarında organik besin nasıl üretilir? Burada sahneye **kemosentez (kemoototrofi)** çıkar! **Yalnızca bazı prokaryotlar** (nitrit-nitrat bakterileri, kükürt ve demir bakterileri, metanojenik arkeler) ışık enerjisi yerine **inorganik maddelerin oksidasyonundan** açığa çıkan kimyasal enerjiyi kullanarak $\text{ATP}$ ve $\text{NADPH}$ üretir, ardından $\text{CO}_2$'yi organik besine dönüştürür.
+
+Örneğin topraktaki nitrifikasyon bakterileri amonyağı ($\text{NH}_3$) önce nitrite ($\text{NO}_2^-$), ardından nitrata ($\text{NO}_3^-$) yükseltger:
+
+$$
+2\,\text{NH}_3 + 3\,\text{O}_2 \xrightarrow{\text{Nitrosomonas}} 2\,\text{HNO}_2 + 2\,\text{H}_2\text{O} + \text{Kimyasal Enerji}
+$$
+$$
+6\,\text{CO}_2 + 6\,\text{H}_2\text{O} \xrightarrow{\text{Kimyasal Enerji}} \text{C}_6\text{H}_{12}\text{O}_6 + 6\,\text{O}_2
+$$
+
+<Callout type="formul" title="Fotosentez ile Kemosentezin Ortak ve Farklı Noktaları">
+**Ortak olanlar:**
+- Her ikisi de **inorganik $\text{CO}_2$'den organik besin** (ototrof beslenme) üretir.
+- Her ikisinde de ETS, ATP sentezi (fosforilasyon), $\text{NADPH}$ ve karbon tutma enzimleri (çoğunlukla Calvin döngüsü) görev alır.
+
+**Temel farklar:**
+- **Enerji kaynağı:** Fotosentezde *ışık* (klorofil gerekir); kemosentezde *inorganik madde oksidasyonu* ($\text{NH}_3, \text{H}_2\text{S}, \text{Fe}^{2+}, \text{NO}_2^-$; **klorofil yoktur**!).
+- **Zaman ve canlı grubu:** Kemosentez **gece-gündüz** kesintisiz yapılabilir ve **sadece prokaryotlarda** (bakteri ve arkelerde) görülür; hiçbir ökaryot kemosentez yapamaz!
+</Callout>
+
+<Callout type="dikkat" title="Kemosentezde oksijen tuzağı!">
+Kemosentez tepkimesinde oksijen açığa çıkabilir; ancak bu oksijen **atmosfere verilmez**! Kemosentetik canlı, açığa çıkan oksijeni kendi inorganik maddesini tekrar oksitlemek için hücre içinde hemen tüketir. Bu nedenle atmosfer oksijenine katkı sağlayan süreç kemosentez değil, oksijenli fotosentezdir.
+</Callout>
+
+## Simülasyonla keşfet: İklim değiştikçe C₃, C₄ ve CAM yarışını kim kazanır?
+
+Aşağıdaki karşılaştırma simülasyonunda ortam sıcaklığını ($15\text{–}45\ ^\circ\text{C}$) ve kuraklık stresini değiştirerek 3 adımlı deneyi yap:
+
+1. **Serin ve nemli iklimde başla:** **🌾 Serin & Nemli (20 °C)** butonuna tıkla; fotorespirasyon düşük olduğundan **$\text{C}_3$ (Buğday)** bitkisinin en yüksek verime ulaştığını gör.
+2. **Sıcak yaz gününe geç:** **🌽 Sıcak Yaz (36 °C)** butonuna bas; buğdayda fotorespirasyon kaybı artarken **$\text{C}_4$ (Mısır)** bitkisinin öne geçtiğini izle.
+3. **Çöl koşullarında hayatta kalma:** **🌵 Çöl Kuraklığı (43 °C)** butonuna tıkla; gece $\text{CO}_2$ toplayan **$\text{CAM}$ (Kaktüs)** bitkisinin su tasarrufu sayesinde lider kaldığını doğrula.
+
+<C3C4CamSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Hiçbir strateji her iklimde mutlak "en iyi" değildir! $\text{C}_4$ bitkileri $\text{CO}_2$ pompalamak için glikoz başına fazladan yaklaşık $12\ \text{ATP}$ harcar; bu yüzden serin ve nemli bölgelerde $\text{C}_3$ bitkileri daha ekonomiktir. Sıcaklık arttıkça $\text{C}_4$, aşırı kuraklıkta ise $\text{CAM}$ bitkileri rakipsiz hâle gelir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Sıcaklık arttıkça RuBisCO neden O₂ bağlar?">
+Sıcaklık iki etkiyi tetikler: (1) $\text{CO}_2$'nin sudaki çözünürlüğü $\text{O}_2$'ye göre daha hızlı düşer, böylece çözünmüş $\text{O}_2 / \text{CO}_2$ oranı artar. (2) RuBisCO'nun $\text{CO}_2$'ye özgüllük katsayısı ($S_{c/o}$) sıcaklıkla azalır. $\text{C}_4$ bitkileri demet kını hücrelerinde $\text{CO}_2$'yi $10\text{–}20$ kat yoğunlaştırarak her iki etkiyi bastırır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): C₃ ve C₄ bitkilerinin ATP maliyeti karşılaştırması">
+Sıcaklığı $38\ ^\circ\text{C}$ olan güneşli bir tarlada yan yana yetişen buğday ($\text{C}_3$) ve mısır ($\text{C}_4$) bitkilerinden mısırın $1$ mol glikoz sentezlerken harcadığı toplam ATP ($30\ \text{ATP}$), ideal koşullardaki bir $\text{C}_3$ bitkisinden ($18\ \text{ATP}$) kaç ATP fazladır ve mısır bu ek maliyete rağmen neden daha hızlı büyür?
+
+<Fragment slot="cozum">
+**1. Adım — Ekstra ATP maliyetini hesapla:**
+$$
+\Delta \text{ATP} = 30 - 18 = 12\ \text{ATP}
+$$
+(Her bağlanan $\text{CO}_2$ başına PEP molekülünü yenilemek için fazladan $2\ \text{ATP}$ harcanır: $6 \times 2 = 12\ \text{ATP}$.)
+
+**2. Adım — Ekolojik nedeni yorumla:**
+$38\ ^\circ\text{C}$ gibi yüksek sıcaklıkta güneş ışığı bol olduğundan ATP üretimi sorun değildir; asıl darboğaz **fotorespirasyondur**. Buğday fotorespirasyonla hem karbon hem enerji kaybederken, mısır harcadığı $12\ \text{ATP}$ karşılığında fotorespirasyonu neredeyse sıfıra indirir ve net büyümede açık ara öne geçer.
+
+**Kontrol:** Ek maliyet $12\ \text{ATP}$'dir; bu maliyet sıcak ve güneşli ortamda fotorespirasyonu önleyerek fazlasıyla telafi edilir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Fotosentez ve Kemosentez karşılaştırma sorusu">
+Bir mikroorganizmanın karanlık bir laboratuvar ortamında $\text{H}_2\text{S}$ (hidrojen sülfür) kullanarak $\text{CO}_2$'den glikoz sentezlediği gözlenmiştir. Bu canlıyla ilgili: (I) Ökaryot hücre yapısına sahiptir, (II) Klorofil pigmenti taşır, (III) İnorganik madde oksidasyonuyla ATP üretir — yargılarından hangileri **kesinlikle doğrudur**?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Mor kükürt bakterileri de hidrojen kaynağı olarak $\text{H}_2\text{S}$ kullanabilir ama onlar **ışıkta fotosentez** yapar! Soruda özellikle **"karanlık ortamda"** ifadesi geçiyor!
+
+**1. Adım — Süreci tanımla:**
+Karanlık ortamda ışık olmadan $\text{CO}_2$'den organik besin sentezlemek **kemosentezdir**.
+
+**2. Adım — Öncülleri tek tek değerlendir:**
+- **(I) Yanlış:** Kemosentez yalnızca **prokaryot** canlılarda (bakteri ve arkelerde) görülür; ökaryot olamaz.
+- **(II) Yanlış:** Kemosentetik canlılar ışık enerjisi kullanmadığı için **klorofil taşımaz**.
+- **(III) Doğru:** $\text{H}_2\text{S}$ gibi inorganik maddeleri oksitleyerek açığa çıkan kimyasal enerjiyle ATP sentezler.
+
+**Kontrol:** Yalnızca **(III)** kesinlikle doğrudur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="CAM bitkileri (örneğin kaktüs ve ananas) çöl koşullarında su kaybını en aza indirmek için nasıl bir strateji izler?"
+  options={[
+    "Karbon tutulumunu mezofil, Calvin döngüsünü demet kını hücrelerinde eş zamanlı yaparlar",
+    "Gece stomalarını açıp CO₂'yi malik asit olarak depolar, gündüz stomalarını kapatıp Calvin döngüsünü yürütürler",
+    "Gündüz stomalarını tamamen açıp fotorespirasyon yoluyla fazladan su üretirler",
+    "Işık enerjisi yerine inorganik maddeleri oksitleyerek kemosentez yaparlar"
+  ]}
+  answer={1}
+  explanation="CAM bitkileri zamansal ayrım kullanır: serin gecede stomalarını açarak CO₂'yi 4C'lu malik asit hâlinde kofullarda biriktirir, sıcak gündüzde stomaları kapatıp bu CO₂ ile Calvin döngüsünü sürdürür."
+/>
+
+<NumericQuestion
+  question="Bir $\text{C}_4$ bitkisinde $1$ mol glikoz sentezlenirken Calvin döngüsünün $18\ \text{ATP}$ maliyetine ek olarak PEP yenilenmesi için $12\ \text{ATP}$ harcanır. Buna göre $2$ mol glikoz sentezleyen bir mısır bitkisinde toplam kaç mol $\text{ATP}$ tüketilir?"
+  answer={60}
+  tolerance={0.5}
+  unit="mol ATP"
+  hint="$1$ mol glikoz için $18 + 12 = 30\ \text{ATP}$ harcanır."
+  explanation="Her $1$ mol glikoz için $30\ \text{mol ATP}$ gerektiğinden, $2$ mol glikoz sentezi için $2 \times 30 = 60\ \text{mol ATP}$ tüketilir."
+/>
+
+<NumericQuestion
+  question="$\text{C}_4$ ve $\text{CAM}$ bitkilerinde PEP karboksilaz enziminin $\text{CO}_2$'yi bağlamasıyla oluşan ilk kararlı organik molekül (okzaloasetat / malat) kaç karbonludur?"
+  answer={4}
+  tolerance={0.1}
+  unit="karbon"
+  hint="Bu bitkilere $\text{C}_4$ adının verilmesinin sebebi ilk kararlı ürünün karbon sayısıdır."
+  explanation="PEP ($3\text{C}$) ile $\text{CO}_2$ ($1\text{C}$) birleşince $4$ karbonlu okzaloasetat oluşur; bu yüzden bu yol $\text{C}_4$ yolu olarak adlandırılır."
+/>
+
+## Özet
+
+- Sıcak ve kurak ortamda stomalar kapanınca $\text{O}_2 / \text{CO}_2$ oranı artar ve RuBisCO oksijen bağlayarak **fotorespirasyon** adı verilen enerji kaybına yol açar.
+- **$\text{C}_4$ bitkileri** (mısır) $\text{CO}_2$'yi **mekânsal** olarak (mezofil $\to$ demet kını), **$\text{CAM}$ bitkileri** (kaktüs) ise **zamansal** olarak (gece $\to$ gündüz) ayırarak fotorespirasyonu önler ve su tasarrufu sağlar.
+- **Kemosentez**, yalnızca prokaryotların klorofil ve ışık olmadan inorganik maddeleri oksitleyerek kendi organik besinlerini ürettiği, gece-gündüz sürebilen ototrof bir süreçtir.

@@ -1,0 +1,244 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { mathHtml } from '../utils/math';
+import { url } from '../utils/paths';
+
+const sections = [
+  {
+    title: '💧 Yaşamın Temelleri ve Biyomoleküller',
+    items: [
+      { name: 'Dehidrasyon Su & Bağ Sayısı', eq: '$n\\ \\text{monomer} \\to (n - 1)\\ \\text{bağ} + (n - 1)\\ \\text{H}_2\\text{O}$', lesson: 'yasamin-temelleri-ve-biyomolekuller/02-karbonhidratlar-ve-lipitler' },
+      { name: 'Trigliserit Sentezi', eq: '$1\\ \\text{Gliserol} + 3\\ \\text{Yağ Asidi} \\to 1\\ \\text{Trigliserit} + 3\\ \\text{H}_2\\text{O}$', lesson: 'yasamin-temelleri-ve-biyomolekuller/02-karbonhidratlar-ve-lipitler' },
+    ],
+  },
+  {
+    title: '🧫 Hücre Yapısı ve Organeller',
+    items: [
+      { name: 'Endomembran Salgı Rotası', eq: '$\\text{Çekirdek} \\to \\text{Granüllü ER} \\to \\text{Golgi} \\to \\text{Ekzositoz}$', lesson: 'hucre-yapisi-ve-organeller/02-cekirdek-er-golgi-ve-lizozom' },
+    ],
+  },
+  {
+    title: '🫧 Hücre Zarı ve Madde Taşınımı',
+    items: [
+      { name: 'Na⁺/K⁺-ATPaz Aktif Pompası', eq: '$3\\ \\text{Na}^+\\ (\\text{dışarı}) + 2\\ \\text{K}^+\\ (\\text{içeri}) \\quad [1\\ \\text{ATP}]$', lesson: 'hucre-zari-ve-madde-tasinimi/03-aktif-tasima-endositoz-ve-ekzositoz' },
+    ],
+  },
+  {
+    title: '⚡ Hücresel Solunum ve Fermantasyon',
+    items: [
+      { name: 'Oksijenli Solunum Net Denklemi', eq: '$\\text{C}_6\\text{H}_{12}\\text{O}_6 + 6\\,\\text{O}_2 \\to 6\\,\\text{CO}_2 + 6\\,\\text{H}_2\\text{O} + \\sim 30\\text{–}32\\ \\text{ATP}$', lesson: 'hucresel-solunum-ve-fermantasyon/03-ets-kemiozmoz-ve-fermantasyon' },
+      { name: 'Fermantasyon Net Verimi', eq: '$1\\ \\text{Glikoz} \\to 2\\ \\text{Laktat (veya Etanol + }2\\,\\text{CO}_2\\text{)} + 2\\ \\text{ATP}$', lesson: 'hucresel-solunum-ve-fermantasyon/03-ets-kemiozmoz-ve-fermantasyon' },
+    ],
+  },
+  {
+    title: '🌿 Fotosentez ve Kemosentez',
+    items: [
+      { name: 'Fotosentez Genel Denklemi', eq: '$6\\,\\text{CO}_2 + 12\\,\\text{H}_2\\text{O} \\xrightarrow{\\text{Işık}} \\text{C}_6\\text{H}_{12}\\text{O}_6 + 6\\,\\text{O}_2 + 6\\,\\text{H}_2\\text{O}$', lesson: 'fotosentez-ve-kemosentez/01-klorofil-ve-isiga-bagimli-tepkimeler' },
+      { name: 'Calvin Döngüsü Bilançosu', eq: '$6\\,\\text{CO}_2 + 18\\,\\text{ATP} + 12\\,\\text{NADPH} \\to 1\\ \\text{Glikoz}$', lesson: 'fotosentez-ve-kemosentez/02-calvin-dongusu' },
+    ],
+  },
+  {
+    title: '🔄 Hücre Döngüsü, Mitoz ve Mayoz',
+    items: [
+      { name: 'Mitoz vs. Mayoz Kromozom & DNA', eq: '$\\text{Mitoz: } 2n \\to 2\\times(2n),\\quad \\text{Mayoz: } 2n \\to 4\\times(n)$', lesson: 'hucre-dongusu-mitoz-ve-mayoz/03-mayoz-krossing-over-ve-cesitlilik' },
+      { name: 'Bağımsız Dağılım Gamet Çeşidi', eq: '$\\text{Gamet Çeşidi (krossing-over yok)} = 2^n$', lesson: 'hucre-dongusu-mitoz-ve-mayoz/03-mayoz-krossing-over-ve-cesitlilik' },
+    ],
+  },
+  {
+    title: '🌱 Mendel Genetiği ve Kalıtım',
+    items: [
+      { name: 'Monohibrit & Dihibrit Fenotip Oranları', eq: '$Aa \\times Aa \\to 3:1,\\qquad AaBb \\times AaBb \\to 9:3:3:1$', lesson: 'mendel-genetigi-ve-kalitim/01-mendel-yasalari-ve-punnett-karesi' },
+    ],
+  },
+  {
+    title: '🧬 DNA Replikasyonu ve Kromozomlar',
+    items: [
+      { name: 'Chargaff Kuralı & Hidrojen Bağları', eq: '$A = T,\\; G = C,\\; \\frac{A+G}{T+C} = 1,\\quad \\text{H-bağı} = 2(A\\text{–}T) + 3(G\\text{–}C)$', lesson: 'dna-replikasyonu-ve-kromozomlar/01-dna-cift-sarmali-ve-nukleik-asitler' },
+    ],
+  },
+  {
+    title: '🧪 Gen İfadesi ve Protein Sentezi',
+    items: [
+      { name: 'Santral Dogma & Kodon–Nükleotit', eq: '$\\text{DNA} \\xrightarrow{\\text{Transkripsiyon}} \\text{mRNA} \\xrightarrow{\\text{Translasyon}} \\text{Protein},\\quad \\text{nt} = 3 \\times (\\text{AA} + 1)$', lesson: 'gen-ifadesi-ve-protein-sentezi/02-genetik-kod-ve-translasyon' },
+    ],
+  },
+  {
+    title: '✂️ Biyoteknoloji ve Genetik Mühendisliği',
+    items: [
+      { name: 'PCR Üstel DNA Çoğaltma', eq: '$N = N_0 \\cdot 2^n \\qquad (95^\\circ\\text{C} \\to 55^\\circ\\text{C} \\to 72^\\circ\\text{C})$', lesson: 'biyoteknoloji-ve-genetik-muhendisligi/01-pcr-ve-jel-elektroforezi' },
+    ],
+  },
+  {
+    title: '🦎 Evrim ve Doğal Seçilim',
+    items: [
+      { name: 'Hardy–Weinberg Popülasyon Dengesi', eq: '$p + q = 1,\\qquad p^2 + 2pq + q^2 = 1$', lesson: 'evrim-ve-dogal-secilim/02-hardy-weinberg-ve-populasyon-genetigi' },
+    ],
+  },
+  {
+    title: '🦠 Mikroorganizmalar ve Virüsler',
+    items: [
+      { name: 'Bakteriyel İkiye Bölünme (Üstel Büyüme)', eq: '$N(t) = N_0 \\cdot 2^{t/g} \\qquad (g: \\text{ikilenme süresi})$', lesson: 'mikroorganizmalar-ve-virusler/01-bakteriler-gram-boyama-ve-antibiyotik-direnci' },
+    ],
+  },
+  {
+    title: '🍄 Protista, Mantarlar ve Hayvanlar',
+    items: [
+      { name: 'Omurgalı Kalp Odacık Evrimi', eq: '$\\text{Balık }(2) \\to \\text{Amfibi }(3) \\to \\text{Kuş / Memeli }(4)$', lesson: 'protista-mantarlar-ve-hayvanlar/03-hayvanlar-alemi-omurgasizlar-ve-omurgalilar' },
+    ],
+  },
+  {
+    title: '🌳 Bitki Yapısı ve Madde Taşıma',
+    items: [
+      { name: 'Su Potansiyeli (Ksilem & Ozmoz)', eq: '$\\Psi = \\Psi_s + \\Psi_p \\qquad (\\text{Su yüksek }\\Psi\\text{’den düşük }\\Psi\\text{’ye akar})$', lesson: 'bitki-yapisi-ve-tasima/02-terleme-kohezyon-ve-stoma-hareketi' },
+    ],
+  },
+  {
+    title: '🌻 Bitki Hormonları ve Üreme',
+    items: [
+      { name: 'Çifte Döllenme Ploidi Dengesi', eq: '$\\text{Zigot } (n + n = 2n),\\qquad \\text{Endosperm } (n + n + n = 3n)$', lesson: 'bitki-hormonlari-ve-ureme/02-cicek-yapisi-ve-cifte-dollenme' },
+    ],
+  },
+  {
+    title: '🧠 Sinir Sistemi ve Duyu Organları',
+    items: [
+      { name: 'Aksiyon Potansiyeli Eşik & Zirve', eq: '$V_{\\text{din}} = -70\\ \\text{mV} \\xrightarrow{\\text{Eşik } -55} +40\\ \\text{mV}\\ (\\text{Na}^+\\text{ içeri}) \\to -70\\ \\text{mV}\\ (\\text{K}^+\\text{ dışarı})$', lesson: 'sinir-sistemi-ve-duyu-organlari/01-noron-ve-aksiyon-potansiyeli' },
+    ],
+  },
+  {
+    title: '⚖️ Endokrin Sistem ve Homeostazi',
+    items: [
+      { name: 'Kan Şekeri & Tiroit Ekseni', eq: '$\\text{Hipotalamus (TRH)} \\to \\text{Hipofiz (TSH)} \\to \\text{Tiroit (Tiroksin)} \\dashv \\text{Negatif Geri Bildirim}$', lesson: 'endokrin-sistem-ve-homeostazi/01-hormonlar-ve-geri-bildirim-mekanizmalari' },
+    ],
+  },
+  {
+    title: '💪 Destek, Hareket ve Kas Fizyolojisi',
+    items: [
+      { name: 'Kayan İplikler Sarkomer Kuralı', eq: '$\\text{A bandı} = \\text{sabit},\\qquad \\text{I bandı} \\downarrow,\\; \\text{H bandı} \\downarrow,\\; \\text{Z–Z} \\downarrow$', lesson: 'destek-hareket-ve-kas-fizyolojisi/02-kas-cesitleri-ve-sarkomer-yapisi' },
+    ],
+  },
+  {
+    title: '🍽️ Sindirim Sistemi ve Beslenme',
+    items: [
+      { name: 'Sindirim Kanalı pH & İlk Başlangıç', eq: '$\\text{Ağız (pH 7: Nişasta)} \\to \\text{Mide (pH 2: Protein)} \\to \\text{İnce Bağırsak (pH 8: Yağ + Hepsi)}$', lesson: 'sindirim-sistemi-ve-beslenme/01-mekanik-ve-kimyasal-sindirim-enzimleri' },
+    ],
+  },
+  {
+    title: '❤️ Dolaşım ve Bağışıklık Sistemi',
+    items: [
+      { name: 'Kalp Debisi (Cardiac Output)', eq: '$\\text{CO} = \\text{HR} \\times \\text{SV} \\approx 72\\ \\text{atım/dk} \\times 70\\ \\text{mL} \\approx 5{,}0\\ \\text{L/dk}$', lesson: 'dolasim-ve-bagisiklik-sistemi/01-kalp-dongusu-ve-kan-basinci' },
+    ],
+  },
+  {
+    title: '🫁 Solunum ve Boşaltım Sistemi',
+    items: [
+      { name: 'Boyle Yasası (Soluk Alma) & Nefron Geri Emilimi', eq: '$P_1 V_1 = P_2 V_2,\\qquad \\text{Glikoz geri emilimi} = 100\\%,\\; \\text{Su} \\approx 99\\%$', lesson: 'solunum-ve-bosaltim-sistemi/02-nefron-suzulme-geri-emilim-ve-salgilama' },
+    ],
+  },
+  {
+    title: '👶 Üreme ve Embriyonik Gelişim',
+    items: [
+      { name: 'Embriyonik Segmentasyon & 14. Gün Ovülasyonu', eq: '$\\text{Zigot} \\to \\text{Morula} \\to \\text{Blastula} \\to \\text{Gastrula},\\qquad \\text{14. Gün: LH Zirvesi}$', lesson: 'ureme-ve-embriyonik-gelisim/01-gametogenez-ve-menstrual-dongu-hormonlari' },
+    ],
+  },
+  {
+    title: '🐺 Popülasyon ve Komünite Ekolojisi',
+    items: [
+      { name: 'Üstel (J) & Lojistik (S) Büyüme Denklemi', eq: '$\\frac{dN}{dt} = rN\\left(1 - \\frac{N}{K}\\right) \\quad \\left(\\text{Maks. hız: } N = \\frac{K}{2}\\right)$', lesson: 'populasyon-ve-komunite-ekolojisi/01-populasyon-dinamigi-j-ve-s-buyume' },
+    ],
+  },
+  {
+    title: '🌍 Ekosistem Ekolojisi ve Biyoçeşitlilik',
+    items: [
+      { name: 'Lindeman %10 Ekolojik Enerji Yasası', eq: '$E_n = E_1 \\cdot (0{,}1)^{n - 1} \\qquad (\\text{Her basamakta } 90\\% \\text{ ısı kaybı})$', lesson: 'ekosistem-ekolojisi-ve-biyocesitlilik/01-besin-zinciri-ve-yuzde-on-enerji-piramidi' },
+    ],
+  },
+  {
+    title: '🌌 Nörobilim ve Sistem Biyolojisi',
+    items: [
+      { name: 'Omik Katmanları & Sinaptik Plastisite (LTP)', eq: '$\\text{Genomik (DNA)} \\to \\text{Transkriptomik (mRNA)} \\to \\text{Proteomik} \\to \\text{Metabolomik}$', lesson: 'norobilim-ve-sistem-biyolojisi/03-omik-bilimler-ve-sistem-biyolojisi' },
+    ],
+  },
+];
+
+const constants = [
+  ['İnsan vücut sıcaklığı & kan pH’ı', '$T,\\ \\text{pH}$', '$37^\\circ\\text{C},\\quad \\text{pH} = 7{,}35\\text{–}7{,}45$'],
+  ['İnsan somatik kromozom sayısı', '$2n$', '$46\\ (44 + XX \\text{ veya } 44 + XY)$'],
+  ['Nöron dinlenim zar potansiyeli', '$V_m$', '$-70\\ \\text{mV}$ (Aksiyon zirvesi: $+40\\ \\text{mV}$)'],
+  ['Mikrometre – Nanometre dönüşümü', '$1\\ \\mu\\text{m}$', '$10^{-6}\\ \\text{m} = 1000\\ \\text{nm}$'],
+  ['ATP hidrolizi serbest enerjisi', '$\\Delta G^\\circ’$', '$-30{,}5\\ \\text{kJ/mol}$'],
+  ['Ortalama insan kalp debisi', '$\\text{CO}$', '$\\sim 5\\ \\text{L/dk}$ ($72\\ \\text{atım/dk} \\times 70\\ \\text{mL}$)'],
+];
+---
+
+<BaseLayout title="Biyoloji Özet & Formül Kağıdı" description="Lise ve üniversite biyolojisinin temel denklemleri, oranları ve sabitleri tek sayfada.">
+  <div class="container">
+    <div class="top-row">
+      <div>
+        <h1>📋 Biyoloji Özet & Formül Kağıdı</h1>
+        <p class="lead">{sections.length} ünitenin tüm temel biyoloji denklemleri, oranları ve sabitleri tek sayfada. Sınav öncesi yazdırabilir veya PDF olarak kaydedebilirsin.</p>
+      </div>
+      <button class="btn no-print" id="print-btn">🖨️ Yazdır / PDF Kaydet</button>
+    </div>
+
+    <div class="grid">
+      {
+        sections.map((sec) => (
+          <section class="fcard card">
+            <h2>{sec.title}</h2>
+            <ul class="flist">
+              {sec.items.map((it) => (
+                <li>
+                  <div class="fname">
+                    <a href={url(`/ders/${it.lesson}/`)}>{it.name}</a>
+                  </div>
+                  <div class="feq" set:html={mathHtml(it.eq)} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+
+    <section class="card consts">
+      <h2>⭐ Temel Biyoloji Sabitleri & Referans Değerler</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Büyüklük</th><th>Sembol</th><th>Değer</th></tr></thead>
+          <tbody>
+            {constants.map(([n, s, v]) => (
+              <tr>
+                <td>{n}</td>
+                <td set:html={mathHtml(s)} />
+                <td set:html={mathHtml(v)} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  document.getElementById('print-btn')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  .top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+  .fcard { padding: 1.25rem; }
+  .fcard h2 { margin: 0 0 0.85rem; font-size: 1.08rem; }
+  .flist { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+  .flist li { padding-bottom: 0.65rem; border-bottom: 1px dashed var(--border); }
+  .flist li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .fname a { font-size: 0.88rem; font-weight: 700; color: var(--primary); text-decoration: none; }
+  .fname a:hover { text-decoration: underline; }
+  .feq { margin-top: 0.25rem; overflow-x: auto; }
+  .consts { margin-top: 1.5rem; padding: 1.25rem; }
+  .consts h2 { margin: 0 0 0.75rem; font-size: 1.1rem; }
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+  th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border); }
+  @media print { .no-print { display: none !important; } }
+</style>

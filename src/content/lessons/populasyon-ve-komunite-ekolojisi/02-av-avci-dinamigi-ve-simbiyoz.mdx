@@ -1,0 +1,155 @@
+---
+title: "Av–Avcı Dinamiği, Rekabet ve Simbiyotik İlişkiler"
+description: "Lotka–Volterra av–avcı salınımları, tür içi ve türler arası rekabet, mutualizm, kommensalizm, parazitizm ve canlıların savunma adaptasyonları."
+unit: populasyon-ve-komunite-ekolojisi
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Lotka–Volterra av–avcı modelindeki faz kaymalı popülasyon salınımlarını (vaşak–tavşan döngüsü) yorumlamak"
+  - "Mutualizm, kommensalizm, parazitizm ve amensalizm gibi simbiyotik ilişkileri fayda–zarar ekseninde sınıflandırmak"
+  - "Kamufle olma, uyarı renklenmesi ve mimikri (Bates ve Müller taklitçiliği) gibi savunma adaptasyonlarını ayırt etmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PredatorPreySim from '../../../components/sims/PredatorPreySim.astro';
+
+## Vaşaklar tavşanları neden asla tamamen yok etmez?
+
+Kanada'nın kuzey ormanlarında Hudson's Bay Şirketi, 1845 ile 1935 yılları arasında neredeyse bir yüzyıl boyunca kürk avcılarından satın aldığı **kar ayakkabılı tavşan** (*Lepus americanus*) ve **Kanada vaşağı** (*Lynx canadensis*) postlarının sayısını titizlikle defterlere kaydetti. Ekolojistler bu eski ticari kayıtları grafiğe döktüklerinde büyüleyici bir ritimle karşılaştılar: Yaklaşık her 9–10 yılda bir tavşan popülasyonu zirveye çıkıyor, bundan 1–2 yıl sonra vaşak popülasyonu patlıyor, ardından tavşanlar hızla çöküyor ve hemen peşinden vaşaklar da dibe vuruyordu. Peki bu iki tür birbirine görünmez bir yayla bağlanmış gibi nasıl düzenli salınım yapabiliyor?
+
+Doğada hiçbir popülasyon cam bir fanusun içinde tek başına yaşamaz. Aynı habitatı paylaşan farklı türler **komüniteyi** oluşturur ve aralarında sürekli bir etkileşim ağı kurulur. Ekolojistler bu etkileşimleri iki tarafın gördüğü etkiye göre $+$ (fayda), $-$ (zarar) ve $0$ (etkisiz) sembolleriyle özetler.
+
+### Av–Avcı İlişkisi ($+ / -$) ve Lotka–Volterra Döngüsü
+
+Av–avcı (predasyon) ilişkisinde avcı besin kazanırken ($+$), av yaşamını yitirir ($-$). Ancak uzun vadede bu ilişki her iki popülasyonu da dinamik bir dengede tutar. Tavşan sayısı arttığında vaşaklar bol besin bulur ve daha fazla yavru büyütür; bu yüzden vaşak grafiği yükselir. Vaşaklar kalabalıklaşınca avlanma baskısı artar ve tavşan sayısı hızla düşer. Tavşan kıtlığı başlayınca vaşaklar aç kalır ve azalır; vaşak baskısı gevşeyince tavşanlar yeniden çoğalmaya başlar. Bu nedenle **avcı zirvesi her zaman av zirvesini bir faz gecikmesiyle izler**.
+
+Avlar bu yarışta pasif kurbanlar değildir; milyonlarca yıllık doğal seçilimle olağanüstü **savunma adaptasyonları** geliştirmişlerdir:
+- **Kriptik (Kamuflaj) Renklenme:** Bukalemun, yaprak böceği veya kar tavşanının kışın beyaza dönen kürkü avcıdan gizlenmeyi sağlar.
+- **Aposematik (Uyarı) Renklenme:** Zehirli ok kurbağaları ve eşek arıları parlak sarı-siyah ya da kırmızı desenlerle "ben zehirliyim, bana dokunma!" mesajı verir.
+- **Bates Mimikrisi:** Zararsız bir türün zehirli bir türü taklit etmesidir (örneğin zararsız çiçek sineğinin eşek arısına benzemesi).
+- **Müller Mimikrisi:** İki farklı zehirli veya tatsız türün birbirine benzer uyarı desenleri geliştirmesidir (kral kelebeği ve genel vali kelebeği gibi); böylece avcılar tek bir deseni öğrenerek her iki türden de uzak durur.
+
+### Simbiyoz: Birlikte Yaşamın Dört Yüzü
+
+İki farklı türün uzun süreli ve yakın fiziksel temas içinde yaşamasına **simbiyoz** denir. Sınavlarda en sık sorgulanan simbiyoz türlerini ve diğer komünite etkileşimlerini aşağıdaki tabloda karşılaştıralım:
+
+| Etkileşim Türü | Tür 1 | Tür 2 | Mekanizma ve Klasik Biyolojik Örnekler |
+| :--- | :---: | :---: | :--- |
+| **Mutualizm** | $+$ | $+$ | Her iki taraf da fayda görür: Liken (alg + mantar), baklagil kökü + *Rhizobium* bakterisi, insan bağırsağı + K/B vitamini üreten bakteriler, palyaço balığı + deniz anemonu. |
+| **Kommensalizm** | $+$ | $0$ | Biri fayda sağlarken diğeri ne fayda ne zarar görür: Köpekbalığının altında yüzüp yemek artıklarını yiyen *Echeneis* (vantuzlu balık), balina derisindeki midyeler. |
+| **Parazitizm** | $+$ | $-$ | Parazit konaktan beslenir ve ona zarar verir ama genellikle hemen öldürmez: Tenya (iç parazit), kene/bit (dış parazit), öksüotu (yarı parazit), cinsaçı (tam parazit). |
+| **Amensalizm** | $-$ | $0$ | Biri etkilenmezken diğeri zarar görür: Ceviz ağacının köklerinden salgıladığı *juglon* maddesinin altındaki otların büyümesini engellemesi. |
+| **Rekabet** | $-$ | $-$ | Sınırlı kaynak (besin, ışık, yuva) için yarış; her iki taraf da enerji kaybeder. Tür içi veya türler arası olabilir. |
+
+### Bitki Parazitlerinde Kritik Ayrım: Yarı Parazit vs. Tam Parazit
+
+Lise ve üniversite sınavlarında bitkisel parazitler sıkça karıştırılır. **Yarı parazit bitkiler** (örneğin **ökseotu**) klorofil taşır ve kendi fotosentezini yapabilir; yalnızca konak ağacın **ksilem (odun) borularına** emeç salarak su ve mineral alır. **Tam parazit bitkiler** (örneğin **cinsaçı / küsküt** ve **canavarotu**) ise klorofilsizdir; fotosentez yapamadıkları için konak bitkinin hem **ksilem** hem de **floem (soymuk)** borularına emeç göndererek su, mineral ve hazır organik besin çekerler.
+
+<Callout type="formul" title="Lotka–Volterra Av–Avcı Diferansiyel Denklemleri">
+Av popülasyonunun ($x$) ve avcı popülasyonunun ($y$) zamanla değişimi:
+$$
+\frac{dx}{dt} = \alpha x - \beta xy
+$$
+$$
+\frac{dy}{dt} = \delta xy - \gamma y
+$$
+Burada $\alpha$ avın doğal üreme hızı, $\beta$ avlanma katsayısı, $\delta$ avın avcı yavrusuna dönüşüm verimi, $\gamma$ ise avcının doğal ölüm hızıdır. İki denklem $xy$ etkileşim terimiyle birbirine bağlandığı için popülasyonlar sürekli faz kaymalı döngüler üretir.
+</Callout>
+
+<Callout type="dikkat" title="Parazitizm ile Av–Avcı arasındaki en önemli fark">
+Her ikisi de ($+ / -$) etkileşimidir ama ekolojik işleyişleri farklıdır. **Avcı** genellikle avından daha iridir ve avını yakaladığı anda öldürüp tüketir. **Parazit** ise konağından çok daha küçüktür, konağın içinde ya da üzerinde uzun süre yaşar ve konağını hemen öldürmemeye evrimleşmiştir — çünkü konağın ölümü parazitin de evini ve besin kaynağını kaybetmesi demektir!
+</Callout>
+
+## Simülasyonla keşfet: Avlanma oranı değişince döngü nasıl kayar?
+
+Aşağıdaki etkileşimli Lotka–Volterra simülasyonunda av üreme hızı ($\alpha$) ve avlanma oranı ($\beta$) sürgülerini kullanarak 3 adımlı deneyi uygula:
+
+1. **Faz gecikmesini ölç:** **⚖️ Klasik Döngü** düğmesine tıkla. Mavi tavşan eğrisi tepe noktasına ulaştıktan yaklaşık $2$ yıl sonra kırmızı vaşak eğrisinin zirve yaptığını ve üstteki kesikli çizginin bu **faz gecikmesini** gösterdiğini incele.
+2. **Tavşan üreme hızını artır:** **🐇 Hızlı Üreme** düğmesine bas. Tavşanların daha hızlı çoğalmasının beklenmedik biçimde vaşak zirvesini de nasıl yükselttiğini gözlemle.
+3. **Avlanma baskısını yükselt:** **🐆 Yoğun Avlanma** düğmesini seç. Avlanma oranı ($\beta$) çok arttığında tavşan popülasyonunun sert biçimde düştüğünü ve bunun hemen ardından vaşakların da daha düşük zirvelerde kaldığını doğrula.
+
+<PredatorPreySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Avcıların aşırı etkin olması kendi popülasyonlarını sonsuza kadar büyütmez; aksine avı hızla tükettikleri için kendi çöküşlerini de hızlandırırlar. Ayrıca gerçek Kanada ormanlarında tavşan döngülerini yalnızca vaşaklar değil, kışın azalan bitki besinleri ve stres hormonları da şekillendirir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Birlikte Evrim (Koevolüsyon) ve Kızıl Kraliçe Hipotezi">
+Av ile avcı ya da parazit ile konak arasındaki yarış hiç bitmez: Çita hızlandıkça yalnızca en hızlı ceylanlar hayatta kalır; bir sonraki kuşakta ceylanlar hızlandığı için yalnızca en çevik çitalar beslenebilir. Evrim biyoloğu Leigh Van Valen, Lewis Carroll'ın *Aynanın İçinden* kitabından esinlenerek buna **Kızıl Kraliçe Hipotezi** adını vermiştir: *"Aynı yerde kalabilmek için bile olabildiğince hızlı koşmalısın."* Bağışıklık sistemimiz ile hızla mutasyona uğrayan grip virüsleri arasındaki savaş bu hipotezin en canlı moleküler örneğidir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Simbiyotik ilişkileri ayırt etme">
+Birlikte yaşayan $X$ ve $Y$ canlıları birbirinden ayrıldığında, $X$ türünün birey sayısı hızla azalırken $Y$ türünün birey sayısında hiçbir değişiklik gözlenmiyor. $X$ ve $Y$ arasındaki simbiyotik ilişki hangisidir?
+
+<Fragment slot="cozum">
+**1. Adım — Ayrılma deneyini ($+ / - / 0$) tablosuna çevir:**
+- $X$ türü ayrılınca zarar gördüğüne göre, birlikteyken bu ilişkiden **fayda ($+$)** sağlıyordu.
+- $Y$ türü ayrılınca hiç etkilenmediğine göre, birlikteyken bu ilişkiden **etkilenmiyordu ($0$)**.
+
+**2. Adım — İlişkiyi adlandır:**
+Bir tarafın fayda görüp diğer tarafın etkilenmediği ($+ / 0$) simbiyotik ilişki **kommensalizmdir**.
+
+**Kontrol:** Eğer $Y$ ayrılınca *artsaydı* ilişki parazitizm ($+ / -$), her ikisi de *azalsaydı* zorunlu mutualizm ($+ / +$) olurdu. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Lotka–Volterra denge noktasını bulma">
+Lotka–Volterra modelinde tavşanların doğal üreme hızı $\alpha = 1{,}0\ \text{yıl}^{-1}$ ve avlanma katsayısı $\beta = 0{,}02\ \text{vaşak}^{-1}\cdot\text{yıl}^{-1}$ olarak veriliyor. Tavşan popülasyonunun anlık olarak sabit kalması ($dx/dt = 0$) için ortamda kaç vaşak ($y$) bulunmalıdır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Tavşan sayısının sabit kalması için tavşan sayısını ($x$) bilmene gerek yoktur; çünkü $x$ her iki terimde de ortak çarpan olarak sadeleşir!
+
+**1. Adım — Av denklemini sıfıra eşitle:**
+$$
+\frac{dx}{dt} = \alpha x - \beta xy = x(\alpha - \beta y) = 0
+$$
+
+**2. Adım — $x > 0$ olduğu için parantez içini çöz:**
+$$
+\alpha - \beta y = 0 \implies y = \frac{\alpha}{\beta} = \frac{1{,}0}{0{,}02} = 50\ \text{vaşak}
+$$
+
+**Sonuç:** Ortamda tam **50 vaşak** bulunduğunda tavşanların doğum hızı avlanma hızına eşitlenir ve tavşan popülasyonu anlık dengeye ulaşır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Birlikte yaşayan iki türden biri konak bitkinin hem odun (ksilem) hem de soymuk (floem) borularına emeç göndererek su, mineral ve organik besin alıyorsa, bu parazit bitki ve etkileşim türü için aşağıdakilerden hangisi kesinlikle doğrudur?"
+  options={[
+    "Klorofil taşıyan yarı parazit bir bitkidir ve ilişkisi kommensalizmdir.",
+    "Klorofilsiz tam parazit bir bitkidir ve ilişkisi (+ / -) parazitizmdir.",
+    "Kökleriyle azot bağlayan mutualist bir bitkidir.",
+    "Yalnızca ölü bitki dokularını ayrıştıran saprofit bir mantardır."
+  ]}
+  answer={1}
+  explanation="Hem ksilem hem de floem borularından organik besin alan bitkiler (örneğin cinsaçı veya canavarotu) klorofilsiz tam parazitlerdir. Konak zarar görürken parazit fayda sağladığı için etkileşim (+ / -) parazitizmdir."
+/>
+
+<NumericQuestion
+  question="Bir ormanda tavşan popülasyonu 4. yılda zirveye ulaşmış, onu takip eden vaşak popülasyonu ise 6,5. yılda zirveye çıkmıştır. Bu döngüdeki av–avcı faz gecikmesi kaç yıldır?"
+  answer={2.5}
+  tolerance={0.1}
+  unit="yıl"
+  hint="Faz gecikmesi, avcı zirvesinin zamanından av zirvesinin zamanı çıkarılarak bulunur."
+  explanation="$\Delta t = 6{,}5 - 4{,}0 = 2{,}5\ \text{yıl}$ faz gecikmesi vardır."
+/>
+
+<NumericQuestion
+  question="Lotka–Volterra denkleminde $\alpha = 1{,}2$ ve $\beta = 0{,}03$ ise, av popülasyonunun anlık değişiminin sıfır olduğu ($dx/dt = 0$) denge avcı sayısı ($y^*$) kaçtır?"
+  answer={40}
+  tolerance={0.5}
+  unit="avcı"
+  hint="$y^* = \alpha / \beta$ oranını hesapla."
+  explanation="$y^* = \frac{1{,}2}{0{,}03} = 40$ avcı bulunduğunda avın üreme hızı avlanma hızına eşitlenir."
+/>
+
+## Özet
+
+- **Av–avcı (predasyon)** ilişkisinde popülasyonlar **Lotka–Volterra** modeline uygun olarak birbirini **faz gecikmesiyle** izleyen döngüler oluşturur.
+- Avlar hayatta kalmak için **kamuflaj**, **uyarı renklenmesi**, **Bates mimikrisi** (zararsızın zehirliyi taklidi) ve **Müller mimikrisi** (iki zehirlinin benzeşmesi) gibi adaptasyonlar geliştirir.
+- Simbiyotik ilişkiler fayda–zarar ekseninde **mutualizm ($+ / +$)**, **kommensalizm ($+ / 0$)**, **parazitizm ($+ / -$)** ve **amensalizm ($- / 0$)** olarak sınıflandırılır.
+- Yarı parazit bitkiler (ökseotu) fotosentez yapabilir ve yalnızca ksilemden su/mineral alır; tam parazit bitkiler (cinsaçı) ise klorofilsizdir ve hem ksilem hem floemden beslenir.

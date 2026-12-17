@@ -1,0 +1,161 @@
+---
+title: "Madde Döngüleri: Su, Karbon ve Azot Döngüsü"
+description: "Biyojeokimyasal madde döngüleri, su ve karbon döngüsü, fosil yakıtların sera etkisine katkısı, azot fiksasyonu, nitrifikasyon, denitrifikasyon ve ötrofikasyon."
+unit: ekosistem-ekolojisi-ve-biyocesitlilik
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Karbon döngüsünde fotosentez, hücresel solunum ve fosil yakıt yakımının atmosferik CO2 dengesine etkisini açıklamak"
+  - "Azot döngüsünün fiksasyon, ayrıştırma (amonifikasyon), nitrifikasyon, özümleme ve denitrifikasyon basamaklarını görevli bakterilerle eşleştirmek"
+  - "Aşırı azotlu ve fosforlu gübre kullanımının sucul ekosistemlerde nasıl ötrofikasyona yol açtığını değerlendirmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import NitrogenCycleSim from '../../../components/sims/NitrogenCycleSim.astro';
+
+## Şu an nefes alırken ciğerine dolan azotun %78'ini neden kullanamıyorsun?
+
+Derin bir nefes al! Ciğerlerine çektiğin havanın yaklaşık **%78'i azot gazıdır ($\text{N}_2$)**; üstelik DNA'nın azotlu bazlarından kaslarındaki proteinlere kadar her hücren azota muhtaçtır. Buna rağmen ne sen ne de bahçedeki çınar ağacı havadaki $\text{N}_2$ gazını doğrudan yakalayıp amino asit yapabilir; aldığın azot gazını olduğu gibi geri verirsin! Bunun nedeni, iki azot atomu arasındaki **üçlü kovalent bağın ($\text{N}\equiv\text{N}$)** kimyadaki en sağlam bağlardan biri olmasıdır.
+
+Enerji Dünya'ya her gün Güneş'ten yeniden gelir ve ısı olarak uzaya gider; ancak **karbon, azot, su ve fosfor** gibi maddelerin Dünya'daki miktarı sabittir. Yaşam milyarlarca yıldır aynı atomları canlı ve cansız ortamlar arasında tekrar tekrar döndürerek sürer. Bu dev geri dönüşüm mekanizmalarına **biyojeokimyasal madde döngüleri** diyoruz.
+
+### 1. Su Döngüsü: Fiziksel ve Biyolojik Motor
+
+Güneş enerjisi okyanuslardan, göllerden ve topraktan suyu **buharlaşma** ile atmosfere kaldırır; bitkiler de yapraklarındaki stomalardan **terleme (transpirasyon)** yoluyla dev miktarda su buharı salar. Atmosferde soğuyan su buharı **yoğuşarak** bulutları oluşturur ve **yağış** (yağmur, kar) olarak yeryüzüne döner. Yüzey akışı ve yeraltı sularıyla okyanuslara ulaşan su, döngüyü tamamlar.
+
+### 2. Karbon Döngüsü ve Küresel Sera Dengesi
+
+Karbon, tüm organik moleküllerin (karbonhidrat, lipit, protein, nükleik asit) omurgasıdır. Doğal karbon döngüsünde iki büyük biyolojik süreç birbirini hassas biçimde dengeler:
+- **Atmosferden $\text{CO}_2$ alan süreç:** **Fotosentez** (bitkiler, algler, fitoplanktonlar) ve **kemosentez**, atmosferdeki $\text{CO}_2$'yi organik besinlere bağlar. Okyanus suları da büyük miktarda $\text{CO}_2$ çözer.
+- **Atmosfere $\text{CO}_2$ veren süreçler:** Tüm canlıların **hücresel solunumu**, ayrıştırıcıların ölü dokuları parçalaması, volkanik patlamalar ve orman yangınları.
+
+Ancak Sanayi Devrimi'nden bu yana insanlık milyonlarca yılda yer altında birikmiş **fosil yakıtları** (kömür, petrol, doğalgaz) hızla yakmakta ve aynı zamanda karbon yutağı olan ormanları yok etmektedir (**ormansızlaşma**). Sonuçta atmosferik $\text{CO}_2$ derişimi sanayi öncesi **$280\ \text{ppm}$** düzeyinden günümüzde **$420+\ \text{ppm}$** düzeyine fırlamıştır. Atmosferde biriken $\text{CO}_2$, metan ($\text{CH}_4$) ve azot oksitler yerden yansıyan kızılötesi ısı ışınlarını hapsederek **sera etkisini** güçlendirir ve **küresel iklim krizini** tetikler.
+
+### 3. Azot Döngüsü: Bakterilerin Görünmez Zaferi
+
+Havadaki inatçı $\text{N}_2$ gazının canlıların kullanabileceği forma dönüşmesi neredeyse tamamen mikroorganizmaların eseridir. Azot döngüsünün beş temel basamağını aşağıdaki tabloda özetleyelim:
+
+| Basamak | Kimyasal Dönüşüm | Görevli Canlılar / Etkenler | Topraktaki Azot Etkisi |
+| :--- | :--- | :--- | :--- |
+| **1. Azot Fiksasyonu (Bağlama)** | $\text{N}_2 \to \text{NH}_3 / \text{NH}_4^+$ | Baklagil kök nodüllerindeki *Rhizobium* bakterileri, siyanobakteriler, şimşek/yıldırım | Toprağa kullanılabilir azot **kazandırır** |
+| **2. Ayrıştırma (Amonifikasyon)** | $\text{Organik N} \to \text{NH}_3 / \text{NH}_4^+$ | Saprofit (çürükçül) bakteri ve mantarlar | Ölü dokulardaki azotu toprağa **geri döndürür** |
+| **3. Nitrifikasyon** | $\text{NH}_4^+ \to \text{NO}_2^- \to \text{NO}_3^-$ | Kemosentetik **nitrit** (*Nitrosomonas*) ve **nitrat** (*Nitrobacter*) bakterileri | Amonyağı bitkilerin emeceği **nitrata** çevirir |
+| **4. Özümleme (Asimilasyon)** | $\text{NO}_3^- / \text{NH}_4^+ \to \text{Amino asit, DNA}$ | Bitkiler kökleriyle alır; hayvanlar bitkileri yiyerek alır | Azot besin zincirine **katılır** |
+| **5. Denitrifikasyon** | $\text{NO}_3^- \to \text{N}_2\text{ (gaz)}$ | Oksijensiz ortamda yaşayan *Pseudomonas* gibi **denitrifikasyon bakterileri** | Topraktaki azotu **azaltır**, atmosfere $\text{N}_2$ verir |
+
+### Tarım Gübreleri ve Ötrofikasyon Tehlikesi
+
+İnsanlar tarımsal verimi artırmak için yapay **azotlu ve fosforlu gübreler** üretir (Haber–Bosch süreci). Yağmurlarla göl ve nehirlere sızan bu fazla nitrat ve fosfat, sudaki alglerin aşırı çoğalmasına (**alg patlaması**) neden olur. Yüzeyi kaplayan alg tabakası güneş ışığını keser; alttaki su bitkileri ölür. Ölen alg ve bitkileri parçalayan **aerobik ayrıştırıcı bakteriler** sudaki çözünmüş oksijeni ($O_2$) hızla tüketir ve gölde toplu balık ölümleri başlar. Bu ekolojik bozulma sürecine **ötrofikasyon** denir.
+
+<Callout type="formul" title="Nitrifikasyonun İki Basamaklı Kemosentetik Tepkimesi">
+Oksijenli (aerobik) toprakta yaşayan kemosentetik bakteriler amonyağı önce nitrite, sonra nitrata oksitleyerek kendi besinleri için kimyasal enerji elde eder:
+$$
+2\text{NH}_3 + 3\text{O}_2 \xrightarrow{\text{Nitrit bakterileri}} 2\text{NO}_2^- + 2\text{H}^+ + 2\text{H}_2\text{O} + \text{Enerji}
+$$
+$$
+2\text{NO}_2^- + \text{O}_2 \xrightarrow{\text{Nitrat bakterileri}} 2\text{NO}_3^- + \text{Enerji}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en çok karıştırılan ikili: Nitrifikasyon vs. Denitrifikasyon">
+**Nitrifikasyon** oksijenli (iyi havalanmış) toprakta gerçekleşir, **kemosentetik** bakterilerce yapılır ve toprağı bitkiler için **verimli** hâle getirir ($\text{NH}_4^+ \to \text{NO}_3^-$). **Denitrifikasyon** ise su basmış, oksijensiz (anaerobik) toprakta gerçekleşir, **heterotrof anaerobik** bakterilerce yapılır ve topraktaki nitratı havaya $\text{N}_2$ gazı olarak uçurduğu için toprağın azot bakımından **fakirleşmesine** yol açar!
+</Callout>
+
+## Simülasyonla keşfet: Azotun yolculuğu ve fosil yakıtların karbona etkisi
+
+Aşağıdaki etkileşimli simülasyonda azot döngüsü basamaklarını ve fosil yakıt anahtarını kullanarak 3 adımlı deneyi uygula:
+
+1. **Bakteri köprüsünü izle:** Sırasıyla **⚡ 1. Fiksasyon**, **🦠 2. Nitrifikasyon** ve **🌱 3. Özümleme** düğmelerine tıkla. Atmosferdeki $\text{N}_2$'nin nasıl önce $\text{NH}_4^+$'ye, ardından $\text{NO}_3^-$'e dönüşerek bitki ve hayvan proteinlerine katıldığını takip et.
+2. **Döngüyü kapat:** **💨 4. Denitrifikasyon** düğmesine bas ve oksijensiz ortamda nitratın yeniden atmosferik $\text{N}_2$ gazına dönüştüğünü gözle.
+3. **İklim krizini tetikle:** **🏭 Fosil Yakıt & Ormansızlaşma** düğmesini **AÇIK** konuma getir. Sağ panelde atmosfer $\text{CO}_2$ derişiminin $280\ \text{ppm}$'den $425\ \text{ppm}$'e fırladığını ve sera ısınmasının $+1{,}5\ ^\circ\text{C}$'a yükseldiğini incele.
+
+<NitrogenCycleSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Çiftçilerin tarlalarını düzenli olarak **sürmesinin (havalandırmasının)** biyolojik bir nedeni vardır: Toprağa oksijen girmesi, toprağı zenginleştiren **nitrifikasyon bakterilerini** desteklerken, azotu havaya uçuran anaerobik **denitrifikasyon bakterilerini** baskılar! Ayrıca baklagil (fasulye, nohut, yonca) ekimi (*nöbetleşe ekim*) *Rhizobium* bakterileri sayesinde toprağı doğal yoldan azotla gübreler.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Fosfor Döngüsünün Ayırt Edici Özelliği">
+Karbon ve azot döngülerinden farklı olarak **fosfor döngüsünün belirgin bir gaz (atmosfer) fazı yoktur**. Fosforun ana deposu tortul kayaçlardaki fosfat mineralleridir ($\text{PO}_4^{3-}$). Kayaçların aşınmasıyla toprağa ve suya karışan fosfat, bitkiler tarafından alınarak ATP, DNA, RNA ve hücre zarı fosfolipitlerinin yapısına katılır; okyanus dibinde yeniden tortul kayaçlara dönüşmesi milyonlarca yıl sürer. Bu nedenle fosfor birçok tatlı su ekosisteminde **birincil sınırlayıcı besin elementidir**.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Azot döngüsündeki canlıların görevlerini eşleştirme">
+Bir ekosistemde aşağıdaki görevleri üstlenen canlı gruplarını sırasıyla adlandır:
+- **X canlısı:** Ölü hayvan proteinlerini parçalayarak toprağa $\text{NH}_3$ verir.
+- **Y canlısı:** Topraktaki $\text{NH}_3$'ü oksitleyerek $\text{NO}_3^-$ oluşturur ve bu sırada kendi organik besinini sentezler.
+- **Z canlısı:** Topraktaki $\text{NO}_3^-$ iyonlarını oksijensiz ortamda atmosferik $\text{N}_2$ gazına dönüştürür.
+
+<Fragment slot="cozum">
+**1. Adım — X canlısını bul:**
+Organik azotlu atıkları amonyağa ($\text{NH}_3$) çeviren canlılar **ayrıştırıcı (saprofit) bakteri ve mantarlardır**.
+
+**2. Adım — Y canlısını bul:**
+Amonyağı nitrata yükseltgerken açığa çıkan enerjiyle besin sentezleyenler **kemosentetik nitrifikasyon bakterileridir** (nitrit ve nitrat bakterileri).
+
+**3. Adım — Z canlısını bul:**
+Nitratı yeniden serbest azot gazına ($\text{N}_2$) çevirenler **denitrifikasyon bakterileridir**.
+
+**Sonuç:** X = Saprofitler, Y = Nitrifikasyon bakterileri, Z = Denitrifikasyon bakterileri. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Ötrofikasyon olaylarını kronolojik sıralama">
+Bir göle tarım arazilerinden aşırı nitratlı ve fosfatlı gübre sızması sonucu gelişen ötrofikasyonun aşağıdaki basamaklarını oluş sırasına göre diz:
+I. Sudaki çözünmüş $\text{O}_2$ miktarının hızla düşmesi ve balık ölümlerinin başlaması
+II. Yüzeyde aşırı alg ve fitoplankton çoğalması (alg patlaması)
+III. Aerobik ayrıştırıcı bakterilerin ölü algleri parçalamak için aşırı çoğalması
+IV. Işık geçirgenliğinin azalmasıyla dip bitkilerinin ve alglerin ölmesi
+
+<Fragment slot="cozum">
+**Tuzak nerede?** "Algler fotosentez yaptığı için oksijen artar" tuzağına düşme! İlk başta yüzeyde kısa bir artış olsa da asıl yıkım algler ölüp bakterilerce çürütüldüğünde başlar.
+
+**Kronolojik akış:**
+1. Fazla azot/fosfor önce yüzeyde **alg patlamasını (II)** tetikler.
+2. Yoğun alg tabakası ışığı kestiği için alt tabakadaki bitkiler ve kısa ömürlü algler **ölür (IV)**.
+3. Dev organik atık yığınını parçalamak için **aerobik ayrıştırıcı bakteriler hızla çoğalır (III)**.
+4. Bu bakteriler solunumla sudaki **oksijeni tüketir ve balık ölümleri başlar (I)**.
+
+**Sonuç:** Doğru sıralama **II → IV → III → I** şeklindedir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki süreçlerden hangisi iyi havalanmış toprakta kemosentetik bakteriler tarafından gerçekleştirilir ve topraktaki kullanılabilir nitrat (NO3-) miktarını doğrudan artırır?"
+  options={[
+    "Denitrifikasyon",
+    "Nitrifikasyon",
+    "Ötrofikasyon",
+    "Transpirasyon"
+  ]}
+  answer={1}
+  explanation="Nitrifikasyon, oksijenli toprakta kemosentetik nitrit ve nitrat bakterilerinin amonyumu (NH4+) önce nitrite (NO2-), sonra bitkilerin doğrudan emebileceği nitrata (NO3-) dönüştürmesidir."
+/>
+
+<NumericQuestion
+  question="Sanayi Devrimi öncesinde atmosferdeki $\text{CO}_2$ derişimi yaklaşık $280\ \text{ppm}$ iken günümüzde $420\ \text{ppm}$ düzeyine ulaşmıştır. Buna göre atmosferik $\text{CO}_2$ derişimi sanayi öncesine kıyasla yüzde kaç artmıştır?"
+  answer={50}
+  tolerance={0.5}
+  unit="%"
+  hint="Artış oranı $= \frac{420 - 280}{280} \times 100$ formülüyle hesaplanır."
+  explanation="$\frac{140}{280} \times 100 = \%50$ artış gerçekleşmiştir."
+/>
+
+<NumericQuestion
+  question="Dünya atmosferinin hacimce yaklaşık yüzde kaçı serbest azot gazından ($\text{N}_2$) oluşur?"
+  answer={78}
+  tolerance={1}
+  unit="%"
+  hint="Atmosferin en bol gazı azottur; oksijen yaklaşık %21 oranındadır."
+  explanation="Atmosferin yaklaşık %78'i $\text{N}_2$, %21'i $\text{O}_2$ ve %1'i argon, $\text{CO}_2$ ile diğer gazlardan oluşur."
+/>
+
+## Özet
+
+- **Madde döngüleri** su, karbon, azot ve fosforun biyotik ve abiyotik çevre arasında kesintisiz geri dönüşümünü sağlar.
+- **Karbon döngüsünde** fotosentez atmosferden $\text{CO}_2$ çekerken solunum, ayrışma ve **fosil yakıt yakımı** atmosfere $\text{CO}_2$ verir; aşırı $\text{CO}_2$ birikimi sera etkisini güçlendirir.
+- **Azot döngüsünde** *Rhizobium* bakterileri ve yıldırım **azot fiksasyonu**, saprofitler **amonifikasyon**, kemosentetik bakteriler **nitrifikasyon**, anaerobik bakteriler ise **denitrifikasyon** yapar.
+- Sulara karışan fazla azot ve fosfor **ötrofikasyona** yol açarak alg patlamasına, oksijen tükenmesine ve sucul yaşamın çökmesine neden olur.

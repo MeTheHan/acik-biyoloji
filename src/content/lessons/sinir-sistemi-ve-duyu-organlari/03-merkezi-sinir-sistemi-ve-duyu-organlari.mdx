@@ -1,0 +1,158 @@
+---
+title: "Merkezi Sinir Sistemi ve Duyu Organları"
+description: "Beyin bölümleri, omurilik ve refleks yayı, gözün tabakaları, fotoreseptörler (çomak ve koni), miyop-hipermetrop-astigmat kusurları ve kulağın işitme-denge mekanizması."
+unit: sinir-sistemi-ve-duyu-organlari
+order: 3
+duration: 20
+level: İleri
+objectives:
+  - "Ön beyin (uç beyin, talamus, hipotalamus), orta beyin, arka beyin (beyincik, pons, omurilik soğanı) ve omuriliğin temel görevlerini ayırt etmek"
+  - "Gözün tabakalarını, çomak ve koni reseptörlerinin işlevlerini ve ışığın korneadan sarı beneğe kadar izlediği yolu açıklamak"
+  - "Miyop ve hipermetrop göz kusurlarının optik nedenlerini ve kalın/ince kenarlı merceklerle nasıl düzeltildiğini analiz etmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EyeLensSim from '../../../components/sims/EyeLensSim.astro';
+
+## Beynin nasıl bir komuta merkezi, gözün nasıl bir canlı kamera?
+
+Dış dünyadaki renkleri, sesleri, kokuları ve sıcaklığı doğrudan "hissetmiyoruz"; aslında duyu organlarımızdaki özelleşmiş **reseptör hücreler** bu fiziksel ve kimyasal uyarıları aksiyon potansiyellerine çevirip **Merkezi Sinir Sistemi'ne (MSS)** gönderir. Beyin ve omurilikten oluşan MSS, dışarıdan gelen bu ham verileri saniyeler içinde anlamlı bir görüntüye, müziğe ya da bir hayatta kalma tepkisine dönüştürür.
+
+Beyin ve omurilik, dıştan içe doğru **sert zar, örümceksi zar ve ince zar** olmak üzere üç katlı **meninges** zarlarıyla çevrilidir. Örümceksi zar ile ince zar arasındaki **beyin-omurilik sıvısı (BOS)** beyni darbelere karşı mekanik olarak korur ve iyon dengesini düzenler.
+
+### Merkezi Sinir Sisteminin Bölümleri ve Görevleri
+
+| MSS Bölümü | Alt Yapı | Temel Görevi |
+| :--- | :--- | :--- |
+| **Ön Beyin** | **Uç Beyin (Beyin Kabuğu)** | İstemli kas hareketleri, zekâ, hafıza, öğrenme, konuşma ve 5 duyunun algılanması |
+| **Ön Beyin** | **Talamus** | Koku duyusu **hariç** tüm duyuların toplandığı ve uç beyne dağıtıldığı santral |
+| **Ön Beyin** | **Hipotalamus** | Homeostazi merkezi: vücut sıcaklığı, açlık-susuzluk, uyku, kan basıncı ve hipofiz kontrolü |
+| **Orta Beyin** | **Orta Beyin** | Görme (göz bebeği) ve işitme (kulak dikleştirme) refleksleri, kas tonusu |
+| **Arka Beyin** | **Beyincik** | İstemli kas hareketlerinin koordinasyonu ve vücut dengesi (yarım daire kanallarıyla uyumlu) |
+| **Arka Beyin** | **Pons (Varol Köprüsü)** | Beyincik yarım küreleri arası bağlantı ve omurilik soğanıyla birlikte solunum düzenlemesi |
+| **Arka Beyin** | **Omurilik Soğanı (Hayat Düğümü)** | Solunum, kalp atışı, yutma, öksürme, hapşırma gibi istemsiz yaşamsal refleksler |
+| **Omurilik** | **Omurilik** | Beyin ile organlar arası ileti ve doğuştan/kazanılmış reflekslerin (el çekme, bisiklet sürme) yönetimi |
+
+Bir **refleks yayında** uyarı şu sırayı izler: **Reseptör → Duyu Nöronu (arka/dorsal kökten girer) → Omurilikteki Ara Nöron → Motor Nöron (ön/ventral kökten çıkar) → Efektör (Kas)**. Dikkat et: sıcak tencereye dokunduğunda elini önce omurilik refleksiyle çekersin, acıyı ise impuls beyin kabuğuna ulaştığında milisaniyeler sonra hissedersin!
+
+### Gözün Anatomisi, Görme Yolu ve Göz Kusurları
+
+İnsan gözü dıştan içe doğru üç tabakadan oluşur:
+1. **Sert Tabaka (Sklera):** Gözü koruyan beyaz bağ doku; ön tarafta saydamlaşıp bombeleşerek ışığın **ilk kez kırıldığı** yer olan **korneayı (saydam tabaka)** oluşturur.
+2. **Damar Tabaka (Koroit):** Kan damarlarınca zengindir ve melanin pigmentiyle göz içini karanlık oda hâline getirir. Ön tarafta gözün renkli kısmı **iris**, ortasındaki açıklık **göz bebeği** ve arkasında ışığın **ikinci kez kırıldığı** esnek **göz merceği** yer alır.
+3. **Ağ Tabaka (Retina):** Işığa duyarlı **fotoreseptörlerin** bulunduğu katmandır. **Çomak (çubuk) reseptörleri** düşük ışıkta siyah-beyaz görmeyi ve şekil algısını (A vitamini türevi *rodopsin* pigmentiyle), **koni reseptörleri** ise parlak ışıkta kırmızı, yeşil ve mavi renkli görmeyi sağlar. Görüntünün en net düştüğü bölgeye **sarı benek (fovea)**, görme sinirinin çıktığı ve fotoreseptör içermeyen noktaya ise **kör nokta** denir.
+
+Işığın izlediği yol: **Kornea → Ön Oda → Göz Bebeği → Göz Merceği → Camsı Cisim → Retina (Sarı Benek — ters görüntü) → Görme Siniri → Talamus → Uç Beyin (Oksipital Lop — düz ve anlamlı görüntü)**.
+
+Peki göz küresi veya mercek kavisinde yapısal bir bozukluk olursa ne olur?
+- **Miyop (Uzağı Görememe):** Göz küresi önden arkaya normalden **uzundur** veya mercek fazla kırıcıdır. Uzaktan gelen ışınlar **retinanın önünde** odaklanır. Işığı hafifçe dağıtarak odağı geriye (retinaya) iten **kalın kenarlı (içbükey)** mercekle düzeltilir.
+- **Hipermetrop (Yakını Görememe):** Göz küresi normalden **kısadır** veya mercek az kırıcıdır. Yakından gelen ışınlar **retinanın arkasında** odaklanır. Işığı erken toplayarak odağı öne (retinaya) çeken **ince kenarlı (dışbükey)** mercekle düzeltilir.
+- **Astigmatizm:** Kornea veya mercek yüzeyinin pürüzlü/düzensiz kavisli olmasıdır; **silindirik mercekle** düzeltilir.
+- **Presbitlik:** Yaşlanmaya bağlı göz merceğinin esnekliğini yitirip yakına uyum yapamamasıdır; **ince kenarlı mercekle** düzeltilir.
+
+### Kulağın İki Görevi: İşitme ve Denge
+
+Kulak yalnızca işitme değil, aynı zamanda denge organıdır. Ses dalgaları **kulak kepçesi → kulak yolu → kulak zarı → orta kulak kemikleri (çekiç, örs, üzengi) → oval pencere → iç kulaktaki salyangoz (kohlea)** yolunu izler. Salyangozdaki **Corti organı** mekanoreseptörleri titreşimleri impulsa çevirir. İç kulaktaki **yarım daire kanalları** dönme hareketini (dinamik denge), **tulumcuk ve kesecikteki otolit (kulak) taşları** ise yerçekimine göre konumu (statik denge) algılayıp beyinciğe bildirir.
+
+<Callout type="formul" title="Göz Merceği Yakınsama ve Düzeltme Kuralı">
+$$
+\text{Miyop (Uzun göz küresi)} \implies \text{Odak retinanın ÖNÜNDE} \implies \text{Kalın Kenarlı (Iraksak, } D < 0\text{) Mercek}
+$$
+$$
+\text{Hipermetrop (Kısa göz küresi)} \implies \text{Odak retinanın ARKASINDA} \implies \text{İnce Kenarlı (Yakınsak, } D > 0\text{) Mercek}
+$$
+$$
+\text{Mercek Gücü (Diyoptri): } D = \frac{1}{f\ (\text{m})}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda sık sorulan 2 kritik istisna">
+1. **Talamus istisnası:** Görme, işitme, tat ve dokunma duyuları uç beyne gitmeden önce mutlaka **talamustan** geçer; ancak **koku duyusu talamusa uğramadan** doğrudan uç beyindeki koku merkezine gider!
+2. **Göz uyumu (Akomodasyon):** Yakındaki bir cisme bakarken kirpiksi kaslar **kasılır**, mercek asıcı bağları **gevşer** ve göz merceği **kalınlaşarak** kırıcılığı artar. Uzağa bakarken tam tersi olur: kirpiksi kaslar gevşer, mercek incelir.
+</Callout>
+
+## Simülasyonla keşfet: Işınları tam sarı beneğe odakla!
+
+Aşağıdaki göz merceği simülasyonunda 3 adımlı deneyi uygula:
+
+1. **Miyop gözü incele:** **🔍 Miyop** ve **🚫 Düzeltme YOK** seçenekleri aktifken göz küresinin normalden uzun olduğunu ve ışınların retinanın **önünde** kesiştiğini gör. Şimdi **)( Kalın Kenarlı** merceği seçerek ışınların hafifçe ayrılıp tam sarı beneğe düştüğünü doğrula!
+2. **Hipermetrop gözü düzelt:** **📖 Hipermetrop** ve **🚫 Düzeltme YOK** seç. Işınların kesikli uzantılarının retinanın **arkasında** odaklandığını gözlemle. Şimdi **() İnce Kenarlı** mercekle odağı tam retinaya çek.
+3. **Yanlış mercek deneyi:** Miyop göze yanlışlıkla **() İnce Kenarlı** mercek taktığında odağın retinadan nasıl daha da öne kaçıp bulanıklığı artırdığını gör!
+
+<EyeLensSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kalın kenarlı mercek paralel ışınları göz merceğine gelmeden önce hafifçe **dağıtır**; bu sayede fazla kırıcı veya uzun olan miyop gözde odak noktası tam retinaya geri çekilir. İnce kenarlı mercek ise ışınları önceden **toplayarak** kısa olan hipermetrop gözün eksik kırıcılığını telafi eder!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Beyin Kabuğu (Serebral Korteks) Lopları ve Lateralizasyon">
+Uç beyin her iki yarım kürede dört anatomik loba ayrılır: **frontal lop** (yürütücü işlevler, planlama, motor korteks ve Broca konuşma alanı), **parietal lop** (somatosensoriyel dokunma/ağrı algısı), **temporal lop** (işitme, Wernicke dil anlama alanı ve hipokampus ilişkili bellek) ve **oksipital lop** (birincil görme korteksi). İki yarım küre birbirine **nasırlı cisim (corpus callosum)** adı verilen yoğun akson demetiyle bağlanır; sağ yarım küre vücudun sol tarafını, sol yarım küre ise sağ tarafını kontrol eder.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Gözlük reçetesindeki diyoptri değeri">
+Bir öğrencinin gözlük reçetesinde mercek gücü $D = -2{,}5\ \text{diyoptri}$ yazmaktadır. Bu öğrencinin göz kusuru nedir ve gözlük merceğinin odak uzaklığının büyüklüğü kaç $\text{cm}$'dir?
+
+<Fragment slot="cozum">
+**1. Adım — Kusuru ve mercek türünü belirle:**
+Negatif ($-$) işaretli diyoptri, ışığı dağıtan **kalın kenarlı (ıraksak)** mercek demektir. Kalın kenarlı mercek **miyop** tedavisinde kullanılır.
+
+**2. Adım — Odak uzaklığını hesapla:**
+$$
+|f| = \frac{1}{|D|} = \frac{1}{2{,}5} = 0{,}4\ \text{m} = 40\ \text{cm}
+$$
+
+**Kontrol:** Eksi numaralı gözlükler her zaman miyopluk (kalın kenarlı), artı numaralı gözlükler ise hipermetropluk/presbitlik (ince kenarlı) içindir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Omurilik ve beyin hasarı karşılaştırması">
+Sağ eline iğne batan bir birey elini hızla geri çekiyor, ancak iğnenin battığını ve acısını **hiç hissetmiyor**. Bu durum sinir sistemindeki hangi bağlantının zedelendiğini gösterir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Elini geri çekebildiğine göre omurilikteki refleks yayı (duyu nöronu → omurilik ara nöronu → motor nöron) **sağlamdır**!
+
+- Acı hissinin oluşmaması, omurilikten **uç beyne (talamus üzerinden beyin kabuğuna)** bilgi taşıyan yükselen sinir yollarının hasar gördüğünü kanıtlar.
+- Eğer yalnızca motor nöron hasarlı olsaydı acıyı hisseder ama elini çekemezdi.
+
+**Sonuç:** Omurilik ile **uç beyin** arasındaki duyu iletim yolu zedelenmiştir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki beyin bölümlerinden hangisi kan basıncı, vücut sıcaklığı, su dengesi ve açlık-tokluk gibi homeostatik süreçleri doğrudan düzenler?"
+  options={[
+    "Beyincik",
+    "Hipotalamus",
+    "Orta beyin",
+    "Oksipital lop"
+  ]}
+  answer={1}
+  explanation="Hipotalamus vücudun temel homeostazi merkezidir; sıcaklık, susuzluk, açlık, uyku-uyanıklık ritmi ve hipofiz bezinin hormon salgısını yönetir."
+/>
+
+<NumericQuestion
+  question="Bir hipermetrop hastasının kullandığı ince kenarlı gözlüğün odak uzaklığı $f = 0{,}5\ \text{m}$ ise, bu merceğin gücü kaç diyoptridir ($D = 1/f$)?"
+  answer={2}
+  tolerance={0.05}
+  unit="diyoptri"
+  hint="Odak uzaklığı metre cinsinden verildiğine göre $D = 1 / 0{,}5$ işlemini yap."
+  explanation="İnce kenarlı merceğin gücü $D = +1 / 0{,}5 = +2\ \text{diyoptri}$ olur."
+/>
+
+<NumericQuestion
+  question="Koku duyusu hariç tüm duyular talamustan geçer. İnsanda klasik 5 duyudan (görme, işitme, tatma, dokunma, koklama) kaç tanesi uç beyne ulaşmadan önce talamusa uğrar?"
+  answer={4}
+  tolerance={0.05}
+  unit="duyu"
+  hint="5 duyudan yalnızca koku duyusunu çıkar."
+  explanation="Görme, işitme, tatma ve dokunma olmak üzere 4 duyu talamusta sınıflandırıldıktan sonra uç beyne aktarılır."
+/>
+
+## Özet
+
+- **Ön beyin** (uç beyin, talamus, hipotalamus) bilinç, duyu ve homeostaziyi; **orta beyin** görme-işitme reflekslerini; **arka beyin** (beyincik, pons, omurilik soğanı) denge ve yaşamsal refleksleri; **omurilik** ise refleks yaylarını yönetir.
+- Gözde ışık **kornea** ve **göz merceğinde** kırılarak **sarı beneğe** (çomak ve koni reseptörleri) düşer.
+- **Miyop** (görüntü retinanın önünde) **kalın kenarlı**, **hipermetrop** (görüntü retinanın arkasında) **ince kenarlı** mercekle düzeltilir.

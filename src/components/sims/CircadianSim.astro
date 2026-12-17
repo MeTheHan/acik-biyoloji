@@ -1,0 +1,375 @@
+---
+// 24 Saatlik Sirkadiyen Ritim, SCN Biyolojik Saati, Melatonin ve Kortizol Simülasyonu
+---
+
+<ab-circad class="widget">
+  <div class="widget-header">🕰️ Simülasyon: 24 Saatlik Sirkadiyen Ritim, Melatonin ve Kortizol Saati</div>
+  <div class="widget-body">
+    <canvas aria-label="24 saatlik biyolojik saat çemberi ile melatonin ve kortizol hormon eğrileri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Günün Saati <output data-for="hour" data-unit=":00"></output></label>
+        <input type="range" name="hour" min="0" max="24" step="0.5" value="22" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-toggle="blue">📱 Gece Mavi Ekran Işığı</button>
+        <button type="button" class="btn-secondary" data-toggle="jetlag">✈️ Jet-Lag (+6 saat)</button>
+        <button type="button" class="btn-secondary" data-play="1">▶️ Saati Oynat</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Saat: <b data-r="time">22:00</b></span>
+      <span class="readout">Melatonin: <b data-r="mel">%64</b></span>
+      <span class="readout">Kortizol: <b data-r="cort">%18</b></span>
+      <span class="readout">Uyku Kalitesi: <b data-r="qual">%95 (Uyumlu)</b></span>
+    </div>
+    <p class="sim-note"><b>Suprakiazmatik Çekirdek (SCN)</b>, retinadaki <b>melanopsin</b> hücrelerinden gelen 480 nm mavi ışığı okuyarak biyolojik saati güneşe senkronize eder. Gece mavi ekran ışığı epifiz bezinin <b>melatonin</b> salgılamasını baskılar ve fazı geciktirir.</p>
+  </div>
+</ab-circad>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbCircad extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="hour"]')!;
+      const hourIn = bindRange(this, 'hour', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.5);
+
+      let blueLight = false;
+      let jetLag = false;
+      let playing = false;
+
+      const toggleBtns = this.querySelectorAll<HTMLButtonElement>('[data-toggle]');
+      toggleBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          if (b.dataset.toggle === 'blue') {
+            blueLight = !blueLight;
+            b.classList.toggle('active', blueLight);
+          } else {
+            jetLag = !jetLag;
+            b.classList.toggle('active', jetLag);
+          }
+          draw();
+        });
+      });
+
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-play]')!;
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.textContent = playing ? '⏸️ Duraklat' : '▶️ Saati Oynat';
+        playBtn.classList.toggle('active', playing);
+      });
+
+      const wrap24 = (h: number) => ((h % 24) + 24) % 24;
+
+      // Melatonin peaks around 02:30 (biological time), suppressed by blue light at night
+      const calcMelatonin = (h: number, blue: boolean, jl: boolean) => {
+        const shift = (jl ? 6 : 0) + (blue ? 2.2 : 0);
+        const bioH = wrap24(h - shift);
+        // Gaussian-like peak centered at 2.5h
+        let d = Math.abs(bioH - 2.5);
+        if (d > 12) d = 24 - d;
+        let val = Math.exp(-(d * d) / 14) * 100;
+        if (blue) {
+          // Direct acute suppression during evening/night screen exposure (20:00 - 02:00)
+          const isScreenWindow = h >= 19.5 || h <= 2.5;
+          val *= isScreenWindow ? 0.38 : 0.78;
+        }
+        return Math.max(4, Math.min(100, val));
+      };
+
+      // Cortisol peaks around 08:00 (Cortisol Awakening Response)
+      const calcCortisol = (h: number, blue: boolean, jl: boolean) => {
+        const shift = (jl ? 6 : 0) + (blue ? 1.5 : 0);
+        const bioH = wrap24(h - shift);
+        let d = Math.abs(bioH - 8.0);
+        if (d > 12) d = 24 - d;
+        let val = 12 + Math.exp(-(d * d) / 18) * 86;
+        if (blue && (h >= 21 || h <= 2)) val += 10;
+        return Math.max(10, Math.min(100, val));
+      };
+
+      const formatHour = (h: number) => {
+        const hh = Math.floor(wrap24(h));
+        const mm = Math.round((h - Math.floor(h)) * 60) % 60;
+        return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const h = hourIn();
+        const mel = calcMelatonin(h, blueLight, jetLag);
+        const cort = calcCortisol(h, blueLight, jetLag);
+
+        const pad = 12;
+        const splitX = W * 0.44;
+
+        // Left Panel: 24-Hour Circadian Clock Wheel
+        const lx = pad;
+        const ly = pad;
+        const lw = splitX - pad * 1.5;
+        const lh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(lx, ly, lw, lh);
+        ctx.strokeRect(lx, ly, lw, lh);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('24 SAATLİK SCN BİYOLOJİK SAATİ', lx + lw / 2, ly + 8);
+
+        const cx = lx + lw / 2;
+        const cy = ly + lh * 0.54;
+        const R = Math.min(lw, lh) * 0.34;
+
+        // Day half (06:00–18:00) vs Night half (18:00–06:00)
+        // Angle mapping: 00:00 at top (-PI/2), clockwise
+        const angOf = (hr: number) => (hr / 24) * Math.PI * 2 - Math.PI / 2;
+
+        // Night arc (18 -> 06)
+        ctx.fillStyle = '#3b5bdb24';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, angOf(18), angOf(30));
+        ctx.closePath();
+        ctx.fill();
+
+        // Day arc (06 -> 18)
+        ctx.fillStyle = '#f59f0024';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, R, angOf(6), angOf(18));
+        ctx.closePath();
+        ctx.fill();
+
+        // Outer ring
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Phase-shifted biological sleep window arc
+        const phaseShift = (jetLag ? 6 : 0) + (blueLight ? 2.2 : 0);
+        ctx.strokeStyle = blueLight ? '#339af0' : '#7048e8';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R - 6, angOf(23 + phaseShift), angOf(31 + phaseShift));
+        ctx.stroke();
+
+        // Hour ticks & labels (00, 06, 12, 18)
+        [0, 6, 12, 18].forEach((hr) => {
+          const a = angOf(hr);
+          const tx = cx + Math.cos(a) * (R + 14);
+          const ty = cy + Math.sin(a) * (R + 14);
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`${String(hr).padStart(2, '0')}:00`, tx, ty);
+        });
+
+        // Clock hand for current local hour
+        const ha = angOf(h);
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ha) * (R - 10), cy + Math.sin(ha) * (R - 10));
+        ctx.stroke();
+
+        // SCN center hub
+        ctx.fillStyle = blueLight ? '#339af0' : c.primary;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 13, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 8.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('SCN', cx, cy);
+
+        // Phase shift badge
+        if (phaseShift > 0) {
+          ctx.fillStyle = c.danger;
+          ctx.font = 'bold 9.5px system-ui';
+          ctx.fillText(`Faz Kayması: +${fmt(phaseShift, 1)} saat`, cx, ly + lh - 10);
+        } else {
+          ctx.fillStyle = c.success;
+          ctx.font = 'bold 9.5px system-ui';
+          ctx.fillText('Güneşle Tam Senkronize', cx, ly + lh - 10);
+        }
+
+        // Right Panel: Melatonin & Cortisol 24h Curves
+        const gx = splitX + 4;
+        const gy = pad;
+        const gw = W - gx - pad;
+        const gh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(gx, gy, gw, gh);
+        ctx.strokeRect(gx, gy, gw, gh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Melatonin ve Kortizol Salınım Eğrileri (24 Saat)', gx + gw / 2, gy + 8);
+
+        const px0 = gx + 34;
+        const py0 = gy + gh - 28;
+        const pw = gw - 46;
+        const ph = gh - 60;
+
+        // Night shading on graph (00–06 and 20–24)
+        ctx.fillStyle = '#3b5bdb16';
+        ctx.fillRect(px0, py0 - ph, (6 / 24) * pw, ph);
+        ctx.fillRect(px0 + (20 / 24) * pw, py0 - ph, (4 / 24) * pw, ph);
+
+        // Axes
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(px0, py0 - ph);
+        ctx.lineTo(px0, py0);
+        ctx.lineTo(px0 + pw, py0);
+        ctx.stroke();
+
+        // Normal reference melatonin (dashed) when perturbed
+        if (blueLight || jetLag) {
+          ctx.save();
+          ctx.strokeStyle = '#7048e866';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (let t = 0; t <= 24; t += 0.25) {
+            const m0 = calcMelatonin(t, false, false);
+            const x = px0 + (t / 24) * pw;
+            const y = py0 - (m0 / 100) * ph;
+            if (t === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Active Melatonin curve (purple)
+        ctx.strokeStyle = '#7048e8';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let t = 0; t <= 24; t += 0.25) {
+          const mv = calcMelatonin(t, blueLight, jetLag);
+          const x = px0 + (t / 24) * pw;
+          const y = py0 - (mv / 100) * ph;
+          if (t === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Active Cortisol curve (orange)
+        ctx.strokeStyle = '#f08c00';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let t = 0; t <= 24; t += 0.25) {
+          const cvVal = calcCortisol(t, blueLight, jetLag);
+          const x = px0 + (t / 24) * pw;
+          const y = py0 - (cvVal / 100) * ph;
+          if (t === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Vertical current-time cursor
+        const curX = px0 + (h / 24) * pw;
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(curX, py0 - ph);
+        ctx.lineTo(curX, py0);
+        ctx.stroke();
+
+        // Dots on curves
+        ctx.fillStyle = '#7048e8';
+        ctx.beginPath();
+        ctx.arc(curX, py0 - (mel / 100) * ph, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#f08c00';
+        ctx.beginPath();
+        ctx.arc(curX, py0 - (cort / 100) * ph, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Axis ticks
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'center';
+        [0, 6, 12, 18, 24].forEach((hr) => {
+          ctx.fillText(`${String(hr).padStart(2, '0')}h`, px0 + (hr / 24) * pw, py0 + 12);
+        });
+        ctx.textAlign = 'right';
+        ctx.fillText('%100', px0 - 4, py0 - ph + 3);
+        ctx.fillText('%50', px0 - 4, py0 - ph * 0.5 + 3);
+        ctx.fillText('%0', px0 - 4, py0 + 3);
+
+        // Legend
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 9.5px system-ui';
+        ctx.fillStyle = '#7048e8';
+        ctx.fillText('— Melatonin (Uyku)', px0 + 8, gy + 24);
+        ctx.fillStyle = '#f08c00';
+        ctx.fillText('— Kortizol (Uyanıklık)', px0 + 126, gy + 24);
+
+        // Sleep quality calculation
+        const qual = Math.max(25, 96 - (blueLight ? 28 : 0) - (jetLag ? 36 : 0));
+        const qualLabel =
+          qual >= 85 ? `%${qual} (Yüksek Uyum)` : qual >= 55 ? `%${qual} (Baskılanmış)` : `%${qual} (Ciddi Faz Kayması)`;
+
+        out('time').textContent = formatHour(h);
+        out('mel').textContent = `%${fmt(mel, 0)}`;
+        out('cort').textContent = `%${fmt(cort, 0)}`;
+        out('qual').textContent = qualLabel;
+      };
+
+      const tick = () => {
+        if (playing) {
+          let next = Number(slider.value) + 0.08;
+          if (next > 24) next = 0;
+          slider.value = String(next.toFixed(1));
+          slider.dispatchEvent(new Event('input'));
+        }
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+  if (!customElements.get('ab-circad')) customElements.define('ab-circad', AbCircad);
+</script>
+
+<style>
+  ab-circad { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

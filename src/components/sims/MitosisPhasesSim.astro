@@ -1,0 +1,366 @@
+---
+// Mitoz Bölünme Evreleri (2n = 4) İnterfaz -> Profaz -> Metafaz -> Anafaz -> Telofaz/Sitokinez
+---
+
+<ab-mitosis class="widget">
+  <div class="widget-header">🧫 Simülasyon: Mitoz Bölünme Evreleri (2n = 4 Kromozom)</div>
+  <div class="widget-body">
+    <canvas aria-label="2n=4 kromozomlu bir hücrede interfaz, profaz, metafaz, anafaz ve telofaz/sitokinez aşamalarını gösteren animasyon"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Bölünme İlerlemesi <output data-for="prog" data-unit="%"></output></label>
+        <input type="range" name="prog" min="0" max="100" step="1" value="0" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-play>▶ Oynat</button>
+        <button type="button" class="btn-secondary" data-jump="8">İnterfaz</button>
+        <button type="button" class="btn-secondary" data-jump="30">Profaz</button>
+        <button type="button" class="btn-secondary" data-jump="50">Metafaz</button>
+        <button type="button" class="btn-secondary" data-jump="72">Anafaz</button>
+        <button type="button" class="btn-secondary" data-jump="96">Telofaz / Sitokinez</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Aktif Evre: <b data-r="phase">İnterfaz (S sonrası)</b></span>
+      <span class="readout">Kromozom Sayısı: <b data-r="chr">2n = 4</b></span>
+      <span class="readout">Kromatit Sayısı: <b data-r="chromatid">8</b></span>
+      <span class="readout">Sonuç: <b data-r="result">Hazırlık</b></span>
+    </div>
+    <p class="sim-note">Sürgüyü kaydır veya <b>Oynat</b> butonuna bas: <b>Anafazda</b> kardeş kromatitler ayrıldığı için tek hücre içindeki kromozom sayısı geçici olarak <b>8'e (2 katına)</b> çıkar; sitokinezle her biri <b>2n = 4</b> kromozomlu genetik olarak özdeş 2 hücre oluşur.</p>
+  </div>
+</ab-mitosis>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbMitosis extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const progSlider = this.querySelector<HTMLInputElement>('input[name="prog"]')!;
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-play]')!;
+      let playing = false;
+      const progIn = bindRange(this, 'prog', () => updateReadouts(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.textContent = playing ? '⏸ Duraklat' : '▶ Oynat';
+        if (playing && progIn() >= 99) {
+          progSlider.value = '0';
+          progSlider.dispatchEvent(new Event('input'));
+        }
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach((b) => {
+        b.addEventListener('click', () => {
+          playing = false;
+          playBtn.textContent = '▶ Oynat';
+          progSlider.value = b.dataset.jump!;
+          progSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const getStage = (p: number) => {
+        if (p < 20) return { name: 'İnterfaz (G₂)', chr: '2n = 4', chrN: 4, chromatid: 8, dna: 4, res: 'DNA eşlendi (4C)' };
+        if (p < 40) return { name: 'Profaz', chr: '2n = 4', chrN: 4, chromatid: 8, dna: 4, res: 'Çekirdek zarı eriyor' };
+        if (p < 60) return { name: 'Metafaz', chr: '2n = 4', chrN: 4, chromatid: 8, dna: 4, res: 'Ekvatoral dizilim' };
+        if (p < 82) return { name: 'Anafaz', chr: 'Geçici 8', chrN: 8, chromatid: 8, dna: 4, res: 'Kardeş kromatitler ayrılıyor' };
+        return { name: 'Telofaz & Sitokinez', chr: '2 × (2n = 4)', chrN: 4, chromatid: 4, dna: 2, res: '2 özdeş diploit hücre ✓' };
+      };
+
+      const updateReadouts = () => {
+        const s = getStage(progIn());
+        out('phase').textContent = s.name;
+        out('chr').textContent = s.chr;
+        out('chromatid').textContent = String(s.chromatid);
+        out('result').textContent = s.res;
+      };
+
+      const drawXChrom = (ctx: CanvasRenderingContext2D, x: number, y: number, len: number, color: string) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x - 5, y - len);
+        ctx.quadraticCurveTo(x, y, x - 5, y + len);
+        ctx.moveTo(x + 5, y - len);
+        ctx.quadraticCurveTo(x, y, x + 5, y + len);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const drawVChromatid = (ctx: CanvasRenderingContext2D, x: number, y: number, len: number, color: string, dir: number) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x - dir * 8, y - len * 0.85);
+        ctx.lineTo(x, y);
+        ctx.lineTo(x - dir * 8, y + len * 0.85);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const chrDefs = [
+        { color: '#228be6', len: 16, slotY: -48 },
+        { color: '#fa5252', len: 16, slotY: -16 },
+        { color: '#12b886', len: 11, slotY: 16 },
+        { color: '#f76707', len: 11, slotY: 48 },
+      ];
+
+      let lastT = performance.now();
+
+      const draw = (now: number) => {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        if (playing) {
+          let next = progIn() + dt * 11;
+          if (next >= 100) {
+            next = 100;
+            playing = false;
+            playBtn.textContent = '▶ Oynat';
+          }
+          progSlider.value = String(Math.round(next));
+          progSlider.dispatchEvent(new Event('input'));
+        }
+
+        const p = progIn();
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Sol panel: Hücre sahnesi
+        const sW = W * 0.68;
+        const cx = sW * 0.5;
+        const cy = H * 0.52;
+        const rx = Math.min(sW * 0.38, 155);
+        const ry = Math.min(H * 0.39, 108);
+
+        // Hücre zarı (Sitokinezde boğumlanma)
+        const pinch = p >= 80 ? Math.min(1, (p - 80) / 18) : 0;
+        const stretch = p >= 60 ? Math.min(1, (p - 60) / 35) * 24 : 0;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(34, 139, 230, 0.08)';
+        ctx.strokeStyle = c.primary || '#228be6';
+        ctx.lineWidth = 2.4;
+
+        if (pinch > 0.85) {
+          // 2 ayrı yavru hücre
+          const offset = rx * 0.58;
+          const rChild = ry * 0.72;
+          [-1, 1].forEach((side) => {
+            ctx.beginPath();
+            ctx.arc(cx + side * offset, cy, rChild, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else {
+          // Boğumlanan veya tek hücre
+          const curRx = rx + stretch;
+          const waist = ry * (1 - pinch * 0.75);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy - waist);
+          ctx.bezierCurveTo(cx + curRx * 0.6, cy - ry * 1.1, cx + curRx, cy - ry * 0.7, cx + curRx, cy);
+          ctx.bezierCurveTo(cx + curRx, cy + ry * 0.7, cx + curRx * 0.6, cy + ry * 1.1, cx, cy + waist);
+          ctx.bezierCurveTo(cx - curRx * 0.6, cy + ry * 1.1, cx - curRx, cy + ry * 0.7, cx - curRx, cy);
+          ctx.bezierCurveTo(cx - curRx, cy - ry * 0.7, cx - curRx * 0.6, cy - ry * 1.1, cx, cy - waist);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Sentrozomlar (kutuplara göç)
+        const poleSpread = p < 20 ? 14 : p < 40 ? 14 + ((p - 20) / 20) * (rx * 0.76 - 14) : rx * 0.76 + stretch * 0.6;
+        const poleY = p < 20 ? cy - ry * 0.55 : p < 40 ? cy - ry * 0.55 * (1 - (p - 20) / 20) : cy;
+        const leftPole = { x: cx - poleSpread, y: poleY };
+        const rightPole = { x: cx + poleSpread, y: poleY };
+
+        if (p < 88) {
+          [leftPole, rightPole].forEach((pt) => {
+            ctx.fillStyle = '#fab005';
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // Çekirdek zarı (İnterfazda tam, Profazda kesikli, Telofazda yeniden oluşur)
+        if (p < 38) {
+          ctx.save();
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 1.6;
+          if (p >= 20) ctx.setLineDash([5, 5]);
+          ctx.globalAlpha = p < 20 ? 0.9 : Math.max(0.1, 1 - (p - 20) / 18);
+          ctx.beginPath();
+          ctx.arc(cx, cy, ry * 0.66, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (p >= 82) {
+          const alpha = Math.min(0.95, (p - 82) / 14);
+          const offset = rx * 0.58;
+          ctx.save();
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 1.5;
+          ctx.globalAlpha = alpha;
+          [-1, 1].forEach((side) => {
+            ctx.beginPath();
+            ctx.arc(cx + side * offset, cy, ry * 0.48, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // Kromozomlar ve İğ İplikleri
+        if (p < 20) {
+          // İnterfaz: gevşek kromatin iplikleri
+          ctx.save();
+          chrDefs.forEach((d, idx) => {
+            ctx.strokeStyle = d.color;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            for (let t = 0; t <= 16; t++) {
+              const xx = cx - 32 + t * 4 + Math.sin(t * 0.9 + idx) * 6;
+              const yy = cy + d.slotY * 0.55 + Math.cos(t * 0.8 + idx) * 7;
+              if (t === 0) ctx.moveTo(xx, yy);
+              else ctx.lineTo(xx, yy);
+            }
+            ctx.stroke();
+          });
+          ctx.restore();
+        } else if (p < 60) {
+          // Profaz (20-40) -> Metafaz (40-60)
+          const align = p < 40 ? (p - 20) / 20 : 1;
+          chrDefs.forEach((d, idx) => {
+            const randX = (idx % 2 === 0 ? -24 : 24) * (1 - align);
+            const x = cx + randX;
+            const y = cy + d.slotY * (0.7 + 0.3 * align);
+
+            // İğ iplikleri
+            ctx.strokeStyle = c.border;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(leftPole.x, leftPole.y);
+            ctx.lineTo(x, y);
+            ctx.moveTo(rightPole.x, rightPole.y);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+
+            drawXChrom(ctx, x, y, d.len, d.color);
+          });
+        } else {
+          // Anafaz (60-82) -> Telofaz/Sitokinez (82-100)
+          const sep = Math.min(1, (p - 60) / 24);
+          const targetOffset = rx * 0.58;
+          chrDefs.forEach((d) => {
+            const dx = sep * targetOffset;
+            const yScale = p > 82 ? 0.62 : 0.85;
+            const y = cy + d.slotY * yScale;
+
+            if (p < 85) {
+              ctx.strokeStyle = c.border;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(leftPole.x, leftPole.y);
+              ctx.lineTo(cx - dx, y);
+              ctx.moveTo(rightPole.x, rightPole.y);
+              ctx.lineTo(cx + dx, y);
+              ctx.stroke();
+            }
+
+            drawVChromatid(ctx, cx - dx, y, d.len * 0.85, d.color, -1);
+            drawVChromatid(ctx, cx + dx, y, d.len * 0.85, d.color, 1);
+          });
+        }
+
+        // Sol başlık
+        const st = getStage(p);
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(st.name, sW * 0.5, 18);
+
+        // Sağ panel: Canlı Sayısal Grafikler
+        const rX = sW + 6;
+        const rW = W - rX - 14;
+        const rY = 26;
+        const rH = H - 42;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(rX, rY, rW, rH);
+        ctx.strokeRect(rX, rY, rW, rH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Hücre İçi Değerler', rX + rW / 2, rY - 8);
+
+        const metrics = [
+          { label: 'Kromozom', val: st.chrN, max: 8, col: '#228be6', txt: String(st.chrN) },
+          { label: 'Kromatit', val: st.chromatid, max: 8, col: '#12b886', txt: String(st.chromatid) },
+          { label: 'DNA (C)', val: st.dna, max: 4, col: '#fab005', txt: `${st.dna}C` },
+        ];
+
+        const pad = 12;
+        const rowH = (rH - 24) / 3;
+        metrics.forEach((m, i) => {
+          const y0 = rY + 14 + i * rowH;
+          ctx.fillStyle = c.muted;
+          ctx.font = '10.5px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`${m.label}: ${m.txt}`, rX + pad, y0 + 10);
+
+          const bW = rW - pad * 2;
+          ctx.fillStyle = c.border;
+          ctx.fillRect(rX + pad, y0 + 18, bW, 12);
+          ctx.fillStyle = m.col;
+          ctx.fillRect(rX + pad, y0 + 18, bW * (m.val / m.max), 12);
+        });
+
+        // Yüzde ilerleme notu
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`İlerleme: %${fmt(p, 0)}`, rX + rW / 2, rY + rH - 8);
+
+        this.rafId = requestAnimationFrame(draw);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', updateReadouts);
+      updateReadouts();
+      this.rafId = requestAnimationFrame(draw);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-mitosis')) customElements.define('ab-mitosis', AbMitosis);
+</script>
+
+<style>
+  ab-mitosis { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

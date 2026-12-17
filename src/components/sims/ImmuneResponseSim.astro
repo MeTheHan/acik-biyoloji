@@ -1,0 +1,359 @@
+---
+// Birincil ve İkincil Bağışıklık Tepkisi ile Aşı Belleği Simülasyonu
+---
+
+<ab-immune class="widget">
+  <div class="widget-header">🛡️ Simülasyon: Birincil vs. İkincil Bağışıklık Tepkisi ve Aşı Belleği</div>
+  <div class="widget-body">
+    <canvas aria-label="Birincil ve ikincil bağışıklık tepkisinde IgM ve IgG antikor düzeylerinin zamana bağlı değişimi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Geçen Süre <output data-for="day" data-unit="gün"></output></label>
+        <input type="range" name="day" min="0" max="50" step="0.5" value="50" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-mode="primary">🦠 Aşısız İlk Enfeksiyon</button>
+        <button type="button" class="btn-secondary" data-mode="secondary">💉 Aşı + İkinci Karşılaşma</button>
+        <button type="button" class="btn-secondary" data-action="replay">▶️ Baştan Oynat</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Senaryo: <b data-r="mode">Aşı + İkinci Karşılaşma</b></span>
+      <span class="readout">IgG Düzeyi: <b data-r="igg">620</b> birim</span>
+      <span class="readout">IgM Düzeyi: <b data-r="igm">18</b> birim</span>
+      <span class="readout">Bellek B Hücresi: <b data-r="mem">Yüksek (Aktif Koruma)</b></span>
+    </div>
+    <p class="sim-note"><b>İmmünolojik Bellek:</b> Aşı veya ilk temas sonrası oluşan <b>Bellek B hücreleri</b>, aynı patojenle ikinci karşılaşmada gecikme süresini 6–7 günden 1–2 güne indirir ve <b>IgG</b> antikorlarını 10–100 kat hızla yükselterek hastalık gelişmeden mikrobu yok eder.</p>
+  </div>
+</ab-immune>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbImmune extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const daySlider = this.querySelector<HTMLInputElement>('input[name="day"]')!;
+      const dayIn = bindRange(this, 'day', () => draw(), 1);
+
+      let cv = fitCanvas(canvas, 0.5);
+      let mode: 'primary' | 'secondary' = 'secondary';
+      let playing = false;
+      let lastTime = performance.now();
+
+      this.querySelector<HTMLButtonElement>('[data-mode="primary"]')!.addEventListener('click', () => {
+        mode = 'primary';
+        playing = false;
+        daySlider.value = '50';
+        daySlider.dispatchEvent(new Event('input'));
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-mode="secondary"]')!.addEventListener('click', () => {
+        mode = 'secondary';
+        playing = false;
+        daySlider.value = '50';
+        daySlider.dispatchEvent(new Event('input'));
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-action="replay"]')!.addEventListener('click', () => {
+        daySlider.value = '0';
+        daySlider.dispatchEvent(new Event('input'));
+        playing = true;
+        lastTime = performance.now();
+      });
+
+      // Skewed bell helper for antibody kinetics
+      const responsePulse = (t: number, tStart: number, rise: number, decay: number, peak: number) => {
+        if (t <= tStart) return 0;
+        const dt = t - tStart;
+        const val = Math.pow(dt / rise, 2.2) * Math.exp(2.2 * (1 - dt / rise));
+        if (dt <= rise) return peak * val;
+        return peak * Math.exp(-(dt - rise) / decay);
+      };
+
+      const calcIgM = (t: number, m: 'primary' | 'secondary') => {
+        const p1 = responsePulse(t, 5.5, 6.5, 5.5, 85);
+        if (m === 'primary') return p1;
+        const p2 = responsePulse(t, 29.0, 4.0, 5.0, 75);
+        return p1 + p2;
+      };
+
+      const calcIgG = (t: number, m: 'primary' | 'secondary') => {
+        const p1 = responsePulse(t, 8.0, 8.5, 16.0, 120);
+        if (m === 'primary') return p1;
+        // Massive rapid secondary IgG surge from Memory B cells after day 28 exposure
+        const p2 = responsePulse(t, 29.2, 5.0, 34.0, 960);
+        return p1 + p2;
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const curDay = dayIn();
+        const padL = 54;
+        const padR = 22;
+        const padT = 30;
+        const padB = 42;
+        const gw = W - padL - padR;
+        const gh = H - padT - padB;
+
+        const maxVal = 1050;
+        const mapX = (d: number) => padL + (d / 50) * gw;
+        const mapY = (v: number) => padT + gh - (Math.min(maxVal, v) / maxVal) * gh;
+
+        // Background
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(padL, padT, gw, gh);
+        ctx.strokeRect(padL, padT, gw, gh);
+
+        // Horizontal grid lines
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        for (const v of [200, 400, 600, 800, 1000]) {
+          ctx.moveTo(padL, mapY(v));
+          ctx.lineTo(padL + gw, mapY(v));
+        }
+        ctx.stroke();
+
+        // Protective threshold line (150 units)
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(padL, mapY(150));
+        ctx.lineTo(padL + gw, mapY(150));
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = c.success;
+        ctx.font = 'bold 9.5px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Koruyucu Antikor Eşiği', padL + gw - 6, mapY(150) - 3);
+
+        // Lag phase highlight for primary exposure (Day 2..8)
+        if (curDay >= 2) {
+          const lagEnd = Math.min(curDay, 8);
+          ctx.fillStyle = 'rgba(224, 49, 49, 0.11)';
+          ctx.fillRect(mapX(2), padT, mapX(lagEnd) - mapX(2), gh);
+          if (lagEnd > 4) {
+            ctx.fillStyle = c.danger;
+            ctx.font = 'bold 9px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText('Gecikme', mapX(5), padT + 6);
+            ctx.fillText('(6 gün)', mapX(5), padT + 17);
+          }
+        }
+
+        // Exposure 1 marker (Day 2)
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(mapX(2), padT);
+        ctx.lineTo(mapX(2), padT + gh);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 9.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(
+          mode === 'primary' ? '🦠 1. Enfeksiyon (Gün 2)' : '💉 Aşı / 1. Temas (Gün 2)',
+          mapX(2) + 3,
+          padT - 5,
+        );
+
+        // Exposure 2 marker (Day 28) in secondary mode
+        if (mode === 'secondary') {
+          ctx.save();
+          ctx.setLineDash([4, 3]);
+          ctx.strokeStyle = c.danger;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(mapX(28), padT);
+          ctx.lineTo(mapX(28), padT + gh);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = c.danger;
+          ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('🦠 2. Patojen Teması (Gün 28)', mapX(28), padT - 5);
+        }
+
+        // Plot IgM curve up to curDay
+        ctx.save();
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        for (let d = 0; d <= curDay; d += 0.25) {
+          const x = mapX(d);
+          const y = mapY(calcIgM(d, mode));
+          if (d === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Plot IgG curve up to curDay
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let d = 0; d <= curDay; d += 0.25) {
+          const x = mapX(d);
+          const y = mapY(calcIgG(d, mode));
+          if (d === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Current day markers
+        const curIgG = calcIgG(curDay, mode);
+        const curIgM = calcIgM(curDay, mode);
+
+        ctx.fillStyle = c.primary;
+        ctx.beginPath();
+        ctx.arc(mapX(curDay), mapY(curIgG), 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = c.accent;
+        ctx.beginPath();
+        ctx.arc(mapX(curDay), mapY(curIgM), 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Annotations on peaks
+        if (curDay >= 16) {
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('Birincil Tepki', mapX(15), mapY(135));
+        }
+        if (mode === 'secondary' && curDay >= 34) {
+          ctx.fillStyle = c.primary;
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('İkincil Tepki (Hızlı ve Devasa IgG!)', mapX(36.5), mapY(970));
+        }
+
+        // Legend box (top-right inside graph)
+        const legX = padL + gw - 120;
+        const legY = padT + 8;
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(legX, legY, 112, 38);
+        ctx.strokeRect(legX, legY, 112, 38);
+
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(legX + 8, legY + 12);
+        ctx.lineTo(legX + 26, legY + 12);
+        ctx.stroke();
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('IgG (Bellek)', legX + 32, legY + 12);
+
+        ctx.save();
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([5, 3]);
+        ctx.beginPath();
+        ctx.moveTo(legX + 8, legY + 27);
+        ctx.lineTo(legX + 26, legY + 27);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = c.text;
+        ctx.fillText('IgM (Erken)', legX + 32, legY + 27);
+
+        // Axis ticks & labels
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let d = 0; d <= 50; d += 10) {
+          ctx.fillText(String(d), mapX(d), padT + gh + 6);
+        }
+        ctx.font = 'bold 10.5px system-ui, sans-serif';
+        ctx.fillText('Zaman (Gün)', padL + gw / 2, padT + gh + 22);
+
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (const v of [0, 200, 400, 600, 800, 1000]) {
+          ctx.fillText(String(v), padL - 6, mapY(v));
+        }
+
+        ctx.save();
+        ctx.translate(14, padT + gh / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = 'bold 10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Antikor Düzeyi (Göreli Birim)', 0, 0);
+        ctx.restore();
+
+        // Update readouts
+        out('mode').textContent = mode === 'primary' ? 'Aşısız İlk Enfeksiyon' : 'Aşı + İkinci Karşılaşma';
+        out('igg').textContent = fmt(curIgG, 0);
+        out('igm').textContent = fmt(curIgM, 0);
+        out('mem').textContent =
+          curDay < 10
+            ? 'Henüz Oluşmadı'
+            : mode === 'secondary' && curDay >= 29
+              ? 'Çok Yüksek (Hızlı Aktivasyon!)'
+              : 'Hazır (Dolaşımda Bekliyor)';
+      };
+
+      const tick = (now: number) => {
+        if (playing) {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+          const next = Math.min(50, Number(daySlider.value) + dt * 9);
+          daySlider.value = next.toFixed(1);
+          daySlider.dispatchEvent(new Event('input'));
+          if (next >= 50) playing = false;
+        }
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-immune')) customElements.define('ab-immune', AbImmune);
+</script>
+
+<style>
+  ab-immune { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

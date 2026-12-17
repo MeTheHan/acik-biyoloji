@@ -1,0 +1,154 @@
+---
+title: "Ozmoregülasyon, ADH, Aldosteron ve İç Denge (Homeostazi)"
+description: "Hipotalamus ozmoreseptörleri, ADH (vazopressin) ve aquaporin kanallarıyla su dengesi, renin-anjiyotensin-aldosteron sistemiyle (RAAS) tansiyon ve sodyum kontrolü, diyaliz ve böbrek sağlığı."
+unit: solunum-ve-bosaltim-sistemi
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Kan ozmolaritesindeki artış veya azalışa karşı hipotalamus-arka hipofiz ekseninin ADH (vazopressin) ve aquaporin kanalları üzerinden kurduğu negatif geri bildirim döngüsünü açıklamak"
+  - "Aldosteron hormonunun distal tüpte sodyum-potasyum dengesini ve kan basıncını nasıl düzenlediğini ayırt etmek"
+  - "Renin-anjiyotensin-aldosteron sistemini (RAAS), şekersiz şeker hastalığını (diabetes insipidus) ve böbrek yetmezliğinde diyaliz ilkesini yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import AdhBalanceSim from '../../../components/sims/AdhBalanceSim.astro';
+
+## Çok tuzlu bir paket cips yediğinde beynin böbreğine nasıl mesaj gönderir?
+
+Sıcak bir yaz gününde saatlerce su içmeden yürüdüğünü ya da bol tuzlu bir yemek yediğini düşün. Kısa süre sonra ağzın kurur, susarsın ve tuvalete gittiğinde her zamankinden **daha az hacimli, koyu sarı** bir idrar çıkardığını fark edersin. Tam tersi bir günde arka arkaya 2 litre su içtiğinde ise yarım saat içinde **bol miktarda, neredeyse su gibi açık renkli** idrar oluşur. Böbreklerin bu muhteşem su muhasebesini kendi başına yapmaz; beyninle kesintisiz bir **hormonal negatif geri bildirim** ağı kurar. Bu sürece **ozmoregülasyon** denir.
+
+İnsan kanının normal ozmotik basıncı (ozmolaritesi) yaklaşık **$285\text{–}295\ \text{mOsm/L}$** aralığında son derece hassas biçimde sabit tutulur. Bu sınırın yalnızca %1–2 üzerine çıkılması bile beynindeki **hipotalamus** bölgesinde yer alan **ozmoreseptörleri** anında uyarır.
+
+### 1. ADH (Antidiüretik Hormon / Vazopressin) ve Aquaporin Kapıları
+
+Kanın ozmolaritesi yükseldiğinde (su kaybı, terleme veya tuzlu beslenme sonucu) hipotalamus iki yanıtı aynı anda başlatır:
+1. Beyin kabuğunda **susama hissini** tetikler (seni su içmeye yönlendirir).
+2. Hipotalamusta üretilip **hipofiz bezinin arka lobunda** depolanan **ADH (vazopressin)** hormonunun kana salgılanmasını artırır.
+
+ADH kan yoluyla böbreklere ulaşır ve nefronun **distal tüp** ile **idrar toplama kanalı** epitel hücrelerindeki reseptörlere bağlanır. Bu sinyal hücre içindeki veziküllerde hazır bekleyen **aquaporin-2 (AQP2)** adlı özel su kanallarının hücre zarına yerleşmesini sağlar. Zar suya geçirgen hâle gelince, toplama kanalındaki süzüntüde bulunan su, böbrek özündeki yüksek ozmotik basıncın çekimiyle **ozmoz yoluyla kana geri emilir**. Sonuçta kanın su oranı yükselir, ozmolaritesi tekrar $290\ \text{mOsm/L}$'ye düşer ve dışarıya **az hacimli, derişik (hipertonik)** idrar atılır.
+
+Peki bol su içtiğinde ne olur? Kanın ozmolaritesi $280\ \text{mOsm/L}$'nin altına düşer. Hipotalamus bunu algılar ve **ADH salgısını baskılar**. Aquaporin kanalları zardan geri çekilir; toplama kanalı suya geçirimsiz kalır. Fazla su geri emilmeden dışarı atılır ve **bol hacimli, seyreltik (hipotonik)** idrar oluşur.
+
+### 2. Aldosteron ve Kan Basıncı (RAAS) Dengesi
+
+ADH yalnızca su dengesini ve kan ozmolaritesini ayarlarken, kan hacmi ve **kan basıncı (tansiyon)** düştüğünde (örneğin aşırı terleme, kanama veya tuz kaybı durumunda) devreye ikinci bir hormon girer: böbrek üstü bezinin kabuk (*korteks*) bölgesinden salgılanan steroid yapılı **aldosteron**.
+
+Aldosteron, nefronun distal tüp ve toplama kanalı hücrelerini uyararak **$\text{Na}^+$ (sodyum) ve $\text{Cl}^-$ geri emilimini artırır**, buna karşılık **$\text{K}^+$ (potasyum) atılımını hızlandırır**. Sodyum kana geri emildiğinde su da ozmozla sodyumu takip eder; böylece hem kan hacmi hem de kan basıncı yeniden normal düzeye yükselir.
+
+| Karşılaştırma Ölçütü | ADH (Vazopressin) | Aldosteron |
+| :--- | :--- | :--- |
+| **Üretildiği / Salgılandığı Yer** | Hipotalamus üretir, arka hipofiz salgılar | Böbrek üstü bezi kabuk (korteks) bölgesi |
+| **Kimyasal Yapısı** | Peptit (protein) hormon | Steroid (lipit) hormon |
+| **Birincil Uyaranı** | Kan ozmolaritesinin artması (susuzluk) | Kan basıncının/hacminin ve $\text{Na}^+$'nın düşmesi |
+| **Nefrondaki Etkisi** | Aquaporin kanallarını açarak **su** geri emilimini artırır | **$\text{Na}^+$** geri emilimini artırır, **$\text{K}^+$** atılımını hızlandırır |
+| **Eksikliğinde Görülen Durum** | **Şekersiz şeker hastalığı** (*diabetes insipidus*): aşırı seyreltik idrar | **Addison hastalığı**: düşük tansiyon, aşırı $\text{Na}^+$ kaybı, halsizlik |
+
+<Callout type="formul" title="Ozmotik Basınç (van 't Hoff) ve Negatif Geri Bildirim Zinciri">
+Çözeltinin ozmotik basıncı ($\Pi$), çözünmüş taneciklerin toplam molar derişimi ($C$) ile doğru orantılıdır:
+$$
+\Pi = i \cdot C \cdot R \cdot T
+$$
+Kan ozmolaritesi arttığında ($C \uparrow \implies \Pi \uparrow$):
+$$
+\text{Kan Ozmolaritesi} \uparrow \;\longrightarrow\; \text{Hipotalamus} \;\longrightarrow\; \text{ADH} \uparrow \;\longrightarrow\; \text{Aquaporin} \uparrow \;\longrightarrow\; \text{Su Geri Emilimi} \uparrow \;\longrightarrow\; \text{Kan Ozmolaritesi} \downarrow
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda iki büyük tuzak: Alkol-Kafein ve Şekersiz Şeker Hastalığı">
+Birincisi, **alkol** hipofizden ADH salgısını doğrudan **baskılar**; bu yüzden alkol tüketildiğinde vücut susuz kalsa bile böbrekler suyu tutamaz, bol seyreltik idrar üretir ve ciddi dehidrasyon oluşur. İkincisi, ADH eksikliğinde ortaya çıkan **şekersiz şeker hastalığı** (*diabetes insipidus*) ile insülin eksikliğindeki **şeker hastalığını** (*diabetes mellitus*) sakın karıştırma! İkisinde de çok idrara çıkma ve çok su içme vardır; ancak şekersiz şeker hastalığında **idrarda glikoz yoktur**!
+</Callout>
+
+## Simülasyonla keşfet: Su, tuz ve terleme ADH ile idrarı nasıl değiştirir?
+
+Aşağıdaki ozmoregülasyon simülasyonunda 3 adımlı deneyi uygula:
+
+1. **Tuzlu beslenme senaryosu:** **🥨 Tuzlu Yemek + Az Su** düğmesine tıkla. Kan ozmolaritesinin $310\ \text{mOsm/L}$ üzerine fırladığını, **ADH** sütununun tepeye çıktığını, toplama kanalındaki **aquaporin** kapılarının neredeyse tamamen açıldığını ($9\text{–}10/10$) ve sağdaki beherde **az hacimli, koyu amber renkli hipertonik idrar** oluştuğunu izle.
+2. **Bol su tüketimi:** **🚰 Bol Su (3,6 L)** düğmesine bas. Kan ozmolaritesinin düştüğünü, ADH'nin baskılandığını, aquaporin kapılarının kapandığını ve idrarın **açık sarı, bol hacimli hipotonik** hâle geldiğini doğrula.
+3. **Maraton terlemesi:** **🏃 Maraton Terlemesi** düğmesine tıkla. Aşırı sıvı ve tuz kaybında hem **ADH** hem de **Aldosteron** düzeylerinin aynı anda yükselerek vücudu şoktan korumaya çalıştığını gözlemle.
+
+<AdhBalanceSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+İdrar rengin aslında vücudundaki ADH düzeyinin doğal bir göstergesidir! Sabah uyandığında gece boyunca su içmediğin için ADH yüksektir ve idrar koyu renktedir; gün içinde yeterli su içtiğinde ADH düşer ve idrar açık saman rengine döner.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: RAAS (Renin-Anjiyotensin-Aldosteron) ve ANP Karşıtlığı">
+Kan basıncı düştüğünde böbrekteki *jukstaglomerüler aygıt* kana **renin** enzimi salgılar. Renin, karaciğerin ürettiği *anjiyotensinojeni* **Anjiyotensin I**'e çevirir; akciğer kılcallarındaki **ACE** enzimi de bunu güçlü bir damar daraltıcı olan **Anjiyotensin II**'ye dönüştürür. Anjiyotensin II hem arteriyolleri daraltarak tansiyonu hemen yükseltir hem de böbrek üstü bezini uyararak **aldosteron** salgılatır. Kan basıncı aşırı yükseldiğinde ise kalp kulakçıklarından salgılanan **ANP (Atriyal Natriüretik Peptit)** hormonu renin ve aldosteronu baskılayarak $\text{Na}^+$ ve su atılımını artırır — yani RAAS'a zıt (antagonist) çalışır!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Ozmoregülasyon ve negatif geri bildirim sırası">
+Uzun süre su içmeyen bir bireyin kanında gerçekleşen aşağıdaki olayları **gerçekleşme sırasına** göre diz:
+I. İdrar toplama kanallarında aquaporin kanallarının açılmasıyla su geri emiliminin artması
+II. Kanın ozmotik basıncının normalin üzerine çıkması
+III. Hipotalamustaki ozmoreseptörlerin uyarılmasıyla arka hipofizden ADH salgılanması
+IV. Kanın ozmotik basıncının yeniden normal değere inmesi ve hipertonik idrar oluşması
+
+<Fragment slot="cozum">
+**1. Adım — Başlangıç sapmasını bul:**
+Su kaybı ilk olarak kanı yoğunlaştırır: **II**.
+
+**2. Adım — Algılama ve hormonal yanıtı yerleştir:**
+Artan ozmotik basınç hipotalamusu uyarır ve ADH kana verilir: **III**.
+
+**3. Adım — Hedef organ tepkisini yaz:**
+ADH böbrek toplama kanallarında aquaporinleri açarak su geri emilimini artırır: **I**.
+
+**4. Adım — Homeostazinin sağlanması:**
+Su kana döndüğünde ozmotik basınç normale iner ve koyu idrar çıkar: **IV**.
+
+**Sonuç:** Doğru sıralama **II → III → I → IV** şeklindedir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): ADH ve Aldosteron eksikliklerinin klinik ayrımı">
+İki farklı hastadan **Hasta A**'nın günde $8\ \text{L}$ renksiz, glikozsuz ve çok seyreltik idrar çıkardığı; **Hasta B**'nin ise idrarında aşırı $\text{Na}^+$ kaybı, kanda $\text{K}^+$ yüksekliği ve düşük tansiyon yaşadığı belirlenmiştir. Bu iki hastada eksik olan hormonlar sırasıyla hangileridir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Hasta A'nın bol idrar çıkarması ilk bakışta şeker hastalığını (insülin eksikliğini) çağrıştırabilir; ancak soruda özellikle **"glikozsuz idrar"** bilgisi verilmiş!
+
+- **Hasta A:** İdrarda glikoz yok ama böbrekler suyu tutamıyor $\implies$ **ADH (vazopressin)** eksikliği (*diabetes insipidus*).
+- **Hasta B:** Sodyum geri emilemiyor, potasyum atılamıyor ve tansiyon düşüyor $\implies$ **Aldosteron** eksikliği (Addison tablosu).
+
+**Sonuç:** Hasta A'da **ADH**, Hasta B'de **Aldosteron** eksiktir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Kısa sürede 2,5 litre saf su içen sağlıklı bir bireyin vücudunda aşağıdaki değişikliklerden hangisinin gerçekleşmesi beklenir?"
+  options={[
+    "Kanın ozmotik basıncı artar ve hipofizden ADH salgısı hızlanır",
+    "Toplama kanalı hücre zarındaki aquaporin sayısı azalır ve bol miktarda seyreltik (hipotonik) idrar oluşur",
+    "Böbrek üstü bezinden aldosteron salgısı zirveye çıkar ve idrarda glikoz görülür",
+    "Glomerulustaki kan basıncı sıfırlanır ve süzülme tamamen durur"
+  ]}
+  answer={1}
+  explanation="Bol su içildiğinde kan seyrelir (ozmotik basınç düşer). Hipotalamus ADH salgısını baskılar; toplama kanalındaki aquaporin kanalları kapanır, su geri emilmeden dışarı atılır ve bol, seyreltik idrar oluşur."
+/>
+
+<NumericQuestion
+  question="İnsan kan plazmasının normal ozmolaritesi yaklaşık $290\ \text{mOsm/L}$'dir. Aşırı su kaybı yaşayan bir kişide kan ozmolaritesi $\%10$ oranında artarsa yeni kan ozmolaritesi kaç $\text{mOsm/L}$ olur?"
+  answer={319}
+  tolerance={0.5}
+  unit="mOsm/L"
+  hint="$290 \times 1{,}10$ işlemini hesapla."
+  explanation="$290 + (290 \times 0{,}10) = 290 + 29 = 319\ \text{mOsm/L}$ bulunur; bu değer güçlü bir ADH salgısı ve yoğun susama hissi yaratır."
+/>
+
+<NumericQuestion
+  question="Sağlıklı bir yetişkinin böbrekleri maksimum ADH etkisi altında idrarı $1200\ \text{mOsm/L}$ derişime kadar yoğunlaştırabilir. Vücuttan günde $600\ \text{mOsm}$ çözünmüş metabolik atığın (üre ve tuzlar) uzaklaştırılması gerekiyorsa, bu atıkları atmak için zorunlu minimum idrar hacmi kaç litre ($\text{L}$) olur?"
+  answer={0.5}
+  tolerance={0.02}
+  unit="L"
+  hint="$\text{Hacim} = \frac{\text{Toplam Atık (mOsm)}}{\text{Maksimum Derişim (mOsm/L)}}$ oranını hesapla."
+  explanation="$V_{\min} = \frac{600\ \text{mOsm}}{1200\ \text{mOsm/L}} = 0{,}5\ \text{L}$ (500 mL). İşte bu yüzden hiç su içilmediğinde bile insanın hayatta kalmak için günde en az yarım litre zorunlu idrar çıkarması gerekir."
+/>
+
+## Özet
+
+- **Ozmoregülasyon**, kanın ozmotik basıncını ($\approx 290\ \text{mOsm/L}$) ve su-iyon dengesini koruyan bir negatif geri bildirim mekanizmasıdır.
+- Kan ozmolaritesi arttığında hipotalamus **ADH (vazopressin)** salgısını artırır; ADH toplama kanalında **aquaporin** kanallarını açarak su geri emilimini hızlandırır ve **az, koyu (hipertonik)** idrar oluşturur.
+- Kan basıncı veya $\text{Na}^+$ düştüğünde **RAAS** devreye girer ve **aldosteron** salgılanır; aldosteron distal tüpte $\text{Na}^+$ geri emilimini ve $\text{K}^+$ atılımını artırarak tansiyonu dengeler.

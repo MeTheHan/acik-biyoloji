@@ -1,0 +1,146 @@
+---
+title: "Gametogenez ve 28 Günlük Menstrüal Döngü Hormonları"
+description: "Spermatogenez ve oogenez süreçlerinin karşılaştırılması, hipotalamus-hipofiz-gonad ekseni, FSH, LH, östrojen ve progesteron hormonlarının 28 günlük menstrüal döngüdeki uyumu."
+unit: ureme-ve-embriyonik-gelisim
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - "Erkek üreme sisteminde spermatogenez ile dişi üreme sisteminde oogenez süreçlerini ürün sayısı, sitoplazma dağılımı ve zamanlama açısından karşılaştırmak"
+  - "28 günlük menstrüal döngünün folikül, ovulasyon, korpus luteum ve menstrüasyon evrelerini sıralamak"
+  - "FSH, LH, östrojen ve progesteron hormonlarının pozitif ve negatif geri bildirim mekanizmalarıyla endometriyumu nasıl yönettiğini açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import MenstrualCycleSim from '../../../components/sims/MenstrualCycleSim.astro';
+
+## Her ay kusursuz bir takvimle işleyen biyolojik orkestra
+
+İnsan türünün devamlılığı, diploit ($2n = 46$) ana hücrelerden mayoz bölünmeyle haploit ($n = 23$) üreme hücrelerinin (**gametlerin**) üretilmesine ve bu gametlerin tam doğru zamanda buluşmasına dayanır. Gamet üretimine **gametogenez** denir; erkeklerde **spermatogenez**, dişilerde **oogenez** adını alır. İkisi de mayoz bölünmeye dayansa da biyolojik stratejileri tamamen farklıdır: erkek üreme sistemi sayıca milyonlarca, hızlı ve hareketli sperm üretmeye odaklanırken; dişi üreme sistemi her ay yalnızca **bir** adet, besin ve organel yönünden zengin dev bir yumurta hücresi hazırlamaya ve rahmi olası bir gebeliğe uygun hâle getirmeye odaklanır.
+
+### Spermatogenez ve Oogenez: Aynı Mayoz, İki Farklı Strateji
+
+Erkeklerde testislerin içindeki **seminifer tüpçüklerde** gerçekleşen **spermatogenez**, ergenlikte başlar ve yaşam boyu sürer. Birincil spermatosit ($2n$) mayoz I ve mayoz II geçirerek eşit sitoplazmalı **4 haploit spermatit ($n$)** oluşturur. Bu spermatitler **epididimis** kanalında baş (akrozom + çekirdek), boyun (mitokondri) ve kamçı kazanarak hareketli **4 olgun sperme** farklılaşır. Testislerdeki **Sertoli hücreleri** spermleri beslerken, **Leydig hücreleri** LH uyarısıyla **testosteron** salgılar.
+
+Dişilerde yumurtalıklarda (*ovaryum*) gerçekleşen **oogenez** ise çok daha şaşırtıcı bir zamanlamaya sahiptir: kız bebek henüz **anne karnında (embriyonik dönemde)** iken oogonyumlar birincil oositlere dönüşür ve **Mayoz I'in Profaz I evresinde** beklemeye alınır! Ergenlikle birlikte her ay bir birincil oosit uyanır ve Mayoz I'i tamamlar; ancak sitoplazma **eşit bölünmez**. Sitoplazmanın neredeyse tamamını alan büyük hücre **ikincil oosit ($n$)**, çok küçük kalan hücre ise **birincil kutup hücresi ($n$)** olur. İkincil oosit yumurtlamayla fallopi tüpüne atılır ve **Mayoz II'nin Metafaz II evresinde** tekrar durur — Mayoz II yalnızca bir sperm tarafından döllenirse tamamlanır! Sonuçta tek bir ana hücreden döllenmeye hazır **1 olgun yumurta (ootit/ovum)** ve eriyip kaybolan **3 küçük kutup hücresi** oluşur.
+
+| Karşılaştırma Ölçütü | Spermatogenez (Erkek) | Oogenez (Dişi) |
+| :--- | :--- | :--- |
+| **Gerçekleştiği Organ** | Testis (Seminifer tüpçükler) | Yumurtalık (Ovaryum) + Fallopi tüpü |
+| **Başlama ve Bitiş Zamanı** | Ergenlikte başlar, yaşam boyu sürer | Embriyonik dönemde başlar, menopozda biter |
+| **1 Ana Hücreden İşlevsel Gamet** | **4 adet** hareketli sperm ($n$) | **1 adet** büyük yumurta ($n$) + 3 kutup hücresi |
+| **Sitoplazma Dağılımı** | Eşit (küçük, hafif, kamçılı hücreler) | Eşitsiz (bol besin ve organelli dev yumurta) |
+| **Mayozda Duraklama** | Yok (kesintisiz sürer) | İki kez duraklar (Profaz I ve Metafaz II) |
+
+### 28 Günlük Menstrüal Döngünün 4 Evresi
+
+Hipotalamusun salgıladığı **GnRH**, ön hipofizi uyararak **FSH** ve **LH** salgılanmasını başlatır. Ortalama 28 gün süren menstrüal döngü şu 4 evrede akar:
+
+1. **Menstrüasyon Evresi (1–5. Günler):** Önceki döngüde döllenme gerçekleşmediyse korpus luteum bozulur, progesteron ve östrojen dibe iner. Kalınlaşmış rahim iç duvarı (**endometriyum**) kan damarlarıyla birlikte parçalanıp dışarı atılır. Kanamanın ilk günü yeni döngünün **1. günü** sayılır.
+2. **Folikül Evresi (1–13. Günler):** Ön hipofizden salgılanan **FSH (Folikül Uyarıcı Hormon)** yumurtalıktaki bir folikülü büyütür. Büyüyen folikül kana giderek artan miktarda **östrojen** salgılar. Östrojen hem rahim iç duvarını (**endometriyum**) mitozla yeniden kalınlaştırır hem de belirli bir eşiğe kadar FSH'ı negatif geri bildirimle dengeler.
+3. **Ovulasyon / Yumurtlama Evresi (14. Gün):** Östrojen düzeyi 12–13. günlerde zirveye ulaştığında hipofiz üzerinde **pozitif geri bildirim** yapar ve ani, dev bir **LH piki** (ve daha küçük bir FSH artışı) tetiklenir. Bu LH patlaması olgun **Graaf folikülünü** yırtar ve ikincil oosit **fallopi tüpüne** (yumurta kanalına) atılır.
+4. **Korpus Luteum / Luteal Evre (15–28. Günler):** LH etkisiyle yırtılmış folikül hücreleri yağ damlacıkları biriktirerek sarı renkli bir iç salgı bezine — **korpus luteuma (sarı cisim)** — dönüşür. Korpus luteum çok miktarda **progesteron** ve bir miktar **östrojen** salgılar. Progesteron rahim duvarını süngerimsi, kılcal damarca zengin ve embriyonun tutunmasına hazır hâle getirir; aynı zamanda yüksek progesteron+östrojen hipofize negatif geri bildirim yaparak yeni folikül gelişimini (FSH/LH) engeller. Döllenme olmazsa korpus luteum 25–28. günlerde geriler, progesteron düşer ve yeni menstrüasyon başlar.
+
+<Callout type="formul" title="Hipotalamus – Hipofiz – Yumurtalık Ekseni ve Geri Bildirim">
+Döngünün temel kontrol zinciri:
+$$
+\text{Hipotalamus (GnRH)} \;\longrightarrow\; \text{Ön Hipofiz (FSH, LH)} \;\longrightarrow\; \text{Ovaryum (Östrojen, Progesteron)} \;\longrightarrow\; \text{Endometriyum}
+$$
+- **12–14. Gün (Pozitif Geri Bildirim):** Çok yüksek Östrojen $\implies$ ani **LH piki** $\implies$ **Ovulasyon**.
+- **15–26. Gün (Negatif Geri Bildirim):** Yüksek Progesteron + Östrojen $\implies$ FSH ve LH baskılanır (aynı anda ikinci bir yumurta atılmaz!).
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda iki kritik tuzak: Gebelikte Korpus Luteum ve Ovulasyon Günü">
+Birincisi, eğer **döllenme gerçekleşirse** embriyonun dış zarından salgılanan **hCG (insan koryonik gonadotropin)** hormonu korpus luteumun bozulmasını engeller; böylece progesteron yüksek kalır, endometriyum dökülmez ve adet görülmez (gebelik testleri kanda/idrarda bu hCG hormonunu saptar!). İkincisi, ovulasyon her zaman **bir sonraki adet kanamasından 14 gün önce** gerçekleşir — 28 günlük döngüde 14. güne denk gelir, ancak 32 günlük bir döngüde yaklaşık 18. günde olur!
+</Callout>
+
+## Simülasyonla keşfet: 28 gün boyunca hormonlar ve endometriyum nasıl dans eder?
+
+Aşağıdaki menstrüal döngü simülasyonunda gün sürgüsünü ve hızlı düğmeleri kullanarak 3 adımlı deneyi uygula:
+
+1. **Folikül evresini izle:** **🌱 Folikül Evresi (10. Gün)** düğmesine tıkla. FSH etkisiyle folikülün büyüdüğünü, **östrojen** eğrisinin hızla yükseldiğini ve alttaki pembe **endometriyum** tabakasının kalınlaşmaya başladığını gör.
+2. **Ovulasyon anını yakala:** **⚡ Ovulasyon / LH Piki (14. Gün)** düğmesine bas. Kırmızı **LH** eğrisinin keskin bir zirve yaptığını, folikülün yırtılıp yumurtayı serbest bıraktığını doğrula.
+3. **Luteal evre ve kanama geçişini incele:** **🟡 Korpus Luteum (21. Gün)** düğmesine tıkla ve mor **progesteron** eğrisinin tepeye çıkmasıyla endometriyumun en kalın hâline ($12{,}5\ \text{mm}$) ulaştığını gör. Ardından sürgüyü 28'den 1'e çekerek progesteron düşünce endometriyumun nasıl döküldüğünü gözlemle.
+
+<MenstrualCycleSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Grafikte en kolay tanınan iki imza vardır: **14. günde tek bir sivri dağ gibi yükselen eğri LH'tır**, ikinci yarıda (15–26. günler) geniş bir plato çizen eğri ise **progesterondur**. Sınavlarda hormon grafiği sorulduğunda bu iki imzayı yakaladığın anda tüm soruyu 5 saniyede çözersin!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: İnhibin ve Doğum Kontrol Haplarının Mekanizması">
+Hem testislerdeki Sertoli hücreleri hem de yumurtalıktaki olgunlaşan folikül (granüloza) hücreleri **inhibin** adlı bir glikoprotein hormonu salgılar; inhibin ön hipofizden özellikle **FSH** salgısını seçici olarak baskılar. Kombine oral kontraseptifler (doğum kontrol hapları) ise yapay östrojen ve progesteron içerir; bu hormonlar hipotalamus ve hipofize sürekli **negatif geri bildirim** uygulayarak LH pikini ve dolayısıyla **ovulasyonu** engeller.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Spermatogenez ve oogenez ürün sayısı hesabı">
+Sağlıklı bir erkekte $20$ adet birincil spermatosit ($2n$) ve sağlıklı bir dişide $20$ adet birincil oosit ($2n$) mayoz bölünmeyi eksiksiz tamamladığında, toplam kaç adet **işlevsel sperm** ve kaç adet **işlevsel yumurta** oluşur?
+
+<Fragment slot="cozum">
+**1. Adım — Spermatogenez hesabı:**
+Her $1$ birincil spermatosit mayoz sonunda **4 adet** işlevsel sperm oluşturur:
+$$
+20 \times 4 = 80\ \text{işlevsel sperm}
+$$
+
+**2. Adım — Oogenez hesabı:**
+Her $1$ birincil oosit sitoplazmanın eşitsiz bölünmesi nedeniyle yalnızca **1 adet** işlevsel yumurta (ve 3 eriyen kutup hücresi) oluşturur:
+$$
+20 \times 1 = 20\ \text{işlevsel yumurta}
+$$
+
+**Kontrol:** Aynı sayıda ana hücreden sperm sayısı, yumurta sayısının tam **4 katı** çıktı ($80$ vs. $20$). ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Menstrüal döngüde hormon-evre eşleştirmesi">
+28 günlük düzenli menstrüal döngüye sahip bir kadında **I. LH'ın ani zirve yapması**, **II. Progesteron düzeyinin en yüksek seviyede olması** ve **III. Endometriyum tabakasının kanamayla dışarı atılması** olayları hangi gün aralıklarında veya hangi günde gerçekleşir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Östrojen 14. günden *hemen önce* (12–13. günlerde) zirve yaparken, **progesteron** ancak korpus luteum oluştuktan sonra (15–26. günlerde, özellikle 21. gün civarı) zirve yapar!
+
+- **I (LH zirvesi):** **14. gün** (Ovulasyon / yumurtlama anı).
+- **II (Progesteron zirvesi):** **20–22. günler** (Korpus luteum / luteal evre).
+- **III (Endometriyumun dökülmesi):** **1–5. günler** (Menstrüasyon evresi).
+
+**Sonuç:** I $\to$ 14. gün, II $\to$ 20–22. günler, III $\to$ 1–5. günler. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="28 günlük normal bir menstrüal döngünün 14. gününde Graaf folikülünün yırtılarak ikincil oositin fallopi tüpüne atılmasını (ovulasyonu) doğrudan tetikleyen hormonal olay aşağıdakilerden hangisidir?"
+  options={[
+    "Progesteron hormonunun sıfırlanmasıyla endometriyumun dökülmesi",
+    "Yükselen östrojenin hipofize yaptığı pozitif geri bildirim sonucu ani bir LH piki oluşması",
+    "Embriyonun salgıladığı hCG hormonunun hipotalamusu uyarması",
+    "Korpus luteumun bozularak testosteron salgılamaya başlaması"
+  ]}
+  answer={1}
+  explanation="Folikül evresinin sonunda zirveye çıkan östrojen, hipofize pozitif geri bildirim uygulayarak ani bir LH (luteinizan hormon) piki oluşturur. Bu LH patlaması folikülü yırtarak ovulasyonu gerçekleştirir."
+/>
+
+<NumericQuestion
+  question="İnsanda $12$ adet birincil spermatosit hücresi spermatogenez sürecini tamamladığında toplam kaç adet haploit ($n$) olgun sperm hücresi oluşur?"
+  answer={48}
+  tolerance={0.1}
+  unit="sperm"
+  hint="Her birincil spermatosit mayoz I ve II sonunda 4 olgun sperm üretir."
+  explanation="$12 \times 4 = 48$ adet haploit olgun sperm hücresi oluşur."
+/>
+
+<NumericQuestion
+  question="Düzenli $30$ günlük menstrüal döngüye sahip bir kadında, luteal evre sabit olarak $14$ gün sürdüğüne göre ovulasyonun (yumurtlamanın) döngünün kaçıncı gününde gerçekleşmesi beklenir?"
+  answer={16}
+  tolerance={0.5}
+  unit=". gün"
+  hint="Ovulasyon bir sonraki adet kanamasından 14 gün önce olur: $\text{Döngü Süresi} - 14$."
+  explanation="$30 - 14 = 16.$ günde ovulasyon gerçekleşmesi beklenir."
+/>
+
+## Özet
+
+- **Spermatogenezde** 1 ana hücreden eşit sitoplazmalı **4 hareketli sperm**, **oogenezde** ise eşitsiz sitoplazma bölünmesiyle **1 büyük yumurta** ve 3 kutup hücresi oluşur.
+- Menstrüal döngüde **FSH** folikülü büyütür, **östrojen** endometriyumu kalınlaştırır, 14. gündeki **LH piki** ovulasyonu tetikler ve **korpus luteumdan** salgılanan **progesteron** rahmi embriyoya hazırlar.
+- Döllenme olmazsa korpus luteum geriler ve progesteron düşerek **menstrüasyonu** başlatır; döllenme olursa **hCG** korpus luteumu koruyarak gebeliğin sürmesini sağlar.

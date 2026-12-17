@@ -1,0 +1,263 @@
+---
+// Hardy-Weinberg Dengesi ve Genetik Sürüklenme Simülasyonu (p + q = 1, p² + 2pq + q² = 1)
+---
+
+<ab-hw class="widget">
+  <div class="widget-header">📊 Simülasyon: Hardy–Weinberg Dengesi ve Genetik Sürüklenme</div>
+  <div class="widget-body">
+    <canvas aria-label="Hardy-Weinberg alel frekansları, genotip çubukları ve genetik sürüklenme grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Baskın Alel Frekansı (p) <output data-for="p" data-unit=""></output></label>
+        <input type="range" name="p" min="0.05" max="0.95" step="0.05" value="0.60" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-pop="2000">🏟️ Büyük Popülasyon (N = 2000, Denge)</button>
+        <button type="button" class="btn-secondary" data-pop="20">🏝️ Küçük Popülasyon (N = 20, Sürüklenme)</button>
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-primary" data-action="step">🎲 +1 Nesil Örnekle</button>
+        <button type="button" class="btn-secondary" data-action="step10">⏩ +10 Nesil</button>
+        <button type="button" class="btn-secondary" data-action="reset">🔄 Dengede Sıfırla</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">p (A): <b data-r="p">0,60</b></span>
+      <span class="readout">q (a): <b data-r="q">0,40</b></span>
+      <span class="readout">AA (p²): <b data-r="aa_dom">36,0</b>%</span>
+      <span class="readout">Aa (2pq): <b data-r="het">48,0</b>%</span>
+      <span class="readout">aa (q²): <b data-r="aa_rec">16,0</b>%</span>
+    </div>
+    <p class="sim-note"><b>Hardy–Weinberg kuralı:</b> Seçilim, mutasyon, göç ve eş seçimi yokken <b>büyük popülasyonlarda</b> alel frekansları (<i>p</i> ve <i>q</i>) nesiller boyu sabit kalır. Popülasyon küçüldüğünde (<i>N</i> = 20) ise rastgele örnekleme hatası (<b>genetik sürüklenme</b>) bir alelin sabitlenmesine (<i>p</i> = 1) veya yok olmasına (<i>p</i> = 0) yol açabilir!</p>
+  </div>
+</ab-hw>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbHW extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+
+      let popSize = 2000;
+      let curP = 0.6;
+      let history: number[] = [0.6];
+
+      const pIn = bindRange(
+        this,
+        'p',
+        () => {
+          curP = pIn();
+          history = [curP];
+          draw();
+        },
+        2,
+      );
+
+      const sampleBinomial = (trials: number, prob: number) => {
+        if (prob <= 0) return 0;
+        if (prob >= 1) return trials;
+        let successes = 0;
+        for (let i = 0; i < trials; i++) {
+          if (Math.random() < prob) successes++;
+        }
+        return successes;
+      };
+
+      const stepGen = (count = 1) => {
+        for (let k = 0; k < count; k++) {
+          // 2N alleles sampled binomially each generation
+          const alleles = popSize * 2;
+          const nextA = sampleBinomial(alleles, curP);
+          curP = nextA / alleles;
+          history.push(curP);
+          if (history.length > 35) history.shift();
+        }
+        draw();
+      };
+
+      const reset = () => {
+        curP = pIn();
+        history = [curP];
+        draw();
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-pop]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          popSize = Number(btn.dataset.pop);
+          this.querySelectorAll<HTMLButtonElement>('[data-pop]').forEach((b) => b.classList.toggle('active', b === btn));
+          reset();
+        });
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-action="step"]')?.addEventListener('click', () => stepGen(1));
+      this.querySelector<HTMLButtonElement>('[data-action="step10"]')?.addEventListener('click', () => stepGen(10));
+      this.querySelector<HTMLButtonElement>('[data-action="reset"]')?.addEventListener('click', reset);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 12;
+        const splitX = W * 0.48;
+        const p = curP;
+        const q = 1 - p;
+        const fAA = p * p;
+        const fAa = 2 * p * q;
+        const faa = q * q;
+
+        // Left panel: Genotype frequency bars (AA, Aa, aa)
+        const lx = pad;
+        const ly = pad;
+        const lw = splitX - pad * 1.5;
+        const lh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(lx, ly, lw, lh);
+        ctx.strokeRect(lx, ly, lw, lh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Genotip Frekansları (p² + 2pq + q² = 1)', lx + lw / 2, ly + 8);
+
+        const baseY = ly + lh - 34;
+        const maxH = lh - 68;
+        const barW = Math.min(54, (lw - 48) / 3);
+        const gap = (lw - barW * 3) / 4;
+        const bars = [
+          { label: 'AA (p²)', val: fAA, col: c.primary },
+          { label: 'Aa (2pq)', val: fAa, col: c.accent },
+          { label: 'aa (q²)', val: faa, col: c.success },
+        ];
+
+        bars.forEach((b, i) => {
+          const x = lx + gap + i * (barW + gap);
+          const h = Math.max(3, b.val * maxH);
+          ctx.fillStyle = b.col;
+          ctx.fillRect(x, baseY - h, barW, h);
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`%${fmt(b.val * 100, 1)}`, x + barW / 2, baseY - h - 4);
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 10px system-ui';
+          ctx.textBaseline = 'top';
+          ctx.fillText(b.label, x + barW / 2, baseY + 6);
+        });
+
+        // Right panel: Allele frequency p over generations (drift vs equilibrium)
+        const rx = splitX + 4;
+        const ry = pad;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`Nesiller Boyu p Frekansı (N = ${popSize})`, rx + rw / 2, ry + 8);
+
+        const gx = rx + 34;
+        const gy = ry + 32;
+        const gw = rw - 46;
+        const gh = rh - 56;
+
+        // Axes
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx, gy + gh);
+        ctx.lineTo(gx + gw, gy + gh);
+        ctx.stroke();
+
+        // Theoretical HW reference line (initial p)
+        const initP = pIn();
+        const refY = gy + (1 - initP) * gh;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = c.muted;
+        ctx.beginPath();
+        ctx.moveTo(gx, refY);
+        ctx.lineTo(gx + gw, refY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Plot p trajectory
+        ctx.strokeStyle = popSize <= 50 ? c.danger : c.primary;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        history.forEach((pv, idx) => {
+          const px = gx + (idx / Math.max(1, history.length - 1)) * gw;
+          const py = gy + (1 - pv) * gh;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        // Current point
+        const lastX = gx + (history.length > 1 ? gw : 0);
+        const lastY = gy + (1 - p) * gh;
+        ctx.fillStyle = popSize <= 50 ? c.danger : c.primary;
+        ctx.beginPath();
+        ctx.arc(lastX, lastY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Y-axis ticks
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('1,0', gx - 5, gy);
+        ctx.fillText('0,5', gx - 5, gy + gh / 2);
+        ctx.fillText('0,0', gx - 5, gy + gh);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`Nesil (0 → ${history.length - 1})`, gx + gw / 2, gy + gh + 7);
+
+        // Fixation warning badge if p hits 0 or 1
+        if (p <= 0.0001 || p >= 0.9999) {
+          ctx.fillStyle = c.danger;
+          ctx.font = 'bold 10.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText(p >= 0.9999 ? '⚠️ A aleli sabitlendi (q = 0)!' : '⚠️ A aleli yok oldu (p = 0)!', gx + gw / 2, gy + 12);
+        }
+
+        // Readouts
+        out('p').textContent = fmt(p, 2);
+        out('q').textContent = fmt(q, 2);
+        out('aa_dom').textContent = fmt(fAA * 100, 1);
+        out('het').textContent = fmt(fAa * 100, 1);
+        out('aa_rec').textContent = fmt(faa * 100, 1);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('ab-hw')) customElements.define('ab-hw', AbHW);
+</script>
+
+<style>
+  ab-hw { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

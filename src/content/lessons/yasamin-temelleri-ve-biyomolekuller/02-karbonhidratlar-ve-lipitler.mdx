@@ -1,0 +1,159 @@
+---
+title: "Karbonhidratlar ve Lipitler: Hücrenin Yakıtı ve Yapı Tuğlaları"
+description: "Dehidrasyon sentezi ve hidroliz tepkimeleri, monosakkaritlerden polisakkaritlere karbonhidrat çeşitleri, trigliseritler, fosfolipitler ve steroidlerin yapı-işlev ilişkisi."
+unit: yasamin-temelleri-ve-biyomolekuller
+order: 2
+duration: 16
+level: Temel
+objectives:
+  - "Dehidrasyon sentezi ve hidroliz tepkimelerinde su, bağ ve ATP değişimlerini karşılaştırmak"
+  - "Monosakkarit, disakkarit ve polisakkaritlerin (nişasta, glikojen, selüloz, kitin) görevlerini ayırt etmek"
+  - "Trigliserit, fosfolipit ve steroidlerin moleküler yapılarını biyolojik işlevleriyle ilişkilendirmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import MacromoleculeSim from '../../../components/sims/MacromoleculeSim.astro';
+
+## Neden maraton koşucuları makarna yer, göçmen kuşlar ise yağ depolar?
+
+Bir maraton koşucusu yarıştan önceki akşam tabak dolusu makarna yerken, binlerce kilometre durmadan okyanus aşan bir göçmen kuş vücudunda neredeyse saf **yağ** depolar. İkisi de enerjiye ihtiyaç duyar; öyleyse neden biri karbonhidratı, diğeri lipiti tercih eder? Yanıt, bu iki büyük biyomolekül ailesinin kimyasal mimarisinde saklıdır: **karbonhidratlar** hücrenin hızlı ateşlenen birinci dereceden yakıtıdır; **lipitler** ise gram başına karbonhidratların iki katından fazla enerji barındıran, hafif ve su tutmayan uzun menzilli enerji bankalarıdır.
+
+Büyük biyolojik moleküllerin (makromoleküllerin) çoğu, tıpkı bir trenin vagonları gibi **monomer** adı verilen küçük yapı taşlarının uç uca eklenmesiyle oluşur. Hücre iki monomeri kovalent bağla birleştirirken birinden $-\text{OH}$, diğerinden $-\text{H}$ grubunu koparıp bir molekül **su açığa çıkarır** — buna **dehidrasyon sentezi** denir ve mutlaka **ATP harcanır**. Tersi süreçte, yani büyük bir molekülü monomerlerine parçalarken kovalent bağı kırmak için ortama su eklenir: **hidroliz** (sindirim). Hidroliz sırasında ATP harcanmaz; bu yüzden sindirim yalnızca hücre içinde değil, mide ve ince bağırsak boşluğu gibi hücre dışı ortamlarda da gerçekleşebilir.
+
+### Karbonhidratlar: Hızlı Enerji ve Yapısal İskelet
+
+Karbonhidratlar genel olarak $(\text{CH}_2\text{O})_n$ ampirik formülüne sahiptir ve şeker birimi sayısına göre üç gruba ayrılır:
+
+- **Monosakkaritler (Tek Şekerler):** Hücre zarından doğrudan geçebilen, hidroliz edilemeyen en küçük karbonhidratlardır. Beş karbonlular (*pentozlar*) nükleik asitlerin yapısına katılır: **riboz** RNA ve ATP'de, **deoksiriboz** DNA'da bulunur. Altı karbonlular (*heksozlar*) olan **glikoz** (kan şekeri), **fruktoz** (meyve şekeri) ve **galaktoz** (süt şekeri) aynı kapalı formüle ($\text{C}_6\text{H}_{12}\text{O}_6$) sahip *izomerlerdir*.
+- **Disakkaritler (Çift Şekerler):** İki monosakkaritin bir **glikozit bağı** ile birleşmesiyle (1 $\text{H}_2\text{O}$ çıkışıyla) oluşur:
+  - $\text{Glikoz} + \text{Glikoz} \to \text{Maltoz}$ (arpa şekeri) $+ \text{H}_2\text{O}$
+  - $\text{Glikoz} + \text{Fruktoz} \to \text{Sükroz}$ (çay şekeri) $+ \text{H}_2\text{O}$
+  - $\text{Glikoz} + \text{Galaktoz} \to \text{Laktoz}$ (süt şekeri) $+ \text{H}_2\text{O}$
+- **Polisakkaritler (Çok Şekerler):** Yüzlerce hatta binlerce glikoz monomerinin glikozit bağlarıyla bağlandığı dev polimerlerdir.
+
+| Polisakkarit | Görevi | Sentezleyen Canlılar | Özel Yapısal Özellik |
+| :--- | :--- | :--- | :--- |
+| **Nişasta** | Depo | Bitkiler, algler | $\alpha$-glikoz zincirleri; iyot çözeltisiyle mavi-mor renk verir |
+| **Glikojen** | Depo | Hayvanlar, mantarlar, bakteriler | Çok dallanmış $\alpha$-glikoz; karaciğer ve kaslarda depolanır |
+| **Selüloz** | Yapısal | Bitkiler, algler | Düz $\beta$-glikoz zincirleri; hücre çeperi oluşturur, insanlar sindiremez |
+| **Kitin** | Yapısal | Mantarlar, eklembacaklılar | Yapısında **azot ($\text{N}$)** içeren tek polisakkarit; böcek dış iskeleti ve mantar çeperi |
+
+### Lipitler: Suyu Sevmeyen (Hidrofobik) Çok Yönlü Moleküller
+
+Lipitler, karbonhidratlar ve proteinler gibi tekrarlayan tek tip monomer zincirlerinden (gerçek polimerlerden) oluşmazlar; ortak noktaları **apolar (hidrofobik)** olmaları, yani suda çözünmeyip alkol, eter ve kloroform gibi organik çözücülerde çözünmeleridir. Biyolojide üç temel lipit grubu öne çıkar:
+
+1. **Trigliseritler (Nötral Yağlar):** $1$ molekül **gliserol** ile $3$ molekül **yağ asidinin** $3$ **ester bağı** kurarak birleşmesiyle oluşur ve tam **$3$ molekül su** açığa çıkar. Yağ asidi zincirindeki karbonlar arasında yalnızca tekli bağ varsa **doymuş yağ** (oda sıcaklığında katı; tereyağı, kuyruk yağı), en az bir çift bağ ($\text{C}=\text{C}$) varsa **doymamış yağ** (oda sıcaklığında sıvı; zeytinyağı, ayçiçek yağı) adını alır. Çift bağlar zincirde kırılma yaratarak moleküllerin sıkı paketlenmesini engeller.
+2. **Fosfolipitler:** Bir gliserole $2$ yağ asidi ve $1$ fosfat grubu bağlanmasıyla oluşur. Fosfat içeren baş kısmı suyu sever (**hidrofilik**), yağ asidi kuyrukları ise sudan kaçar (**hidrofobik**). Bu ikili (*amfipatik*) yapı sayesinde suda kendiliğinden çift tabaka oluşturarak tüm **hücre zarlarının** temel iskeletini kurarlar.
+3. **Steroidler:** Yağ asidi ve ester bağı içermezler; dört kaynaşmış karbon halkasından oluşan küçük moleküllerdir. **Kolesterol** hayvan hücre zarlarının akışkanlığını düzenler; ayrıca östrojen, testosteron gibi eşey hormonlarının ve D vitamininin öncül molekülüdür.
+
+<Callout type="formul" title="Dehidrasyon Sentezinde Su ve Bağ Sayısı Formülleri">
+- **$n$ adet glikozdan doğrusal/dallı polisakkarit sentezi:**
+$$
+\text{Glikozit bağı sayısı} = \text{Açığa çıkan }\text{H}_2\text{O}\text{ sayısı} = n - 1
+$$
+- **$k$ adet trigliserit (nötral yağ) sentezi:**
+$$
+k\ \text{Gliserol} + 3k\ \text{Yağ Asidi} \longrightarrow k\ \text{Trigliserit} + 3k\ \text{H}_2\text{O}
+$$
+Her trigliseritte **$3$ ester bağı** bulunur; toplam monomer sayısı $4k$, açığa çıkan su sayısı $3k$'dir!
+</Callout>
+
+<Callout type="dikkat" title="Üç klasik sınav tuzağı: Lipitler polimer değildir!">
+1. Trigliseritler dev monomer zincirleri olmadığı için **polimer sayılmaz**, ancak yine de dehidrasyon senteziyle (3 ester bağı, 3 $\text{H}_2\text{O}$) oluşurlar.
+2. Steroidler (kolesterol, eşey hormonları) **monomer düzeyinde küçüktür**; sindirilmeden (hidrolize uğramadan) hücre zarından doğrudan geçebilirler!
+3. İnsanlar selülozu sindirecek *selülaz* enzimine sahip değildir; buna rağmen selüloz (lif) tüketimi bağırsak duvarını uyararak mukus salgısını ve bağırsak hareketlerini artırır.
+</Callout>
+
+## Simülasyonla keşfet: Dehidrasyon sentezi ve hidroliz mekanizması
+
+Aşağıdaki simülasyonda molekül türleri ve tepkime yönü arasında geçiş yaparak 3 adımlı deneyi tamamla:
+
+1. **Karbonhidratı test et:** **🍬 Karbonhidrat (Glikozit)** seçiliyken önce **💧 Hidroliz (+H₂O)**, ardından **⚡ Dehidrasyon Sentezi (−H₂O)** düğmesine tıkla. İki glikozun birleşirken $1\ \text{H}_2\text{O}$ saldığını ve maltoz oluşturduğunu izle.
+2. **Lipit farkını yakala:** **🥑 Lipit (Ester)** sekmesine geç. Tek bir trigliserit sentezinde $1$ gliserol ile $3$ yağ asidi arasında **$3$ ester bağı** kurulduğunu ve aynı anda **$3\ \text{H}_2\text{O}$** açığa çıktığını gör.
+3. **Protein ön izlemesi yap:** **🥩 Protein (Peptit)** sekmesine tıklayarak bir sonraki dersin yıldızı olan peptit bağının da aynı dehidrasyon mantığıyla ($-\text{OH}$ ve $-\text{H}$ çıkışıyla) kurulduğunu fark et.
+
+<MacromoleculeSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Karbonhidrat, lipit ve proteinlerde bağın adı değişse de (glikozit, ester, peptit) temel kimyasal kural hep aynıdır: **yapım (dehidrasyon) su çıkarır ve ATP harcar; yıkım (hidroliz) su harcar ve ATP harcamaz.**
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Neden lipitler 2 kat fazla enerji verir?">
+Oksijenli solunumda enerji, karbon-hidrojen ($\text{C}-\text{H}$) bağlarının yükseltgenmesiyle serbest kalan elektronlardan elde edilir. Karbonhidratlarda her karbon atomuna neredeyse bir oksijen atomu eşlik eder (kısmen yükseltgenmiş hâldedir); yağ asitlerinde ise uzun $-\text{CH}_2-$ hidrokarbon zincirleri bol miktarda indirgenmiş $\text{C}-\text{H}$ bağı taşır. Bu nedenle $1\ \text{g}$ yağ yaklaşık $9\ \text{kcal}$ ($38\ \text{kJ}$), $1\ \text{g}$ karbonhidrat ise yalnızca $4\ \text{kcal}$ ($17\ \text{kJ}$) enerji verir; üstelik yağlar metabolize edildiğinde bol miktarda **metabolik su** açığa çıkarır (develerin hörgüçlerinde ve çöl hayvanlarında hayati avantaj!).
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Nişasta sentezinde su ve bağ hesabı">
+Bir bitki hücresi $400$ molekül glikozu birleştirerek tek bir doğrusal nişasta molekülü sentezliyor. Bu süreçte kaç adet glikozit bağı kurulur ve kaç molekül su açığa çıkar?
+
+<Fragment slot="cozum">
+**1. Adım — Formülü hatırla:**
+$n$ adet glikoz monomeri tek bir polisakkarit zinciri oluştururken kurulan glikozit bağı sayısı ve açığa çıkan su sayısı $n - 1$'dir.
+
+**2. Adım — Değerleri yerine koy:**
+$$
+n = 400 \implies \text{Glikozit bağı sayısı} = 400 - 1 = 399
+$$
+$$
+\text{Açığa çıkan }\text{H}_2\text{O}\text{ sayısı} = 399\ \text{molekül}
+$$
+
+**Kontrol:** $2$ glikozdan $1$ su, $3$ glikozdan $2$ su çıkıyorsa $400$ glikozdan $399$ su çıkar. Hücrenin su miktarı artarken osmotik basıncı düşer! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Karışık trigliserit ve disakkarit sentezi">
+Bir hayvan hücresinde $5$ molekül trigliserit ve $12$ molekül maltoz sentezleniyor. Bu sentezler sırasında toplam kaç molekül **monomer** tüketilir ve toplam kaç molekül **su** açığa çıkar?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Trigliserit sentezinde her molekül için $1$ değil **$3$ su** çıktığını ve $4$ monomer ($1$ gliserol + $3$ yağ asidi) harcandığını unutmamalısın!
+
+**1. Adım — $5$ trigliserit için hesap:**
+- Kullanılan monomer: $5 \times (1\ \text{gliserol} + 3\ \text{yağ asidi}) = 5 \times 4 = 20\ \text{monomer}$
+- Açığa çıkan su: $5 \times 3 = 15\ \text{H}_2\text{O}$
+
+**2. Adım — $12$ maltoz için hesap:**
+- Her maltoz $2$ glikozdan oluşur ve $1$ su çıkarır:
+- Kullanılan monomer: $12 \times 2 = 24\ \text{glikoz}$
+- Açığa çıkan su: $12 \times 1 = 12\ \text{H}_2\text{O}$
+
+**3. Adım — Toplamları bul:**
+- Toplam monomer: $20 + 24 = 44$
+- Toplam su: $15 + 12 = 27\ \text{H}_2\text{O}$
+
+**Kontrol:** Maltoz hayvan hücresinde sentezlenebilir mi? Biyolojik bir not: gerçekte hayvan hücreleri maltoz sentezlemez (bitkiseldir), laktoz sentezler; ancak stokiyometrik kural tüm disakkaritler için birebir aynıdır ($1\ \text{disakkarit} \to 2\ \text{monomer}, 1\ \text{su}$). ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki biyomoleküllerden hangisinin yapısında azot (N) atomu bulunur ve mantarların hücre çeperini oluşturur?"
+  options={["Selüloz", "Glikojen", "Kitin", "Fosfolipit"]}
+  answer={2}
+  explanation="Kitin, yapısında azot içeren tek polisakkarittir. Mantarların hücre çeperinde ve eklembacaklıların (böcekler, yengeçler) dış iskeletinde yapısal görev üstlenir."
+/>
+
+<NumericQuestion
+  question="$8$ molekül trigliseritin (nötral yağın) tamamen hidroliz edilmesi (sindirilmesi) için ortamdan kaç molekül su ($\text{H}_2\text{O}$) harcanır?"
+  answer={24}
+  tolerance={0.05}
+  unit="H₂O"
+  hint="Her trigliseritte 3 ester bağı vardır; her bağı koparmak için 1 molekül su gerekir."
+  explanation="$8 \times 3 = 24$ ester bağını koparmak için tam $24$ molekül su harcanır."
+/>
+
+<NumericQuestion
+  question="$150$ glikoz molekülünün tamamı kullanılarak $1$ adet nişasta molekülü sentezlendiğinde açığa çıkan su molekülü sayısı kaçtır?"
+  answer={149}
+  tolerance={0.05}
+  unit="H₂O"
+  hint="Tek bir polisakkarit zinciri için açığa çıkan su sayısı $n - 1$ formülüyle bulunur."
+  explanation="$n - 1 = 150 - 1 = 149$ glikozit bağı kurulur ve $149$ molekül su açığa çıkar."
+/>
+
+## Özet
+
+- **Dehidrasyon sentezi** monomerleri kovalent bağla birleştirip su açığa çıkarır (ATP harcanır); **hidroliz** su kullanarak bağları koparır (ATP harcanmaz).
+- **Karbonhidratlar** hızlı enerji ve yapı sağlar: nişasta ve glikojen depo, selüloz ve azotlu kitin ise yapısal polisakkaritlerdir.
+- **Lipitler** hidrofobiktir: trigliseritler yüksek enerji deposudur ($3$ ester bağı), fosfolipitler hücre zarının çift tabakasını kurar, steroidler (kolesterol ve hormonlar) ise halkalı düzenleyici moleküllerdir.

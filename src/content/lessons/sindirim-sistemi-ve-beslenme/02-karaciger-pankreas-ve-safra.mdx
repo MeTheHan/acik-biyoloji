@@ -1,0 +1,167 @@
+---
+title: "Karaciğer, Pankreas, Safra ve Hormonal Düzenleme"
+description: "Sindirime yardımcı organlar olan karaciğer ve pankreasın görevleri, safra ile emülsifikasyon mekanizması, sekretin ve kolesistokinin (CCK) hormonlarının koordinasyonu."
+unit: sindirim-sistemi-ve-beslenme
+order: 2
+duration: 17
+level: Orta
+objectives:
+  - "Karaciğerin safra üretimi, glikojen depolama, amonyağı üreye çevirme ve detoksifikasyon gibi yaşamsal görevlerini sıralamak"
+  - "Safra tuzlarının enzim olmadığını; yağları emülsifiye ederek mekanik sindirimle lipaz yüzey alanını nasıl artırdığını açıklamak"
+  - "Gastrin, sekretin ve kolesistokinin (CCK) hormonlarının hedef organlarını ve sindirim koordinasyonundaki rollerini karşılaştırmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import BileEmulsifySim from '../../../components/sims/BileEmulsifySim.astro';
+
+## Su ve yağ asla karışmazsa, vücudun zeytinyağını nasıl sindiriyor?
+
+Bir bardak suya bir kaşık zeytinyağı damlattığında yağın küçük parçacıklara dağılmayıp yüzeyde tek bir büyük damla hâlinde toplandığını hemen görürsün. Şimdi aynı soruyu kendi ince bağırsağın için düşün: pankreastan gelen **lipaz** enzimi suda çözünür, ama yağlar hidrofobiktir (suyu sevmez)! Lipaz enzimi kocaman bir yağ damlasının içine giremediği için yalnızca en dış yüzeyine dokunabilir — bu da yağ sindirimini saatler sürecek kadar yavaşlatır. Vücudun bu fiziksel engeli dahiyane bir "biyolojik deterjan" ile çözer: **safra**!
+
+### Sindirime Yardımcı Organlar: Karaciğer ve Pankreas
+
+Besinler **karaciğer**, **safra kesesi** ve **pankreasın** içinden doğrudan geçmez; ancak bu organlar salgılarını özel kanallarla ince bağırsağın başlangıç kısmı olan **onikiparmak bağırsağına (duodenum)** dökerek kimyasal sindirimin %90'ını mümkün kılarlar.
+
+#### 1. Karaciğer: Vücudun Biyokimya Laboratuvarı
+Yaklaşık $1{,}5\ \text{kg}$ ağırlığındaki karaciğer, insan vücudunun en büyük iç organıdır ve 500'den fazla metabolik görev yürütür:
+- **Safra Üretimi:** Günde yaklaşık $500\text{–}1000\ \text{mL}$ safra salgılar. Safra, **safra kesesinde** depolanıp yoğunlaştırılır (dikkat: safra kesesi safra *üretmez*, sadece *depolar*!) ve **koledok kanalı** ile onikiparmak bağırsağındaki **Water kabarcığına** dökülür.
+- **Kan Şekeri Düzenleme:** Fazla glikozu **glikojen** olarak depolar; açlıkta glikojeni yıkıp kana glikoz verir.
+- **Üre Sentezi (Ornitin Döngüsü):** Çok zehirli amonyağı ($\text{NH}_3$) daha az zehirli **üreye** dönüştürür.
+- **Detoksifikasyon ve Depolama:** Alkol ve ilaçları zehirsizleştirir, $\text{H}_2\text{O}_2$'yi katalazla parçalar, yaşlı alyuvarları **Kupffer hücreleriyle** yıkar, A/D/E/K vitaminleri ile demir ($\text{Fe}$) ve bakır depolar, pıhtılaşma proteinleri (**fibrinojen, protrombin**) ile **albumin** ve **heparin** üretir.
+
+#### 2. Pankreas: Karma Bir Bez
+Pankreas hem hormon salgılayan (*endokrin* — Langerhans adacıklarından **insülin** ve **glukagon**) hem de sindirim öz suyu salgılayan (*ekzokrin* — **acinar hücrelerden**) karma bir bezdir. Pankreas öz suyu **Wirsung kanalı** ile Water kabarcığına boşalır ve iki kritik bileşen taşır:
+- **Bikarbonat İyonları ($\text{HCO}_3^-$):** Mideden gelen güçlü asidik besin bulamacını (*kimus*, $\text{pH } 2$) nötrleştirip ince bağırsağı bazik ($\text{pH } 8$) yapar!
+- **Sindirim Enzimleri:** Pankreas **amilazı** (nişasta), **lipaz** (yağ), pasif **tripsinojen, kimotripsinojen, prokarboksipeptidaz** (protein) ve **nükleazlar** (DNA/RNA).
+
+### Sindirim Sisteminin Hormonal Orkestrası
+
+Mide ve ince bağırsak, besinlerin gelişini birbirine kan yoluyla gönderdikleri üç temel hormonla haber verir:
+
+| Hormon | Salgılandığı Yer | Salgılanma Uyarısı | Hedef Organ(lar) | Temel Görevi |
+| :--- | :--- | :--- | :--- | :--- |
+| **Gastrin** | Mide mukozası | Mideye besin gelmesi, sinirsel uyarı | Mide bezleri | Mide öz suyu ($\text{HCl}$ + pepsinojen) salgısını artırır |
+| **Sekretin** | Onikiparmak bağırsağı | Mideden asidik kimusun gelmesi | **Pankreas** ve **Karaciğer** | Pankreastan **$\text{HCO}_3^-$** salgılattırır (pH'ı bazikleştirir); karaciğerde **safra üretimini** uyarır; mideyi yavaşlatır |
+| **Kolesistokinin (CCK)** | Onikiparmak bağırsağı | Yağlı ve proteinli kimusun gelmesi | **Pankreas** ve **Safra Kesesi** | Pankreastan **sindirim enzimlerini** salgılattırır; **safra kesesini kasarak** depolanmış safrayı bağırsağa döker |
+
+### Safra ile Emülsifikasyon: Yüzey Alanı Matematiği
+
+Safra sıvısında su, safra tuzları, **bilirubin** (alyuvar yıkımından gelen sarı-yeşil pigment), kolesterol ve $\text{HCO}_3^-$ bulunur — ama **tek bir sindirim enzimi bile yoktur!** Safra tuzları *amfipatik* (bir ucu yağı, bir ucu suyu seven) moleküllerdir. Büyük bir yağ damlasını çevreleyip onu binlerce mikroskobik damlacığa (emülsiyon) bölerler. Bu **mekanik sindirim** sayesinde toplam hacim değişmeden **yüzey alanı katlanarak artar** ve pankreas lipazı yağı hızla yağ asitleri ile gliserole parçalar. Ayrıca safra, yağda çözünen **A, D, E, K vitaminlerinin** emilimini kolaylaştırır ve antiseptik özelliğiyle bağırsakta kokuşmayı önler.
+
+<Callout type="formul" title="Yüzey Alanı – Yarıçap İlişkisi ve Yağ Hidrolizi">
+Yarıçapı $R$ olan tek bir küresel yağ damlası, aynı toplam hacimde yarıçapı $r = R/k$ olan $k^3$ adet küçük damlacığa bölünürse toplam yüzey alanı tam **$k$ katına** çıkar:
+$$
+\frac{A_{\text{toplam}}}{A_{\text{başlangıç}}} = \frac{k^3 \cdot 4\pi (R/k)^2}{4\pi R^2} = k
+$$
+Emülsifiye olmuş yağların kimyasal sindirimi (pankreas lipazı ile):
+$$
+\text{Trigliserit (Yağ)} + 3\,\text{H}_2\text{O} \xrightarrow{\text{Lipaz}} 3\,\text{Yağ Asidi} + \text{Gliserol}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Üç klasik sınav tuzağı!">
+1. **Safra kesinlikle enzim içermez** ve yağların *kimyasal* değil, yalnızca **mekanik** sindirimini (emülsifikasyon) yapar!
+2. Safra kesesi ameliyatla alınan bir insan **yağ sindirmeye devam edebilir**, çünkü safrayı üreten organ karaciğerdir! Ancak safra depolanıp tek seferde yoğun biçimde dökülemediği için çok yağlı öğünleri sindirmekte zorlanır.
+3. **Sekretin** karaciğere "safra üret" ve pankreasa "bikarbonat salgıla" der; **Kolesistokinin (CCK)** ise safra kesesine "kasıl ve safrayı dök", pankreasa "enzim salgıla" emrini verir!
+</Callout>
+
+## Simülasyonla keşfet: Safra olmasaydı lipaz ne kadar yavaş çalışırdı?
+
+Aşağıdaki **Safra Emülsifikasyonu ve Lipaz Kinetiği** simülasyonunda 3 adımlı deneyi uygula:
+
+1. **Safra yokluğunu gözle:** **❌ Safra YOK** düğmesine tıkla. Lipaz enzimlerinin (mavi) büyük sarı trigliserit damlasının yalnızca dış çeperine çarpabildiğini, yüzey alanının $1{,}0\times$ ve sağdaki kırmızı eğride lipaz hızının çok düşük ($\approx 15\ \mu\text{mol/dk}$) kaldığını gör.
+2. **Safrayı devreye al:** **✅ Safra VAR** düğmesine bas. Amfipatik safra tuzlarının (yeşil noktalar) dev damlayı küçük damlacıklara parçalayarak yüzey alanını **$6{,}0\times$** artırdığını ve sindirim hızının bir anda 5 kattan fazla sıçradığını incele.
+3. **Lipaz derişimini değiştir:** Lipaz sürgüsünü %10'dan %100'e çek. Safra yokken lipazı ne kadar artırırsan artır hızın düşük bir tavana takıldığını; buna karşılık safra varken lipaz artışının tepkimeyi uçurduğunu doğrula!
+
+<BileEmulsifySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Enzim derişimini artırmak tek başına yetmez; eğer substrat (yağ) tek bir kitle hâlinde sıkışıp kalmışsa enzimlerin çoğu boşta bekler. Safra tuzları mekanik yüzey alanını açarak lipazın gerçek katalitik potansiyelini ortaya çıkarır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Enterohepatik Dolaşım ve Safra Taşları">
+Karaciğerin her öğünde sıfırdan safra tuzu sentezlemesi çok maliyetli olurdu. Bunun yerine ince bağırsağın son bölümü olan **ileumdan** safra tuzlarının yaklaşık **%95'i aktif taşımayla geri emilir**, kapı toplardamarıyla karaciğere döner ve tekrar tekrar kullanılır (**enterohepatik dolaşım**). Safra içindeki kolesterol oranı safra tuzlarına göre aşırı yükseldiğinde kolesterol kristalleşerek **safra taşlarını** oluşturur; bir taş koledok kanalını tıkarsa bilirubin kana geçer ve **tıkanma sarılığı** gelişir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Yüzey alanı artışı hesabı">
+Yarıçapı $R = 6\ \text{mm}$ olan küresel bir yağ damlası, safra tuzları tarafından yarıçapı $r = 1\ \text{mm}$ olan özdeş küçük damlacıklara bölünmektedir.
+a) Kaç adet küçük damlacık oluşur?
+b) Lipaz enziminin etki edeceği toplam yüzey alanı kaç katına çıkar?
+
+<Fragment slot="cozum">
+**1. Adım — Yarıçap oranını ($k$) bul:**
+$$
+k = \frac{R}{r} = \frac{6\ \text{mm}}{1\ \text{mm}} = 6
+$$
+
+**2. Adım — Damlacık sayısını ($k^3$) hesapla:**
+Toplam yağ hacmi korunduğu için:
+$$
+N = k^3 = 6^3 = 216\ \text{damlacık}
+$$
+
+**3. Adım — Toplam yüzey alanı artışını bul:**
+Her küçük damlacığın alanı $1/k^2 = 1/36$ katına düşer ama $216$ tane olduğu için:
+$$
+\frac{A_{\text{yeni}}}{A_{\text{eski}}} = 216 \times \frac{1}{36} = 6\ \text{kat}
+$$
+**Sonuç:** $216$ küçük damlacık oluşur ve toplam yüzey alanı tam **$6$ kat** artar! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Koledok kanalı vs. Wirsung kanalı tıkanıklığı">
+Bir hastanın yalnızca **koledok kanalı** safra taşıyla tamamen tıkanmış, ancak **Wirsung kanalı** tamamen açıktır. Bu hastada aşağıdakilerden hangilerinin görülmesi beklenir?
+I. Yağların kimyasal sindiriminin tamamen durması
+II. Yağların mekanik (emülsifikasyon) sindiriminin aksaması ve dışkının yağlı/açık renkli olması
+III. Karbonhidrat ve protein sindiriminin pankreas enzimleriyle normal sürmesi
+IV. Bilirubinin kana karışmasıyla sarılık belirtileri
+
+<Fragment slot="cozum">
+**Kanal görevlerini ayırt edelim:** Koledok kanalı **safrayı**, Wirsung kanalı ise **pankreas öz suyunu** taşır.
+- **I. İfade (Yanlış — Büyük tuzak!):** Wirsung kanalı açık olduğu için pankreas **lipazı** bağırsağa ulaşır; yani yağların kimyasal sindirimi *tamamen durmaz*, sadece safra olmadığı için *çok yavaşlar*!
+- **II. İfade (Doğru):** Safra bağırsağa dökülemediği için emülsifikasyon aksar ve dışkıya rengini veren bilirubin azalır.
+- **III. İfade (Doğru):** Pankreas amilazı ve tripsin/kimotripsin Wirsung kanalından normal gelir.
+- **IV. İfade (Doğru):** Boşaltılamayan safra pigmenti bilirubin kana geçerek **sarılık** yapar.
+
+**Sonuç:** **II, III ve IV** beklenir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Onikiparmak bağırsağına mideden gelen asidik, yağlı bir kimus ulaştığında pankreastan sindirim enzimlerinin salgılanmasını ve safra kesesinin kasılarak safrayı boşaltmasını tetikleyen hormon hangisidir?"
+  options={[
+    "Gastrin",
+    "İnsülin",
+    "Kolesistokinin (CCK)",
+    "Glukagon"
+  ]}
+  answer={2}
+  explanation="Onikiparmak bağırsağından salgılanan Kolesistokinin (CCK), safra kesesini kasarak safrayı koledok kanalıyla bağırsağa döker ve pankreastan sindirim enzimlerinin salgılanmasını uyarır."
+/>
+
+<NumericQuestion
+  question="Yarıçapı $10\ \text{mm}$ olan bir yağ damlası, safra tuzları tarafından yarıçapı $2\ \text{mm}$ olan eş küresel damlacıklara bölündüğünde toplam yüzey alanı kaç katına çıkar?"
+  answer={5}
+  tolerance={0.05}
+  unit="kat"
+  hint="Yüzey alanı artış çarpanı yarıçap oranına eşittir: $k = R / r$."
+  explanation="$k = 10 / 2 = 5$ katına çıkar (toplam $5^3 = 125$ damlacık oluşur)."
+/>
+
+<NumericQuestion
+  question="Pankreas lipazı tarafından $40$ molekül trigliseritin (nötral yağ) tamamen yağ asidi ve gliserole hidrolizi sırasında toplam kaç molekül su ($\text{H}_2\text{O}$) harcanır?"
+  answer={120}
+  tolerance={0}
+  unit="molekül H₂O"
+  hint="Her 1 trigliserit molekülünde 3 ester bağı vardır; koparılması için 3 molekül su gerekir."
+  explanation="$40 \times 3 = 120$ molekül su harcanır (sonuçta $120$ yağ asidi ve $40$ gliserol oluşur)."
+/>
+
+## Özet
+
+- **Karaciğer** safrayı üretir (safra kesesi yalnızca depolar), glikojen depolar, amonyağı üreye çevirir ve kan proteinlerini sentezler; **pankreas** ise $\text{HCO}_3^-$ ve ana sindirim enzimlerini Wirsung kanalıyla onikiparmak bağırsağına gönderir.
+- **Safra enzim değildir**; yağları küçük damlacıklara bölerek (**emülsifikasyon / mekanik sindirim**) lipazın etki yüzey alanını katlar ve A, D, E, K vitaminlerinin emilimini kolaylaştırır.
+- **Gastrin** mideyi, **sekretin** pankreastan $\text{HCO}_3^-$ salgısını ve karaciğerde safra üretimini, **kolesistokinin (CCK)** ise safra kesesinin kasılmasını ve pankreas enzim salgısını uyarır.

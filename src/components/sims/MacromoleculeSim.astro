@@ -1,0 +1,304 @@
+---
+// Dehidrasyon Sentezi (-H2O) ve Hidroliz (+H2O) Makromolekül Simülasyonu
+---
+
+<ab-macro class="widget">
+  <div class="widget-header">🧬 Simülasyon: Dehidrasyon Sentezi (−H₂O) ve Hidroliz (+H₂O)</div>
+  <div class="widget-body">
+    <canvas aria-label="Karbonhidrat, lipit ve proteinlerde dehidrasyon sentezi ve hidroliz tepkimesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-mol="carb">🍬 Karbonhidrat (Glikozit)</button>
+        <button type="button" class="btn-secondary" data-mol="lipid">🥑 Lipit (Ester)</button>
+        <button type="button" class="btn-secondary" data-mol="prot">🥩 Protein (Peptit)</button>
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-primary" data-act="dehyd">⚡ Dehidrasyon Sentezi (−H₂O)</button>
+        <button type="button" class="btn-secondary" data-act="hydro">💧 Hidroliz (+H₂O)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Bağ Türü: <b data-r="bond">Glikozit Bağı</b></span>
+      <span class="readout">Su Değişimi: <b data-r="water">−1 H₂O (Açığa çıkar)</b></span>
+      <span class="readout">ATP: <b data-r="atp">Harcanır (Anabolizma)</b></span>
+    </div>
+    <p class="sim-note"><b>Kural:</b> Kurulan her kovalent monomer bağı başına <b>1 molekül su</b> açığa çıkar (dehidrasyon); her bağı koparmak için ise <b>1 molekül su</b> harcanır (hidroliz, ATP harcanmaz).</p>
+  </div>
+</ab-macro>
+
+<script>
+  import { fitCanvas, fmt, themeColors } from '../../scripts/canvas';
+
+  type MolKey = 'carb' | 'lipid' | 'prot';
+
+  interface MolInfo {
+    left: string;
+    right: string;
+    product: string;
+    bond: string;
+    waterCount: number;
+    leftGroup: string;
+    rightGroup: string;
+    colorA: string;
+    colorB: string;
+    eqSynth: string;
+    eqHydro: string;
+  }
+
+  const MOLS: Record<MolKey, MolInfo> = {
+    carb: {
+      left: 'Glikoz',
+      right: 'Glikoz',
+      product: 'Maltoz (Disakkarit)',
+      bond: 'Glikozit Bağı',
+      waterCount: 1,
+      leftGroup: '–OH',
+      rightGroup: 'H–',
+      colorA: '#fab005',
+      colorB: '#fd7e14',
+      eqSynth: 'Glikoz + Glikoz  →  Maltoz + H₂O',
+      eqHydro: 'Maltoz + H₂O  →  Glikoz + Glikoz',
+    },
+    lipid: {
+      left: 'Gliserol',
+      right: '3 Yağ Asidi',
+      product: 'Trigliserit (Nötral Yağ)',
+      bond: '3 Ester Bağı',
+      waterCount: 3,
+      leftGroup: '3× –OH',
+      rightGroup: '3× H–',
+      colorA: '#40c057',
+      colorB: '#20c997',
+      eqSynth: 'Gliserol + 3 Yağ Asidi  →  Trigliserit + 3 H₂O',
+      eqHydro: 'Trigliserit + 3 H₂O  →  Gliserol + 3 Yağ Asidi',
+    },
+    prot: {
+      left: 'Amino Asit 1',
+      right: 'Amino Asit 2',
+      product: 'Dipeptit',
+      bond: 'Peptit Bağı',
+      waterCount: 1,
+      leftGroup: '–COOH (OH)',
+      rightGroup: '–NH₂ (H)',
+      colorA: '#7950f2',
+      colorB: '#4c6ef5',
+      eqSynth: 'Amino Asit + Amino Asit  →  Dipeptit + H₂O',
+      eqHydro: 'Dipeptit + H₂O  →  Amino Asit + Amino Asit',
+    },
+  };
+
+  class AbMacro extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.48);
+
+      let mol: MolKey = 'carb';
+      let targetBonded = 1; // 1 = dehydrated (bonded), 0 = hydrolyzed (split)
+      let progress = 1;
+      let rafId = 0;
+
+      const molBtns = this.querySelectorAll<HTMLButtonElement>('[data-mol]');
+      const actBtns = this.querySelectorAll<HTMLButtonElement>('[data-act]');
+
+      molBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mol = b.dataset.mol as MolKey;
+          molBtns.forEach((x) => x.classList.toggle('active', x === b));
+          updateReadouts();
+          draw();
+        });
+      });
+
+      actBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          targetBonded = b.dataset.act === 'dehyd' ? 1 : 0;
+          actBtns.forEach((x) => {
+            x.classList.toggle('btn-primary', x === b);
+            x.classList.toggle('btn-secondary', x !== b);
+          });
+          updateReadouts();
+          animate();
+        });
+      });
+
+      const updateReadouts = () => {
+        const m = MOLS[mol];
+        out('bond').textContent = m.bond;
+        if (targetBonded === 1) {
+          out('water').textContent = `−${fmt(m.waterCount, 0)} H₂O (Açığa çıkar)`;
+          out('atp').textContent = 'Harcanır (Anabolizma)';
+        } else {
+          out('water').textContent = `+${fmt(m.waterCount, 0)} H₂O (Tüketilir)`;
+          out('atp').textContent = 'Harcanmaz (Katabolizma)';
+        }
+      };
+
+      const drawHex = (ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, fill: string, label: string) => {
+        ctx.save();
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, cx, cy);
+        ctx.restore();
+      };
+
+      const drawRoundRect = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string, label: string) => {
+        ctx.save();
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 11.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, x + w / 2, y + h / 2);
+        ctx.restore();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const m = MOLS[mol];
+        const cx = W / 2;
+        const cy = H * 0.46;
+
+        // Top equation banner
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(targetBonded === 1 ? m.eqSynth : m.eqHydro, cx, 12);
+
+        // Separation based on progress (1 = bonded close, 0 = separated)
+        const sep = 46 + (1 - progress) * 76;
+        const leftX = cx - sep;
+        const rightX = cx + sep;
+
+        // Covalent bond line when bonded
+        if (progress > 0.35) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, (progress - 0.35) / 0.65);
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 4;
+          if (mol === 'lipid') {
+            [-22, 0, 22].forEach((dy) => {
+              ctx.beginPath();
+              ctx.moveTo(leftX + 26, cy + dy);
+              ctx.lineTo(rightX - 42, cy + dy);
+              ctx.stroke();
+            });
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(leftX + 32, cy);
+            ctx.lineTo(rightX - 32, cy);
+            ctx.stroke();
+          }
+          ctx.fillStyle = c.primary;
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText(m.bond, cx, cy - (mol === 'lipid' ? 42 : 22));
+          ctx.restore();
+        }
+
+        // Draw left & right monomers
+        if (mol === 'carb') {
+          drawHex(ctx, leftX, cy, 36, m.colorA, m.left);
+          drawHex(ctx, rightX, cy, 36, m.colorB, m.right);
+        } else if (mol === 'lipid') {
+          drawRoundRect(ctx, leftX - 30, cy - 38, 56, 76, 10, m.colorA, 'Gliserol');
+          [-24, 0, 24].forEach((dy, idx) => {
+            drawRoundRect(ctx, rightX - 44, cy + dy - 10, 96, 20, 8, m.colorB, `Yağ Asidi ${idx + 1}`);
+          });
+        } else {
+          drawRoundRect(ctx, leftX - 46, cy - 26, 92, 52, 14, m.colorA, m.left);
+          drawRoundRect(ctx, rightX - 46, cy - 26, 92, 52, 14, m.colorB, m.right);
+        }
+
+        // Show reactive functional groups when separated
+        if (progress < 0.75) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, (0.75 - progress) / 0.75);
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText(m.leftGroup, leftX + 46, cy - 32);
+          ctx.fillText(m.rightGroup, rightX - 46, cy - 32);
+          ctx.restore();
+        }
+
+        // Water droplet(s) moving down (dehydration) or up into bond (hydrolysis)
+        const waterY = cy + 30 + progress * 46;
+        ctx.save();
+        ctx.fillStyle = '#339af0';
+        ctx.beginPath();
+        ctx.roundRect(cx - 42, waterY - 14, 84, 28, 14);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const wText = `${m.waterCount > 1 ? m.waterCount + ' ' : ''}H₂O`;
+        ctx.fillText(wText, cx, waterY);
+        ctx.restore();
+
+        // Bottom state caption
+        ctx.fillStyle = c.muted;
+        ctx.font = '11.5px system-ui';
+        ctx.textAlign = 'center';
+        const cap =
+          progress > 0.5
+            ? `Ürün: ${m.product} — Su molekülü bağ kurulurken serbest kaldı.`
+            : `Monomerler serbest — Su molekülü (${wText}) kovalent bağı kırmak için kullanıldı.`;
+        ctx.fillText(cap, cx, H - 16);
+      };
+
+      const animate = () => {
+        cancelAnimationFrame(rafId);
+        const step = () => {
+          const diff = targetBonded - progress;
+          if (Math.abs(diff) < 0.01) {
+            progress = targetBonded;
+            draw();
+            return;
+          }
+          progress += diff * 0.14;
+          draw();
+          rafId = requestAnimationFrame(step);
+        };
+        rafId = requestAnimationFrame(step);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      updateReadouts();
+      draw();
+    }
+  }
+  if (!customElements.get('ab-macro')) customElements.define('ab-macro', AbMacro);
+</script>
+
+<style>
+  ab-macro { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); color: var(--primary); font-weight: 700; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

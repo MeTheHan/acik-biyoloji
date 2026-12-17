@@ -1,0 +1,255 @@
+---
+// Ekolojik Süksesyon Simülasyonu: Birincil Süksesyon (Çıplak Kaya) vs. İkincil Süksesyon (Yangın Sonrası)
+---
+
+<ab-succes class="widget">
+  <div class="widget-header">🌲 Simülasyon: Ekolojik Süksesyon (Birincil ve İkincil Değişim)</div>
+  <div class="widget-body">
+    <canvas aria-label="Birincil ve ikincil süksesyonda zamanla toprak derinliği, bitki örtüsü ve biyoçeşitlilik değişimi"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-mode="primary">🪨 Birincil Süksesyon (Çıplak Kaya)</button>
+        <button type="button" class="btn-secondary" data-mode="secondary">🔥 İkincil Süksesyon (Yangın Sonrası)</button>
+      </div>
+      <div class="control">
+        <label>Geçen Süre <output data-for="year" data-unit="yıl"></output></label>
+        <input type="range" name="year" min="0" max="200" step="2" value="10" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Baskın Evre: <b data-r="stage">Öncü Likenler ve Yosunlar</b></span>
+      <span class="readout">Toprak Derinliği: <b data-r="soil">4</b> cm</span>
+      <span class="readout">Tür Çeşitliliği: <b data-r="bio">12</b> tür</span>
+    </div>
+    <p class="sim-note"><b>Birincil süksesyon</b> topraksız çıplak kayada başlar; likenlerin kayayı parçalaması yüzlerce yıl alır. <b>İkincil süksesyon</b> ise yangın sonrası mevcut toprak ve tohum bankasından başladığı için <b>klimaks ormana</b> çok daha hızlı ulaşır!</p>
+  </div>
+</ab-succes>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbSucces extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const modeBtns = this.querySelectorAll<HTMLButtonElement>('[data-mode]');
+      let mode: 'primary' | 'secondary' = 'primary';
+
+      const yearIn = bindRange(this, 'year', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+
+      modeBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode as 'primary' | 'secondary';
+          modeBtns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const getStage = (yr: number, m: 'primary' | 'secondary') => {
+        if (m === 'primary') {
+          if (yr < 10) return { name: 'Çıplak Kaya (Topraksız)', soil: yr * 0.15, bio: 2 + yr * 0.4, level: 0 };
+          if (yr < 45) return { name: 'Öncü Evre: Liken ve Yosun', soil: 1.5 + (yr - 10) * 0.25, bio: 6 + (yr - 10) * 0.5, level: 1 };
+          if (yr < 95) return { name: 'Otsu Bitkiler ve Çayır', soil: 10 + (yr - 45) * 0.45, bio: 24 + (yr - 45) * 0.6, level: 2 };
+          if (yr < 150) return { name: 'Çalılar ve Genç İğne Yapraklılar', soil: 32 + (yr - 95) * 0.5, bio: 54 + (yr - 95) * 0.55, level: 3 };
+          return { name: 'Klimaks Orman (Dengeli Komünite)', soil: Math.min(85, 60 + (yr - 150) * 0.5), bio: Math.min(110, 84 + (yr - 150) * 0.5), level: 4 };
+        } else {
+          // Secondary: soil already exists (~35 cm)
+          if (yr < 6) return { name: 'Yangın Sonrası (Toprak & Tohum Mevcut)', soil: 35, bio: 8 + yr * 2.5, level: 1 };
+          if (yr < 30) return { name: 'Hızlı Otsu Bitki Kaplaması', soil: 35 + (yr - 6) * 0.6, bio: 23 + (yr - 6) * 1.4, level: 2 };
+          if (yr < 75) return { name: 'Çalılar ve Genç Ağaçlar', soil: 50 + (yr - 30) * 0.55, bio: 57 + (yr - 30) * 0.85, level: 3 };
+          return { name: 'Klimaks Orman (Hızlı Yenilenme!)', soil: Math.min(90, 75 + (yr - 75) * 0.12), bio: Math.min(115, 95 + (yr - 75) * 0.16), level: 4 };
+        }
+      };
+
+      const drawTree = (ctx: CanvasRenderingContext2D, x: number, baseY: number, h: number, color: string, isPine: boolean) => {
+        ctx.fillStyle = '#795548';
+        ctx.fillRect(x - h * 0.08, baseY - h * 0.35, h * 0.16, h * 0.35);
+        ctx.fillStyle = color;
+        if (isPine) {
+          ctx.beginPath();
+          ctx.moveTo(x, baseY - h);
+          ctx.lineTo(x - h * 0.34, baseY - h * 0.3);
+          ctx.lineTo(x + h * 0.34, baseY - h * 0.3);
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(x, baseY - h * 0.65, h * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x - h * 0.2, baseY - h * 0.52, h * 0.24, 0, Math.PI * 2);
+          ctx.arc(x + h * 0.2, baseY - h * 0.52, h * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const yr = yearIn();
+        const st = getStage(yr, mode);
+        const pad = 12;
+        const splitX = W * 0.68;
+
+        // Left: Landscape cross-section
+        const lx = pad;
+        const ly = pad;
+        const lw = splitX - pad * 1.5;
+        const lh = H - pad * 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(lx, ly, lw, lh);
+        ctx.clip();
+
+        // Sky
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(lx, ly, lw, lh);
+
+        // Bedrock + Soil layers
+        const rockTop = ly + lh * 0.82;
+        const soilPx = Math.min(lh * 0.26, (st.soil / 90) * (lh * 0.24));
+        const groundY = rockTop - soilPx;
+
+        // Bedrock
+        ctx.fillStyle = '#6c757d';
+        ctx.fillRect(lx, rockTop, lw, lh - (rockTop - ly));
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 9.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('ANA KAYA', lx + 10, rockTop + (ly + lh - rockTop) / 2);
+
+        // Soil layer
+        if (soilPx > 1) {
+          ctx.fillStyle = mode === 'secondary' && yr < 8 ? '#3d342f' : '#6d4c41';
+          ctx.fillRect(lx, groundY, lw, soilPx);
+          if (soilPx > 14) {
+            ctx.fillStyle = '#f8f9fa';
+            ctx.fillText(`TOPRAK (${fmt(st.soil, 0)} cm)`, lx + 10, groundY + soilPx / 2);
+          }
+        }
+
+        // Vegetation based on stage & year
+        const count = 11;
+        for (let i = 0; i < count; i++) {
+          const px = lx + 28 + (i / (count - 1)) * (lw - 56);
+          if (st.level === 0) {
+            // Bare rock pebbles
+            ctx.fillStyle = '#868e96';
+            ctx.beginPath();
+            ctx.arc(px, groundY - 2, 3 + (i % 3), 0, Math.PI, true);
+            ctx.fill();
+          } else if (st.level === 1) {
+            // Lichens / mosses (or charred stumps in secondary)
+            if (mode === 'secondary' && yr < 6) {
+              ctx.fillStyle = '#2b2d42';
+              ctx.fillRect(px - 3, groundY - 12 - (i % 3) * 4, 6, 12 + (i % 3) * 4);
+            } else {
+              ctx.fillStyle = '#94d82d';
+              ctx.beginPath();
+              ctx.ellipse(px, groundY - 2, 9, 4, 0, Math.PI, 0);
+              ctx.fill();
+            }
+          } else if (st.level === 2) {
+            // Grasses & herbs
+            ctx.strokeStyle = '#51cf66';
+            ctx.lineWidth = 2;
+            for (let b = -2; b <= 2; b++) {
+              ctx.beginPath();
+              ctx.moveTo(px + b * 4, groundY);
+              ctx.lineTo(px + b * 6, groundY - 16 - ((i + b) % 3) * 5);
+              ctx.stroke();
+            }
+          } else if (st.level === 3) {
+            // Shrubs & young pines
+            if (i % 2 === 0) {
+              drawTree(ctx, px, groundY, 44 + (i % 3) * 8, '#2b8a3e', true);
+            } else {
+              ctx.fillStyle = '#40c057';
+              ctx.beginPath();
+              ctx.arc(px, groundY - 10, 12, Math.PI, 0);
+              ctx.fill();
+            }
+          } else {
+            // Climax broadleaf + pine mixed forest
+            const h = 68 + (i % 3) * 14;
+            drawTree(ctx, px, groundY, h, i % 3 === 0 ? '#2b8a3e' : '#2f9e44', i % 3 === 0);
+          }
+        }
+
+        // Stage banner
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`${yr}. Yıl — ${st.name}`, lx + 10, ly + 8);
+
+        ctx.restore();
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(lx, ly, lw, lh);
+
+        // Right panel: Gauges (Soil depth & Biodiversity)
+        const rx = splitX + 4;
+        const ry = pad;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Ekosistem Göstergeleri', rx + rw / 2, ry + 10);
+
+        const drawGauge = (label: string, val: number, max: number, unit: string, color: string, gy: number) => {
+          const bw = rw - 28;
+          const bx = rx + 14;
+          const pct = Math.max(0, Math.min(1, val / max));
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, bx, gy);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = c.text;
+          ctx.fillText(`${fmt(val, 0)} ${unit}`, bx + bw, gy);
+
+          ctx.fillStyle = c.border;
+          ctx.fillRect(bx, gy + 16, bw, 12);
+          ctx.fillStyle = color;
+          ctx.fillRect(bx, gy + 16, bw * pct, 12);
+        };
+
+        drawGauge('Toprak Derinliği', st.soil, 90, 'cm', '#8d6e63', ry + 38);
+        drawGauge('Tür Çeşitliliği', st.bio, 115, 'tür', c.success, ry + 84);
+        drawGauge('Biyokütle', (st.level / 4) * 100, 100, '%', c.primary, ry + 130);
+
+        // Readouts
+        out('stage').textContent = st.name;
+        out('soil').textContent = fmt(st.soil, 0);
+        out('bio').textContent = fmt(st.bio, 0);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-succes')) customElements.define('ab-succes', AbSucces);
+</script>
+
+<style>
+  ab-succes { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { outline: 2px solid var(--primary); font-weight: 600; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

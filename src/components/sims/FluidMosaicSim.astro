@@ -1,0 +1,378 @@
+---
+// Akıcı Mozaik Zar Modeli: Fosfolipit Çift Tabaka, Kolesterol, Kanal Proteini ve Seçici Geçirgenlik
+---
+
+<ab-membrane class="widget">
+  <div class="widget-header">🧬 Simülasyon: Akıcı Mozaik Zar Modeli ve Seçici Geçirgenlik</div>
+  <div class="widget-body">
+    <canvas aria-label="Fosfolipit çift tabaka, kolesterol, kanal proteini, glikoprotein ve molekül geçişleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Sıcaklık <output data-for="temp" data-unit="°C"></output></label>
+        <input type="range" name="temp" min="5" max="45" step="1" value="37" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-mol="o2">🫧 O₂ (Apolar Gaz)</button>
+        <button type="button" class="btn-secondary" data-mol="glc">🍯 Glikoz (Büyük Polar)</button>
+        <button type="button" class="btn-secondary" data-mol="na">⚡ Na⁺ (Yüklü İyon)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Sıcaklık: <b data-r="temp">37 °C</b></span>
+      <span class="readout">Zar Akışkanlığı: <b data-r="fluid">Optimal (Fizyolojik)</b></span>
+      <span class="readout">Geçiş Yolu: <b data-r="path">Doğrudan çift tabakadan (Basit difüzyon)</b></span>
+    </div>
+    <p class="sim-note">Sıcaklığı değiştirdikçe fosfolipit kuyruklarının titreşimini ve <b>kolesterol</b> moleküllerinin akışkanlığı nasıl tamponladığını izle. Farklı molekülleri seçerek zarın <b>seçici geçirgenliğini</b> test et.</p>
+  </div>
+</ab-membrane>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type MolType = 'o2' | 'glc' | 'na';
+
+  interface Particle {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    phase: number;
+    passed: boolean;
+  }
+
+  class AbMembrane extends HTMLElement {
+    private raf = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let mol: MolType = 'o2';
+      let temp = 37;
+      let t = 0;
+      let cv = fitCanvas(canvas, 0.52);
+
+      const particles: Particle[] = [];
+      const spawnParticles = () => {
+        particles.length = 0;
+        const count = mol === 'o2' ? 9 : mol === 'glc' ? 6 : 8;
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: 0.1 + ((i + 0.5) / count) * 0.8,
+            y: 0.08 + (i % 3) * 0.06,
+            vx: (Math.random() - 0.5) * 0.002,
+            vy: 0.0025 + Math.random() * 0.0018,
+            phase: i * 1.1,
+            passed: false,
+          });
+        }
+      };
+      spawnParticles();
+
+      const tempIn = bindRange(this, 'temp', () => {
+        temp = tempIn();
+        updateReadouts();
+      }, 0);
+      temp = tempIn();
+
+      const btns = [...this.querySelectorAll<HTMLButtonElement>('[data-mol]')];
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mol = b.dataset.mol as MolType;
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          spawnParticles();
+          updateReadouts();
+        });
+      });
+
+      const updateReadouts = () => {
+        out('temp').textContent = `${fmt(temp, 0)} °C`;
+        if (temp < 16) {
+          out('fluid').textContent = 'Düşük (Kolesterol donmayı önler)';
+        } else if (temp <= 39) {
+          out('fluid').textContent = 'Optimal (Fizyolojik akışkan)';
+        } else {
+          out('fluid').textContent = 'Yüksek (Kolesterol aşırı akışkanlığı frenler)';
+        }
+        if (mol === 'o2') {
+          out('path').textContent = 'Lipit tabakadan doğrudan (Basit difüzyon)';
+        } else if (mol === 'glc') {
+          out('path').textContent = 'Taşıyıcı/Kanal proteininden (Kolaylaştırılmış)';
+        } else {
+          out('path').textContent = 'Lipit çekirdekten geçemez (Geri seker)';
+        }
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Arka plan bölgeleri
+        const midY = H * 0.52;
+        const halfThick = Math.min(44, H * 0.16);
+        const topHeadY = midY - halfThick;
+        const botHeadY = midY + halfThick;
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        // Hücre dışı / içi etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('HÜCRE DIŞI (Ekstraselüler Sıvı)', 12, 18);
+        ctx.fillText('SİTOPLAZMA (Hücre İçi)', 12, H - 10);
+
+        // Sıcaklığa bağlı termal titreşim genliği
+        const normT = (temp - 5) / 40; // 0..1
+        const amp = 1.2 + normT * 5.2;
+        const freq = 0.04 + normT * 0.09;
+
+        // Kanal proteini konumu
+        const chanX = W * 0.62;
+        const chanW = Math.max(48, W * 0.1);
+
+        // Fosfolipitler
+        const headR = 7.5;
+        const spacing = 17;
+        const cols = Math.floor((W - 28) / spacing);
+        const startX = (W - (cols - 1) * spacing) / 2;
+
+        for (let i = 0; i < cols; i++) {
+          const bx = startX + i * spacing;
+          // Kanal proteini bölgesini atla
+          if (Math.abs(bx - chanX) < chanW * 0.58) continue;
+
+          const jitter = Math.sin(t * freq + i * 0.9) * amp;
+          const x = bx + jitter * 0.35;
+
+          // Hidrofobik kuyruklar (üst ve alt)
+          ctx.strokeStyle = '#d97706';
+          ctx.lineWidth = 1.8;
+          for (const side of [-1, 1]) {
+            const hy = side === -1 ? topHeadY : botHeadY;
+            for (const off of [-3, 3]) {
+              ctx.beginPath();
+              ctx.moveTo(x + off, hy - side * headR);
+              const ctrlX = x + off + Math.sin(t * freq * 1.4 + i + off) * amp * 0.85;
+              const endY = midY + side * 3;
+              ctx.quadraticCurveTo(ctrlX, (hy + endY) / 2, x + off * 0.9, endY);
+              ctx.stroke();
+            }
+          }
+
+          // Hidrofilik başlar (üst ve alt)
+          for (const hy of [topHeadY, botHeadY]) {
+            ctx.beginPath();
+            ctx.arc(x, hy, headR, 0, Math.PI * 2);
+            ctx.fillStyle = '#0ea5e9';
+            ctx.fill();
+            ctx.strokeStyle = '#0369a1';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+
+          // Kolesterol halkaları (belirli aralıklarda)
+          if (i % 5 === 2) {
+            ctx.save();
+            ctx.translate(x + spacing * 0.5, midY - 12);
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#a16207';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.roundRect(-4.5, -10, 9, 20, 3);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Glikoprotein / Glikolipit karbonhidrat anteni (solda bir noktada)
+          if (i === 4) {
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 2;
+            const gx = x;
+            const gy = topHeadY - headR;
+            const nodes = [
+              [gx, gy - 12],
+              [gx - 9, gy - 23],
+              [gx + 8, gy - 25],
+              [gx - 12, gy - 36],
+            ];
+            ctx.beginPath();
+            ctx.moveTo(gx, gy);
+            ctx.lineTo(nodes[0][0], nodes[0][1]);
+            ctx.lineTo(nodes[1][0], nodes[1][1]);
+            ctx.moveTo(nodes[0][0], nodes[0][1]);
+            ctx.lineTo(nodes[2][0], nodes[2][1]);
+            ctx.moveTo(nodes[1][0], nodes[1][1]);
+            ctx.lineTo(nodes[3][0], nodes[3][1]);
+            ctx.stroke();
+            nodes.forEach(([nx, ny]) => {
+              ctx.beginPath();
+              ctx.arc(nx, ny, 4, 0, Math.PI * 2);
+              ctx.fillStyle = '#10b981';
+              ctx.fill();
+            });
+            ctx.fillStyle = c.text;
+            ctx.font = 'bold 10px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('Glikokaliks', gx + 14, gy - 26);
+          }
+        }
+
+        // Kanal / Taşıyıcı Proteini (transmembran)
+        const protTop = topHeadY - 14;
+        const protH = (botHeadY - topHeadY) + 28;
+        const lobeW = chanW * 0.34;
+        const gapW = chanW * 0.32;
+        ctx.fillStyle = '#8b5cf6';
+        ctx.strokeStyle = '#5b21b6';
+        ctx.lineWidth = 1.8;
+        // Sol lob
+        ctx.beginPath();
+        ctx.roundRect(chanX - chanW / 2, protTop, lobeW, protH, 10);
+        ctx.fill();
+        ctx.stroke();
+        // Sağ lob
+        ctx.beginPath();
+        ctx.roundRect(chanX + gapW / 2, protTop, lobeW, protH, 10);
+        ctx.fill();
+        ctx.stroke();
+        // Kanal içi vurgu
+        ctx.fillStyle = mol === 'glc' ? 'rgba(139, 92, 246, 0.22)' : 'rgba(148, 163, 184, 0.14)';
+        ctx.fillRect(chanX - gapW / 2, protTop + 4, gapW, protH - 8);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Taşıyıcı Protein', chanX, botHeadY + 26);
+
+        // Kolesterol etiketi
+        const cholLabelX = startX + 2 * spacing + spacing * 0.5;
+        ctx.fillStyle = '#a16207';
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Kolesterol', cholLabelX, botHeadY + 26);
+
+        // Moleküllerin hareketi
+        const speedMul = 0.65 + normT * 0.9;
+        particles.forEach((p) => {
+          let px = p.x * W;
+          let py = p.y * H;
+
+          if (mol === 'o2') {
+            // Doğrudan çift tabakadan geçer
+            p.y += p.vy * speedMul;
+            p.x += Math.sin(t * 0.05 + p.phase) * 0.0012;
+            if (p.y > 0.94) {
+              p.y = 0.06;
+              p.x = 0.12 + Math.random() * 0.76;
+            }
+          } else if (mol === 'glc') {
+            // Kanal proteinine yönelir ve oradan geçer
+            const targetX = chanX / W;
+            if (p.y < (topHeadY - 8) / H) {
+              p.x += (targetX - p.x) * 0.045;
+              p.y += p.vy * 0.85 * speedMul;
+            } else if (p.y <= (botHeadY + 14) / H) {
+              p.x += (targetX - p.x) * 0.14;
+              p.y += p.vy * 0.9 * speedMul;
+            } else {
+              p.y += p.vy * 0.85 * speedMul;
+              p.x += Math.sin(t * 0.06 + p.phase) * 0.0025;
+            }
+            if (p.y > 0.94) {
+              p.y = 0.06;
+              p.x = 0.15 + Math.random() * 0.7;
+            }
+          } else {
+            // Na+ lipit tabakadan geçemez, üst yüzeyden geri seker
+            p.y += p.vy * speedMul;
+            p.x += p.vx;
+            if (p.x < 0.08 || p.x > 0.92) p.vx *= -1;
+            const bounceY = (topHeadY - 14) / H;
+            if (p.y >= bounceY) {
+              p.y = bounceY;
+              p.vy = -Math.abs(p.vy);
+            }
+            if (p.y <= 0.08) {
+              p.y = 0.08;
+              p.vy = Math.abs(p.vy);
+            }
+          }
+
+          px = p.x * W;
+          py = p.y * H;
+
+          // Molekül çizimi
+          if (mol === 'o2') {
+            ctx.fillStyle = '#06b6d4';
+            ctx.beginPath();
+            ctx.arc(px - 3, py, 4.2, 0, Math.PI * 2);
+            ctx.arc(px + 3, py, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#0e7490';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          } else if (mol === 'glc') {
+            // Altıgen glikoz halkası
+            ctx.fillStyle = '#f59e0b';
+            ctx.strokeStyle = '#92400e';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            for (let k = 0; k < 6; k++) {
+              const a = (k * Math.PI) / 3;
+              const rx = px + Math.cos(a) * 7;
+              const ry = py + Math.sin(a) * 7;
+              if (k === 0) ctx.moveTo(rx, ry);
+              else ctx.lineTo(rx, ry);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#ef4444';
+            ctx.strokeStyle = '#991b1b';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(px, py, 7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 9px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('+', px, py + 0.5);
+            ctx.textBaseline = 'alphabetic';
+          }
+        });
+
+        t += 1;
+        this.raf = requestAnimationFrame(draw);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', () => updateReadouts());
+      updateReadouts();
+      this.raf = requestAnimationFrame(draw);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.raf);
+    }
+  }
+  if (!customElements.get('ab-membrane')) customElements.define('ab-membrane', AbMembrane);
+</script>
+
+<style>
+  ab-membrane { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+  .btn-secondary.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

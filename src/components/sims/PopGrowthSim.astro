@@ -1,0 +1,342 @@
+---
+// Popülasyon Büyüme Modelleri: J-Eğrisi (Üstel) vs. S-Eğrisi (Lojistik, Taşıma Kapasitesi K)
+---
+
+<ab-popgrow class="widget">
+  <div class="widget-header">📈 Simülasyon: Üstel (J-Eğrisi) ve Lojistik (S-Eğrisi) Popülasyon Büyümesi</div>
+  <div class="widget-body">
+    <canvas aria-label="Üstel ve lojistik popülasyon büyüme eğrileri ile büyüme hızı grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>İçsel Büyüme Hızı (r) <output data-for="r" data-unit="/yıl"></output></label>
+        <input type="range" name="r" min="0.1" max="0.8" step="0.05" value="0.35" />
+      </div>
+      <div class="control">
+        <label>Taşıma Kapasitesi (K) <output data-for="k" data-unit="birey"></output></label>
+        <input type="range" name="k" min="200" max="1000" step="50" value="600" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-preset="slow">🐢 Yavaş (r=0,20, K=500)</button>
+        <button type="button" class="btn-secondary" data-preset="classic">🦌 Klasik (r=0,35, K=600)</button>
+        <button type="button" class="btn-secondary" data-preset="fast">🦠 Hızlı (r=0,65, K=900)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Maks. Büyüme Noktası (K/2): <b data-r="khalf">300</b> birey</span>
+      <span class="readout">Maks. Büyüme Hızı (rK/4): <b data-r="maxrate">52,5</b> birey/yıl</span>
+      <span class="readout">t = 20 Yıl (S-Eğrisi): <b data-r="n20">585</b> birey</span>
+    </div>
+    <p class="sim-note">Sınırsız kaynakta popülasyon <b>J-eğrisi</b> ile katlanarak büyür; ancak gerçek doğada besin, alan ve rekabet (<b>çevre direnci</b>) devreye girer ve popülasyon <b>taşıma kapasitesi (K)</b> civarında dengelenir. Büyüme hızı <b>N = K/2</b> iken zirve yapar!</p>
+  </div>
+</ab-popgrow>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbPopGrow extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const rSlider = this.querySelector<HTMLInputElement>('input[name="r"]')!;
+      const kSlider = this.querySelector<HTMLInputElement>('input[name="k"]')!;
+
+      const rIn = bindRange(this, 'r', () => draw(), 2);
+      const kIn = bindRange(this, 'k', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const p = b.dataset.preset;
+          if (p === 'slow') { rSlider.value = '0.20'; kSlider.value = '500'; }
+          else if (p === 'classic') { rSlider.value = '0.35'; kSlider.value = '600'; }
+          else if (p === 'fast') { rSlider.value = '0.65'; kSlider.value = '900'; }
+          rSlider.dispatchEvent(new Event('input'));
+          kSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const r = rIn();
+        const K = kIn();
+        const N0 = 20;
+        const tMax = 25;
+
+        const pad = 14;
+        const splitX = W * 0.65;
+
+        // Left panel: N(t) vs t
+        const lx = pad;
+        const ly = pad;
+        const lw = splitX - pad * 1.5;
+        const lh = H - pad * 2;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(lx, ly, lw, lh);
+        ctx.strokeRect(lx, ly, lw, lh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Birey Sayısı (N) – Zaman (t)', lx + 12, ly + 8);
+
+        const gx0 = lx + 42;
+        const gy0 = ly + lh - 28;
+        const gw = lw - 56;
+        const gh = lh - 56;
+        const nMax = 1150;
+
+        // Grid lines
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 0.8;
+        for (let g = 200; g <= 1000; g += 200) {
+          const gy = gy0 - (g / nMax) * gh;
+          ctx.beginPath();
+          ctx.moveTo(gx0, gy);
+          ctx.lineTo(gx0 + gw, gy);
+          ctx.stroke();
+          ctx.fillStyle = c.muted;
+          ctx.font = '9.5px system-ui';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(g), gx0 - 5, gy);
+        }
+
+        // Axes
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(gx0, gy0 - gh);
+        ctx.lineTo(gx0, gy0);
+        ctx.lineTo(gx0 + gw, gy0);
+        ctx.stroke();
+
+        const mapX = (t: number) => gx0 + (t / tMax) * gw;
+        const mapY = (n: number) => gy0 - (Math.min(nMax, n) / nMax) * gh;
+
+        // Carrying capacity K line
+        const kY = mapY(K);
+        ctx.save();
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(gx0, kY);
+        ctx.lineTo(gx0 + gw, kY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = c.danger;
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`Taşıma Kapasitesi K = ${K}`, gx0 + gw - 4, kY - 3);
+
+        // Environmental resistance shaded area between J and S
+        ctx.save();
+        ctx.beginPath();
+        const steps = 100;
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * tMax;
+          const nExp = Math.min(nMax, N0 * Math.exp(r * t));
+          const px = mapX(t);
+          const py = mapY(nExp);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        for (let i = steps; i >= 0; i--) {
+          const t = (i / steps) * tMax;
+          const nLog = K / (1 + ((K - N0) / N0) * Math.exp(-r * t));
+          ctx.lineTo(mapX(t), mapY(nLog));
+        }
+        ctx.closePath();
+        ctx.fillStyle = c.danger;
+        ctx.globalAlpha = 0.09;
+        ctx.fill();
+        ctx.restore();
+
+        // J-curve (Exponential)
+        ctx.save();
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        let started = false;
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * tMax;
+          const nExp = N0 * Math.exp(r * t);
+          if (nExp > nMax * 1.05) break;
+          const px = mapX(t);
+          const py = mapY(nExp);
+          if (!started) { ctx.moveTo(px, py); started = true; }
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // S-curve (Logistic)
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = (i / steps) * tMax;
+          const nLog = K / (1 + ((K - N0) / N0) * Math.exp(-r * t));
+          const px = mapX(t);
+          const py = mapY(nLog);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Inflection point at N = K/2
+        const tHalf = Math.log((K - N0) / N0) / r;
+        if (tHalf > 0 && tHalf < tMax) {
+          const hx = mapX(tHalf);
+          const hy = mapY(K / 2);
+          ctx.fillStyle = c.success;
+          ctx.beginPath();
+          ctx.arc(hx, hy, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = c.surface;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = c.success;
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`K/2 = ${K / 2} (Maks. hız)`, hx + 8, hy + 2);
+        }
+
+        // X axis labels
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let tt = 0; tt <= tMax; tt += 5) {
+          ctx.fillText(`${tt}`, mapX(tt), gy0 + 6);
+        }
+        ctx.fillText('Zaman (yıl)', gx0 + gw / 2, gy0 + 17);
+
+        // Legend inside left box
+        const legX = lx + 14;
+        const legY = ly + 26;
+        ctx.fillStyle = c.primary;
+        ctx.fillRect(legX, legY, 14, 3);
+        ctx.fillStyle = c.text;
+        ctx.font = '10px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Lojistik (S-eğrisi)', legX + 18, legY + 1.5);
+
+        ctx.fillStyle = c.accent;
+        ctx.fillRect(legX + 115, legY, 14, 3);
+        ctx.fillStyle = c.text;
+        ctx.fillText('Üstel (J-eğrisi)', legX + 133, legY + 1.5);
+
+        // Right panel: Growth Rate dN/dt vs N (Parabola peaking at K/2)
+        const rx = splitX + 4;
+        const ry = pad;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Büyüme Hızı (dN/dt)', rx + rw / 2, ry + 8);
+
+        const px0 = rx + 34;
+        const py0 = ry + rh - 30;
+        const pw = rw - 46;
+        const ph = rh - 62;
+        const rateMax = Math.max(100, (0.8 * 1000) / 4); // 200
+
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(px0, py0 - ph);
+        ctx.lineTo(px0, py0);
+        ctx.lineTo(px0 + pw, py0);
+        ctx.stroke();
+
+        const mapRX = (n: number) => px0 + (n / 1000) * pw;
+        const mapRY = (rate: number) => py0 - (Math.min(rateMax, rate) / rateMax) * ph;
+
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const n = (i / 60) * K;
+          const rate = r * n * (1 - n / K);
+          const x = mapRX(n);
+          const y = mapRY(rate);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Peak marker
+        const maxRate = (r * K) / 4;
+        const peakX = mapRX(K / 2);
+        const peakY = mapRY(maxRate);
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = c.muted;
+        ctx.beginPath();
+        ctx.moveTo(peakX, py0);
+        ctx.lineTo(peakX, peakY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = c.success;
+        ctx.beginPath();
+        ctx.arc(peakX, peakY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 9.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(fmt(maxRate, 1), peakX, peakY - 6);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('K/2', peakX, py0 + 5);
+        ctx.fillText('K', mapRX(K), py0 + 5);
+        ctx.fillText('Birey Sayısı (N)', px0 + pw / 2, py0 + 17);
+
+        // Readouts
+        const n20 = K / (1 + ((K - N0) / N0) * Math.exp(-r * 20));
+        out('khalf').textContent = String(Math.round(K / 2));
+        out('maxrate').textContent = fmt(maxRate, 1);
+        out('n20').textContent = String(Math.round(n20));
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-popgrow')) customElements.define('ab-popgrow', AbPopGrow);
+</script>
+
+<style>
+  ab-popgrow { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

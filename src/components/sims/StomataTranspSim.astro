@@ -1,0 +1,218 @@
+---
+// Stoma Bekçi Hücresi Turgor Basıncı ve Terleme-Kohezyon-Çekim Simülasyonu
+---
+
+<ab-stoma class="widget">
+  <div class="widget-header">🍃 Simülasyon: Stoma Açılıp Kapanması ve Ksilemde Su Yükselmesi</div>
+  <div class="widget-body">
+    <canvas aria-label="Stoma bekçi hücreleri, potasyum pompası, turgor basıncı ve ksilemde terleme çekimi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Işık Şiddeti <output data-for="light" data-unit="%"></output></label>
+        <input type="range" name="light" min="0" max="100" step="5" value="80" />
+      </div>
+      <div class="control">
+        <label>Hava Nemi (Bağıl Nem) <output data-for="hum" data-unit="%"></output></label>
+        <input type="range" name="hum" min="15" max="95" step="5" value="40" />
+      </div>
+      <div class="control">
+        <label>Toprak Suyu <output data-for="soil" data-unit="%"></output></label>
+        <input type="range" name="soil" min="5" max="100" step="5" value="85" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Stoma Durumu: <b data-r="state">Açık (%82)</b></span>
+      <span class="readout">K⁺ & Turgor: <b data-r="turgor">Yüksek (ABA Düşük)</b></span>
+      <span class="readout">Ksilem Akış Hızı: <b data-r="flow">4,2 mm/s</b></span>
+    </div>
+    <p class="sim-note">Işıkta bekçi hücrelerine aktif olarak <b>K⁺ iyonu</b> pompalanır; ozmozla giren su <b>turgor basıncını</b> artırır ve stoma açılır. Kuraklıkta <b>absisik asit (ABA)</b> K⁺ çıkışını tetikleyerek stomayı kapatır.</p>
+  </div>
+</ab-stoma>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbStoma extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const lightIn = bindRange(this, 'light', () => draw(), 0);
+      const humIn = bindRange(this, 'hum', () => draw(), 0);
+      const soilIn = bindRange(this, 'soil', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+      let t = 0;
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const light = lightIn(); // 0..100
+        const hum = humIn(); // 15..95
+        const soil = soilIn(); // 5..100
+
+        // Stomatal aperture (0..1): needs light & sufficient soil water (ABA closes when soil < 25%)
+        const waterFactor = soil < 25 ? (soil / 25) * 0.35 : 0.35 + ((soil - 25) / 75) * 0.65;
+        const aperture = Math.max(0.04, Math.min(1, (light / 100) * waterFactor));
+
+        // Transpiration pull scales with aperture * vapor pressure deficit (100 - hum)
+        const vpd = Math.max(0.05, (100 - hum) / 100);
+        const flowRate = aperture * vpd * 7.8; // mm/s
+
+        // Left panel: Guard cell close-up
+        const splitX = W * 0.58;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(10, 10, splitX - 16, H - 20);
+        ctx.strokeRect(10, 10, splitX - 16, H - 20);
+
+        const gcx = 10 + (splitX - 16) / 2;
+        const gcy = H * 0.52;
+        const rx = 56;
+        const ry = 68;
+        const gap = aperture * 22;
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText('Stoma (Bekçi Hücreleri)', 20, 26);
+
+        // Stoma pore (center dark/light opening)
+        ctx.fillStyle = aperture > 0.25 ? 'rgba(51, 154, 240, 0.18)' : 'rgba(134, 142, 150, 0.2)';
+        ctx.beginPath();
+        ctx.ellipse(gcx, gcy, Math.max(3, gap), ry * 0.72, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Two kidney-shaped guard cells
+        const drawGuardCell = (side: -1 | 1) => {
+          ctx.save();
+          ctx.beginPath();
+          const outerBulge = 34 + aperture * 16;
+          const innerBulge = gap;
+          ctx.moveTo(gcx, gcy - ry * 0.85);
+          ctx.bezierCurveTo(
+            gcx + side * outerBulge * 1.5, gcy - ry * 0.6,
+            gcx + side * outerBulge * 1.5, gcy + ry * 0.6,
+            gcx, gcy + ry * 0.85,
+          );
+          ctx.bezierCurveTo(
+            gcx + side * innerBulge * 1.35, gcy + ry * 0.45,
+            gcx + side * innerBulge * 1.35, gcy - ry * 0.45,
+            gcx, gcy - ry * 0.85,
+          );
+          ctx.closePath();
+          ctx.fillStyle = aperture > 0.3 ? 'rgba(64, 192, 87, 0.42)' : 'rgba(148, 216, 45, 0.25)';
+          ctx.strokeStyle = '#2f9e44';
+          ctx.lineWidth = 2.5;
+          ctx.fill();
+          ctx.stroke();
+
+          // Chloroplasts inside guard cells
+          for (let k = -1; k <= 1; k++) {
+            ctx.fillStyle = '#2b8a3e';
+            ctx.beginPath();
+            ctx.ellipse(gcx + side * (innerBulge + 18), gcy + k * 24, 6, 3.5, 0.2 * side, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        };
+        drawGuardCell(-1);
+        drawGuardCell(1);
+
+        // K+ ions entering (when open) or leaving (when closed)
+        ctx.fillStyle = '#f08c00';
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        const kLabel = soil < 25 ? 'ABA → K⁺ çıkışı!' : light > 25 ? 'K⁺ girişi → H₂O ozmoz' : 'Karanlık → K⁺ çıkışı';
+        ctx.fillText(kLabel, gcx, H - 22);
+
+        // Vapor molecules escaping pore when open
+        if (aperture > 0.15) {
+          for (let i = 0; i < 5; i++) {
+            const prog = (t * (0.4 + flowRate * 0.15) + i * 0.2) % 1;
+            const vx = gcx + Math.sin(i * 2.1 + t * 3) * (gap * 0.6);
+            const vy = gcy + 20 - prog * 95;
+            ctx.fillStyle = `rgba(51, 154, 240, ${1 - prog})`;
+            ctx.beginPath(); ctx.arc(vx, vy, 3.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Right panel: Xylem water column (Cohesion-Tension)
+        const rx0 = splitX + 4;
+        const rw = W - rx0 - 10;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx0, 10, rw, H - 20);
+        ctx.strokeRect(rx0, 10, rw, H - 20);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Ksilem Su Sütunu', rx0 + rw / 2, 26);
+
+        // Xylem tube
+        const tx = rx0 + rw / 2 - 22;
+        const ty = 44;
+        const th = H - 84;
+        ctx.fillStyle = 'rgba(51, 154, 240, 0.14)';
+        ctx.strokeStyle = '#1971c2';
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(tx, ty, 44, th);
+        ctx.strokeRect(tx, ty, 44, th);
+
+        // Rising water molecules linked by cohesion dashed lines
+        const dots = 7;
+        let prevY = -1;
+        for (let i = 0; i < dots; i++) {
+          const offset = (t * flowRate * 14 + i * (th / dots)) % th;
+          const wy = ty + th - offset;
+          const wx = rx0 + rw / 2 + Math.sin(i * 1.5) * 8;
+          if (prevY > 0 && Math.abs(wy - prevY) < th * 0.35) {
+            ctx.save();
+            ctx.strokeStyle = '#339af0';
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.moveTo(rx0 + rw / 2, prevY); ctx.lineTo(wx, wy); ctx.stroke();
+            ctx.restore();
+          }
+          ctx.fillStyle = '#1c7ed6';
+          ctx.beginPath(); ctx.arc(wx, wy, 4.5, 0, Math.PI * 2); ctx.fill();
+          prevY = wy;
+        }
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui';
+        ctx.fillText('↑ Terleme Çekimi ↑', rx0 + rw / 2, H - 22);
+
+        // Readouts
+        const pct = Math.round(aperture * 100);
+        out('state').textContent = pct > 60 ? `Açık (%${pct})` : pct > 20 ? `Yarı Açık (%${pct})` : `Kapalı (%${pct})`;
+        out('turgor').textContent = soil < 25 ? 'Düşük (ABA Yüksek!)' : pct > 40 ? 'Yüksek (Turgor)' : 'Düşük (Plazmoliz eğilimi)';
+        out('flow').textContent = `${fmt(flowRate, 1)} mm/s`;
+      };
+
+      const tick = () => {
+        t += 0.025;
+        draw();
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+  if (!customElements.get('ab-stoma')) customElements.define('ab-stoma', AbStoma);
+</script>
+
+<style>
+  ab-stoma { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

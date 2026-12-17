@@ -1,0 +1,349 @@
+---
+// Işığa Bağımlı Tepkimeler & Engelmann Eylem Spektrumu (400-700 nm)
+---
+
+<ab-lightrxn class="widget">
+  <div class="widget-header">☀️ Simülasyon: Klorofil Soğurma Spektrumu, Engelmann Deneyi ve Işığa Bağımlı Tepkimeler</div>
+  <div class="widget-body">
+    <canvas aria-label="400 ile 700 nm arası dalga boyuna göre klorofil soğurma eğrisi, O2 kabarcık çıkışı ve ATP/NADPH üretimi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Işık Dalga Boyu (λ) <output data-for="wl" data-unit="nm"></output></label>
+        <input type="range" name="wl" min="400" max="700" step="5" value="440" />
+      </div>
+      <div class="control">
+        <label>Işık Şiddeti <output data-for="inten" data-unit="%"></output></label>
+        <input type="range" name="inten" min="0" max="100" step="5" value="80" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-wl="440">🔵 Mor-Mavi (440 nm)</button>
+        <button type="button" class="btn-secondary" data-wl="545">🟢 Yeşil (545 nm)</button>
+        <button type="button" class="btn-secondary" data-wl="665">🔴 Kırmızı (665 nm)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Klorofil Soğurma: <b data-r="abs">92</b>%</span>
+      <span class="readout">O₂ Çıkış Hızı: <b data-r="o2">74</b> kabarcık/dk</span>
+      <span class="readout">ATP / NADPH: <b data-r="atp">Yüksek ⚡</b></span>
+    </div>
+    <p class="sim-note">Klorofil <b>mor-mavi (430–460 nm)</b> ve <b>kırmızı (650–680 nm)</b> dalga boylarını güçlü biçimde soğurur; <b>yeşil ışığı (520–570 nm)</b> ise büyük ölçüde yansıtır — yaprakların yeşil görünmesinin sebebi budur!</p>
+  </div>
+</ab-lightrxn>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  function wlToRgb(wl: number): string {
+    let r = 0, g = 0, b = 0;
+    if (wl < 440) { r = -(wl - 440) / 40; b = 1; }
+    else if (wl < 490) { g = (wl - 440) / 50; b = 1; }
+    else if (wl < 510) { g = 1; b = -(wl - 510) / 20; }
+    else if (wl < 580) { r = (wl - 510) / 70; g = 1; }
+    else if (wl < 645) { r = 1; g = -(wl - 645) / 65; }
+    else { r = 1; }
+    const f = wl < 420 ? 0.4 + 0.6 * (wl - 380) / 40 : wl > 670 ? 0.4 + 0.6 * (700 - wl) / 30 : 1;
+    return `rgb(${Math.round(r * f * 235)},${Math.round(g * f * 225)},${Math.round(b * f * 245)})`;
+  }
+
+  // Klorofil a + b birleşik soğurma / Engelmann fotosentez eylem eğrisi (0..1)
+  function chlA(wl: number): number {
+    const p1 = 0.96 * Math.exp(-Math.pow((wl - 432) / 22, 2));
+    const p2 = 0.84 * Math.exp(-Math.pow((wl - 664) / 18, 2));
+    const base = 0.05;
+    return Math.min(1, base + p1 + p2);
+  }
+
+  function chlB(wl: number): number {
+    const p1 = 0.86 * Math.exp(-Math.pow((wl - 458) / 24, 2));
+    const p2 = 0.62 * Math.exp(-Math.pow((wl - 644) / 20, 2));
+    const base = 0.04;
+    return Math.min(1, base + p1 + p2);
+  }
+
+  function actionRate(wl: number): number {
+    const p1 = 0.94 * Math.exp(-Math.pow((wl - 442) / 34, 2));
+    const p2 = 0.86 * Math.exp(-Math.pow((wl - 662) / 26, 2));
+    const carot = 0.25 * Math.exp(-Math.pow((wl - 488) / 22, 2));
+    return Math.min(1, 0.08 + p1 + p2 + carot * 0.5);
+  }
+
+  class AbLightRxn extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const wlSlider = this.querySelector<HTMLInputElement>('input[name="wl"]')!;
+      const wlIn = bindRange(this, 'wl', () => updateReadouts(), 0);
+      const intenIn = bindRange(this, 'inten', () => updateReadouts(), 0);
+      let cv = fitCanvas(canvas, 0.48);
+
+      const bubbles = Array.from({ length: 18 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        r: 2.2 + (i % 3) * 1.1,
+        speed: 0.22 + Math.random() * 0.28,
+      }));
+
+      this.querySelectorAll<HTMLButtonElement>('[data-wl]').forEach((b) => {
+        b.addEventListener('click', () => {
+          wlSlider.value = b.dataset.wl!;
+          wlSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const updateReadouts = () => {
+        const wl = wlIn();
+        const inten = intenIn() / 100;
+        const abs = actionRate(wl);
+        const eff = abs * inten;
+        const o2 = Math.round(eff * 96);
+
+        out('abs').textContent = fmt(abs * 100, 0);
+        out('o2').textContent = String(o2);
+        if (eff >= 0.55) out('atp').textContent = 'Yüksek ⚡ (Hızlı Fotoliz)';
+        else if (eff >= 0.22) out('atp').textContent = 'Orta 🔋 (Yavaş Akış)';
+        else out('atp').textContent = 'Çok Düşük 💤 (Yansıma/Karanlık)';
+      };
+
+      let lastT = performance.now();
+
+      const draw = (now: number) => {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const wl = wlIn();
+        const inten = intenIn() / 100;
+        const eff = actionRate(wl) * inten;
+        const beamCol = wlToRgb(wl);
+
+        // Sol panel: Engelmann Eylem & Soğurma Spektrumu
+        const gX = 36, gY = 26, gW = Math.max(180, W * 0.60 - 44), gH = H - 72;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(gX, gY, gW, gH);
+        ctx.strokeRect(gX, gY, gW, gH);
+
+        // Izgara çizgileri
+        ctx.strokeStyle = c.border;
+        ctx.globalAlpha = 0.4;
+        for (let i = 1; i <= 3; i++) {
+          const yy = gY + (gH * i) / 4;
+          ctx.beginPath();
+          ctx.moveTo(gX, yy);
+          ctx.lineTo(gX + gW, yy);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // Klorofil a eğrisi (kesikli yeşil)
+        ctx.strokeStyle = '#2b8a3e';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        for (let w = 400; w <= 700; w += 3) {
+          const px = gX + ((w - 400) / 300) * gW;
+          const py = gY + gH - chlA(w) * (gH - 12) - 4;
+          if (w === 400) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Klorofil b eğrisi (kesikli sarı-yeşil)
+        ctx.strokeStyle = '#94d82d';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let w = 400; w <= 700; w += 3) {
+          const px = gX + ((w - 400) / 300) * gW;
+          const py = gY + gH - chlB(w) * (gH - 12) - 4;
+          if (w === 400) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Fotosentez Hızı (Engelmann Eylem Spektrumu)
+        ctx.strokeStyle = c.primary || '#0ca678';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let w = 400; w <= 700; w += 3) {
+          const px = gX + ((w - 400) / 300) * gW;
+          const py = gY + gH - actionRate(w) * (gH - 12) - 4;
+          if (w === 400) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Gökkuşağı dalga boyu şeridi (alt eksen)
+        const barY = gY + gH + 4, barH = 12;
+        for (let x = 0; x < gW; x += 2) {
+          const w = 400 + (x / gW) * 300;
+          ctx.fillStyle = wlToRgb(w);
+          ctx.fillRect(gX + x, barY, 2.5, barH);
+        }
+
+        // Seçili dalga boyu imleci
+        const selX = gX + ((wl - 400) / 300) * gW;
+        const selY = gY + gH - actionRate(wl) * (gH - 12) - 4;
+        ctx.strokeStyle = beamCol;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(selX, gY);
+        ctx.lineTo(selX, barY + barH);
+        ctx.stroke();
+
+        ctx.fillStyle = beamCol;
+        ctx.beginPath();
+        ctx.arc(selX, selY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Eksen etiketleri ve lejant
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Soğurma / Fotosentez Hızı', gX, gY - 8);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        [400, 450, 500, 550, 600, 650, 700].forEach((w) => {
+          const px = gX + ((w - 400) / 300) * gW;
+          ctx.fillText(String(w), px, barY + barH + 13);
+        });
+        ctx.fillText('Dalga Boyu λ (nm)', gX + gW / 2, barY + barH + 26);
+
+        // Mini lejant
+        ctx.textAlign = 'right';
+        ctx.fillStyle = c.primary || '#0ca678';
+        ctx.fillText('— Eylem (O₂)', gX + gW - 4, gY + 13);
+        ctx.fillStyle = '#2b8a3e';
+        ctx.fillText('--- Klorofil a', gX + gW - 4, gY + 26);
+        ctx.fillStyle = '#74b816';
+        ctx.fillText('--- Klorofil b', gX + gW - 4, gY + 39);
+
+        // Sağ panel: Su Bitkisi (Elodea) & Tilakoit O2 Kabarcık Tüpü
+        const rX = gX + gW + 18;
+        const rW = W - rX - 16;
+        const rY = gY;
+        const rH = gH + barH + 4;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(rX, rY, rW, rH);
+        ctx.strokeRect(rX, rY, rW, rH);
+
+        // Işık hüzmesi
+        if (inten > 0.02) {
+          ctx.save();
+          ctx.globalAlpha = 0.14 + inten * 0.28;
+          ctx.fillStyle = beamCol;
+          ctx.beginPath();
+          ctx.moveTo(rX + 8, rY + 2);
+          ctx.lineTo(rX + rW - 8, rY + 2);
+          ctx.lineTo(rX + rW * 0.78, rY + rH - 28);
+          ctx.lineTo(rX + rW * 0.22, rY + rH - 28);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Yeşil ışıkta yansıyan ok göstergesi
+        if (wl >= 515 && wl <= 575 && inten > 0.1) {
+          ctx.fillStyle = '#2f9e44';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('↗ Yeşil ışık yansır!', rX + rW / 2, rY + 28);
+        }
+
+        // Alt kısımda tilakoit / su bitkisi yaprakları
+        const plantX = rX + rW / 2;
+        const plantY = rY + rH - 12;
+        ctx.strokeStyle = '#2b8a3e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(plantX, plantY);
+        ctx.lineTo(plantX, plantY - 42);
+        ctx.stroke();
+
+        ctx.fillStyle = '#37b24d';
+        for (let k = 0; k < 4; k++) {
+          const ly = plantY - 10 - k * 9;
+          ctx.beginPath();
+          ctx.ellipse(plantX - 11, ly, 10, 4, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.ellipse(plantX + 11, ly - 3, 10, 4, 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // O2 kabarcıkları (eff oranına göre aktif sayı ve hız)
+        const activeCount = Math.round(eff * bubbles.length);
+        for (let i = 0; i < activeCount; i++) {
+          const b = bubbles[i];
+          b.y -= dt * b.speed * (0.45 + eff * 1.15);
+          if (b.y < 0.08) {
+            b.y = 0.78 + Math.random() * 0.1;
+            b.x = 0.26 + Math.random() * 0.48;
+          }
+          const bx = rX + b.x * rW + Math.sin(now * 0.004 + i) * 3;
+          const by = rY + 18 + b.y * (rH - 42);
+          ctx.fillStyle = 'rgba(51, 154, 240, 0.32)';
+          ctx.strokeStyle = '#339af0';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Sağ panel başlık ve ATP/NADPH çubuğu
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Tilakoit / O₂ Çıkışı', rX + rW / 2, rY - 8);
+
+        // Mini ATP + NADPH doluluk çubuğu
+        const mW = rW - 20, mH = 10, mX = rX + 10, mY = rY + rH + 10;
+        ctx.fillStyle = c.border;
+        ctx.fillRect(mX, mY, mW, mH);
+        ctx.fillStyle = eff > 0.5 ? '#2f9e44' : eff > 0.2 ? '#f08c00' : '#e03131';
+        ctx.fillRect(mX, mY, mW * eff, mH);
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`ATP & NADPH Üretimi (%${Math.round(eff * 100)})`, rX + rW / 2, mY + 21);
+
+        this.rafId = requestAnimationFrame(draw);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.48);
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', updateReadouts);
+      updateReadouts();
+      this.rafId = requestAnimationFrame(draw);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-lightrxn')) customElements.define('ab-lightrxn', AbLightRxn);
+</script>
+
+<style>
+  ab-lightrxn { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

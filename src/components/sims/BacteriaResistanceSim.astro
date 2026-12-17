@@ -1,0 +1,257 @@
+---
+// Gram+ vs. Gram- Hücre Duvarı Karşılaştırması ve Antibiyotik Direnci Petri Simülasyonu
+---
+
+<ab-bacres class="widget">
+  <div class="widget-header">🧫 Simülasyon: Gram Hücre Duvarı ve Antibiyotik Direnci Evrimi</div>
+  <div class="widget-body">
+    <canvas aria-label="Gram pozitif ve Gram negatif hücre duvarı şeması ile antibiyotik direnci petri kabı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Antibiyotik Dozu (Penisilin / Beta-laktam) <output data-for="dose" data-unit="mg/L"></output></label>
+        <input type="range" name="dose" min="0" max="100" step="5" value="35" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-gram="pos">🟣 Gram Pozitif (Gram+)</button>
+        <button type="button" class="btn-secondary" data-gram="neg">🩷 Gram Negatif (Gram−)</button>
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-primary" data-action="step">⏩ +1 Nesil İlerlet</button>
+        <button type="button" class="btn-secondary" data-action="step5">⏭️ +5 Nesil</button>
+        <button type="button" class="btn-secondary" data-action="reset">🔄 Petriyi Sıfırla</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Nesil: <b data-r="gen">0</b></span>
+      <span class="readout">Duyarlı Bakteri: <b data-r="sens">92,0</b>%</span>
+      <span class="readout">Dirençli Mutant: <b data-r="res">8,0</b>%</span>
+      <span class="readout">Duvar Tipi: <b data-r="wall">Kalın Peptidoglikan (Mor)</b></span>
+    </div>
+    <p class="sim-note"><b>Kritik mekanizma:</b> Antibiyotik yeni bir direnç mutasyonu "yaratmaz"! Popülasyonda zaten az sayıda bulunan <b>dirençli mutantlar</b> antibiyotik ortamında hayatta kalır; duyarlı bakteriler ölünce dirençli suş petri kabına hâkim olur.</p>
+  </div>
+</ab-bacres>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbBacRes extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.52);
+
+      let gram: 'pos' | 'neg' = 'pos';
+      let gen = 0;
+      let resFrac = 0.08; // 8% pre-existing resistant mutants
+
+      const doseIn = bindRange(this, 'dose', () => draw(), 0);
+
+      // Fixed colony coordinates inside petri dish (normalized radius < 0.85)
+      const colonies = Array.from({ length: 36 }, (_, i) => {
+        const ang = i * 2.39996; // golden angle
+        const rad = Math.sqrt((i + 0.5) / 36) * 0.82;
+        return { dx: Math.cos(ang) * rad, dy: Math.sin(ang) * rad, r: 4.5 + (i % 3) * 1.4 };
+      });
+
+      const stepGen = (count = 1) => {
+        const dose = doseIn() / 100;
+        // Gram- outer membrane slightly reduces beta-lactam penetration
+        const effDose = gram === 'neg' ? dose * 0.72 : dose;
+        for (let k = 0; k < count; k++) {
+          const sensFrac = 1 - resFrac;
+          // Sensitive bacteria grow fast at 0 dose, die rapidly at high dose
+          const wSens = Math.max(0.06, 1.0 - effDose * 0.92);
+          // Resistant mutants have slight metabolic cost at 0 dose, strong survival under dose
+          const wRes = 0.92 - effDose * 0.12;
+          const nextSens = sensFrac * wSens;
+          const nextRes = resFrac * wRes;
+          const tot = nextSens + nextRes || 1;
+          resFrac = Math.min(0.995, Math.max(0.01, nextRes / tot));
+          gen += 1;
+        }
+        draw();
+      };
+
+      const reset = () => {
+        gen = 0;
+        resFrac = 0.08;
+        draw();
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-gram]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          gram = btn.dataset.gram as 'pos' | 'neg';
+          this.querySelectorAll<HTMLButtonElement>('[data-gram]').forEach((b) => b.classList.toggle('active', b === btn));
+          draw();
+        });
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-action="step"]')?.addEventListener('click', () => stepGen(1));
+      this.querySelector<HTMLButtonElement>('[data-action="step5"]')?.addEventListener('click', () => stepGen(5));
+      this.querySelector<HTMLButtonElement>('[data-action="reset"]')?.addEventListener('click', reset);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 12;
+        const splitX = W * 0.46;
+        const dose = doseIn();
+
+        // Left panel: Gram+ vs Gram- Cell Wall Cross-Section
+        const lx = pad;
+        const ly = pad;
+        const lw = splitX - pad * 1.5;
+        const lh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(lx, ly, lw, lh);
+        ctx.strokeRect(lx, ly, lw, lh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(gram === 'pos' ? 'Gram+ Hücre Duvarı (Kristal Viyole → Mor)' : 'Gram− Hücre Duvarı (Safranin → Pembe)', lx + lw / 2, ly + 8);
+
+        const wx = lx + 16;
+        const ww = lw - 32;
+        let curY = ly + 34;
+
+        if (gram === 'pos') {
+          // Thick peptidoglycan layer
+          const pgH = lh * 0.38;
+          ctx.fillStyle = '#7048e8';
+          ctx.fillRect(wx, curY, ww, pgH);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 10.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Kalın Peptidoglikan Tabakası', wx + ww / 2, curY + pgH / 2 - 6);
+          ctx.font = '9.5px system-ui';
+          ctx.fillText('(20–80 nm • Boyayı hapseder)', wx + ww / 2, curY + pgH / 2 + 8);
+          curY += pgH + 10;
+        } else {
+          // Outer membrane (LPS)
+          const omH = lh * 0.16;
+          ctx.fillStyle = '#e64980';
+          ctx.fillRect(wx, curY, ww, omH);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Dış Zar (LPS / Endotoksin Bariyeri)', wx + ww / 2, curY + omH / 2);
+          curY += omH + 8;
+
+          // Thin peptidoglycan in periplasmic space
+          const pgH = lh * 0.12;
+          ctx.fillStyle = '#be4bdb';
+          ctx.fillRect(wx, curY, ww, pgH);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 9.5px system-ui';
+          ctx.fillText('İnce Peptidoglikan (2–7 nm)', wx + ww / 2, curY + pgH / 2);
+          curY += pgH + 10;
+        }
+
+        // Plasma membrane
+        const pmH = lh * 0.15;
+        ctx.fillStyle = '#f59f00';
+        ctx.fillRect(wx, curY, ww, pmH);
+        ctx.fillStyle = '#111';
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Hücre Zarı (Fosfolipit Çift Tabaka)', wx + ww / 2, curY + pmH / 2);
+        curY += pmH + 8;
+
+        // Cytoplasm
+        const cyH = ly + lh - curY - 12;
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = c.border;
+        ctx.fillRect(wx, curY, ww, cyH);
+        ctx.strokeRect(wx, curY, ww, cyH);
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui';
+        ctx.fillText('Sitoplazma (Halkasal DNA + Plazmit)', wx + ww / 2, curY + cyH / 2);
+
+        // Right panel: Petri Dish Antibiotic Resistance Simulation
+        const rx = splitX + 4;
+        const ry = pad;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`Petri Kabı • Doz: ${dose} mg/L • Nesil: ${gen}`, rx + rw / 2, ry + 8);
+
+        const pcx = rx + rw / 2;
+        const pcy = ry + rh / 2 + 6;
+        const pr = Math.min(rw, rh - 36) * 0.42;
+
+        // Agar plate background (tinted slightly with antibiotic dose)
+        ctx.fillStyle = dose > 0 ? `rgba(245, 159, 0, ${0.08 + (dose / 100) * 0.22})` : c.bg;
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pcx, pcy, pr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Draw colonies: resistant (red/danger) vs sensitive (blue/primary)
+        const nRes = Math.round(resFrac * colonies.length);
+        colonies.forEach((col, idx) => {
+          const isRes = idx < nRes;
+          const x = pcx + col.dx * pr;
+          const y = pcy + col.dy * pr;
+          ctx.fillStyle = isRes ? c.danger : c.primary;
+          ctx.beginPath();
+          ctx.arc(x, y, col.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        });
+
+        // Legend at bottom of petri panel
+        ctx.font = '10px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillStyle = c.primary;
+        ctx.fillText('● Duyarlı Bakteri', rx + 12, ry + rh - 8);
+        ctx.fillStyle = c.danger;
+        ctx.textAlign = 'right';
+        ctx.fillText('● Dirençli Mutant (R-Plazmit)', rx + rw - 12, ry + rh - 8);
+
+        // Readouts
+        out('gen').textContent = String(gen);
+        out('sens').textContent = fmt((1 - resFrac) * 100, 1);
+        out('res').textContent = fmt(resFrac * 100, 1);
+        out('wall').textContent = gram === 'pos' ? 'Kalın Peptidoglikan (Mor)' : 'Dış Zar + İnce PG (Pembe)';
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('ab-bacres')) customElements.define('ab-bacres', AbBacRes);
+</script>
+
+<style>
+  ab-bacres { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

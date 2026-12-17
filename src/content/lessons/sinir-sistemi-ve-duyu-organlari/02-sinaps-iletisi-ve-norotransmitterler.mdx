@@ -1,0 +1,163 @@
+---
+title: "Sinaps İletisi ve Nörotransmitterler"
+description: "Kimyasal sinapslarda kalsiyum aracılı ekzositoz, nörotransmitterlerin difüzyonu, seçici direnç, EPSP-IPSP ayrımı, zamansal-uzamsal toplama ve başlıca nörotransmitterler."
+unit: sinir-sistemi-ve-duyu-organlari
+order: 2
+duration: 16
+level: Orta
+objectives:
+  - "Kimyasal sinapsta aksiyon potansiyelinin Ca²⁺ girişi ve ekzositoz yoluyla kimyasal mesaja dönüşümünü adım adım açıklamak"
+  - "Uyarıcı (EPSP) ve durdurucu (IPSP) sinaps potansiyelleri arasındaki farkı ve seçici direnç mekanizmasını kavramak"
+  - "Asetilkolin, dopamin, serotonin, GABA ve noradrenalin gibi başlıca nörotransmitterlerin fizyolojik rollerini tanımak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SynapseSim from '../../../components/sims/SynapseSim.astro';
+
+## Nöronlar birbirine hiç değmeden nasıl konuşur?
+
+İlk derste aksiyon potansiyelinin tek bir nöronun aksonu boyunca yıldırım hızıyla ilerlediğini gördün. Peki impuls aksonun sonuna ulaştığında ne olur? Şaşırtıcı gerçek şu ki, insan beynindeki yaklaşık $86$ milyar nöronun büyük çoğunluğu birbirine fiziksel olarak temas etmez! İki nöron arasında (veya bir motor nöron ile kas lifi arasında) yaklaşık $20\ \text{nm}$ genişliğinde mikroskobik bir boşluk vardır. Bir nöronun akson ucunun diğer nöronun dendritiyle (ya da hedef organla) kurduğu bu özelleşmiş bağlantı bölgesine **sinaps**, aradaki sıvı dolu boşluğa ise **sinaptik yarık** denir.
+
+İmpuls akson içinde **elektrokimyasal** olarak ilerlerken, sinaptik yarıkta yalıtkan sıvı yüzünden elektrik akımı doğrudan atlayamaz. Bu yüzden mesaj akson ucunda **kimyasal** bir sinyale çevrilir, yarığı kimyasal haberciler (**nörotransmitterler**) aracılığıyla geçer ve karşı tarafta tekrar elektriksel bir sinyale dönüştürülür.
+
+### Kimyasal Sinapsta İletinin 5 Adımı
+
+İmpulsun presinaptik (gönderici) nörondan postsinaptik (alıcı) nörona geçişi kusursuz bir moleküler koreografidir:
+
+1. **$\text{Ca}^{2+}$ Girişi:** Aksiyon potansiyeli akson ucuna (sinaptik yumruya) ulaştığında, zardaki voltaj kapılı **kalsiyum ($\text{Ca}^{2+}$) kanalları** açılır ve $\text{Ca}^{2+}$ iyonları hücre içine akar.
+2. **Ekzositoz:** Hücre içinde yükselen $\text{Ca}^{2+}$ derişimi, içleri nörotransmitter dolu **sinaptik keseciklerin** hücre zarına yaklaşıp kaynaşmasını tetikler. Nörotransmitterler **ATP harcanarak ekzositozla** sinaptik yarığa bırakılır.
+3. **Difüzyon:** Salınan nörotransmitter molekülleri sinaptik yarıktaki sıvıda **difüzyonla** (ATP harcanmadan) karşı zara doğru yayılır.
+4. **Reseptöre Bağlanma ve İyon Akışı:** Nörotransmitterler postsinaptik zardaki özel **ligand kapılı reseptör proteinlere** anahtar-kilit uyumuyla bağlanır. Bu bağlanma ilgili iyon kanallarını açarak postsinaptik nöronda elektriksel bir değişim başlatır.
+5. **Sinyalin Sonlandırılması:** İletinin sürekli takılı kalmaması için nörotransmitterler görevlerini bitirir bitirmez sinaptik yarıktan temizlenir. Bu temizlik üç yolla yapılır: özel enzimlerle parçalanma (örneğin *asetilkolinesteraz*), presinaptik hücreye **geri alım (reuptake)** veya yarıktan uzaklaşma.
+
+### Kolaylaştırıcı (EPSP) vs. Durdurucu (IPSP) Sinapslar ve Seçici Direnç
+
+Sinapslar yalnızca "ilet" diyen basit kablolar değildir; aynı zamanda beynin karar veren **kapılarıdır**. Eğer bir uyarının vücuttaki tüm nöronlara rastgele yayılmasına izin verilseydi, parmağına bir iğne battığında tüm kasların kontrolsüzce kasılırdı! Bunun yerine sinapslarda **seçici direnç** uygulanır: impuls yalnızca ilgili hedef yollara geçirilir, diğer yollarda durdurulur.
+
+- **Kolaylaştırıcı Sinaps (EPSP — Uyarıcı Postsinaptik Potansiyel):** Nörotransmitter (örneğin *glutamat* veya *asetilkolin*), postsinaptik zardaki **$\text{Na}^+$ kanallarını** açar. İçeri giren $\text{Na}^+$ zar potansiyelini $-70\ \text{mV}$'tan eşik değer olan $-55\ \text{mV}$'a yaklaştırır (**depolarizasyon**). Eşik aşılırsa yeni aksiyon potansiyeli başlar.
+- **Durdurucu Sinaps (IPSP — Durdurucu Postsinaptik Potansiyel):** Nörotransmitter (örneğin *GABA* veya *glisin*), postsinaptik zardaki **$\text{Cl}^-$ kanallarını** açar (veya $\text{K}^+$ çıkışını artırır). İçeri giren negatif yüklü klorür iyonları zarı $-70\ \text{mV}$'tan $-80\ \text{mV}$'a çekerek **hiperpolarize** eder; nöronun ateşlenmesi zorlaşır ve impuls durdurulur.
+
+### Başlıca Nörotransmitterler ve Fizyolojik Görevleri
+
+| Nörotransmitter | Baskın Etkisi | Temel Görevi | Dengesizliğinde Görülen Durumlar |
+| :--- | :--- | :--- | :--- |
+| **Asetilkolin (ACh)** | Çoğunlukla uyarıcı (kalpte durdurucu) | İskelet kaslarının kasılması, bellek, parasempatik sistem | Alzheimer hastalığı (eksiklik), Myasthenia Gravis |
+| **Dopamin** | Uyarıcı / Düzenleyici | Ödül, motivasyon, haz ve istemli motor hareket kontrolü | Parkinson (eksiklik), Şizofreni / bağımlılık (dengesizlik) |
+| **Serotonin** | Düzenleyici | Uyku-uyanıklık döngüsü, iştah ve duygu durum dengesi | Depresyon, anksiyete ve uyku bozuklukları |
+| **GABA** | Başlıca durdurucu (IPSP) | Beyinde aşırı elektriksel uyarılmanın frenlenmesi | Epilepsi nöbetleri, aşırı kaygı |
+| **Noradrenalin** | Uyarıcı | Dikkat, uyanıklık ve sempatik stres yanıtı | Dikkat eksikliği, kronik stres tepkisi |
+
+<Callout type="formul" title="Akson İçi İleti vs. Sinaptik İleti Karşılaştırması">
+$$
+\text{Akson İçi: Elektriksel + Kimyasal (Hızlı, } \approx 120\ \text{m/s, çift yönlü uyarılabilir)}
+$$
+$$
+\text{Sinaps İçi: Yalnızca Kimyasal (Yavaş, } \approx 0{,}5\text{–}1\ \text{ms gecikme, DAİMA tek yönlü: Akson} \to \text{Dendrit)}
+$$
+$$
+V_{\text{net}} = V_{\text{dinlenme}} + \sum \text{EPSP} + \sum \text{IPSP} \ge -55\ \text{mV} \implies \text{Yeni Aksiyon Potansiyeli!}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sinapsta ATP nerede harcanır, nerede harcanmaz?">
+Sınavların favori tuzağı şudur: Nörotransmitterlerin sinaptik keseciklerden yarığa atılması (**ekzositoz**) sırasında **ATP harcanır**; ancak salınan moleküllerin sinaptik yarığı geçerek karşı reseptöre ulaşması (**difüzyon**) pasif bir olaydır ve **ATP harcanmaz**! Ayrıca sinapsta ileti her zaman **presinaptik akson ucundan postsinaptik dendrite doğru tek yönlüdür**; çünkü kesecikler yalnızca akson ucunda, reseptörler ise yalnızca karşı zarda bulunur.
+</Callout>
+
+## Simülasyonla keşfet: EPSP ile IPSP arasındaki yarış
+
+Aşağıdaki kimyasal sinaps simülasyonunda 3 adımlı deneyi uygula:
+
+1. **Uyarıcı (EPSP) eşik testi:** **🟢 Uyarıcı (EPSP)** modunu seç, nörotransmitter yoğunluğunu **%80**'de bırak ve **⚡ İmpuls Gönder** düğmesine bas. Önce $\text{Ca}^{2+}$ girişini, ardından keseciklerin ekzositozunu ve $\text{Na}^+$ girişiyle postsinaptik potansiyelin $-55\ \text{mV}$ eşiğini aştığını gözlemle.
+2. **Eşik altı EPSP gözlemi:** Nörotransmitter yoğunluğunu **%40**'a düşürüp yeniden impuls gönder. Potansiyelin yükseldiğini ama $-55\ \text{mV}$ eşiğini aşamadığını gör (gerçek bir nöronda bu durumda yeni impuls için birden fazla EPSP'nin toplanması gerekir).
+3. **Durdurucu (IPSP) freni:** **🔴 Durdurucu (IPSP)** moduna geç, yoğunluğu **%90** yap ve impuls gönder. Reseptörler açıldığında $\text{Cl}^-$ iyonlarının içeri girdiğini ve zar potansiyelinin $-70\ \text{mV}$'un **altına** inerek hiperpolarize olduğunu doğrula!
+
+<SynapseSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Aynı sinapsta nörotransmitter salımı bittikten sonra zar potansiyeli hızla $-70\ \text{mV}$ dinlenme düzeyine geri döndü. Eğer sinaptik yarıktaki nörotransmitterler enzimlerle parçalanmasaydı veya geri alınmasaydı (örneğin bazı sinir gazları asetilkolinesterazı bloke eder), kaslar sürekli kasılı kalarak yaşamsal tehlike oluştururdu!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Zamansal ve Uzamsal Toplama (Summation)">
+Tek bir uyarıcı sinapstan gelen EPSP genellikle yalnızca $+1$ ile $+5\ \text{mV}$ büyüklüğündedir ve tek başına $-55\ \text{mV}$ eşiğini aşamaz. Postsinaptik nöron bir biyolojik hesap makinesi gibi iki tür toplama yapar: aynı sinapstan art arda çok hızlı gelen EPSP'lerin üst üste binmesine **zamansal toplama (temporal summation)**, farklı dendritlerdeki birden fazla sinapsın aynı anda ateşlenmesine ise **uzamsal toplama (spatial summation)** denir. Akson tepeciğindeki net voltaj $-55\ \text{mV}$'a ulaştığı anda aksiyon potansiyeli doğar.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Bir nöronda EPSP ve IPSP toplamı">
+Dinlenme potansiyeli $-70\ \text{mV}$ ve eşik değeri $-55\ \text{mV}$ olan bir ara nörona aynı anda $3$ uyarıcı sinapstan her biri $+7\ \text{mV}$'luk EPSP ve $1$ durdurucu sinapstan $-4\ \text{mV}$'luk IPSP geliyor. Bu ara nöronda yeni bir aksiyon potansiyeli oluşur mu?
+
+<Fragment slot="cozum">
+**1. Adım — Toplam uyarıcı (EPSP) etkiyi hesapla:**
+$$
+\sum \text{EPSP} = 3 \times (+7\ \text{mV}) = +21\ \text{mV}
+$$
+
+**2. Adım — Net zar potansiyelini bul:**
+$$
+V_{\text{net}} = -70\ \text{mV} + 21\ \text{mV} - 4\ \text{mV} = -53\ \text{mV}
+$$
+
+**3. Adım — Eşik değerle karşılaştır:**
+$-53\ \text{mV} > -55\ \text{mV}$ olduğu için eşik değer aşılmıştır.
+
+**Sonuç:** Evet, bu ara nöronda yeni bir **aksiyon potansiyeli oluşur**! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Sinaps sayısı ve toplam iletim süresi">
+Her biri $0{,}6\ \text{m}$ uzunluğunda ve $60\ \text{m/s}$ iletim hızına sahip $2$ nöronun bir kimyasal sinapsla bağlandığı bir yolda, sinaptik gecikme $1\ \text{ms}$'dir. İmpulsun başlangıçtan bitişe ulaşması toplam kaç milisaniye ($\text{ms}$) sürer?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Sinaptik gecikmeyi eklemeyi unutmak veya saniye-milisaniye dönüşümünde hata yapmak.
+
+**1. Adım — Aksonlarda geçen toplam süre:**
+Toplam akson uzunluğu $x = 2 \times 0{,}6 = 1{,}2\ \text{m}$:
+$$
+t_{\text{akson}} = \frac{1{,}2\ \text{m}}{60\ \text{m/s}} = 0{,}02\ \text{s} = 20\ \text{ms}
+$$
+
+**2. Adım — Sinaptik gecikmeyi ekle:**
+$$
+t_{\text{toplam}} = 20\ \text{ms} + 1\ \text{ms} = 21\ \text{ms}
+$$
+
+**Kontrol:** Sinaps sayısı ne kadar çoksa toplam tepki süresi o kadar uzar; bu yüzden en hızlı refleksler (diz kapağı refleksi gibi) yalnızca tek bir sinaps içerir! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Kimyasal bir sinapsta impulsun iletimi sırasında gerçekleşen aşağıdaki olaylardan hangisinin sırası doğru verilmiştir?"
+  options={[
+    "Ekzositoz → Ca²⁺ girişi → Reseptöre bağlanma → Difüzyon",
+    "Ca²⁺ girişi → Sinaptik keseciklerden ekzositoz → Yarıktan difüzyon → Postsinaptik reseptöre bağlanma",
+    "Difüzyon → Postsinaptik Na⁺ girişi → Ca²⁺ girişi → Ekzositoz",
+    "Postsinaptik reseptöre bağlanma → Ekzositoz → Ca²⁺ girişi → Enzimatik yıkım"
+  ]}
+  answer={1}
+  explanation="Aksiyon potansiyeli akson ucuna gelince önce voltaj kapılı Ca²⁺ kanalları açılır; içeri giren Ca²⁺ sinaptik keseciklerin ekzositozunu tetikler; nörotransmitterler difüzyonla yarığı geçip postsinaptik reseptörlere bağlanır."
+/>
+
+<NumericQuestion
+  question="Dinlenme zar potansiyeli $-70\ \text{mV}$ ve eşik değeri $-55\ \text{mV}$ olan bir nöronda, her biri $+3\ \text{mV}$ depolarizasyon sağlayan özdeş uyarıcı sinapslardan en az kaç tanesi aynı anda ateşlenirse aksiyon potansiyeli başlar?"
+  answer={5}
+  tolerance={0.1}
+  unit="sinaps"
+  hint="Eşik değere ulaşmak için gereken toplam potansiyel artışı $-55 - (-70) = 15\ \text{mV}$'tur."
+  explanation="Gereken artış $15\ \text{mV}$ olduğundan, $15 / 3 = 5$ adet uyarıcı sinapsın eşzamanlı ateşlenmesi gerekir."
+/>
+
+<NumericQuestion
+  question="Bir sinir yolunda impulslar $3$ kimyasal sinapstan geçiyor ve her sinapsta ortalama $0{,}8\ \text{ms}$ sinaptik gecikme yaşanıyor. Yalnızca sinapslardan kaynaklanan toplam gecikme kaç $\text{ms}$'dir?"
+  answer={2.4}
+  tolerance={0.05}
+  unit="ms"
+  hint="Sinaps sayısı ile tek sinaps gecikmesini çarp."
+  explanation="$3 \times 0{,}8\ \text{ms} = 2{,}4\ \text{ms}$ toplam sinaptik gecikme oluşur."
+/>
+
+## Özet
+
+- Kimyasal sinapslarda ileti **akson ucundan dendrite doğru tek yönlü** ve **kimyasal** yolla gerçekleşir; bu nedenle akson içi iletiden daha yavaştır.
+- Akson ucuna ulaşan impuls **$\text{Ca}^{2+}$ girişini**, o da **ATP harcanan ekzositozu** tetikler; nörotransmitterler yarığı **difüzyonla** (ATP'siz) aşarak reseptörlere bağlanır.
+- **EPSP** ($\text{Na}^+$ girişi) zarı depolarize ederek eşiğe yaklaştırırken, **IPSP** ($\text{Cl}^-$ girişi) hiperpolarize ederek durdurur; böylece **seçici direnç** sağlanır.

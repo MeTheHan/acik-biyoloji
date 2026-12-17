@@ -1,0 +1,226 @@
+---
+// Kilit Taşı Tür (Deniz Samuru) ve Trofik Çağlayan + Habitat Parçalanması Simülasyonu
+---
+
+<ab-biodiv class="widget">
+  <div class="widget-header">🦦 Simülasyon: Kilit Taşı Tür (Deniz Samuru), Trofik Çağlayan ve Habitat Parçalanması</div>
+  <div class="widget-body">
+    <canvas aria-label="Deniz samuru varlığında kelpi ormanı dengesi ile yokluğunda deniz kestanesi istilası ve habitat parçalanması"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-otter="yes">🦦 Kilit Taşı Tür (Deniz Samuru) VAR</button>
+        <button type="button" class="btn-secondary" data-otter="no">❌ Deniz Samuru YOK (Trofik Çöküş!)</button>
+      </div>
+      <div class="control">
+        <label>Habitat Parçalanması <output data-for="frag" data-unit="%"></output></label>
+        <input type="range" name="frag" min="0" max="80" step="10" value="10" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Ekosistem Durumu: <b data-r="state">Sağlıklı Kelp Ormanı</b></span>
+      <span class="readout">Kelp Örtüsü: <b data-r="kelp">92</b>%</span>
+      <span class="readout">Biyoçeşitlilik İndeksi: <b data-r="div">90</b>/100</span>
+    </div>
+    <p class="sim-note"><b>Deniz samuru</b> biyokütlesi küçük olsa da deniz kestanelerini avlayarak dev kelp ormanlarını koruyan bir <b>kilit taşı türdür</b>. Samur ortadan kalktığında kestaneler patlar ve orman çölleşir (<b>trofik çağlayan</b>)!</p>
+  </div>
+</ab-biodiv>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbBiodiv extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const otterBtns = this.querySelectorAll<HTMLButtonElement>('[data-otter]');
+
+      let otterPresent = true;
+      const fragIn = bindRange(this, 'frag', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+
+      otterBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          otterPresent = b.dataset.otter === 'yes';
+          otterBtns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const frag = fragIn(); // 0 to 80%
+        const kelpPct = otterPresent
+          ? Math.max(25, Math.round(98 - frag * 0.75))
+          : Math.max(4, Math.round(14 - frag * 0.12));
+        const urchinPct = otterPresent
+          ? Math.min(45, Math.round(14 + frag * 0.35))
+          : Math.min(96, Math.round(84 + frag * 0.15));
+        const biodiv = Math.max(8, Math.round(kelpPct * 0.85 + (otterPresent ? 12 : 0) - frag * 0.15));
+
+        const pad = 12;
+        const splitX = W * 0.64;
+
+        // Left: Underwater Kelp Forest / Urchin Barren scene
+        const lx = pad;
+        const ly = pad;
+        const lw = splitX - pad * 1.5;
+        const lh = H - pad * 2;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(lx, ly, lw, lh);
+        ctx.clip();
+
+        // Ocean background
+        ctx.fillStyle = otterPresent ? 'rgba(28, 126, 214, 0.14)' : 'rgba(134, 142, 150, 0.16)';
+        ctx.fillRect(lx, ly, lw, lh);
+
+        // Seabed
+        const floorY = ly + lh * 0.82;
+        ctx.fillStyle = '#868e96';
+        ctx.fillRect(lx, floorY, lw, lh - (floorY - ly));
+
+        // Draw kelp stalks proportional to kelpPct
+        const stalkCount = Math.round((kelpPct / 100) * 14);
+        for (let i = 0; i < stalkCount; i++) {
+          const sx = lx + 24 + (i / 13) * (lw - 48);
+          const sh = (lh * 0.56) * (0.65 + (i % 3) * 0.15);
+          ctx.strokeStyle = '#2b8a3e';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(sx, floorY);
+          ctx.quadraticCurveTo(sx + 10, floorY - sh * 0.5, sx - 4, floorY - sh);
+          ctx.stroke();
+
+          // Kelp fronds
+          ctx.fillStyle = '#40c057';
+          for (let f = 1; f <= 4; f++) {
+            const fy = floorY - (sh * f) / 5;
+            ctx.beginPath();
+            ctx.ellipse(sx + (f % 2 === 0 ? 7 : -7), fy, 8, 3.5, f % 2 === 0 ? -0.3 : 0.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Draw sea urchins on seabed proportional to urchinPct
+        const urchinCount = Math.round((urchinPct / 100) * 18);
+        for (let i = 0; i < urchinCount; i++) {
+          const ux = lx + 18 + (i / Math.max(1, urchinCount - 1)) * (lw - 36);
+          const uy = floorY - 5 - (i % 2) * 5;
+          ctx.fillStyle = '#5f3dc4';
+          ctx.beginPath();
+          ctx.arc(ux, uy, 6, 0, Math.PI * 2);
+          ctx.fill();
+          // Spines
+          ctx.strokeStyle = '#7048e8';
+          ctx.lineWidth = 1.2;
+          for (let s = 0; s < 6; s++) {
+            const ang = (s / 6) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(ux, uy);
+            ctx.lineTo(ux + Math.cos(ang) * 10, uy + Math.sin(ang) * 10);
+            ctx.stroke();
+          }
+        }
+
+        // Habitat fragmentation barriers (red dashed dividers)
+        const barriers = Math.floor(frag / 20);
+        if (barriers > 0) {
+          ctx.save();
+          ctx.strokeStyle = c.danger;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 4]);
+          for (let b = 1; b <= barriers; b++) {
+            const bx = lx + (lw * b) / (barriers + 1);
+            ctx.beginPath();
+            ctx.moveTo(bx, ly + 28);
+            ctx.lineTo(bx, floorY);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Otter icon near surface if present
+        ctx.font = 'bold 12px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = c.text;
+        if (otterPresent) {
+          ctx.fillText('🦦 Deniz Samuru (Kilit Taşı Tür) Aktif', lx + 10, ly + 8);
+        } else {
+          ctx.fillStyle = c.danger;
+          ctx.fillText('❌ Deniz Samuru Yok — Kestane Çölleşmesi!', lx + 10, ly + 8);
+        }
+
+        ctx.restore();
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(lx, ly, lw, lh);
+
+        // Right panel: Trophic Cascade Bars
+        const rx = splitX + 4;
+        const ry = pad;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Trofik Çağlayan Göstergeleri', rx + rw / 2, ry + 10);
+
+        const drawBar = (label: string, val: number, color: string, gy: number) => {
+          const bx = rx + 14;
+          const bw = rw - 28;
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, bx, gy);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = c.text;
+          ctx.fillText(`${val}%`, bx + bw, gy);
+
+          ctx.fillStyle = c.border;
+          ctx.fillRect(bx, gy + 15, bw, 11);
+          ctx.fillStyle = color;
+          ctx.fillRect(bx, gy + 15, bw * (val / 100), 11);
+        };
+
+        drawBar('🦦 Deniz Samuru (Avcı)', otterPresent ? Math.max(30, 100 - frag) : 0, '#1c7ed6', ry + 36);
+        drawBar('🟣 Deniz Kestanesi (Otçul)', urchinPct, '#7048e8', ry + 78);
+        drawBar('🌿 Kelp Ormanı (Üretici)', kelpPct, '#2f9e44', ry + 120);
+        drawBar('🐟 Biyoçeşitlilik', biodiv, biodiv > 60 ? c.success : c.danger, ry + 162);
+
+        // Readouts
+        out('state').textContent = !otterPresent
+          ? 'Kestane Çölü (Çökmüş Ekosistem)'
+          : frag >= 50
+            ? 'Parçalanmış & Riskli Orman'
+            : 'Sağlıklı Kelp Ormanı';
+        out('kelp').textContent = fmt(kelpPct, 0);
+        out('div').textContent = fmt(biodiv, 0);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-biodiv')) customElements.define('ab-biodiv', AbBiodiv);
+</script>
+
+<style>
+  ab-biodiv { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { outline: 2px solid var(--primary); font-weight: 600; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

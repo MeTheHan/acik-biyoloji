@@ -1,0 +1,157 @@
+---
+title: "Genetik Kod, tRNA ve Ribozomda Translasyon"
+description: "64 kodonlu evrensel genetik kodu, başlangıç (AUG) ve durdurma kodonlarını, tRNA antikodon eşleşmesini ve ribozomun E-P-A bölgelerinde protein sentezini keşfet."
+unit: gen-ifadesi-ve-protein-sentezi
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Genetik kodun üçlü (kodon), evrensel, yozlaşmış (dejenere) ve çakışmasız özelliklerini açıklamak"
+  - "tRNA'nın yonca yaprağı yapısını, antikodon bölgesini ve aminoaçil-tRNA sentetaz enziminin rolünü yorumlamak"
+  - "Ribozomun E, P ve A bölgelerinde translasyonun başlama, uzama (peptit bağı oluşumu) ve sonlanma adımlarını izlemek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import RibosomeTranslationSim from '../../../components/sims/RibosomeTranslationSim.astro';
+
+## 4 harfli nükleik asit alfabesi, 20 çeşit amino asidi nasıl şifreler?
+
+mRNA artık sitoplazmaya ulaştı; ancak önünde ilginç bir çeviri (translasyon) problemi var. mRNA'nın alfabesi yalnızca **4 harften** (`A, U, G, C`) oluşuyor, oysa proteinlerin yapı taşı olan **20 farklı amino asit** var! Basit bir kombinasyon hesabı yapalım:
+- $1$ harfli şifreler yalnızca $4^1 = 4$ amino asit kodlayabilirdi — yetersiz!
+- $2$ harfli şifreler $4^2 = 16$ olasılık verirdi — hâlâ $20$'den az!
+- **$3$ harfli şifreler** ise $4^3 = \mathbf{64}$ farklı kombinasyon sunar — $20$ amino asit için fazlasıyla yeterli!
+
+İşte mRNA üzerindeki her üçlü nükleotit grubuna **kodon** denir. 64 kodonun dağılımı son derece düzenli ve akılcıdır:
+- **$1$ Başlangıç kodonu (`AUG`):** Hem translasyonu başlatır hem de **Metiyonin (Met)** amino asidini şifreler.
+- **$61$ Anlamlı kodon:** $20$ amino asidi şifreler (`AUG` dâhil). Çoğu amino asit birden fazla kodonla şifrelenir; buna genetik kodun **yozlaşmışlığı (dejenereliği)** denir. Ancak **tek bir kodon asla birden fazla amino asit kodlamaz** (kod belirsiz değildir!).
+- **$3$ Durdurma (Stop) kodonu (`UAA`, `UAG`, `UGA`):** Hiçbir amino asit şifrelemez; karşılık gelen bir tRNA'ları yoktur. Ribozoma "sentezi bitir!" sinyali verirler.
+
+Genetik kod neredeyse tüm canlılarda (bakterilerden mantarlara, mavi balinadan insana kadar) aynıdır — yani **evrenseldir**. Bu sayede insan insülin genini *E. coli* bakterisine aktardığımızda bakteri eksiksiz insan insülini üretebilir!
+
+### Translasyonun Üç Temel Oyuncusu
+
+| Molekül / Yapı | Temel Görevi | Kritik Özelliği |
+| :--- | :--- | :--- |
+| **mRNA (Mesajcı RNA)** | DNA'dan aldığı genetik şifreyi **kodonlar** hâlinde ribozoma taşır | Ribozom tarafından daima **$5' \to 3'$** yönünde okunur |
+| **tRNA (Taşıyıcı RNA)** | Bir ucunda **antikodon**, $3'$ ucunda ilgili **amino asidi** taşır | Her tRNA'ya doğru amino asidi **aminoaçil-tRNA sentetaz** (ATP harcayarak) bağlar |
+| **Ribozom (rRNA + Protein)** | mRNA ile tRNA'yı buluşturan ve **peptit bağını** kuran fabrika | **E** (Çıkış), **P** (Peptidil) ve **A** (Aminoaçil) adlı üç aktif cebi vardır |
+
+### Ribozomda E–P–A Döngüsü: Başlama, Uzama, Sonlanma
+
+Translasyon üç akıcı perdede oynanır:
+1. **Başlama:** Küçük ribozom alt birimi mRNA'ya bağlanır ve `5'→3'` yönünde ilerleyerek ilk **`AUG`** kodonunu bulur. Başlatıcı **Met-tRNA** (antikodonu `3'-UAC-5'`) doğrudan **P bölgesine** oturur, ardından büyük alt birim kapanır.
+2. **Uzama:** Bir sonraki kodona uygun yeni yüklü tRNA, **A (Aminoaçil)** bölgesine girer. Büyük alt birimdeki rRNA (**peptidil transferaz** ribozimi), P'deki amino asit zincirini A'daki yeni amino aside **peptit bağıyla** aktarır! Ardından ribozom tam **1 kodon ($3$ nükleotit)** ileri kayar (**translokasyon**): boşalan eski tRNA **E (Exit)** bölgesinden çıkar, büyüyen zinciri taşıyan tRNA **P** bölgesine geçer ve **A** bölgesi yeni tRNA için boşalır.
+3. **Sonlanma:** A bölgesine bir durdurma kodonu (`UAA`, `UAG` veya `UGA`) geldiğinde buraya tRNA değil, bir protein olan **salıverme faktörü (*release factor*, RF)** bağlanır. Zincir su eklenerek (hidrolizle) serbest kalır ve ribozom alt birimleri ayrılır.
+
+Hücre tek bir mRNA'dan çok sayıda aynı proteini hızlıca üretmek istediğinde, aynı mRNA şeridine art arda onlarca ribozom dizilir; bu yapıya **poliribozom (polizom)** denir.
+
+<Callout type="formul" title="Protein Sentezi Sayısal İlişkileri">
+$n$ adet amino asitten oluşan doğrusal bir polipeptit sentezlenirken:
+- **Kurulan peptit bağı sayısı** $=$ **Açığa çıkan $\text{H}_2\text{O}$ sayısı** $= n - 1$
+- **En az anlamlı kodon sayısı** $= n$ (başlangıç `AUG` dâhil)
+- **Durdurma kodonu dâhil toplam kodon sayısı** $= n + 1$
+- **En az mRNA nükleotit sayısı (durdurma kodonu dâhil):** $3(n + 1)$
+- **Kullanılan en az DNA baz çifti sayısı (intronsuz):** $3(n + 1)$ baz çifti $= 6(n + 1)$ DNA nükleotidi!
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en çok düşülen iki tuzak!">
+Birincisi, **dur kodonlarının (`UAA, UAG, UGA`) tRNA'sı ve antikodonu YOKTUR!** Bu nedenle $64$ kodon olmasına rağmen en fazla **$61$ çeşit tRNA antikodonu** (veya amino asit taşıyan kodon) bulunur. İkincisi, "En fazla kaç çeşit kodon kullanılır?" ile "En az kaç nükleotit gerekir?" sorularında **durdurma kodonunu** eklemeyi asla unutma; durdurma kodonu amino asit kodlamaz ama mRNA ve DNA'da $3$ nükleotitlik yer kaplar!
+</Callout>
+
+## Simülasyonla keşfet: Ribozom E–P–A adımlayıcısı
+
+Aşağıdaki ribozom laboratuvarında `AUG → CCG → UAC → GCU → UAA` mRNA dizisinin proteine çevrilmesini 3 adımda izle:
+
+1. **Başlangıç kompleksini gör (Adım 1):** `AUG` başlangıç kodonunun doğrudan **P bölgesinde** olduğunu ve `UAC` antikodonlu tRNA'nın ilk amino asit olan **Met**'i getirdiğini gözlemle.
+2. **Peptit bağı ve E–P–A kaymasını takip et (Adım 2–4):** **▶ Sonraki Kodon** butonuna sırasıyla tıkla. Her adımda yeni tRNA'nın **A** bölgesine geldiğini, boşalan tRNA'nın **E** bölgesinden ayrıldığını ve yukarıda `Met – Pro – Tyr – Ala` polipeptit zincirinin uzadığını izle.
+3. **Sonlanmayı doğrula (Adım 5):** Son adımda A bölgesine `UAA` durdurma kodonu geldiğinde tRNA yerine kırmızı **RF (Salıverme Faktörü)** proteininin bağlandığını ve $4$ amino asitlik polipeptidin serbest kaldığını gör.
+
+<RibosomeTranslationSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Simülasyondaki mRNA $5$ kodondan ($15$ nükleotit) oluştuğu hâlde üretilen polipeptit yalnızca **$4$ amino asit** (`Met–Pro–Tyr–Ala`) ve **$3$ peptit bağı** içerir! Çünkü 5. kodon olan `UAA` bir durdurma kodonudur ve zincire amino asit eklemez.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Yalpalama (Wobble) Hipotezi">
+61 anlamlı kodon olmasına rağmen çoğu organizmada $61$ ayrı tRNA geni yerine yalnızca $30\text{–}45$ çeşit tRNA bulunur. Francis Crick'in **yalpalama (wobble) hipotezine** göre, mRNA kodonunun $3'$ pozisyonundaki (3.) baz ile tRNA antikodonunun $5'$ pozisyonundaki (1.) baz arasında esnek (standart dışı) hidrojen bağları kurulabilir (örneğin tRNA'daki G hem C hem U'yu, İnozin (I) ise A, U ve C'yi tanıyabilir). Böylece tek bir tRNA birden fazla eş anlamlı kodonu okuyabilir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Amino asit sayısından mRNA ve su hesabı">
+$100$ amino asitten oluşan doğrusal bir polipeptidin sentezi sırasında kaç **peptit bağı** kurulur, kaç molekül **su** açığa çıkar ve bu senteze kalıplık eden mRNA'da (durdurma kodonu dâhil) **en az kaç nükleotit** bulunmalıdır?
+
+<Fragment slot="cozum">
+**1. Adım — Peptit bağı ve su sayısı ($n = 100$):**
+$$
+\text{Peptit bağı} = \text{H}_2\text{O} = n - 1 = 100 - 1 = \mathbf{99}
+$$
+
+**2. Adım — Toplam kodon sayısı (durdurma kodonu dâhil):**
+- $100$ amino asit için $100$ anlamlı kodon + $1$ durdurma kodonu $= \mathbf{101\text{ kodon}}$.
+
+**3. Adım — En az mRNA nükleotit sayısı:**
+$$
+N_{\text{mRNA}} = 101 \times 3 = \mathbf{303\text{ nükleotit}}
+$$
+
+**Kontrol:** Her kodon 3 nükleotittir; durdurma kodonu da 3 nükleotit ekler: $300 + 3 = 303$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): DNA'dan tRNA antikodonuna ve polizom hesabına">
+Bir gen bölgesinde toplam $606$ nükleotit (çift iplikli, intronsuz) bulunmaktadır. Bu genden sentezlenen tek bir olgun mRNA, sitoplazmada aynı anda **$5$ ribozomdan oluşan bir polizom** tarafından okunmaktadır.
+a) Her bir ribozomun ürettiği polipeptit kaç **amino asit** içerir?
+b) Bu polizomda toplam kaç molekül **su** açığa çıkar ve üretilen $5$ proteinin amino asit dizisi aynı mıdır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $606$ nükleotit **çift iplikli DNA** toplamıdır! Önce tek iplikli mRNA uzunluğunu bulmak için $2$'ye bölmeli, sonra durdurma kodonunu çıkarmalısın!
+
+**1. Adım — mRNA uzunluğunu ve kodon sayısını bul:**
+- Tek iplikli mRNA $= 606 / 2 = 303$ nükleotit.
+- Toplam kodon sayısı $= 303 / 3 = 101$ kodon.
+- $1$ durdurma kodonu çıkarıldığında her polipeptitteki amino asit sayısı: $n = 101 - 1 = \mathbf{100\text{ amino asit}}$.
+
+**2. Adım — Polizomda toplam su ve protein özdeşliği:**
+- Her bir polipeptit için $100 - 1 = 99$ su açığa çıkar.
+- $5$ ribozom aynı mRNA'yı okuduğundan toplam su sayısı: $5 \times 99 = \mathbf{495\text{ molekül H}_2\text{O}}$.
+- Aynı mRNA okunduğu için üretilen $5$ proteinin amino asit dizisi **bire bir aynıdır**! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Ribozomda gerçekleşen translasyon süreciyle ilgili aşağıdakilerden hangisi YANLIŞTIR?"
+  options={[
+    "Başlatıcı Met-tRNA, translasyonun başında ribozomun P bölgesine yerleşir.",
+    "mRNA üzerindeki durdurma kodonuna (UAA, UAG veya UGA) özel bir durdurma tRNA'sı bağlanır.",
+    "Peptit bağının kurulmasını büyük ribozom alt birimindeki rRNA (ribozim) katalizler.",
+    "Polizom (poliribozom) yapısı, tek bir mRNA'dan kısa sürede çok sayıda özdeş protein üretilmesini sağlar."
+  ]}
+  answer={1}
+  explanation="Durdurma kodonlarına karşılık gelen bir tRNA yoktur; A bölgesine durdurma kodonu geldiğinde buraya protein yapılı salıverme faktörü (release factor) bağlanır ve sentezi bitirir."
+/>
+
+<NumericQuestion
+  question="Üzerinde durdurma kodonu dâhil toplam $150$ nükleotit bulunan (başlangıç kodonuyla başlayıp durdurma kodonuyla biten) bir mRNA molekülünden sentezlenen polipeptit zincirinde kaç amino asit bulunur?"
+  answer={49}
+  tolerance={0.1}
+  unit="amino asit"
+  hint="Önce 150'yi 3'e bölerek toplam kodon sayısını bul, sonra 1 durdurma kodonunu çıkar."
+  explanation="150 / 3 = 50 kodon vardır. Son kodon durdurma kodonu olduğundan amino asit kodlamaz; 50 - 1 = 49 amino asit bulunur."
+/>
+
+<NumericQuestion
+  question="80 amino asitten oluşan bir polipeptit sentezlenirken ribozomda kaç adet peptit bağı kurulur?"
+  answer={79}
+  tolerance={0.1}
+  unit="peptit bağı"
+  hint="Doğrusal bir zincirde n amino asit arasında (n - 1) peptit bağı bulunur."
+  explanation="80 amino asit uç uca eklendiğinde 80 - 1 = 79 peptit bağı kurulur (ve 79 molekül su açığa çıkar)."
+/>
+
+## Özet
+
+- **Genetik kod** üçlü (kodon), evrensel ve yozlaşmıştır: $64$ kodonun $61$'i $20$ amino asidi kodlar (`AUG` başlangıç/Met), $3$'ü (`UAA, UAG, UGA`) **durdurma** sinyalidir.
+- **Ribozom**, mRNA'yı $5' \to 3'$ okuyarak **A** bölgesine yeni yüklü tRNA alır, **P** bölgesinde peptit bağını kurar ve boşalan tRNA'yı **E** bölgesinden gönderir.
+- Bir sonraki ve bu ünitenin son dersinde, hücrelerin hangi genin ne zaman açılıp kapanacağına nasıl karar verdiğini (**lac operonu** ve **epigenetik**) keşfedeceğiz.

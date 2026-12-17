@@ -1,0 +1,362 @@
+---
+// Prokaryot (Bakteri) vs Hayvan Ökaryot vs Bitki Ökaryot Hücre Karşılaştırma Simülasyonu
+---
+
+<ab-cellcomp class="widget">
+  <div class="widget-header">🔬 Simülasyon: Prokaryot, Hayvan ve Bitki Hücresi Karşılaştırıcı</div>
+  <div class="widget-body">
+    <canvas aria-label="Prokaryot bakteri, hayvan ökaryot ve bitki ökaryot hücre yapılarının karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-primary" data-cell="prok">🦠 Prokaryot (Bakteri)</button>
+        <button type="button" class="btn-secondary" data-cell="animal">🐾 Ökaryot (Hayvan)</button>
+        <button type="button" class="btn-secondary" data-cell="plant">🌿 Ökaryot (Bitki)</button>
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-part="all">Tümü</button>
+        <button type="button" class="btn-secondary" data-part="dna">Çekirdek / DNA</button>
+        <button type="button" class="btn-secondary" data-part="ribo">Ribozom (70S/80S)</button>
+        <button type="button" class="btn-secondary" data-part="wall">Hücre Duvarı</button>
+        <button type="button" class="btn-secondary" data-part="special">Kloroplast &amp; Koful</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Hücre Tipi: <b data-r="type">Prokaryot (Bakteri)</b></span>
+      <span class="readout">Ribozom: <b data-r="ribo">70S (Küçük)</b></span>
+      <span class="readout">Zarlı Organel: <b data-r="org">Yok</b></span>
+    </div>
+    <p class="sim-note" data-r="note">Prokaryotlarda zarla çevrili çekirdek yoktur; halkasal DNA sitoplazmadaki nükleoit bölgesinde serbest bulunur. Peptidoglikan hücre duvarı ve 70S ribozom taşırlar.</p>
+  </div>
+</ab-cellcomp>
+
+<script>
+  import { fitCanvas, themeColors } from '../../scripts/canvas';
+
+  type CellKey = 'prok' | 'animal' | 'plant';
+  type PartKey = 'all' | 'dna' | 'ribo' | 'wall' | 'special';
+
+  const CELL_META: Record<CellKey, { type: string; ribo: string; org: string; notes: Record<PartKey, string> }> = {
+    prok: {
+      type: 'Prokaryot (Bakteri)',
+      ribo: '70S (Küçük)',
+      org: 'Yok',
+      notes: {
+        all: 'Prokaryotlarda zarla çevrili çekirdek ve zarlı organel yoktur; halkasal DNA sitoplazmadaki nükleoit bölgesinde serbest bulunur.',
+        dna: 'DNA halkasal yapılıdır, histon proteinleriyle sarılı değildir ve çekirdek zarı olmadan sitoplazmada (nükleoit) yer alır.',
+        ribo: 'Tek organel 70S ribozomdur. Antibiyotiklerin çoğu insanın 80S ribozomlarına dokunmadan bakterinin 70S ribozomunu hedefler!',
+        wall: 'Çoğu bakteride peptidoglikan yapılı hücre duvarı (ve dışta kapsül/kamçı) bulunur.',
+        special: 'Kloroplast ve merkezi koful yoktur. Fotosentetik bakterilerde klorofil pigmenti sitoplazma zarı kıvrımlarında yer alır.',
+      },
+    },
+    animal: {
+      type: 'Ökaryot (Hayvan)',
+      ribo: '80S (Sitoplazma) + 70S (Mitokondri)',
+      org: 'Var (Çekirdek, ER, Golgi, Lizozom, Mitokondri)',
+      notes: {
+        all: 'Hayvan hücresi zarla çevrili çekirdeğe, zarlı organellere, lizozomlara ve sentrozoma sahiptir; hücre duvarı ve kloroplast taşımaz.',
+        dna: 'Doğrusal (lineer) DNA, histon proteinlerine sarılı kromatin hâlinde çift zarlı çekirdek içinde korunur.',
+        ribo: 'Sitoplazma ve granüllü ER üzerinde 80S ribozomlar bulunur; mitokondrilerin içinde ise endosimbiyoz izi olarak 70S ribozomlar vardır.',
+        wall: 'Hayvan hücrelerinde hücre duvarı YOKTUR; esnek fosfolipit zar kolesterol ile desteklenir.',
+        special: 'Kloroplast yoktur; kofullar küçük ve çok sayıdadır. Bölünmede iğ ipliklerini düzenleyen sentrozom bulunur.',
+      },
+    },
+    plant: {
+      type: 'Ökaryot (Bitki)',
+      ribo: '80S (Sitoplazma) + 70S (Mito/Kloro)',
+      org: 'Var (+ Kloroplast, Merkezi Koful)',
+      notes: {
+        all: 'Bitki hücresi selüloz hücre duvarı, fotosentez yapan kloroplastlar ve su/turgor depolayan dev merkezi koful ile ayırt edilir.',
+        dna: 'Doğrusal DNA çift zarlı çekirdekte bulunur; ayrıca kloroplast ve mitokondrilerin kendi halkasal DNA\'ları vardır.',
+        ribo: 'Sitoplazmada 80S ribozomlar; kloroplast ve mitokondrilerin içinde ise bakteriyel kökenli 70S ribozomlar bulunur.',
+        wall: 'Hücre zarının dışında selüloz yapılı dayanıklı hücre duvarı bulunur; hücreyi patlamaktan (hemoliz) korur.',
+        special: 'Kloroplast fotosentez yapar; dev merkezi koful hücre hacminin %80\'ine kadarını kaplayarak turgor basıncı sağlar.',
+      },
+    },
+  };
+
+  class AbCellComp extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+      let cell: CellKey = 'prok';
+      let part: PartKey = 'all';
+
+      const cellBtns = this.querySelectorAll<HTMLButtonElement>('[data-cell]');
+      const partBtns = this.querySelectorAll<HTMLButtonElement>('[data-part]');
+
+      cellBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          cell = b.dataset.cell as CellKey;
+          cellBtns.forEach((x) => {
+            x.classList.toggle('btn-primary', x === b);
+            x.classList.toggle('btn-secondary', x !== b);
+          });
+          draw();
+        });
+      });
+
+      partBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          part = b.dataset.part as PartKey;
+          partBtns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const hl = (target: PartKey) => part === 'all' || part === target;
+
+      const drawLabel = (ctx: CanvasRenderingContext2D, x: number, y: number, text: string, color: string, align: CanvasTextAlign = 'left') => {
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = align;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const cx = W * 0.44;
+        const cy = H * 0.52;
+        const rx = Math.min(W * 0.28, 175);
+        const ry = Math.min(H * 0.36, 95);
+
+        if (cell === 'prok') {
+          // Flagellum
+          ctx.save();
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(cx + rx, cy);
+          ctx.bezierCurveTo(cx + rx + 35, cy - 35, cx + rx + 65, cy + 35, cx + rx + 105, cy - 8);
+          ctx.stroke();
+          ctx.restore();
+
+          // Peptidoglycan Cell Wall (capsule pill)
+          ctx.save();
+          ctx.globalAlpha = hl('wall') ? 1 : 0.3;
+          ctx.fillStyle = 'rgba(250, 176, 5, 0.22)';
+          ctx.strokeStyle = '#f59f00';
+          ctx.lineWidth = hl('wall') ? 5 : 2.5;
+          ctx.beginPath();
+          ctx.roundRect(cx - rx, cy - ry * 0.72, rx * 2, ry * 1.44, ry * 0.72);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Plasma membrane
+          ctx.fillStyle = c.surface;
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(cx - rx + 8, cy - ry * 0.72 + 8, rx * 2 - 16, ry * 1.44 - 16, ry * 0.65);
+          ctx.fill();
+          ctx.stroke();
+
+          // Nucleoid (circular DNA tangle)
+          ctx.save();
+          ctx.globalAlpha = hl('dna') ? 1 : 0.25;
+          ctx.strokeStyle = '#7950f2';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let a = 0; a <= Math.PI * 6; a += 0.15) {
+            const x = cx - 22 + Math.cos(a) * (36 + Math.sin(a * 2.3) * 14);
+            const y = cy + Math.sin(a * 1.4) * (24 + Math.cos(a * 1.7) * 10);
+            if (a === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          // Plasmid ring
+          ctx.strokeStyle = '#ae3ec9';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx + 68, cy - 18, 12, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // 70S Ribosomes
+          ctx.save();
+          ctx.globalAlpha = hl('ribo') ? 1 : 0.2;
+          ctx.fillStyle = '#e03131';
+          [
+            [-95, -22], [-80, 26], [-55, 36], [42, -32], [52, 28], [92, 14], [105, -22], [18, 34],
+          ].forEach(([dx, dy]) => {
+            ctx.beginPath(); ctx.arc(cx + dx * (rx / 150), cy + dy * (ry / 85), 3.6, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+
+          // Callout labels on right
+          const lx = W * 0.78;
+          drawLabel(ctx, lx, H * 0.2, '• Peptidoglikan Duvar', hl('wall') ? '#f59f00' : c.muted);
+          drawLabel(ctx, lx, H * 0.36, '• Halkasal DNA (Nükleoit)', hl('dna') ? '#7950f2' : c.muted);
+          drawLabel(ctx, lx, H * 0.52, '• Plazmit DNA', hl('dna') ? '#ae3ec9' : c.muted);
+          drawLabel(ctx, lx, H * 0.68, '• 70S Ribozomlar', hl('ribo') ? '#e03131' : c.muted);
+          drawLabel(ctx, lx, H * 0.84, '• Kamçı (Hareket)', c.muted);
+        } else if (cell === 'animal') {
+          // Flexible plasma membrane (no cell wall)
+          ctx.save();
+          ctx.fillStyle = c.surface;
+          ctx.strokeStyle = hl('wall') ? c.danger : c.primary;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Nucleus
+          ctx.save();
+          ctx.globalAlpha = hl('dna') ? 1 : 0.25;
+          ctx.fillStyle = 'rgba(121, 80, 242, 0.22)';
+          ctx.strokeStyle = '#7950f2';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(cx - 20, cy - 5, ry * 0.44, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Nucleolus
+          ctx.fillStyle = '#5f3dc4';
+          ctx.beginPath();
+          ctx.arc(cx - 26, cy - 8, ry * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Mitochondria
+          ctx.save();
+          ctx.globalAlpha = part === 'all' ? 1 : 0.35;
+          ctx.fillStyle = '#fd7e14';
+          ctx.beginPath(); ctx.ellipse(cx + 68, cy - 28, 24, 12, -0.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(cx - 88, cy + 28, 22, 11, 0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          // Lysosome & small vacuole & centrosome
+          ctx.save();
+          ctx.globalAlpha = hl('special') ? 1 : 0.25;
+          ctx.fillStyle = '#20c997';
+          ctx.beginPath(); ctx.arc(cx + 55, cy + 32, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#339af0';
+          ctx.beginPath(); ctx.arc(cx + 92, cy + 12, 9, 0, Math.PI * 2); ctx.fill();
+          // Centrosome (pair of centrioles)
+          ctx.strokeStyle = '#fab005'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(cx + 28, cy - 42); ctx.lineTo(cx + 42, cy - 42); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx + 35, cy - 49); ctx.lineTo(cx + 35, cy - 35); ctx.stroke();
+          ctx.restore();
+
+          // 80S Ribosomes
+          ctx.save();
+          ctx.globalAlpha = hl('ribo') ? 1 : 0.2;
+          ctx.fillStyle = '#e03131';
+          [[-76, -34], [-64, -18], [26, 22], [38, 12], [-34, 52], [12, 48], [82, -6]].forEach(([dx, dy]) => {
+            ctx.beginPath(); ctx.arc(cx + dx * (rx / 150), cy + dy * (ry / 85), 4.4, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+
+          const lx = W * 0.77;
+          drawLabel(ctx, lx, H * 0.18, '• Çift Zarlı Çekirdek', hl('dna') ? '#7950f2' : c.muted);
+          drawLabel(ctx, lx, H * 0.34, '• 80S Ribozomlar', hl('ribo') ? '#e03131' : c.muted);
+          drawLabel(ctx, lx, H * 0.50, '• Duvar YOK (Esnek Zar)', hl('wall') ? c.danger : c.muted);
+          drawLabel(ctx, lx, H * 0.66, '• Mitokondri & Lizozom', part === 'all' ? '#fd7e14' : c.muted);
+          drawLabel(ctx, lx, H * 0.82, '• Sentrozom & Küçük Koful', hl('special') ? '#20c997' : c.muted);
+        } else {
+          // Plant cell: rigid cellulose cell wall (rounded hexagon/rect)
+          ctx.save();
+          ctx.globalAlpha = hl('wall') ? 1 : 0.3;
+          ctx.fillStyle = 'rgba(47, 158, 68, 0.18)';
+          ctx.strokeStyle = '#2f9e44';
+          ctx.lineWidth = hl('wall') ? 6 : 3;
+          ctx.beginPath();
+          ctx.roundRect(cx - rx, cy - ry, rx * 2, ry * 2, 22);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Inner plasma membrane
+          ctx.fillStyle = c.surface;
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(cx - rx + 9, cy - ry + 9, rx * 2 - 18, ry * 2 - 18, 16);
+          ctx.fill();
+          ctx.stroke();
+
+          // Huge Central Vacuole
+          ctx.save();
+          ctx.globalAlpha = hl('special') ? 1 : 0.25;
+          ctx.fillStyle = 'rgba(51, 154, 240, 0.24)';
+          ctx.strokeStyle = '#339af0';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.roundRect(cx - rx * 0.22, cy - ry * 0.58, rx * 1.02, ry * 1.18, 28);
+          ctx.fill();
+          ctx.stroke();
+          drawLabel(ctx, cx + rx * 0.29, cy, 'Merkezi Koful', '#1971c2', 'center');
+          ctx.restore();
+
+          // Nucleus pushed to the side by central vacuole
+          ctx.save();
+          ctx.globalAlpha = hl('dna') ? 1 : 0.25;
+          ctx.fillStyle = 'rgba(121, 80, 242, 0.25)';
+          ctx.strokeStyle = '#7950f2';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(cx - rx * 0.58, cy - ry * 0.18, ry * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Chloroplasts
+          ctx.save();
+          ctx.globalAlpha = hl('special') ? 1 : 0.25;
+          ctx.fillStyle = '#2b8a3e';
+          [
+            [cx - rx * 0.58, cy + ry * 0.48, 0.2],
+            [cx + rx * 0.45, cy - ry * 0.72, -0.1],
+            [cx - rx * 0.08, cy + ry * 0.72, 0.05],
+          ].forEach(([x, y, a]) => {
+            ctx.beginPath(); ctx.ellipse(x, y, 22, 11, a, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+
+          // 80S Ribosomes
+          ctx.save();
+          ctx.globalAlpha = hl('ribo') ? 1 : 0.2;
+          ctx.fillStyle = '#e03131';
+          [[-0.78, -0.64], [-0.42, -0.72], [-0.74, 0.18], [-0.36, 0.58], [0.76, 0.68]].forEach(([fx, fy]) => {
+            ctx.beginPath(); ctx.arc(cx + rx * fx, cy + ry * fy, 4.2, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+
+          const lx = W * 0.77;
+          drawLabel(ctx, lx, H * 0.18, '• Selüloz Hücre Duvarı', hl('wall') ? '#2f9e44' : c.muted);
+          drawLabel(ctx, lx, H * 0.34, '• Çift Zarlı Çekirdek', hl('dna') ? '#7950f2' : c.muted);
+          drawLabel(ctx, lx, H * 0.50, '• 80S Ribozomlar', hl('ribo') ? '#e03131' : c.muted);
+          drawLabel(ctx, lx, H * 0.66, '• Kloroplast (Fotosentez)', hl('special') ? '#2b8a3e' : c.muted);
+          drawLabel(ctx, lx, H * 0.82, '• Dev Merkezi Koful', hl('special') ? '#1971c2' : c.muted);
+        }
+
+        const meta = CELL_META[cell];
+        out('type').textContent = meta.type;
+        out('ribo').textContent = meta.ribo;
+        out('org').textContent = meta.org;
+        out('note').textContent = meta.notes[part];
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-cellcomp')) customElements.define('ab-cellcomp', AbCellComp);
+</script>
+
+<style>
+  ab-cellcomp { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); color: var(--primary); font-weight: 700; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

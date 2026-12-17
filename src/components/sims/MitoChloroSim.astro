@@ -1,0 +1,270 @@
+---
+// Mitokondri vs Kloroplast Yapısal ve Endosimbiyoz Keşif Simülasyonu
+---
+
+<ab-mitochl class="widget">
+  <div class="widget-header">⚡ Simülasyon: Mitokondri ve Kloroplast — Enerji Santralleri ve Endosimbiyoz</div>
+  <div class="widget-body">
+    <canvas aria-label="Mitokondri ve kloroplast iç yapısının karşılaştırmalı şeması"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-primary" data-org="mito">🔥 Mitokondri (O₂'li Solunum)</button>
+        <button type="button" class="btn-secondary" data-org="chloro">🌿 Kloroplast (Fotosentez)</button>
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-zone="all">Genel Bakış</button>
+        <button type="button" class="btn-secondary" data-zone="membrane">Çift Zar &amp; Kıvrım</button>
+        <button type="button" class="btn-secondary" data-zone="fluid">Matriks / Stroma</button>
+        <button type="button" class="btn-secondary" data-zone="endo">Endosimbiyoz Kanıtları</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Organel: <b data-r="name">Mitokondri</b></span>
+      <span class="readout">Enerji Dönüşümü: <b data-r="conv">Organik Besin → ATP</b></span>
+      <span class="readout">DNA &amp; Ribozom: <b data-r="dna">Halkasal DNA + 70S Ribozom</b></span>
+    </div>
+    <p class="sim-note" data-r="desc">Mitokondri çift zarlıdır; iç zarın kıvrımları (krista) elektron taşıma sistemi için yüzey alanını katlayarak ATP üretimini maksimize eder.</p>
+  </div>
+</ab-mitochl>
+
+<script>
+  import { fitCanvas, themeColors } from '../../scripts/canvas';
+
+  type OrgKey = 'mito' | 'chloro';
+  type ZoneKey = 'all' | 'membrane' | 'fluid' | 'endo';
+
+  const ORG_DATA: Record<OrgKey, { name: string; conv: string; notes: Record<ZoneKey, string> }> = {
+    mito: {
+      name: 'Mitokondri',
+      conv: 'Kimyasal Enerji (Glikoz) → ATP',
+      notes: {
+        all: 'Mitokondri oksijenli solunumla ATP üretir. Dış zar düz, iç zar ise yüzey alanını artıran krista kıvrımlarına sahiptir.',
+        membrane: 'Krista adı verilen iç zar kıvrımları üzerinde Elektron Taşıma Sistemi (ETS) ve ATP sentaz enzimleri dizilidir.',
+        fluid: 'Matriks sıvısı içinde Krebs döngüsü enzimleri, halkasal mitokondriyal DNA, RNA ve 70S ribozomlar yer alır.',
+        endo: 'Endosimbiyoz kanıtı: Çift zarlıdır, bakteri gibi halkasal DNA ve 70S ribozom taşır, hücreden bağımsız ikiye bölünerek çoğalabilir!',
+      },
+    },
+    chloro: {
+      name: 'Kloroplast',
+      conv: 'Işık Enerjisi → Kimyasal Enerji (Glikoz)',
+      notes: {
+        all: 'Kloroplast bitkilerde ve alglerde fotosentez yapar. İçinde klorofil taşıyan tilakoit diskleri üst üste dizilerek granaları oluşturur.',
+        membrane: 'Çift zarın içinde üçüncü bir zar sistemi vardır: tilakoit zarlar. Işığa bağımlı tepkimeler ve klorofil burada yer alır.',
+        fluid: 'Stroma sıvısı içinde Calvin döngüsü (ışıktan bağımsız) enzimleri, halkasal DNA, RNA ve 70S ribozomlar bulunur.',
+        endo: 'Endosimbiyoz kanıtı: Atasal bir siyanobakterinin ökaryot hücreye yerleşmesiyle evrimleşmiştir; çift zar, halkasal DNA ve 70S ribozom taşır!',
+      },
+    },
+  };
+
+  class AbMitoChl extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.48);
+      let org: OrgKey = 'mito';
+      let zone: ZoneKey = 'all';
+
+      const orgBtns = this.querySelectorAll<HTMLButtonElement>('[data-org]');
+      const zoneBtns = this.querySelectorAll<HTMLButtonElement>('[data-zone]');
+
+      orgBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          org = b.dataset.org as OrgKey;
+          orgBtns.forEach((x) => {
+            x.classList.toggle('btn-primary', x === b);
+            x.classList.toggle('btn-secondary', x !== b);
+          });
+          draw();
+        });
+      });
+
+      zoneBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          zone = b.dataset.zone as ZoneKey;
+          zoneBtns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const hl = (z: ZoneKey) => zone === 'all' || zone === z;
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const cx = W * 0.42;
+        const cy = H * 0.52;
+        const rx = Math.min(W * 0.30, 185);
+        const ry = Math.min(H * 0.34, 88);
+
+        if (org === 'mito') {
+          // Outer membrane
+          ctx.save();
+          ctx.globalAlpha = hl('membrane') || hl('endo') ? 1 : 0.35;
+          ctx.fillStyle = 'rgba(253, 126, 20, 0.16)';
+          ctx.strokeStyle = '#e8590c';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // Matrix fill
+          ctx.save();
+          ctx.globalAlpha = hl('fluid') ? 1 : 0.3;
+          ctx.fillStyle = 'rgba(255, 212, 59, 0.22)';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx - 14, ry - 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Cristae (folded inner membrane)
+          ctx.save();
+          ctx.globalAlpha = hl('membrane') ? 1 : 0.3;
+          ctx.strokeStyle = '#d9480f';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          const steps = 10;
+          for (let i = 0; i <= steps; i++) {
+            const x = cx - rx + 24 + (i / steps) * (rx * 2 - 48);
+            const topY = cy - ry + 18;
+            const botY = cy + ry - 18;
+            if (i === 0) ctx.moveTo(x, cy);
+            if (i % 2 === 1) {
+              ctx.lineTo(x, topY);
+              ctx.lineTo(x + 12, cy - 8);
+            } else {
+              ctx.lineTo(x, botY);
+              ctx.lineTo(x + 12, cy + 8);
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Endosymbiosis: Circular DNA + 70S ribosomes
+          ctx.save();
+          ctx.globalAlpha = hl('endo') || hl('fluid') ? 1 : 0.25;
+          ctx.strokeStyle = '#7950f2';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(cx - 46, cy, 15, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx + 52, cy + 6, 13, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = '#e03131';
+          [[-12, -16], [18, 20], [78, -14], [-78, 12], [5, -2]].forEach(([dx, dy]) => {
+            ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 3.5, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+
+          // Legend on right
+          const lx = W * 0.77;
+          ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = hl('membrane') ? '#e8590c' : c.muted;
+          ctx.fillText('• Dış Zar (Düz)', lx, H * 0.20);
+          ctx.fillStyle = hl('membrane') ? '#d9480f' : c.muted;
+          ctx.fillText('• Krista (İç Zar / ETS)', lx, H * 0.36);
+          ctx.fillStyle = hl('fluid') ? '#e67700' : c.muted;
+          ctx.fillText('• Matriks (Krebs)', lx, H * 0.52);
+          ctx.fillStyle = hl('endo') ? '#7950f2' : c.muted;
+          ctx.fillText('• Halkasal DNA', lx, H * 0.68);
+          ctx.fillStyle = hl('endo') ? '#e03131' : c.muted;
+          ctx.fillText('• 70S Ribozomlar', lx, H * 0.84);
+        } else {
+          // Chloroplast double membrane
+          ctx.save();
+          ctx.globalAlpha = hl('membrane') || hl('endo') ? 1 : 0.35;
+          ctx.fillStyle = 'rgba(47, 158, 68, 0.16)';
+          ctx.strokeStyle = '#2b8a3e';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx - 8, ry - 8, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Stroma fill
+          ctx.save();
+          ctx.globalAlpha = hl('fluid') ? 1 : 0.3;
+          ctx.fillStyle = 'rgba(169, 227, 75, 0.18)';
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx - 10, ry - 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Grana (stacks of thylakoids) + lamellae bridges
+          ctx.save();
+          ctx.globalAlpha = hl('membrane') ? 1 : 0.3;
+          ctx.strokeStyle = '#2b8a3e';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(cx - 75, cy);
+          ctx.lineTo(cx + 75, cy);
+          ctx.stroke();
+
+          [-76, 0, 76].forEach((gx) => {
+            for (let k = -2; k <= 2; k++) {
+              ctx.fillStyle = k % 2 === 0 ? '#2f9e44' : '#37b24d';
+              ctx.beginPath();
+              ctx.roundRect(cx + gx - 24, cy + k * 11 - 4, 48, 8, 4);
+              ctx.fill();
+            }
+          });
+          ctx.restore();
+
+          // Endosymbiosis: Circular DNA + 70S ribosomes in stroma
+          ctx.save();
+          ctx.globalAlpha = hl('endo') || hl('fluid') ? 1 : 0.25;
+          ctx.strokeStyle = '#7950f2';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(cx - 38, cy - 36, 12, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#e03131';
+          [[42, -38], [-40, 38], [40, 36], [110, 6], [-112, -8]].forEach(([dx, dy]) => {
+            ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 3.5, 0, Math.PI * 2); ctx.fill();
+          });
+          ctx.restore();
+
+          const lx = W * 0.77;
+          ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillStyle = hl('membrane') ? '#2b8a3e' : c.muted;
+          ctx.fillText('• Çift Zar', lx, H * 0.20);
+          ctx.fillStyle = hl('membrane') ? '#2f9e44' : c.muted;
+          ctx.fillText('• Tilakoit & Grana', lx, H * 0.36);
+          ctx.fillStyle = hl('fluid') ? '#5c940d' : c.muted;
+          ctx.fillText('• Stroma (Calvin)', lx, H * 0.52);
+          ctx.fillStyle = hl('endo') ? '#7950f2' : c.muted;
+          ctx.fillText('• Halkasal DNA', lx, H * 0.68);
+          ctx.fillStyle = hl('endo') ? '#e03131' : c.muted;
+          ctx.fillText('• 70S Ribozomlar', lx, H * 0.84);
+        }
+
+        const d = ORG_DATA[org];
+        out('name').textContent = d.name;
+        out('conv').textContent = d.conv;
+        out('desc').textContent = d.notes[zone];
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-mitochl')) customElements.define('ab-mitochl', AbMitoChl);
+</script>
+
+<style>
+  ab-mitochl { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); color: var(--primary); font-weight: 700; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

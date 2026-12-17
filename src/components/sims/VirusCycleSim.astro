@@ -1,0 +1,307 @@
+---
+// Bakteriyofaj Litik ve Lizojenik Döngü + UV Stres Tetikleyici Simülasyonu
+---
+
+<ab-virus class="widget">
+  <div class="widget-header">🦠 Simülasyon: Bakteriyofaj Litik ve Lizojenik Döngü</div>
+  <div class="widget-body">
+    <canvas aria-label="Bakteriyofajın litik ve lizojenik çoğalma döngüsü ile UV stres geçişi"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-cycle="lytic">💥 Litik Döngü (Hızlı Patlatma)</button>
+        <button type="button" class="btn-secondary" data-cycle="lysogenic">🧬 Lizojenik Döngü (Profaj Entegrasyonu)</button>
+      </div>
+      <div class="control">
+        <label>Döngü Aşaması <output data-for="step" data-unit=""></output></label>
+        <input type="range" name="step" min="1" max="5" step="1" value="1" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-primary" data-action="next">⏩ Sonraki Aşama</button>
+        <button type="button" class="btn-secondary" data-action="uv">☀️ UV Stresi Uygula (Profaj → Litik!)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Aktif Döngü: <b data-r="mode">Litik Döngü</b></span>
+      <span class="readout">Aşama: <b data-r="stage">1/5 — Tutunma (Adsorpsiyon)</b></span>
+      <span class="readout">Konak Hücre: <b data-r="host">Canlı</b></span>
+    </div>
+    <p class="sim-note"><b>Lizojenik → Litik geçiş:</b> Lizojenik döngüde faj DNA'sı bakteri kromozomuna <b>profaj</b> olarak yerleşir ve bakteri bölündükçe sessizce kopyalanır. Ancak <b>UV ışını</b> veya kimyasal stres uygulandığında profaj kromozomdan ayrılır ve <b>litik döngüyü</b> başlatarak hücreyi parçalar!</p>
+  </div>
+</ab-virus>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type CycleMode = 'lytic' | 'lysogenic';
+
+  class AbVirus extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const stepSlider = this.querySelector<HTMLInputElement>('input[name="step"]')!;
+      let cv = fitCanvas(canvas, 0.5);
+
+      let mode: CycleMode = 'lytic';
+      let uvFlash = 0;
+
+      const stepIn = bindRange(this, 'step', () => draw(), 0);
+
+      const lyticStages = [
+        '1/5 — Tutunma (Adsorpsiyon)',
+        '2/5 — DNA Enjeksiyonu (Kapsit Dışarıda)',
+        '3/5 — Biyosentez (Konak Ribozomu & ATP Kullanılır)',
+        '4/5 — Birleşme (Yeni Fajların Montajı)',
+        '5/5 — Liziz (Hücre Parçalanır, Fajlar Serbest Kalır)',
+      ];
+
+      const lysogenicStages = [
+        '1/5 — Tutunma (Adsorpsiyon)',
+        '2/5 — Faj DNA Enjeksiyonu',
+        '3/5 — Profaj Entegrasyonu (Bakteri DNA’sına Eklenme)',
+        '4/5 — Bakteri Bölünmesi (Profaj Yavrulara Aktarılır)',
+        '5/5 — Sessiz Taşıyıcı Koloni (UV ile Litik Başlayabilir!)',
+      ];
+
+      this.querySelectorAll<HTMLButtonElement>('[data-cycle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.cycle as CycleMode;
+          this.querySelectorAll<HTMLButtonElement>('[data-cycle]').forEach((b) => b.classList.toggle('active', b === btn));
+          stepSlider.value = '1';
+          stepSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-action="next"]')?.addEventListener('click', () => {
+        const cur = stepIn();
+        stepSlider.value = String(cur >= 5 ? 1 : cur + 1);
+        stepSlider.dispatchEvent(new Event('input'));
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-action="uv"]')?.addEventListener('click', () => {
+        mode = 'lytic';
+        this.querySelectorAll<HTMLButtonElement>('[data-cycle]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.cycle === 'lytic');
+        });
+        uvFlash = 1;
+        stepSlider.value = '3';
+        stepSlider.dispatchEvent(new Event('input'));
+        setTimeout(() => {
+          uvFlash = 0;
+          draw();
+        }, 900);
+      });
+
+      const drawPhage = (ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, hasDNA: boolean, col: string) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        // Hexagonal capsid head
+        ctx.fillStyle = hasDNA ? col : 'rgba(130,130,140,0.3)';
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          const px = Math.cos(a) * 14;
+          const py = Math.sin(a) * 14 - 22;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Tail sheath
+        ctx.beginPath();
+        ctx.moveTo(0, -8);
+        ctx.lineTo(0, 12);
+        ctx.stroke();
+
+        // Tail fibers
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 10); ctx.lineTo(-12, 20);
+        ctx.moveTo(0, 10); ctx.lineTo(12, 20);
+        ctx.moveTo(0, 10); ctx.lineTo(-7, 22);
+        ctx.moveTo(0, 10); ctx.lineTo(7, 22);
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const step = stepIn();
+        const pad = 12;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+        const cx = W / 2;
+        const cy = H / 2 + 12;
+        const cellRx = Math.min(130, W * 0.24);
+        const cellRy = Math.min(72, H * 0.28);
+
+        // UV flash overlay
+        if (uvFlash > 0) {
+          ctx.fillStyle = 'rgba(174, 62, 201, 0.16)';
+          ctx.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+          ctx.fillStyle = '#ae3ec9';
+          ctx.font = 'bold 12px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚡ UV STRESİ: Profaj ayrıldı → Litik Döngü Tetiklendi!', cx, pad + 32);
+        }
+
+        // Title
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const stages = mode === 'lytic' ? lyticStages : lysogenicStages;
+        ctx.fillText(stages[step - 1], cx, pad + 10);
+
+        // Draw host bacterium (or two daughter cells in lysogenic steps 4–5, or ruptured cell in lytic step 5)
+        const drawCell = (x: number, y: number, rx: number, ry: number, ruptured: boolean, withProphage: boolean, fragmentedHost: boolean) => {
+          ctx.save();
+          ctx.strokeStyle = ruptured ? c.danger : c.success;
+          ctx.fillStyle = ruptured ? 'rgba(224,49,49,0.08)' : 'rgba(47,158,68,0.10)';
+          ctx.lineWidth = 3;
+          if (ruptured) ctx.setLineDash([12, 8]);
+          ctx.beginPath();
+          ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Circular bacterial chromosome
+          if (!ruptured) {
+            ctx.strokeStyle = fragmentedHost ? c.muted : c.primary;
+            ctx.lineWidth = 2.5;
+            if (fragmentedHost) ctx.setLineDash([5, 6]);
+            ctx.beginPath();
+            ctx.ellipse(x, y, rx * 0.52, ry * 0.48, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Integrated prophage arc (red segment inside bacterial DNA)
+            if (withProphage) {
+              ctx.strokeStyle = c.danger;
+              ctx.lineWidth = 4.5;
+              ctx.beginPath();
+              ctx.ellipse(x, y, rx * 0.52, ry * 0.48, 0, -0.5, 0.7);
+              ctx.stroke();
+              ctx.fillStyle = c.danger;
+              ctx.font = 'bold 9.5px system-ui';
+              ctx.textAlign = 'center';
+              ctx.fillText('Profaj DNA', x + rx * 0.52, y - ry * 0.56);
+            }
+          }
+          ctx.restore();
+        };
+
+        if (mode === 'lytic') {
+          if (step === 1) {
+            drawCell(cx, cy, cellRx, cellRy, false, false, false);
+            drawPhage(ctx, cx, cy - cellRy - 22, 1.0, true, c.danger);
+          } else if (step === 2) {
+            drawCell(cx, cy, cellRx, cellRy, false, false, false);
+            drawPhage(ctx, cx, cy - cellRy - 20, 1.0, false, c.danger);
+            // Injected phage DNA strand
+            ctx.strokeStyle = c.danger;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - cellRy);
+            ctx.bezierCurveTo(cx + 18, cy - cellRy + 26, cx - 18, cy - 10, cx + 6, cy + 8);
+            ctx.stroke();
+          } else if (step === 3) {
+            drawCell(cx, cy, cellRx, cellRy, false, false, true);
+            // Replicated viral DNA & capsid parts inside
+            for (let i = 0; i < 4; i++) {
+              const px = cx - 48 + i * 32;
+              const py = cy + (i % 2 === 0 ? -14 : 16);
+              ctx.strokeStyle = c.danger;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(px, py, 8, 0, Math.PI * 1.5);
+              ctx.stroke();
+            }
+          } else if (step === 4) {
+            drawCell(cx, cy, cellRx, cellRy, false, false, true);
+            drawPhage(ctx, cx - 44, cy + 4, 0.58, true, c.danger);
+            drawPhage(ctx, cx, cy - 10, 0.58, true, c.danger);
+            drawPhage(ctx, cx + 44, cy + 8, 0.58, true, c.danger);
+          } else {
+            // Step 5: Lysis!
+            drawCell(cx, cy, cellRx * 1.05, cellRy * 1.05, true, false, true);
+            const dirs = [
+              [-95, -55],
+              [95, -50],
+              [-110, 35],
+              [108, 40],
+              [0, -78],
+            ];
+            dirs.forEach(([dx, dy]) => drawPhage(ctx, cx + dx, cy + dy, 0.65, true, c.danger));
+          }
+        } else {
+          // Lysogenic cycle
+          if (step === 1) {
+            drawCell(cx, cy, cellRx, cellRy, false, false, false);
+            drawPhage(ctx, cx, cy - cellRy - 22, 1.0, true, c.danger);
+          } else if (step === 2) {
+            drawCell(cx, cy, cellRx, cellRy, false, false, false);
+            drawPhage(ctx, cx, cy - cellRy - 20, 1.0, false, c.danger);
+            ctx.strokeStyle = c.danger;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - cellRy);
+            ctx.lineTo(cx, cy - 12);
+            ctx.stroke();
+          } else if (step === 3) {
+            drawCell(cx, cy, cellRx, cellRy, false, true, false);
+          } else if (step === 4) {
+            const sep = cellRx * 0.78;
+            drawCell(cx - sep, cy, cellRx * 0.68, cellRy * 0.78, false, true, false);
+            drawCell(cx + sep, cy, cellRx * 0.68, cellRy * 0.78, false, true, false);
+          } else {
+            // 3 carrier cells in colony
+            drawCell(cx - cellRx * 0.9, cy - 14, cellRx * 0.55, cellRy * 0.62, false, true, false);
+            drawCell(cx + cellRx * 0.9, cy - 14, cellRx * 0.55, cellRy * 0.62, false, true, false);
+            drawCell(cx, cy + 32, cellRx * 0.55, cellRy * 0.62, false, true, false);
+          }
+        }
+
+        // Readouts
+        out('mode').textContent = mode === 'lytic' ? 'Litik Döngü' : 'Lizojenik Döngü';
+        out('stage').textContent = stages[step - 1];
+        out('host').textContent =
+          mode === 'lytic' && step === 5
+            ? 'Parçalandı (Liziz!)'
+            : mode === 'lytic' && step >= 3
+              ? 'Ele Geçirildi'
+              : mode === 'lysogenic' && step >= 3
+                ? `Canlı (Profaj Taşıyor — ${fmt(step === 3 ? 1 : step === 4 ? 2 : 3, 0)} hücre)`
+                : 'Canlı';
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('ab-virus')) customElements.define('ab-virus', AbVirus);
+</script>
+
+<style>
+  ab-virus { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

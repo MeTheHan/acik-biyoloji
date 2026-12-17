@@ -1,0 +1,204 @@
+---
+// Tek Çenekli vs. Çift Çenekli Gövde Enine Kesiti ve Kambiyum Yaş Halkaları Simülasyonu
+---
+
+<ab-pstem class="widget">
+  <div class="widget-header">🪵 Simülasyon: Gövde Enine Kesiti (Tek Çenekli vs. Çift Çenekli & Kambiyum)</div>
+  <div class="widget-body">
+    <canvas aria-label="Tek çenekli ve çift çenekli bitki gövde kesiti, ksilem, floem ve yıllık yaş halkaları"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-type="dicot">🌳 Çift Çenekli (Kambiyumlu)</button>
+        <button type="button" class="btn-secondary" data-type="monocot">🌽 Tek Çenekli (Kambiyumsuz)</button>
+      </div>
+      <div class="control">
+        <label>Bitki Yaşı (Yıllık Halka) <output data-for="age" data-unit="yıl"></output></label>
+        <input type="range" name="age" min="1" max="8" step="1" value="3" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">İletim Demetleri: <b data-r="arr">Düzenli (Halka)</b></span>
+      <span class="readout">Kambiyum: <b data-r="camb">Var (Enine Kalınlaşma)</b></span>
+      <span class="readout">Gövde Çapı: <b data-r="diam">3,4 cm</b></span>
+    </div>
+    <p class="sim-note">Çift çenekli odunsu gövdelerde <b>damar kambiyumu</b> içe doğru <b>sekonder ksilem (odun)</b>, dışa doğru <b>sekonder floem (soymuk)</b> üreterek her yıl yeni bir büyüme halkası oluşturur.</p>
+  </div>
+</ab-pstem>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbPstem extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const ageIn = bindRange(this, 'age', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+      let stemType: 'dicot' | 'monocot' = 'dicot';
+
+      const btns = this.querySelectorAll<HTMLButtonElement>('[data-type]');
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          stemType = b.dataset.type as 'dicot' | 'monocot';
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const age = ageIn(); // 1..8
+        const cx = W * 0.38;
+        const cy = H * 0.5;
+        const maxR = Math.min(W * 0.32, H * 0.43);
+
+        // Background frame
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(10, 10, W - 20, H - 20);
+        ctx.strokeRect(10, 10, W - 20, H - 20);
+
+        if (stemType === 'dicot') {
+          // Radius grows with age (secondary thickening)
+          const R = maxR * (0.48 + (age - 1) * 0.074);
+
+          // Periderm / Bark (Outer ring)
+          ctx.fillStyle = '#8b5a2b';
+          ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+
+          // Cortex + Secondary Phloem
+          const phloemR = R * 0.89;
+          ctx.fillStyle = 'rgba(64, 192, 87, 0.35)';
+          ctx.beginPath(); ctx.arc(cx, cy, phloemR, 0, Math.PI * 2); ctx.fill();
+
+          // Vascular Cambium Ring (bright green/primary)
+          const cambR = R * 0.78;
+          ctx.strokeStyle = '#2f9e44';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(cx, cy, cambR, 0, Math.PI * 2); ctx.stroke();
+
+          // Secondary Xylem (Wood) with annual rings
+          ctx.fillStyle = '#e8c39e';
+          ctx.beginPath(); ctx.arc(cx, cy, cambR - 1.5, 0, Math.PI * 2); ctx.fill();
+
+          const pithR = maxR * 0.12;
+          for (let yr = 1; yr <= age; yr++) {
+            const ringR = pithR + ((cambR - 3 - pithR) * yr) / age;
+            // Spring wood (lighter) + autumn wood (darker ring border)
+            ctx.strokeStyle = yr % 2 === 0 ? '#a06c3b' : '#b8834f';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, Math.PI * 2); ctx.stroke();
+          }
+
+          // Vascular bundles visible clearly in year 1-2
+          if (age <= 2) {
+            const count = 10;
+            for (let i = 0; i < count; i++) {
+              const a = (i / count) * Math.PI * 2;
+              const bx = cx + Math.cos(a) * (cambR * 0.92);
+              const by = cy + Math.sin(a) * (cambR * 0.92);
+              // Xylem (inner, red/blue-ish) & Phloem (outer, green)
+              ctx.fillStyle = '#e03131';
+              ctx.beginPath(); ctx.arc(cx + Math.cos(a) * (cambR * 0.78), cy + Math.sin(a) * (cambR * 0.78), 5.5, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = '#2f9e44';
+              ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+
+          // Pith (Öz bölgesi)
+          ctx.fillStyle = '#f8f0dc';
+          ctx.beginPath(); ctx.arc(cx, cy, pithR, 0, Math.PI * 2); ctx.fill();
+
+          const diam = 1.2 + (age - 1) * 1.1;
+          out('arr').textContent = 'Düzenli (Halka dizilim)';
+          out('camb').textContent = `Var (${age} yıllık halka)`;
+          out('diam').textContent = `${fmt(diam, 1)} cm`;
+        } else {
+          // Monocot: no cambium, constant diameter, scattered vascular bundles
+          const R = maxR * 0.62;
+          ctx.fillStyle = '#51cf66';
+          ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ebfbee';
+          ctx.beginPath(); ctx.arc(cx, cy, R * 0.93, 0, Math.PI * 2); ctx.fill();
+
+          // Deterministic scattered vascular bundles (more dense near periphery)
+          const bundles = 28;
+          for (let i = 0; i < bundles; i++) {
+            const frac = Math.sqrt((i + 0.5) / bundles);
+            const ang = i * 2.39996; // golden angle
+            const br = R * 0.84 * frac;
+            const bx = cx + Math.cos(ang) * br;
+            const by = cy + Math.sin(ang) * br;
+            ctx.fillStyle = '#2f9e44';
+            ctx.beginPath(); ctx.arc(bx, by, 5.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#e03131';
+            ctx.beginPath(); ctx.arc(bx - Math.cos(ang) * 2.2, by - Math.sin(ang) * 2.2, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+
+          out('arr').textContent = 'Dağınık (Kapalı demet)';
+          out('camb').textContent = 'Yok (Enine kalınlaşma yok)';
+          out('diam').textContent = '1,6 cm (Sabit)';
+        }
+
+        // Right Legend Panel
+        const lx = W * 0.72;
+        const ly = 26;
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText('Doku Katmanları', lx, ly);
+
+        const legend: [string, string][] =
+          stemType === 'dicot'
+            ? [
+                ['#8b5a2b', 'Periderm (Kabuk)'],
+                ['#2f9e44', 'Floem & Kambiyum'],
+                ['#e8c39e', 'Ksilem (Odun Halkaları)'],
+                ['#f8f0dc', 'Öz (Parankima)'],
+              ]
+            : [
+                ['#51cf66', 'Epidermis'],
+                ['#ebfbee', 'Temel Doku (Parankima)'],
+                ['#2f9e44', 'Floem (Dış taraf)'],
+                ['#e03131', 'Ksilem (İç taraf)'],
+              ];
+
+        legend.forEach(([col, text], idx) => {
+          const y = ly + 26 + idx * 24;
+          ctx.fillStyle = col;
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1;
+          ctx.fillRect(lx, y - 9, 13, 13);
+          ctx.strokeRect(lx, y - 9, 13, 13);
+          ctx.fillStyle = c.muted;
+          ctx.font = '10.5px system-ui';
+          ctx.fillText(text, lx + 19, y + 1);
+        });
+
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.fillText(
+          stemType === 'dicot' ? `Yaş: ${age} yıl → ${age} halka` : 'Yaş artsa da halka oluşmaz!',
+          lx,
+          H - 30,
+        );
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-pstem')) customElements.define('ab-pstem', AbPstem);
+</script>
+
+<style>
+  ab-pstem { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

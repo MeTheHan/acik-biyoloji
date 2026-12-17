@@ -1,0 +1,278 @@
+---
+// Böbrek Nefronu Süzülme, Geri Emilim ve Salgılama Simülasyonu
+---
+
+<ab-nephron class="widget">
+  <div class="widget-header">🫘 Simülasyon: Nefron Boyunca Süzülme, Geri Emilim ve Salgılama</div>
+  <div class="widget-body">
+    <canvas aria-label="Nefronun 5 bölümü boyunca glikoz, su, sodyum ve üre yüzdelerinin değişimi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Nefron İstasyonu <output data-for="stage" data-unit=""></output></label>
+        <input type="range" name="stage" min="0" max="4" step="1" value="0" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-s="0">1. Glomerulus</button>
+        <button type="button" class="btn-secondary" data-s="1">2. Proksimal Tüp</button>
+        <button type="button" class="btn-secondary" data-s="2">3. Henle Kulpu</button>
+        <button type="button" class="btn-secondary" data-s="3">4. Distal Tüp</button>
+        <button type="button" class="btn-secondary" data-s="4">5. Toplama Kanalı</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Glikoz (Süzüntüde): <b data-r="glu">%100</b></span>
+      <span class="readout">Su (Süzüntüde): <b data-r="h2o">%100</b></span>
+      <span class="readout">Na⁺ (Süzüntüde): <b data-r="na">%100</b></span>
+      <span class="readout">Üre (Süzüntüde): <b data-r="urea">%100</b></span>
+    </div>
+    <p class="sim-note" data-r="note">Glomerulustan Bowman kapsülüne kan basıncıyla (ATP harcanmadan) süzülme gerçekleşir; glikoz, su, tuz ve üre kapsüle geçerken kan proteinleri ve alyuvarlar kanda kalır.</p>
+  </div>
+</ab-nephron>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface StageInfo {
+    name: string;
+    short: string;
+    glu: number;
+    h2o: number;
+    na: number;
+    urea: number;
+    event: string;
+    note: string;
+  }
+
+  const STAGES: StageInfo[] = [
+    {
+      name: 'Glomerulus → Bowman',
+      short: 'Glomerulus',
+      glu: 100,
+      h2o: 100,
+      na: 100,
+      urea: 100,
+      event: 'SÜZÜLME (Pasif, Kan Basıncı ~60 mmHg)',
+      note: 'Glomerulustan Bowman kapsülüne yüksek kan basıncıyla pasif süzülme olur. Su, glikoz, amino asit, iyonlar ve üre geçer; büyük kan proteinleri ve kan hücreleri geçemez.',
+    },
+    {
+      name: 'Proksimal Tüp',
+      short: 'Proksimal',
+      glu: 0,
+      h2o: 35,
+      na: 35,
+      urea: 65,
+      event: 'GERİ EMİLİM (%100 Glikoz & Amino Asit!)',
+      note: 'Sağlıklı bir bireyde glikoz ve amino asitlerin %100\'ü, su ve Na⁺\'nın ~%65\'i proksimal tüpten aktif taşıma ve ozmozla geri emilir. Ayrıca H⁺ ve bazı ilaçlar salgılanır.',
+    },
+    {
+      name: 'Henle Kulpu',
+      short: 'Henle',
+      glu: 0,
+      h2o: 20,
+      na: 10,
+      urea: 65,
+      event: 'İNEN KOL: Su | ÇIKAN KOL: NaCl (Suya Geçirimsiz)',
+      note: 'Henle kulpunun inen kolu suya geçirgendir (su ozmozla emilir). Çıkan kol suya geçirimsizdir; Na⁺ ve Cl⁻ aktif taşımayla emilerek böbrek özünde hipertonik ortam kurar.',
+    },
+    {
+      name: 'Distal Tüp',
+      short: 'Distal',
+      glu: 0,
+      h2o: 10,
+      na: 2,
+      urea: 60,
+      event: 'HORMONAL AYAR (Aldosteron + ADH) & SALGILAMA',
+      note: 'Distal tüpte Aldosteron Na⁺ geri emilimini ve K⁺ atılımını, ADH ise su emilimini düzenler. Penisilin, boya maddeleri, NH₃ ve H⁺ aktif taşımayla salgılanır.',
+    },
+    {
+      name: 'İdrar Toplama Kanalı',
+      short: 'Toplama',
+      glu: 0,
+      h2o: 1,
+      na: 0.5,
+      urea: 50,
+      event: 'SON SU EMİLİMİ (ADH) → İDRAR OLUŞUMU',
+      note: 'Toplama kanalında ADH etkisiyle suyun son kısmı geri emilir (toplamda suyun %99\'u geri emilmiş olur!). Ürenin yaklaşık %50\'si idrarla dışarı atılır, sağlıklı idrarda %0 glikoz vardır.',
+    },
+  ];
+
+  class AbNephron extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="stage"]')!;
+      const stageIn = bindRange(this, 'stage', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-s]').forEach((b) => {
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.s!;
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const idx = Math.round(stageIn());
+        const st = STAGES[idx];
+
+        const pad = 12;
+        const topH = H * 0.56;
+
+        // Top schematic: Nephron path
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, W - pad * 2, topH - pad);
+        ctx.strokeRect(pad, pad, W - pad * 2, topH - pad);
+
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 11.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`AKTİF BÖLGE: ${st.name} — ${st.event}`, pad + 10, pad + 8);
+
+        // 5 station coordinates along stylized nephron
+        const sx = (f: number) => pad + 26 + f * (W - pad * 2 - 52);
+        const syTop = pad + 48;
+        const syMid = pad + (topH - pad) * 0.52;
+        const syBot = topH - 22;
+
+        const pts = [
+          { x: sx(0.05), y: syMid },       // 0 Glomerulus
+          { x: sx(0.28), y: syTop + 6 },   // 1 Proximal
+          { x: sx(0.50), y: syBot - 6 },   // 2 Henle loop bottom
+          { x: sx(0.72), y: syTop + 6 },   // 3 Distal
+          { x: sx(0.93), y: syMid + 10 },  // 4 Collecting duct
+        ];
+
+        // Draw nephron tubule path
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        ctx.quadraticCurveTo(sx(0.16), syTop, pts[1].x, pts[1].y);
+        ctx.lineTo(sx(0.42), syTop + 14);
+        ctx.lineTo(sx(0.46), syBot - 6);
+        ctx.quadraticCurveTo(pts[2].x, syBot + 8, sx(0.54), syBot - 6);
+        ctx.lineTo(sx(0.58), syTop + 14);
+        ctx.lineTo(pts[3].x, pts[3].y);
+        ctx.quadraticCurveTo(sx(0.84), syTop, pts[4].x, syTop + 18);
+        ctx.lineTo(pts[4].x, syBot);
+        ctx.stroke();
+
+        // Highlight active segment
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        for (let i = 0; i <= idx; i++) {
+          if (i === 0) ctx.moveTo(pts[0].x, pts[0].y);
+          else ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.stroke();
+
+        // Glomerulus capillary tuft
+        ctx.fillStyle = idx === 0 ? '#fa5252' : 'rgba(250, 82, 82, 0.45)';
+        ctx.beginPath();
+        ctx.arc(pts[0].x, pts[0].y, 14, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Station nodes & labels
+        pts.forEach((p, i) => {
+          const active = i === idx;
+          ctx.fillStyle = active ? c.primary : i < idx ? c.success : c.surface;
+          ctx.strokeStyle = active ? c.text : c.muted;
+          ctx.lineWidth = active ? 2.5 : 1.5;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, active ? 9 : 6.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = active ? c.text : c.muted;
+          ctx.font = active ? 'bold 10.5px system-ui' : '10px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          const labelY = i === 2 ? p.y - 24 : p.y + 12;
+          ctx.fillText(STAGES[i].short, p.x, labelY);
+        });
+
+        // Bottom panel: Remaining filtrate percentages (4 horizontal bars)
+        const by = topH + 6;
+        const bh = H - by - pad;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, by, W - pad * 2, bh);
+        ctx.strokeRect(pad, by, W - pad * 2, bh);
+
+        const bars = [
+          { label: 'Glikoz (Geri emilen: %100)', val: st.glu, col: '#f59f00' },
+          { label: 'Su (Geri emilen: %99)', val: st.h2o, col: '#339af0' },
+          { label: 'Na⁺ (Geri emilen: %99,5)', val: st.na, col: '#20c997' },
+          { label: 'Üre (İdrarla atılan: %50)', val: st.urea, col: '#ae3ec9' },
+        ];
+
+        const labelW = Math.min(185, W * 0.36);
+        const barMaxW = W - pad * 2 - labelW - 64;
+        const rowH = (bh - 16) / 4;
+
+        bars.forEach((b, i) => {
+          const y = by + 10 + i * rowH;
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10.5px system-ui';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(b.label, pad + 10, y + rowH * 0.45);
+
+          const bx = pad + labelW;
+          const barH = Math.max(10, rowH * 0.52);
+          const barY = y + rowH * 0.45 - barH / 2;
+
+          ctx.fillStyle = c.border;
+          ctx.beginPath();
+          ctx.roundRect(bx, barY, barMaxW, barH, 5);
+          ctx.fill();
+
+          const fillW = Math.max(b.val > 0 ? 4 : 0, (b.val / 100) * barMaxW);
+          ctx.fillStyle = b.col;
+          ctx.beginPath();
+          ctx.roundRect(bx, barY, fillW, barH, 5);
+          ctx.fill();
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10.5px system-ui';
+          ctx.textAlign = 'right';
+          ctx.fillText(`%${fmt(b.val, b.val === 0.5 ? 1 : 0)}`, W - pad - 10, y + rowH * 0.45);
+        });
+
+        // Update readouts & output text
+        const outEl = this.querySelector<HTMLOutputElement>('output[data-for="stage"]');
+        if (outEl) outEl.textContent = st.short;
+        out('glu').textContent = `%${fmt(st.glu, 0)}`;
+        out('h2o').textContent = `%${fmt(st.h2o, 0)}`;
+        out('na').textContent = `%${fmt(st.na, st.na === 0.5 ? 1 : 0)}`;
+        out('urea').textContent = `%${fmt(st.urea, 0)}`;
+        out('note').textContent = st.note;
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-nephron')) customElements.define('ab-nephron', AbNephron);
+</script>
+
+<style>
+  ab-nephron { display: block; }
+  .btn-row { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

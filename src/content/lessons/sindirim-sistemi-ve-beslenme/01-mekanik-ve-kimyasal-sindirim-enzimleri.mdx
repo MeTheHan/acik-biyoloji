@@ -1,0 +1,148 @@
+---
+title: "Mekanik ve Kimyasal Sindirim: Ağızdan İnce Bağırsağa Enzimler"
+description: "Mekanik ve kimyasal (hidroliz) sindirim farkı, ağız-yemek borusu-mide-ince bağırsak pH değişimleri ve karbonhidrat, protein, yağ enzimlerinin çalışma yerleri."
+unit: sindirim-sistemi-ve-beslenme
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Mekanik (fiziksel) sindirim ile kimyasal (hidroliz) sindirimi ATP tüketimi, su kullanımı ve yüzey alanı ilişkisiyle ayırt etmek"
+  - "Ağız (pH 7), mide (pH 2) ve ince bağırsak (pH 8) ortamlarında hangi besin gruplarının hangi enzimlerle sindirildiğini izlemek"
+  - "Midenin kendi kendini sindirmekten nasıl korunduğunu ve peristaltik hareketin yönünü açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DigestionTubeSim from '../../../components/sims/DigestionTubeSim.astro';
+
+## Yediğin bir sandviç neden doğrudan kanına geçemez?
+
+Sabah kahvaltıda yediğin peynirli bir sandviç; ekmekteki dev **nişasta** zincirleri, peynirdeki katlanmış **protein** yumakları ve tereyağındaki **trigliserit (yağ)** moleküllerinden oluşur. Hücrelerin bu besinlere deli gibi ihtiyaç duyar ama ortada büyük bir sorun vardır: bu polimerler hücre zarından geçemeyecek kadar devasadır! İşte **sindirim sistemi**, yaklaşık 9 metrelik bir biyokimya fabrikası gibi çalışarak dev besin moleküllerini hücre zarından geçebilecek yapı taşlarına (**monomerlere**: glikoz, amino asit, yağ asidi ve gliserol) dönüştürür.
+
+### Mekanik Sindirim vs. Kimyasal Sindirim (Hidroliz)
+
+Sindirim kanalında iki tamamlayıcı süreç el ele yürür:
+- **Mekanik (Fiziksel) Sindirim:** Besinlerin kimyasal bağları koparılmadan, yalnızca fiziksel olarak küçük parçalara ayrılmasıdır. Dişlerle çiğneme, midenin çalkalama hareketi ve ince bağırsakta **safra tuzlarıyla yağların emülsifikasyonu** mekanik sindirimdir. Amacı, enzimlerin etki edebileceği **substrat yüzey alanını** devasa ölçüde artırmaktır; kesinlikle enzim kullanılmaz!
+- **Kimyasal Sindirim (Hidroliz):** Polimerlerdeki kovalent bağların (glikozit, peptit, ester) **su ($\text{H}_2\text{O}$) ve sindirim enzimleri** kullanılarak koparılması ve monomerlere ayrılmasıdır. **Çok önemli:** İnsan sindirim kanalındaki (hücre dışı) kimyasal sindirim sırasında **ATP harcanmaz!** (Su tüketilir, enzim kullanılır, ama ATP harcanmaz.)
+
+### Sindirim Kanalı Boyunca Duraklar ve pH Değişimi
+
+Bir besin lokması sırasıyla **Ağız $\to$ Yutak $\to$ Yemek Borusu $\to$ Mide $\to$ İnce Bağırsak $\to$ Kalın Bağırsak $\to$ Anüs** yolunu izler. Yemek borusu ve bağırsak duvarlarındaki düz kasların dalga biçimli kasılıp gevşemesine **peristaltik hareket** denir — bu sayede amuda kalksan bile yuttuğun lokma yerçekimine karşı midene ulaşır!
+
+| Organ | Ortam pH | Salgı & Aktif Enzimler | Kimyasal Sindirim Tepkimesi | Önemli Not |
+| :--- | :--- | :--- | :--- | :--- |
+| **Ağız** | Nötr ($\approx 7{,}0$) | Tükürük **Amilazı** (Pityalin) | $\text{Nişasta / Glikojen} + \text{H}_2\text{O} \to \text{Maltoz} + \text{Dekstrin}$ | Yalnızca karbonhidrat başlar; protein & yağ yok |
+| **Yemek Borusu** | Nötr ($\approx 7{,}0$) | Mukus (enzim yok) | Kimyasal sindirim **yok** | Peristaltizmle mideye taşır |
+| **Mide** | Güçlü Asit ($\approx 1{,}5\text{–}2{,}0$) | $\text{HCl}$ + **Pepsin** (Pepsinojenden) | $\text{Protein} + \text{H}_2\text{O} \to \text{Polipeptitler (Pepton)}$ | Amilaz asitte durur; yağ sindirimi **yok** |
+| **İnce Bağırsak** | Hafif Bazik ($\approx 8{,}0$) | Pankreas (**Amilaz, Tripsin, Kimotripsin, Lipaz, Nükleaz**) + İnce bağırsak (**Maltaz, Laktaz, Sükraz, Dipeptidaz, Enterokinaz**) | Tüm karbonhidrat, protein, yağ ve nükleik asitler **monomerlerine** parçalanır | **Tüm kimyasal sindirim burada tamamlanır!** |
+| **Kalın Bağırsak** | Nötr ($\approx 7{,}0$) | Mukus (sindirim enzimi **yok**) | Kimyasal sindirim **yok** | Su, elektrolit ve bakteri üretimi B/K vit. emilir |
+
+### Mide Kendi Kendini Neden Sindirmez?
+
+Mide öz suyunun pH'ı yaklaşık $2$'dir — neredeyse bir akü asidi kadar güçlüdür ve proteinleri parçalayan **pepsin** enzimi içerir. Oysa midenin kendi duvarı da proteinden yapılmıştır! Mideyi kendi asidinden ve enziminden koruyan 4 akıllı savunma mekanizması vardır:
+1. **İnaktif Salgılanma:** Pepsin enzimi hücre içinde pasif **pepsinojen** olarak üretilir; yalnızca mide boşluğuna salındıktan sonra $\text{HCl}$ ile karşılaşınca aktif **pepsine** dönüşür.
+2. **Kalın Mukus Tabakası:** Mide epitelini örten bikarbonat ($\text{HCO}_3^-$) zengini yoğun mukus tabakası, asit ve pepsinin hücrelere temasını engeller.
+3. **Gastrin Hormonu Kontrolü:** Mide öz suyu rastgele değil, besin geldiğinde (sinirsel etki + **gastrin** hormonu ile) salgılanır.
+4. **Hızlı Hücre Yenilenmesi:** Mide iç yüzeyi epitel hücreleri hasar görse bile birkaç günde bir mitozla tamamen yenilenir.
+
+<Callout type="formul" title="Hidroliz (Kimyasal Sindirim) Genel Denklemi">
+$n$ adet monomerden oluşan bir polimerin (örneğin nişasta veya protein) tamamen monomerlerine hidrolizi sırasında $(n - 1)$ molekül su harcanır:
+$$
+\text{Polimer}\,(n\ \text{monomer}) + (n - 1)\,\text{H}_2\text{O} \xrightarrow{\text{Sindirim Enzimi}} n\ \text{Monomer} \qquad (\text{ATP harcanmaz!})
+$$
+Midede enzim aktivasyonu:
+$$
+\text{Pepsinojen (pasif)} \xrightarrow{\text{HCl}} \text{Pepsin (aktif)}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en çok karıştırılan 3 nokta">
+1. **Su, mineraller ve vitaminler** zaten küçük moleküllerdir; sindirime uğramadan doğrudan emilirler!
+2. **Midede karbonhidrat ve yağların kimyasal sindirimi yapılmaz!** Tükürük amilazı mideye inince $\text{pH } 2$ ortamında denatüre olup durur.
+3. **Kalın bağırsakta** kimyasal sindirim ve villus yoktur; yalnızca su, mineral ve simbiyotik bakterilerin ürettiği B ve K vitaminlerinin emilimi gerçekleşir.
+</Callout>
+
+## Simülasyonla keşfet: pH değiştikçe hangi besin nerede parçalanır?
+
+Aşağıdaki **Sindirim Kanalı pH ve Enzim** simülasyonunda besin lokmasını kanal boyunca ilerleterek 3 adımlı deneyi uygula:
+
+1. **Ağızda başla:** **👄 Ağız (pH 7)** düğmesine tıkla. Yalnızca **Nişasta** çubuğunun yükselmeye başladığını (tükürük amilazı), protein ve yağın %0'da kaldığını gör.
+2. **Mideye in:** **🔥 Mide (pH 2)** düğmesine bas. Ortam aniden güçlü asite dönerken nişasta sindiriminin %28'de donduğunu (amilaz asitte çalışamaz!), buna karşılık **Protein** çubuğunun pepsinle hızla yükseldiğini incele.
+3. **İnce bağırsakta tamamla:** **🧫 İnce Bağırsak (pH 8)** ve **✅ Emilime Hazır (%100)** düğmelerine tıkla. Bikarbonatla bazikleşen pH 8 ortamında nişasta, protein ve **ilk kez başlayan yağ** sindiriminin üçünün birden %100'e ulaştığını doğrula!
+
+<DigestionTubeSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Her sindirim enziminin kendine özgü bir **optimum pH** aralığı vardır: tükürük amilazı nötr ($\text{pH } 7$), pepsin güçlü asit ($\text{pH } 2$), pankreas enzimleri ise hafif bazik ($\text{pH } 8$) ortam ister. Sindirim kanalı adeta pH kapılarıyla ayrılmış ardışık reaksiyon odaları gibi tasarlanmıştır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Zimojen Kaskadı ve Enterokinaz (Enteropeptidaz)">
+Pankreasın protein sindiren enzimleri (**tripsinojen**, **kimotripsinojen**, **prokarboksipeptidaz**) pankreasın kendi dokusunu eritmemesi için pasif *zimojen* hâlde salgılanır. Onikiparmak bağırsağına ulaştıklarında bağırsak epitelindeki **enterokinaz** enzimi yalnızca tripsinojeni aktif **tripsine** çevirir; ardından aktif tripsin bir domino etkisiyle hem diğer tripsinojenleri hem de kimotripsinojen ve prokarboksipeptidazı aktifleştirir. Bu kaskad pankreas içinde erken tetiklenirse tehlikeli **akut pankreatit** gelişir!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Bir öğündeki besinlerin ilk kimyasal sindirim yerleri">
+Bir öğrenci öğle yemeğinde haşlanmış patates (nişasta), ızgara tavuk (protein), zeytinyağlı salata (yağ) ve bir bardak maden suyu (su + mineral) tüketmiştir. Bu besinlerin **kimyasal sindiriminin ilk başladığı** organları belirle.
+
+<Fragment slot="cozum">
+Her besin grubunu tek tek inceleyelim:
+- **Haşlanmış patates (Nişasta):** Karbonhidrat sindirimi **ağızda** tükürük amilazı ile başlar.
+- **Izgara tavuk (Protein):** Protein sindirimi **midede** pepsin enzimi ile başlar.
+- **Zeytinyağı (Yağ / Trigliserit):** Yağların kimyasal sindirimi **ince bağırsakta** pankreas lipazı ile başlar (ve orada biter).
+- **Maden suyu (Su + Mineral):** İnorganik ve küçük moleküller oldukları için **kimyasal sindirime uğramazlar**, doğrudan emilirler. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Hidrolizde su ve ATP ilişkisi">
+İnce bağırsak boşluğunda $50$ adet amino asitten oluşan bir polipeptit zinciri tamamen serbest amino asitlere kadar hidroliz edilmektedir. Bu tepkime sırasında:
+a) Kaç molekül su harcanır?
+b) Kaç molekül ATP tüketilir?
+
+<Fragment slot="cozum">
+**a) Harcanan su miktarı:**
+$n$ monomerli doğrusal bir polimerde $(n - 1)$ adet peptit bağı vardır; her bağın kopması için $1$ molekül su harcanır:
+$$
+\text{Su sayısı} = 50 - 1 = 49\ \text{molekül }\text{H}_2\text{O}
+$$
+
+**b) Tüketilen ATP miktarı:**
+Hidroliz tepkimeleri (özellikle sindirim kanalındaki hücre dışı sindirim) ekzergoniktir ve **0 ATP** harcanır! (Sınavların klasik tuzağıdır: sindirim enzimlerinin *sentezi ve salgılanması* ATP gerektirir, ama sindirim *tepkimesinin kendisi* ATP harcamaz!) ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Ağızda tükürük amilazı ile başlayan nişasta sindiriminin midede durmasının temel biyokimyasal nedeni aşağıdakilerden hangisidir?"
+  options={[
+    "Midede hiç su bulunmaması",
+    "Mide ortamının HCl nedeniyle güçlü asidik (pH ≈ 2) olması ve tükürük amilazının bu pH'ta çalışamaması",
+    "Mide kaslarının peristaltik hareket yapmaması",
+    "Nişastanın tamamının ağızda glikoza dönüşüp bitmesi"
+  ]}
+  answer={1}
+  explanation="Tükürük amilazı nötr ortamda (pH ≈ 7) aktiftir. Midedeki HCl ortam pH'ını 2'ye düşürdüğü için tükürük amilazının üç boyutlu yapısı bozulur (denatüre olur) ve nişasta sindirimi ince bağırsağa kadar durur."
+/>
+
+<NumericQuestion
+  question="İnce bağırsakta $120$ glikoz biriminden oluşan doğrusal bir nişasta (amiloz) zincirinin tamamen glikoz monomerlerine hidrolizi sırasında kaç molekül su ($\text{H}_2\text{O}$) harcanır?"
+  answer={119}
+  tolerance={0}
+  unit="molekül H₂O"
+  hint="$n$ monomerli bir polimerde $(n - 1)$ glikozit bağı bulunur ve her bağ için 1 su harcanır."
+  explanation="$120 - 1 = 119$ glikozit bağı koparılır; dolayısıyla tam $119$ molekül su harcanır."
+/>
+
+<NumericQuestion
+  question="İnsan sindirim kanalında pepsin enziminin maksimum verimle çalıştığı mide öz suyunun yaklaşık pH değeri kaçtır?"
+  answer={2}
+  tolerance={0.5}
+  unit="pH"
+  hint="Mide öz suyu HCl içerdiği için çok güçlü asidiktir (1,5–2,5 arası)."
+  explanation="Mide öz suyunun pH'ı yaklaşık 2'dir; pepsin enzimi bu güçlü asidik ortamda en yüksek aktiviteyi gösterir."
+/>
+
+## Özet
+
+- **Mekanik sindirim** enzim kullanmadan besinlerin yüzey alanını artırır; **kimyasal sindirim (hidroliz)** ise su ve enzimlerle kovalent bağları kopararak monomer üretir ve **ATP harcamaz**.
+- **Karbonhidrat** sindirimi ağızda (pH 7), **protein** sindirimi midede (pH 2), **yağ** sindirimi ise yalnızca ince bağırsakta (pH 8) başlar; **tüm kimyasal sindirim ince bağırsakta tamamlanır**.
+- Mide kendi kendini pasif **pepsinojen**, kalın **mukus** tabakası, **gastrin** kontrolü ve hızlı epitel yenilenmesiyle korur.

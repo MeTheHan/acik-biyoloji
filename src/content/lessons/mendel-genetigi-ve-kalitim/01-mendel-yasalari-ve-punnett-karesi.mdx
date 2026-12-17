@@ -1,0 +1,159 @@
+---
+title: "Mendel Yasaları, Monohibrit-Dihibrit Çaprazlama ve Punnett Karesi"
+description: "Gregor Mendel'in bezelye deneylerini, genotip-fenotip kavramlarını, ayrılma ve bağımsız dağılım yasalarını, Punnett karesi yöntemini ve 3:1 ile 9:3:3:1 oranlarını öğren."
+unit: mendel-genetigi-ve-kalitim
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Gen, alel, lokus, homozigot, heterozigot, baskın, çekinik, genotip ve fenotip kavramlarını doğru biçimde kullanmak"
+  - "Mendel'in Ayrılma Yasası ve Bağımsız Dağılım Yasasını monohibrit (3:1) ve dihibrit (9:3:3:1) çaprazlamalar üzerinde uygulamak"
+  - "Olasılık kuralları ve kontrol çaprazlaması yardımıyla bilinmeyen genotipleri ve çok karakterli yavru olasılıklarını hesaplamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PunnettSquareSim from '../../../components/sims/PunnettSquareSim.astro';
+
+## Bir manastır bahçesinde modern genetiğin temelleri nasıl atıldı?
+
+1850'lerde, DNA'nın veya kromozomların adı bile bilinmezken, Avusturyalı rahip ve bilim insanı **Gregor Mendel** manastır bahçesinde yaklaşık $28\,000$ bezelye bitkisi yetiştirdi. Onun dehası yalnızca sabrında değil, biyolojiye **matematiği ve olasılık hesabını** getirmesindeydi. Mendel, o dönemin yaygın inancı olan "kalıtım boyaların karışması gibidir" görüşünü tek başına çürüttü ve özelliklerin ayrık kalıtım birimleriyle (**genlerle**) taşındığını kanıtladı.
+
+Mendel'in **bezelyeyi (*Pisum sativum*)** seçmesi tesadüf değildi: Bezelyeler hızlı ürer, çok sayıda yavru verir, kapalı çiçek yapısı sayesinde kendi kendine tozlaşabilir (böylece **saf döl** elde etmek kolaydır) ve tohum rengi (sarı/yeşil), çiçek rengi (mor/beyaz) gibi keskin zıt karakterlere sahiptir.
+
+### Kalıtımın Temel Sözlüğü
+
+Genetik problemlerini tereyağından kıl çeker gibi çözmek için önce temel kavramları netleştirelim:
+
+| Kavram | Tanım | Sembol / Örnek |
+| :--- | :--- | :--- |
+| **Alel** | Aynı karakter üzerine etki eden, homolog kromozomların karşılıklı **lokuslarında** bulunan gen çeşitleri | $A$ (mor çiçek), $a$ (beyaz çiçek) |
+| **Genotip** | Bir bireyin sahip olduğu alellerin (genlerin) tamamı | $AA$, $Aa$ veya $aa$ |
+| **Fenotip** | Genotip ve çevrenin etkisiyle dışa yansıyan gözlenebilir özellik | Mor çiçek, beyaz çiçek |
+| **Homozigot (Arı Döl)** | Bir karakter için iki özdeş alel taşıyan birey | $AA$ (homozigot baskın), $aa$ (homozigot çekinik) |
+| **Heterozigot (Melez)** | Bir karakter için birbirinden farklı iki alel taşıyan birey | $Aa$ (fenotipte baskın olan $A$ görülür) |
+| **Kontrol Çaprazlaması** | Baskın fenotipli ($A\_$) bir bireyin genotipini ($AA$ mı, $Aa$ mı?) bulmak için **homozigot çekinik ($aa$)** ile çaprazlanması | $A\_ \times aa$ |
+
+### Mendel'in Üç Büyük İlkesi
+
+Mendel, saf mor çiçekli ($AA$) ve saf beyaz çiçekli ($aa$) bezelyeleri çaprazladığında birinci kuşakta ($\text{F}_1$) tüm yavruların mor çiçekli ($Aa$) olduğunu gördü. Peki beyaz çiçek özelliği yok mu olmuştu? Hayır! Mendel $\text{F}_1$ bireylerini kendi aralarında çaprazladığında ($Aa \times Aa$), ikinci kuşakta ($\text{F}_2$) beyaz çiçekler tam **$3 : 1$** (3 mor : 1 beyaz) oranıyla yeniden ortaya çıktı!
+
+1. **Benzerlik (Baskınlık) Yasası:** İki saf zıt karakterin çaprazlanmasından oluşan $\text{F}_1$ kuşağındaki tüm bireyler heterozigot ($Aa$) ve tek tip (baskın) fenotiptedir.
+2. **Ayrılma Yasası:** Gamet oluşumu (mayoz) sırasında bir karaktere ait iki alel birbirinden ayrılır ve her gamete yalnızca biri geçer. Yani $Aa$ bireyi %50 olasılıkla $A$, %50 olasılıkla $a$ gameti üretir.
+3. **Bağımsız Dağılım Yasası:** Farklı kromozomlar üzerinde bulunan (bağımsız) genler, gametlere birbirinden bağımsız olarak dağılır. İki karakter bakımından melez olan **$AaBb \times AaBb$** (**dihibrit**) çaprazlamasının $4 \times 4 = 16$ karelik Punnett tablosunda klasik **$9 : 3 : 3 : 1$** fenotip oranı bu yasanın doğrudan sonucudur.
+
+### Punnett Karesi ve Olasılık Çarpım Kuralı
+
+İngiliz genetikçi Reginald Punnett'in geliştirdiği **Punnett karesi**, ebeveyn gametlerini satır ve sütunlara yazarak tüm yavru genotiplerini görsel olarak görmemizi sağlar. Ancak 3 veya 4 karakterli çaprazlamalarda dev tablolar çizmek yerine **olasılık çarpım kuralını** kullanmak çok daha hızlıdır: Her karakteri kendi içinde monohibrit gibi çöz ve çıkan olasılıkları birbiriyle çarp!
+
+<Callout type="formul" title="Mendel Çaprazlamalarında Altın Oranlar ve Gamet Formülü">
+Bağımsız genler için bir bireyde $n$ adet heterozigot karakter varsa oluşturabileceği **gamet çeşidi**:
+$$
+\text{Gamet Çeşidi} = 2^n
+$$
+**Monohibrit ($Aa \times Aa$):** Genotip oranı $1\,AA : 2\,Aa : 1\,aa$; Fenotip oranı $3 : 1$.
+**Dihibrit ($AaBb \times AaBb$):** Fenotip oranı $9 : 3 : 3 : 1$ (Toplam $16$ olasılık).
+**Çarpım Kuralı:** Bağımsız iki olayın birlikte gerçekleşme olasılığı $P(A \text{ ve } B) = P(A) \times P(B)$.
+</Callout>
+
+<Callout type="dikkat" title="Bağımsız gen mi, bağlı gen mi?">
+Mendel'in Bağımsız Dağılım Yasası ve $2^n$ gamet formülü yalnızca **farklı kromozomlar üzerindeki (bağımsız) genler** için doğrudan geçerlidir! Eğer $A$ ve $B$ genleri **aynı kromozom üzerinde (bağlı genler)** bulunuyorsa, krossing-over gerçekleşmedikçe birlikte hareket ederler ve $AaBb$ bireyi $4$ değil yalnızca **$2$ çeşit gamet** üretir.
+</Callout>
+
+## Simülasyonla keşfet: Monohibrit (3:1) ve Dihibrit (9:3:3:1) Punnett Karesi
+
+Aşağıdaki etkileşimli Punnett karesinde 3 adımlı deneyi gerçekleştir:
+
+1. **Monohibrit klasiği ($Aa \times Aa$):** **🟣 Monohibrit** modunda her iki ebeveyni **Aa** seç. $2 \times 2$ karede **1 AA : 2 Aa : 1 aa** genotip oranını ve **3 Mor (%75) : 1 Beyaz (%25)** fenotip oranını gözlemle.
+2. **Kontrol çaprazlaması yap ($Aa \times aa$):** 1. ebeveyni **Aa**, 2. ebeveyni **aa** yap. Beyaz çiçek (çekinik) olasılığının **%50**'ye yükseldiğini gör; ardından 1. ebeveyni **AA** yaparak beyaz çiçek olasılığının **%0**'a düştüğünü doğrula.
+3. **Dihibrit sıçraması ($AaBb \times AaBb$):** **🟡 Dihibrit** moduna geç! $16$ karelik tabloda **9 Sarı-Düz : 3 Sarı-Buruşuk : 3 Yeşil-Düz : 1 Yeşil-Buruşuk** oranını ve her iki karakterden de çekinik ($aabb$) olma olasılığının **1/16 (%6,25)** olduğunu incele.
+
+<PunnettSquareSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Örneklem büyüklüğü ($N$) sürgüsünü $40$'tan $800$'e çıkardığında gerçek sayımların teorik Mendel oranlarına ne kadar yaklaştığını fark ettin mi? Mendel'in binlerce bezelye saymasının nedeni tam olarak **Büyük Sayılar Yasası**'ydı: Az sayıda yavruda rastlantısal sapmalar olurken büyük örneklemlerde $3 : 1$ ve $9 : 3 : 3 : 1$ oranları keskin biçimde ortaya çıkar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Ki-Kare (χ²) Uyum İyiliği Testi">
+Deneysel genetikte gözlenen yavru sayılarının ($G$) beklenen Mendel oranlarına ($B$) uyup uymadığı **Ki-Kare ($\chi^2$) testi** ile sınanır: $\chi^2 = \sum (G - B)^2 / B$. Hesaplanan $\chi^2$ değeri seçilen anlamlılık düzeyindeki ($p = 0{,}05$) tablo değerinden küçükse, sapmanın şansa bağlı olduğu kabul edilir ve Mendel hipotezi desteklenir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Monohibrit çaprazlama ve olasılık">
+Bezelyelerde uzun boyluluk ($U$) kısa boyluluğa ($u$) tam baskındır. Heterozigot iki uzun boylu bezelye ($Uu \times Uu$) çaprazlandığında oluşacak bir yavrunun **heterozigot uzun boylu ($Uu$)** olma olasılığı nedir?
+
+<Fragment slot="cozum">
+**1. Adım — Ebeveyn gametlerini yaz:**
+Her iki ebeveyn de $U$ ve $u$ gametlerini eşit ($1/2$) olasılıkla üretir.
+
+**2. Adım — Tüm olasılıkları listele:**
+$$
+Uu \times Uu \to UU,\ Uu,\ Uu,\ uu
+$$
+
+**3. Adım — İstenen genotip oranını oku:**
+$4$ eşit olasılıktan $2$'si heterozigot ($Uu$) olduğu için:
+$$
+P(Uu) = \frac{2}{4} = \frac{1}{2} = \%50
+$$
+
+**Kontrol:** Uzun boylu fenotip olasılığı $3/4$ (%75), bunun içinde heterozigot olanların tüm yavrulara oranı $2/4$ (%50)'tür. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Üç karakterli çaprazlamada kısa yol">
+Bağımsız genlerle kalıtılan $AaBbCc \times AabbCc$ çaprazlamasında **$A\_B\_cc$** fenotipli bir yavrunun oluşma olasılığı kesir olarak kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** $8 \times 4 = 32$ karelik bir Punnett tablosu çizmeye kalkarsan hem zaman kaybedersin hem de işlem hatası yapma riskin artar! Bunun yerine her harfi ayrı ayrı çözüp çarpalım.
+
+**1. Adım — Karakterleri tek tek çöz:**
+- $Aa \times Aa \to A\_$ (baskın fenotip) olasılığı $= \dfrac{3}{4}$
+- $Bb \times bb \to B\_$ (baskın fenotip) olasılığı $= \dfrac{1}{2}$
+- $Cc \times Cc \to cc$ (çekinik fenotip) olasılığı $= \dfrac{1}{4}$
+
+**2. Adım — Bağımsız olasılıkları çarp:**
+$$
+P(A\_B\_cc) = \frac{3}{4} \times \frac{1}{2} \times \frac{1}{4} = \frac{3}{32}
+$$
+
+**Kontrol:** Her bir karakter bağımsız olduğu için çarpım kuralı kesin sonucu saniyeler içinde verir: $3 / 32$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Baskın fenotipli bir bezelyenin homozigot (AA) mı yoksa heterozigot (Aa) mı olduğunu kesin olarak belirlemek için yapılan kontrol çaprazlamasında bu birey hangi genotiple çaprazlanır?"
+  options={[
+    "Homozigot baskın (AA) bireyle",
+    "Heterozigot (Aa) bireyle",
+    "Homozigot çekinik (aa) bireyle",
+    "Kendi kendisiyle (kendileştirme)"
+  ]}
+  answer={2}
+  explanation="Kontrol çaprazlaması daima homozigot çekinik (aa) bireyle yapılır. Eğer yavrular arasında tek bir çekinik (aa) birey bile çıkarsa, test edilen baskın birey kesinlikle heterozigottur (Aa)."
+/>
+
+<NumericQuestion
+  question="Bağımsız genlere sahip $AaBbCcDd$ genotipli bir birey, mayoz bölünme ile en fazla kaç farklı çeşit gamet oluşturabilir?"
+  answer={16}
+  tolerance={0.1}
+  unit="çeşit gamet"
+  hint="Bağımsız genlerde heterozigot karakter sayısı $n$ olmak üzere gamet çeşidi $2^n$ formülüyle bulunur."
+  explanation="Bireyde $4$ heterozigot karakter ($Aa, Bb, Cc, Dd$) bulunduğu için $2^4 = 16$ farklı çeşit gamet oluşabilir."
+/>
+
+<NumericQuestion
+  question="Klasik bir dihibrit çaprazlamada ($AaBb \times AaBb$), $16$ eşit olasılıktan kaç tanesi her iki karakter bakımından da baskın fenotipli ($A\_B\_$) olur?"
+  answer={9}
+  tolerance={0.1}
+  unit="olasılık"
+  hint="Dihibrit çaprazlamanın klasik fenotip oranı $9 : 3 : 3 : 1$'dir."
+  explanation="$AaBb \times AaBb$ çaprazlamasında $P(A\_) = 3/4$ ve $P(B\_) = 3/4$ olduğundan $P(A\_B\_) = 3/4 \times 3/4 = 9/16$; yani $16$ olasılıktan $9$'udur."
+/>
+
+## Özet
+
+- **Mendel'in Ayrılma Yasası**, mayozda alel çiftlerinin ayrılıp farklı gametlere geçtiğini; **Bağımsız Dağılım Yasası** ise farklı kromozomlardaki genlerin birbirinden bağımsız dağıldığını açıklar.
+- **Monohibrit** ($Aa \times Aa$) çaprazlamada fenotip oranı **$3 : 1$**, genotip oranı **$1 : 2 : 1$**'dir; **dihibrit** ($AaBb \times AaBb$) çaprazlamada ise fenotip oranı **$9 : 3 : 3 : 1$**'dir.
+- Çok karakterli sorularda dev Punnett kareleri çizmek yerine her karakteri ayrı çözüp **olasılık çarpım kuralıyla** birleştirmek en hızlı ve hatasız yöntemdir.

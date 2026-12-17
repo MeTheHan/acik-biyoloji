@@ -1,0 +1,158 @@
+---
+title: "Canlıların Ortak Özellikleri ve Suyun Biyolojik Önemi"
+description: "Yaşamı cansız maddeden ayıran temel özellikler, anabolizma-katabolizma dengesi, homeostazi ve su molekülünün hidrojen bağlarıyla yaşama sunduğu eşsiz fiziksel nitelikler."
+unit: yasamin-temelleri-ve-biyomolekuller
+order: 1
+duration: 15
+level: Temel
+objectives:
+  - "Canlıların hücresel yapı, metabolizma, homeostazi, adaptasyon ve organizasyon gibi ortak özelliklerini ayırt etmek"
+  - "Suyun polar yapısının hidrojen bağları aracılığıyla kohezyon, adhezyon ve yüksek öz ısı doğurduğunu açıklamak"
+  - "Buzun yoğunluğunun sıvı sudan düşük olmasının sucul ekosistemler için neden yaşamsal olduğunu kavramak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import WaterPolaritySim from '../../../components/sims/WaterPolaritySim.astro';
+
+## Bir kaya parçası ile bir bakteriyi birbirinden ayıran çizgi nedir?
+
+Sabah uyandığında pencereden dışarı bak: bir çınar ağacı, camın kenarında yürüyen bir karınca ve bahçedeki granit taş aynı kimyasal elementlerden — karbon, oksijen, hidrojen, azot ve minerallerden — oluşur. Peki atomları aynı periyodik tablodan gelen bu varlıklardan ilk ikisini **canlı**, üçüncüsünü **cansız** yapan şey tam olarak nedir? Biyoloji bilimi yaşamı tek bir kelimeyle değil, tüm canlılarda (tek hücreli bir bakteriden mavi balinaya kadar) ortak olarak gözlenen dinamik özellikler bütünüyle tanımlar.
+
+Bu ortak özelliklerin başında **hücresel yapı** gelir: her canlı en az bir hücreden oluşur ve bu hücreler ya çekirdeksiz basit yapılı (*prokaryot*) ya da zarlı organelli (*ökaryot*) düzenlenir. İkinci temel direk **metabolizmadır**; yani hücre içinde kesintisiz süren yapım (*anabolizma*, örneğin protein sentezi) ve yıkım (*katabolizma*, örneğin hücresel solunum) tepkimelerinin toplamı. Tüm canlılar enerji elde etmek için hücresel solunum veya fermantasyon yapar, iç ortamlarını dış dalgalanmalara karşı kararlı tutmaya çalışır (**homeostazi**), çevrelerinden gelen uyarılara tepki verir, boşaltım yapar, büyüyüp gelişir, neslini sürdürmek için ürer ve kalıtsal **adaptasyonlar** taşır.
+
+### Yaşamın Ortak Özellikleri ve Sınavda Sık Karışan Kavramlar
+
+Biyoloji sınavlarında "tüm canlılarda ortaktır" ifadesi tuzaklarla doludur. Örneğin her canlı **beslenir**, ama her canlı fotosentez yapmaz (bazıları ototrof, bazıları heterotroftur). Her canlı **ürer** — ancak dikkat: üreme bireyin değil, *türün* devamlılığı için zorunludur; kısır bir katır veya işçi arı üreyemediği hâlde canlıdır!
+
+| Ortak Özellik | Kısa Tanım | Tüm Canlılarda Ortak Olan | Türlere Göre Değişebilen |
+| :--- | :--- | :--- | :--- |
+| **Hücresel Yapı** | En küçük yapısal ve işlevsel birim | Hücre zarı, sitoplazma, ribozom, DNA/RNA | Tek hücreli / çok hücreli, prokaryot / ökaryot |
+| **Metabolizma** | Yapım + yıkım tepkimeleri | ATP üretimi ve tüketimi, protein sentezi | Fotosentez, kemosentez, oksijenli solunum |
+| **Homeostazi** | Kararlı iç dengeyi koruma | Su, pH, iyon ve sıcaklık dengesi | Terleme, idrar çıkarma, kontraktil koful |
+| **Hareket** | Yer veya durum değiştirme | Aktif ya da pasif tepki verme | Hayvanlarda yer değiştirme, bitkilerde yönelim |
+| **Üreme** | Yeni bireyler oluşturma | Kalıtsal bilginin aktarımı | Eşeyli veya eşeysiz üreme |
+
+### Suyun Biyolojik Mucizesi: Küçük Bir Molekülün Dev Gücü
+
+Canlı hücrelerin kütlesinin yaklaşık %70–90'ı **sudur** ($\text{H}_2\text{O}$). Peki yaşam neden alkol ya da metan içinde değil de suda evrimleşti? Yanıt, su molekülünün **polar (kutuplu)** geometrisinde gizlidir. Oksijen atomu hidrojene göre çok daha elektronegatif olduğundan, ortaklaşılan elektronları kendine daha güçlü çeker. Sonuçta oksijen ucu kısmi negatif ($\delta^-$), hidrojen uçları ise kısmi pozitif ($\delta^+$) yük kazanır.
+
+Bu kutuplanma sayesinde bir su molekülünün kısmi pozitif hidrojeni, komşu su molekülünün kısmi negatif oksijeniyle zayıf ama topluca son derece güçlü bir çekim kurar: **hidrojen bağı**. Tek bir hidrojen bağı kovalent bağın yaklaşık %5'i kadar kuvvetlidir; ancak milyarlarca su molekülü aynı anda ağ ördüğünde yaşamı mümkün kılan dört olağanüstü özellik ortaya çıkar:
+
+1. **Kohezyon ve Adhezyon:** Su moleküllerinin birbirini tutmasına *kohezyon* (yüzey gerilimini doğurur; su örümceklerinin su üstünde yürümesini sağlar), farklı polar yüzeylere tutunmasına *adhezyon* denir. İkisi birlikte dev sekoya ağaçlarında suyun yerçekimine karşı $100\ \text{m}$ yukarıya, yapraklara taşınmasını sağlar.
+2. **Yüksek Öz Isı ve Buharlaşma Isısı:** Suyun sıcaklığını $1\ ^\circ\text{C}$ artırmak için önce hidrojen bağlarını esnetmek gerekir ($c_{\text{su}} = 4{,}18\ \text{J/(g}\cdot^\circ\text{C})$). Bu sayede okyanuslar iklimi yumuşatır, insan vücudu ise terleme yoluyla yüksek buharlaşma ısısını kullanarak aşırı ısınmadan korunur.
+3. **Evrensel Çözücü Özelliği:** Polar yapısı sayesinde sofra tuzu ($\text{NaCl}$) gibi iyonik bileşikleri ve glikoz gibi polar molekülleri kolayca çözer; besin taşınmasını ve metabolik tepkimeleri mümkün kılar.
+4. **Buzun Sudan Daha Az Yoğun Olması:** Çoğu madde donarken büzüşüp dibe çöker; su ise $+4\ ^\circ\text{C}$'ta en yoğun hâline ($1{,}000\ \text{g/cm}^3$) ulaşır. Sıcaklık $0\ ^\circ\text{C}$'ın altına indiğinde her su molekülü komşularıyla tam $4$ kalıcı hidrojen bağı kurarak geniş boşluklu **altıgen bir kristal kafes** oluşturur. Yoğunluğu $0{,}917\ \text{g/cm}^3$'e düşen buz suyun üstünde yüzer ve göllerin dipten değil yüzeyden donmasını sağlayarak su altındaki yaşamı yalıtır.
+
+<Callout type="formul" title="Suyun Isı Sığası ve Yoğunluk İlişkisi">
+$$
+Q = m \cdot c \cdot \Delta T \qquad \left(c_{\text{su}} \approx 4{,}18\ \text{J/(g}\cdot^\circ\text{C}) = 1\ \text{cal/(g}\cdot^\circ\text{C})\right)
+$$
+$$
+\rho = \frac{m}{V} \implies \rho_{\text{buz}}\,(0\ ^\circ\text{C}) \approx 0{,}917\ \text{g/cm}^3 < \rho_{\text{su}}\,(+4\ ^\circ\text{C}) = 1{,}000\ \text{g/cm}^3
+$$
+Aynı kütledeki ($m$) su donduğunda hacmi ($V$) yaklaşık **%9 artar**; hacim arttığı için yoğunluk ($\rho$) düşer ve buz yüzer.
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda iki büyük tuzak: Boşaltım vs. Sindirim atığı ve Öz ısı">
+Birincisi, insanlarda sindirilmeden dışkıyla atılan besin posaları metabolik bir **boşaltım** değildir; gerçek boşaltım hücresel metabolizma sonucu oluşan $\text{CO}_2$, $\text{NH}_3$, üre ve fazla suyun uzaklaştırılmasıdır. İkincisi, suyun öz ısısının yüksek olması suyun **çabuk değil, geç ısınıp geç soğuması** anlamına gelir — bu nedenle kıyı kentlerinde gece-gündüz sıcaklık farkı karasal kentlere göre çok daha azdır!
+</Callout>
+
+## Simülasyonla keşfet: Sıcaklık değiştikçe hidrojen bağlarına ne olur?
+
+Aşağıdaki etkileşimli su simülasyonunda sıcaklık sürgüsünü ve hazır düğmeleri kullanarak 3 adımlı deneyi uygula:
+
+1. **En yoğun hâli gözle:** **💧 En Yoğun Su (+4 °C)** düğmesine tıkla. Moleküllerin birbirine ne kadar yakın paketlendiğini, yoğunluğun $1{,}000\ \text{g/cm}^3$ ve ortalama hidrojen bağı sayısının yaklaşık $3{,}6$ olduğunu gör.
+2. **Donma anına geç:** **❄️ Buz (-5 °C)** düğmesine bas. Moleküllerin aniden geniş boşluklu **altıgen kafese** kilitlendiğini, her molekülün $4{,}0$ hidrojen bağı kurduğunu ve sağdaki grafikte yoğunluğun $0{,}917\ \text{g/cm}^3$'e düştüğünü incele.
+3. **Kaynamayı izle:** Sürgüyü yavaşça $100\ ^\circ\text{C}$'a çek. Kinetik enerji hidrojen bağlarını neredeyse tamamen kopardığında moleküllerin birbirinden kopup buhar fazına geçtiğini doğrula.
+
+<WaterPolaritySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Sıvı suda hidrojen bağları saniyenin trilyonda biri kadar sürede sürekli kırılıp yeniden kurulur; bu akışkanlık moleküllerin boşlukları doldurmasına izin verir. Buzda ise bağlar sabit açılarla kilitlendiği için moleküler boşluk büyür ve yoğunluk aniden düşer.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Bazal Metabolizma ve Kleiber Yasası">
+Bir canlının tam dinlenme hâlinde yaşamını sürdürmek için harcadığı minimum enerjiye **bazal metabolizma hızı (BMR)** denir. Memelilerde vücut kütlesi ($M$) arttıkça toplam BMR artar ama doğrusal değil, **Kleiber yasasına** göre $M^{3/4}$ ile orantılıdır ($\text{BMR} \propto M^{0{,}75}$). Bu nedenle birim kütle başına enerji tüketimi ($\text{BMR}/M \propto M^{-0{,}25}$) küçük canlılarda çok daha yüksektir: bir kır faresinin gram başına oksijen tüketimi bir filinkinden onlarca kat fazladır!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Donma sırasında suyun hacim ve yoğunluk değişimi">
+Kütlesi $917\ \text{g}$ olan saf su, $+4\ ^\circ\text{C}$ sıcaklıkta $1{,}000\ \text{g/cm}^3$ yoğunluğa sahiptir. Bu su tamamen donarak $0\ ^\circ\text{C}$'ta yoğunluğu $0{,}917\ \text{g/cm}^3$ olan buza dönüştüğünde hacmi kaç $\text{cm}^3$ artar?
+
+<Fragment slot="cozum">
+**1. Adım — Sıvı suyun başlangıç hacmini bul:**
+$$
+V_{\text{su}} = \frac{m}{\rho_{\text{su}}} = \frac{917\ \text{g}}{1{,}000\ \text{g/cm}^3} = 917\ \text{cm}^3
+$$
+
+**2. Adım — Buzun hacmini hesapla:**
+Hal değişiminde kütle korunur ($m = 917\ \text{g}$):
+$$
+V_{\text{buz}} = \frac{m}{\rho_{\text{buz}}} = \frac{917\ \text{g}}{0{,}917\ \text{g/cm}^3} = 1000\ \text{cm}^3
+$$
+
+**3. Adım — Hacim artışını bul:**
+$$
+\Delta V = V_{\text{buz}} - V_{\text{su}} = 1000 - 917 = 83\ \text{cm}^3
+$$
+
+**Kontrol:** Su donarken genleşti ($917 \to 1000\ \text{cm}^3$, yaklaşık %9 artış). Kışın su borularının çatlamasının ve buzun göl yüzeyinde yüzmesinin nedeni tam olarak bu genleşmedir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Canlıların ortak özelliklerini eleme sorusu">
+Aşağıdaki olaylardan hangileri **tüm canlı hücrelerde** kesinlikle ortak olarak gerçekleşir?
+I. İnorganik maddelerden organik besin sentezleme
+II. Ribozomda amino asitlerden protein sentezleme
+III. Oksijenli solunumla ATP üretme
+IV. Metabolik atıkları hücre dışına uzaklaştırma
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Biyolojide "tüm canlılar" denildiğinde yalnızca bitki ve hayvanları değil, oksijensiz ortamda yaşayan anaerobik bakterileri ve mantarları da düşünmelisin!
+
+- **I. İfade (Yanlış):** İnorganiklerden organik besin sentezi (fotosentez/kemosentez) yalnızca *ototrof* canlılara özgüdür; hayvanlar ve mantarlar heterotroftur.
+- **II. İfade (Doğru):** Prokaryot olsun ökaryot olsun her canlı hücre kendi enzimlerini ve yapısal proteinlerini **ribozomda** sentezler.
+- **III. İfade (Yanlış):** Tüm canlılar ATP üretir, ancak bunu bazıları oksijensiz solunum veya fermantasyonla yapar; oksijenli solunum ortak değildir.
+- **IV. İfade (Doğru):** Her canlı hücre metabolizma sonucu oluşan atıkları uzaklaştırır (**boşaltım**).
+
+**Sonuç:** Yalnızca **II ve IV** tüm canlı hücrelerde kesinlikle ortaktır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Kışın hava sıcaklığı -15 °C'a düştüğünde bile derin bir gölün tabanında balıkların yaşamaya devam edebilmesinin temel moleküler nedeni aşağıdakilerden hangisidir?"
+  options={[
+    "Suyun kohezyon kuvvetinin donma noktasında sıfırlanması",
+    "Buz kristallerindeki hidrojen bağlarının geniş boşluklar yaratarak buzun yoğunluğunu sıvı sudan düşük kılması",
+    "Suyun öz ısısının metallerden daha düşük olması",
+    "Balıkların soğuk suda fotosentez yaparak oksijen üretmesi"
+  ]}
+  answer={1}
+  explanation="Donma sırasında her su molekülü 4 hidrojen bağıyla altıgen, boşluklu bir kristal kafes oluşturur. Bu nedenle buzun yoğunluğu (0,917 g/cm³) sıvı sudan (1,000 g/cm³) düşüktür; buz yüzeyde yüzer ve alt tabakayı yalıtır."
+/>
+
+<NumericQuestion
+  question="Kütlesi $500\ \text{g}$ olan suyun sıcaklığını $20\ ^\circ\text{C}$'tan $30\ ^\circ\text{C}$'a çıkarmak için kaç kalori ($\text{cal}$) ısı gerekir? ($c_{\text{su}} = 1\ \text{cal/(g}\cdot^\circ\text{C})$)"
+  answer={5000}
+  tolerance={1}
+  unit="cal"
+  hint="$Q = m \cdot c \cdot \Delta T$ formülünde $\Delta T = 30 - 20 = 10\ ^\circ\text{C}$ değerini yerine koy."
+  explanation="$Q = 500 \times 1 \times (30 - 20) = 5000\ \text{cal}$ ısı gerekir."
+/>
+
+<NumericQuestion
+  question="Donma sırasında bir buz kristalindeki her su molekülü, komşu su molekülleriyle maksimum kaç adet kalıcı hidrojen bağı kurar?"
+  answer={4}
+  tolerance={0.05}
+  unit="bağ"
+  hint="Su molekülünün 2 hidrojen atomu ($\delta^+$) ve oksijen üzerinde 2 ortaklanmamış elektron çifti ($\delta^-$) vardır."
+  explanation="Her su molekülü 2 hidrojen vericisi ve oksijendeki 2 elektron çifti alıcısı üzerinden toplam 4 komşu su molekülüyle hidrojen bağı kurar."
+/>
+
+## Özet
+
+- Tüm canlılar **hücresel yapı**, **metabolizma**, **homeostazi**, **boşaltım**, **uyarıya tepki**, **büyüme-gelişme**, **adaptasyon** ve **organizasyon** özelliklerini ortak taşır.
+- Su molekülünün **polar yapısı**, komşu moleküller arasında **hidrojen bağları** kurulmasını sağlar; bu bağlar kohezyon, adhezyon, yüksek öz ısı ve yüksek buharlaşma ısısının kaynağıdır.
+- Su $+4\ ^\circ\text{C}$'ta maksimum yoğunluğa ($1{,}000\ \text{g/cm}^3$) ulaşır; $0\ ^\circ\text{C}$'ta altıgen kafes yapısı nedeniyle genleşir ve **buz suyun üstünde yüzerek** sucul yaşamı korur.

@@ -1,0 +1,152 @@
+---
+title: "Omik Bilimler ve Sistem Biyolojisi"
+description: "Büyük veri çağında bütüncül biyoloji: genomik, transkriptomik, proteomik ve metabolomik katmanları, beliren özellikler, gen düzenleyici ağ motifleri (negatif geri besleme, çift anahtar, repressilator) ve kişiselleştirilmiş tıp."
+unit: norobilim-ve-sistem-biyolojisi
+order: 3
+duration: 20
+level: İleri
+objectives:
+  - "Genomik, transkriptomik, proteomik ve metabolomik katmanlarının hücre hakkında hangi farklı bilgileri sunduğunu ayırt etmek"
+  - "İndirgemeci yaklaşım ile sistem biyolojisi arasındaki farkı ve beliren özellikler (emergent properties) kavramını açıklamak"
+  - "Negatif geri besleme, çift kararlı anahtar (toggle switch) ve repressilator gen ağı motiflerinin hücresel davranışlarını modellemek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import GeneNetworkSim from '../../../components/sims/GeneNetworkSim.astro';
+
+## Bir uçağın tüm vidalarını listelemek, uçağın nasıl uçtuğunu açıklar mı?
+
+Açık Biyoloji yolculuğunun ilk ünitesinden bu yana yaşamı atomlardan moleküllere, organellerden hücrelere, dokulardan ekosistemlere kadar katman katman inceledin. 20. yüzyıl biyolojisi ağırlıklı olarak **indirgemeci** (*reductionist*) bir yöntem izledi: Bir enzimi izole et, tek bir genin dizisini oku, tek bir sinyali incele. Bu yaklaşım DNA'nın çift sarmalını ve genetik kodu keşfetmemizi sağladı.
+
+Ancak 2003 yılında İnsan Genom Projesi tamamlandığında bilim insanları şaşırtıcı bir gerçekle yüzleşti: İnsan genomunda yaklaşık $20\,000$ protein kodlayan gen vardı — bir solucandan (*C. elegans*) neredeyse hiç fazla değil! Peki aynı $20\,000$ gen nasıl oluyor da hem bir nöronu hem bir karaciğer hücresini hem de bir kalp kası hücresini inşa edebiliyor? Yanıt tek tek parçalarda değil, **parçaların birbirleriyle kurduğu etkileşim ağlarında** gizlidir. Tıpkı tek bir su molekülünün "ıslak" olmaması ama milyarlarcasının bir araya gelince akışkanlık kazanması gibi, canlılık da bileşenlerin etkileşiminden doğan **beliren özellikler** (*emergent properties*) üzerine kuruludur. İşte bu bütüncül yaklaşım **Sistem Biyolojisi**dir.
+
+### Çoklu-Omik (Multi-Omics) Katmanları: Hücrenin Dört Boyutlu Fotoğrafı
+
+Sistem biyolojisi, tek bir molekülü ölçmek yerine hücredeki *tüm* DNA, RNA, protein ve metabolitleri aynı anda haritalayan **omik teknolojilerinden** güç alır:
+
+| Omik Katmanı | İncelenen Molekül Grubu | Temel Teknoloji | Yanıtladığı Biyolojik Soru |
+| :--- | :--- | :--- | :--- |
+| **Genomik** | Tüm DNA dizisi ve varyasyonlar | Yeni Nesil Dizileme (NGS) | *Ne olabilir?* (Kalıtsal potansiyel ve riskler) |
+| **Transkriptomik** | Tüm mRNA ve kodlamayan RNA'lar | RNA-Seq, Tek Hücre RNA-Seq | *Şu an ne planlanıyor?* (Hangi genler aktif?) |
+| **Proteomik** | Tüm proteinler ve modifikasyonları | Kütle Spektrometrisi (MS) | *İşi fiilen kim yapıyor?* (Enzimler, reseptörler) |
+| **Metabolomik** | Şeker, lipid, amino asit gibi küçük moleküller | NMR, LC-MS | *Gerçekte ne oldu?* (Anlık fizyolojik fenotip) |
+
+Dikkat edersen genomun yaşam boyu neredeyse sabit kalırken, transkriptomun, proteomun ve metabolomun yemek yediğinde, koştuğunda, uyuduğunda veya hastalandığında dakikalar içinde değişir. Bu yüzden **kişiselleştirilmiş (hassas) tıp**, bir kanser hastasının tümörünü yalnızca mikroskopla değil, çoklu-omik profiliyle analiz ederek o hastaya özgü en etkili hedefe yönelik ilacı seçer.
+
+### Gen Düzenleyici Ağ Motifleri: Hücrenin Mantık Devreleri
+
+Bir elektronik mühendisi milyarlarca transistörü tek tek düşünmez; onları *VE kapısı*, *bellek hücresi* ve *saat osilatörü* gibi tekrarlayan alt devrelere (motiflere) ayırır. Sistem biyoloğu Uri Alon'un keşfettiği gibi, doğa da gen düzenleyici ağlarda (*Gene Regulatory Networks — GRN*) şaşırtıcı biçimde benzer **ağ motifleri** kullanır:
+
+1. **Negatif Geri Besleme (Homeostazi Motifi):** Bir genin ürettiği Protein A, kendi promotörüne bağlanarak kendi üretimini baskılar ($A \dashv A$). Protein düzeyi yükseldiğinde üretim yavaşlar, düştüğünde hızlanır. Sonuç: Dış gürültülere karşı son derece dirençli, hızlı bir **kararlı denge** (homeostazi)!
+2. **Pozitif Çift Anahtar / Toggle Switch (Hücre Kaderi Motifi):** Gen A'nın proteini Gen B'yi baskılar, Gen B'nin proteini de Gen A'yı baskılar ($A \dashv B$ ve $B \dashv A$). İki negatifin çarpımı pozitif geri besleme yaratır! Bu devre **çift kararlıdır** (*bistable*): Hücre ya "A yüksek / B düşük" durumunda ya da "B yüksek / A düşük" durumunda kilitlenir. Embriyonik kök hücrenin kalıcı olarak kas hücresine veya sinir hücresine dönüşmesi bu tür genetik anahtarlarla gerçekleşir.
+3. **Repressilator (Biyolojik Saat Osilatörü):** Üç genin halka biçiminde birbirini baskıladığı devredir ($A \dashv B \dashv C \dashv A$). A yükselince B'yi susturur; B susunca C yükselir; C yükselince A'yı susturur ve döngü başa sarar. 2000 yılında Michael Elowitz ve Stanislas Leibler, bu sentetik devreyi *E. coli* bakterisine yerleştirerek **sentetik biyoloji** çağını başlattılar!
+
+<Callout type="formul" title="Gen Düzenlemenin Matematiksel Dili: Hill Fonksiyonu">
+Bir baskılayıcı protein ($R$) derişimine bağlı olarak hedef genin üretim hızı, **Hill fonksiyonu** ile modellenir:
+$$
+\frac{dP}{dt} = \frac{\alpha}{1 + \left(R / K\right)^n} - \gamma P
+$$
+Burada $\alpha$ maksimum sentez hızı, $K$ yarı-baskılama derişimi, $n$ **Hill katsayısı** (bağlanma işbirliği/keskinliği) ve $\gamma$ protein yıkım (bozunma) sabitidir. $n$ ne kadar büyükse gen anahtarı o kadar keskin bir "açık/kapalı" eşiği gibi davranır!
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: mRNA artışı her zaman protein artışı demek değildir!">
+Transkriptomik analizde bir genin mRNA düzeyinin $5$ kat arttığını görmek, o proteinin de hücrede kesinlikle $5$ kat arttığı anlamına gelmez. Çeviri (*translasyon*) hızı, mikroRNA baskılaması ve protein yıkım hızı ($\gamma$) nedeniyle mRNA ile protein derişimleri arasında çoğu zaman yalnızca kısmi korelasyon vardır. Gerçek hücresel işlevi doğrulamak için **proteomik** ve **metabolomik** verilerle çapraz kontrol şarttır!
+</Callout>
+
+## Simülasyonla keşfet: Aynı proteinler farklı ağlarda nasıl bambaşka davranışlar üretir?
+
+Aşağıdaki sistem biyolojisi gen ağı simülasyonunda 3 adımlı deneyi uygula ve canlı protein eğrilerini izle:
+
+1. **Homeostaziyi test et:** **⚖️ Negatif Geri Besleme (Homeostazi)** motifinde eğrinin sabit bir denge değerine oturduğunu gör. Ardından **⚡ Dış Uyarı Ver** düğmesine tıkla: Protein A aniden sıçrasa da kendi kendini baskılayarak saniyeler içinde eski dengesine geri döner!
+2. **Hücre kaderini değiştir:** **🔀 Pozitif Çift Anahtar (Hücre Kaderi)** motifine geç. Protein A yüksek, Protein B düşük kilitlenmiş hâldedir. **⚡ Dış Uyarı Ver** düğmesine basarak geçici bir sinyal gönder ve hücrenin kalıcı olarak **Hücre Tipi B** kaderine nasıl geçtiğini gözle (hücresel bellek!).
+3. **Biyolojik osilatörü izle:** **🔄 Repressilator (Biyolojik Saat Osilatörü)** motifini seç. A, B ve C proteinlerinin birbirini kovalayan düzenli dalgalar ürettiğini gör; **Sinyal / Baskılama Gücü** sürgüsünü artırıp azaltarak salınım genliğinin nasıl değiştiğini incele.
+
+<GeneNetworkSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Aynı temel biyokimyasal parça — transkripsiyon baskılaması ($\dashv$) — yalnızca bağlantı topolojisi değiştirilerek üç tamamen farklı yaşam işlevi üretti: dengeleme (homeostazi), kalıcı karar verme (hücre farklılaşması) ve ritim üretme (biyolojik saat). Sistem biyolojisinin büyüsü tam olarak budur!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Tek Hücre RNA-Seq (scRNA-seq) ve Yapay Zekâ Çağı">
+Geleneksel RNA-Seq, bir dokudaki milyonlarca hücreyi öğütüp ortalamasını alırdı; bu da nadir kök hücreleri veya ilaca dirençli kanser alt klonlarını gizlerdi. **Tek Hücre RNA-Seq (scRNA-seq)** her bir hücrenin transkriptomunu ayrı ayrı okuyarak dokuların hücresel atlasını (örneğin *Human Cell Atlas*) çıkarmamızı sağladı. Günümüzde bu dev çoklu-omik veri kümeleri, **AlphaFold** gibi protein katlanma modelleri ve çizge sinir ağları (*GNN*) ile birleşerek yeni ilaç keşfini ve sentetik hücre tasarımını kökten dönüştürüyor.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Hill fonksiyonunda yarı-baskılama noktası">
+Bir gen düzenleyici ağda hedef genin maksimum üretim hızı $\alpha = 100\ \text{birim/dk}$ ve yarı-baskılama sabiti $K = 20\ \text{nM}$'dir. Baskılayıcı protein derişimi tam olarak $R = 20\ \text{nM}$ olduğunda, Hill katsayısı $n = 3$ için genin anlık üretim hızı kaç $\text{birim/dk}$ olur?
+
+<Fragment slot="cozum">
+**1. Adım — Hill üretim terimini yaz:**
+$$
+v_{\text{üretim}} = \frac{\alpha}{1 + (R / K)^n}
+$$
+
+**2. Adım — $R = K = 20\ \text{nM}$ değerini yerine koy:**
+$$
+\frac{R}{K} = \frac{20}{20} = 1 \implies 1^3 = 1
+$$
+$$
+v_{\text{üretim}} = \frac{100}{1 + 1} = 50\ \text{birim/dk}
+$$
+
+**Önemli çıkarım:** $R = K$ noktasında Hill katsayısı $n$ kaç olursa olsun üretim hızı her zaman maksimum hızın **tam yarısına** ($\alpha / 2$) düşer! $K$ sabitine "yarı-baskılama derişimi" denmesinin nedeni budur. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Karar Verme): Kararlı durum (homeostazi) protein derişimi">
+Bir hücrede sürekli sabit hızla üretilen ($v_{\text{üretim}} = 12\ \text{nM/dk}$) bir proteinin yıkım hız sabiti $\gamma = 0{,}2\ \text{dk}^{-1}$'dir. Sistem kararlı duruma ($\frac{dP}{dt} = 0$) ulaştığında hücredeki protein derişimi $P^*$ kaç $\text{nM}$ olur?
+
+<Fragment slot="cozum">
+**1. Adım — Kararlı durum koşulunu kur:**
+Kararlı durumda üretim hızı yıkım hızına eşittir:
+$$
+\frac{dP}{dt} = v_{\text{üretim}} - \gamma P^* = 0 \implies \gamma P^* = v_{\text{üretim}}
+$$
+
+**2. Adım — $P^*$ değerini çöz:**
+$$
+P^* = \frac{v_{\text{üretim}}}{\gamma} = \frac{12}{0{,}2} = 60\ \text{nM}
+$$
+
+**Kontrol:** $P^* = 60\ \text{nM}$ iken yıkım hızı $0{,}2 \times 60 = 12\ \text{nM/dk}$ olur; üretim ile yıkım tam dengededir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir embriyonik kök hücrenin dışarıdan gelen kısa bir sinyal sonrasında kalıcı olarak iki farklı hücre kaderinden birine kilitlenmesini (hücresel bellek) en iyi açıklayan gen ağı motifi hangisidir?"
+  options={[
+    "Tek genli negatif geri besleme döngüsü",
+    "İki genin birbirini karşılıklı baskıladığı çift kararlı anahtar (toggle switch)",
+    "Üç genli repressilator osilatörü",
+    "Hiçbir düzenleyici etkileşimi olmayan bağımsız genler"
+  ]}
+  answer={1}
+  explanation="Karşılıklı baskılama (A ⊣ B ve B ⊣ A) iki kararlı denge durumu (bistabilite) yaratır; kısa bir dış sinyal anahtarı çevirdiğinde sinyal kesilse bile hücre yeni kaderinde kilitli kalır."
+/>
+
+<NumericQuestion
+  question="Üretim hızı $v = 24\ \text{nM/dk}$ ve bozunma hız sabiti $\gamma = 0{,}4\ \text{dk}^{-1}$ olan bir protein, kararlı duruma ulaştığında hücre içi derişimi kaç $\text{nM}$ olur?"
+  answer={60}
+  tolerance={0.1}
+  unit="nM"
+  hint="Kararlı durumda $P^* = v / \gamma$ formülünü kullan."
+  explanation="$P^* = 24 / 0{,}4 = 60\ \text{nM}$ olarak bulunur."
+/>
+
+<NumericQuestion
+  question="Maksimum sentez hızı $\alpha = 80\ \text{birim/dk}$, yarı-baskılama sabiti $K = 10\ \text{nM}$ ve Hill katsayısı $n = 2$ olan bir gende, baskılayıcı derişimi $R = 30\ \text{nM}$ olduğunda anlık üretim hızı kaç $\text{birim/dk}$ olur?"
+  answer={8}
+  tolerance={0.1}
+  unit="birim/dk"
+  hint="$R/K = 30/10 = 3$ değerini $v = \alpha / (1 + (R/K)^2)$ formülünde yerine koy."
+  explanation="$v = 80 / (1 + 3^2) = 80 / 10 = 8\ \text{birim/dk}$ olur."
+/>
+
+## Özet
+
+- **Sistem biyolojisi**, canlılığı tek tek moleküllerin toplamı olarak değil, **beliren özellikler** üreten dinamik etkileşim ağları olarak inceler.
+- **Çoklu-omik** katmanları — **genomik** (DNA), **transkriptomik** (RNA), **proteomik** (protein) ve **metabolomik** (metabolitler) — hücrenin potansiyelinden anlık fenotipine uzanan eksiksiz bir harita sunar.
+- Gen düzenleyici ağlarda **negatif geri besleme** homeostaziyi, **çift kararlı anahtar (toggle switch)** kalıcı hücre kaderini, **repressilator** ise biyolojik saat osilasyonlarını üretir.
+- Bu son dersle birlikte **Açık Biyoloji**'nin 25 ünitelik büyük yolculuğunu — su molekülünün hidrojen bağlarından insan beyninin plastisitesine ve sistem biyolojisinin ağlarına kadar — tamamladın!

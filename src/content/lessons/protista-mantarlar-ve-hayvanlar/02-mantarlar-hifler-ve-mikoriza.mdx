@@ -1,0 +1,148 @@
+---
+title: "Mantarlar, Hifler ve Mikoriza Simbiyozu"
+description: "Mantarların kitin hücre çeperi, glikojen depolaması, dış sindirim yapan hif ve miselyum ağları, sporla üreme, ayrıştırıcı rolü ile bitki köklerindeki mikoriza ve liken simbiyozları."
+unit: protista-mantarlar-ve-hayvanlar
+order: 2
+duration: 17
+level: Orta
+objectives:
+  - "Mantarların bitkilerden değil hayvanlara daha yakın bir ökaryot alemi olduğunu yapısal ve biyokimyasal kanıtlarla açıklamak"
+  - "Hif, miselyum ve hücre dışı sindirim (ekzoenzim) mekanizmasının ekosistemdeki madde döngüsündeki yerini kavramak"
+  - "Mikoriza ve liken simbiyozlarında karşılıklı besin ve mineral alışverişini analiz etmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import MycorrhizaSim from '../../../components/sims/MycorrhizaSim.astro';
+
+## Orman tabanının altındaki gizli "internet ağı"
+
+Sonbaharda nemli bir ormanda yürürken toprağın üstünden fırlamış şapkalı mantarlar gördüğünde, aslında dev bir canlının yalnızca "meyvesine" bakıyorsun. Mantarın gerçek gövdesi gözlerinin altında, toprağın içinde kilometrelerce uzanan mikroskobik beyaz iplikçikler ağıdır. Bilim insanları bu yeraltı ağına "Wood Wide Web" (Ormanın İnterneti) diyor — çünkü ormandaki ağaçların neredeyse tamamı kökleri aracılığıyla bu mantar ağına bağlıdır ve birbirleriyle su, mineral ve hatta kimyasal uyarı sinyalleri paylaşır!
+
+Eskiden toprağa bağlı yaşadıkları için bitkilerle karıştırılan **Mantarlar (Fungi)**, aslında bitkilere değil **hayvanlara** daha yakın akrabadır. Hiçbir mantar klorofil taşımaz ve **fotosentez yapmaz**; tamamı **heterotroftur**. Dahası, fazla glikozu bitkiler gibi nişasta hâlinde değil, tıpkı hayvanlar gibi **glikojen** olarak depolarlar. Hücre çeperleri ise bitkilerdeki selülozdan farklı olarak, böceklerin dış iskeletinde de bulunan azotlu bir polisakkarit olan **kitinden** yapılmıştır.
+
+### Hif, Miselyum ve Hücre Dışı Sindirim (Absorptif Beslenme)
+
+Tek hücreli **bira mayası** (*Saccharomyces cerevisiae*) dışındaki neredeyse tüm mantarlar **çok hücrelidir** ve **hif** adı verilen ince, dallanmış iplikçiklerden oluşur. Hiflerin birbirine dolanarak oluşturduğu pamuksu ağ yapısına **miselyum** denir. Bazı mantarlarda hifler hücre duvarlarıyla (*septa*) bölünmüştür; bazılarında ise ara bölmeler yoktur ve tek bir kesintisiz sitoplazma içinde yüzlerce çekirdek bulunur (*sönositik hif*).
+
+Mantarların beslenme biçimi hayvanlarınkinden tam tersidir: hayvanlar besini önce yutar sonra içeride sindirir; mantarlar ise **önce dışarıda sindirir, sonra emer!** Miselyumun uçlarından çevreye güçlü sindirim enzimleri (**ekzoenzimler**) salgılanır. Bu enzimler ölü ağaç kütüklerindeki sert selülozu, lignini veya proteinleri dışarıda monomerlere (glikoz, amino asit) parçalar; ardından miselyumun devasa yüzey alanı bu küçük molekülleri difüzyon ve aktif taşımayla emer.
+
+| Özellik | Bitkiler (Plantae) | Mantarlar (Fungi) | Hayvanlar (Animalia) |
+| :--- | :--- | :--- | :--- |
+| **Beslenme Biçimi** | Ototrof (Fotosentez) | Heterotrof (Hücre dışı sindirim + emilim) | Heterotrof (Yutarak / iç sindirim) |
+| **Hücre Çeperi** | Selüloz | **Kitin** | Yok |
+| **Depo Polisakkariti** | Nişasta | **Glikojen** | **Glikojen** |
+| **Vücut Organizasyonu** | Kök, gövde, yaprak, iletim dokusu | **Hif** ve **Miselyum** (iletim dokusu yok) | Doku, organ, sistem |
+| **Ekolojik Rol** | Üretici | Başlıca **ayrıştırıcı**, simbiyont, parazit | Tüketici |
+
+### Mantarların Ekolojik Rolleri ve Simbiyozlar
+
+Mantarlar ekosistemde üç büyük stratejiyle yaşar:
+
+1. **Ayrıştırıcı (Saprofit) Mantarlar:** Ölü bitki ve hayvan atıklarını parçalayarak karbon, azot ve fosforun tekrar toprağa ve atmosfere dönmesini sağlarlar. Ayrıştırıcı mantarlar olmasaydı dünya metrelerce kalınlıkta çürümemiş ağaç gövdeleriyle kaplanırdı!
+2. **Parazit Mantarlar:** Bitkilerde pas ve küf hastalıklarına, insanlarda ise ayak mantarı, saçkıran ve *Candida* enfeksiyonlarına neden olurlar.
+3. **Mutualist (Karşılıklı Yarar) Mantarlar:** İki muhteşem ortak yaşam biçimi biyolojide kritik öneme sahiptir:
+   - **Mikoriza (Mantar + Bitki Kökü):** Karasal bitkilerin %90'ından fazlasının kökleri mikoriza mantarlarıyla sarılıdır. Mantarın incecik hifleri bitki kökünün giremediği mikroskobik toprak gözeneklerine ulaşarak emilim yüzey alanını $10$–$100$ kat artırır; bitkiye başta **fosfor ($\text{P}$)** olmak üzere mineral ve su taşır. Karşılığında bitki, fotosentezle ürettiği **organik şekerlerin** yaklaşık %10–20'sini mantara verir.
+   - **Liken (Mantar + Yeşil Alg veya Siyanobakteri):** Mantar hifleri alg hücrelerini kuraklıktan korur, su ve mineral sağlar; alg ise fotosentezle ürettiği besini mantarla paylaşır. Likenler çıplak kayalarda bile yaşayabilen **öncü (pioneer) türlerdir** ve hava kirliliğine ($\text{SO}_2$) karşı çok duyarlı olduklarından biyolojik gösterge sayılırlar.
+
+<Callout type="formul" title="Yüzey Alanı / Hacim Oranı ve Hif Avantajı">
+Silindirik bir kök veya hif için yanal yüzey alanının hacme oranı yarıçap ($r$) ile ters orantılıdır:
+$$
+\frac{A}{V} = \frac{2\pi r L}{\pi r^2 L} = \frac{2}{r}
+$$
+Bir bitki kök tüyünün yarıçapı $r_{\text{kök}} \approx 10\ \mu\text{m}$, bir mikoriza hifinin yarıçapı ise $r_{\text{hif}} \approx 1\ \mu\text{m}$ olduğunda, aynı biyokütle hacmiyle mantar hifi tam **$10$ kat daha fazla emilim yüzeyi** üretir!
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda iki büyük tuzak: Maya mantarı ve Mantarların üremesi">
+Birincisi, **bira mayası** tek hücreli bir mantardır; hif ve miselyum **oluşturmaz**, **tomurcuklanarak** eşeysiz ürer ve oksijensiz ortamda **etil alkol fermantasyonu** yaparak hamurun kabarmasını sağlar. İkincisi, şapkalı mantarlar **tohumla değil, sporla** ürer; mantarlarda gerçek kök, gövde, yaprak ve iletim demetleri (ksilem/floem) kesinlikle bulunmaz!
+</Callout>
+
+## Simülasyonla keşfet: Mikoriza bitki büyümesini nasıl değiştirir?
+
+Aşağıdaki etkileşimli simülasyonda mikoriza varlığını ve toprak fosfor düzeyini değiştirerek 3 adımlı deneyi uygula:
+
+1. **Fosforca fakir toprakta karşılaştır:** Toprak Fosfor sürgüsünü `20 ppm` düzeyinde bırak. Önce **🍄 Mikoriza VAR** modunda hif ağının uzanışını, mavi fosfor iyonlarının köke taşınmasını ve bitki büyüme yüzdesini incele.
+2. **Mikorizayı kapat:** **🌱 Mikoriza YOK** düğmesine tıkla. Emilim yüzey alanının $12{,}0\times$'ten $1{,}0\times$'e düşüşünü ve sadece köklerle bitkinin büyüme hızının ne kadar gerilediğini gözle.
+3. **Yüksek gübreleme etkisini test et:** Mikoriza YOK iken fosfor sürgüsünü `95 ppm`'e çek. Çok yoğun gübreleme yapıldığında bitkinin mikorizasız da büyüyebildiğini, ancak doğal ve fakir topraklarda mikorizanın vazgeçilmez olduğunu doğrula.
+
+<MycorrhizaSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Fosfor toprakta çok yavaş hareket eden bir mineraldir; bitki kökünün hemen çevresindeki fosfor hızla tükenir ("tükenme zonu"). Mikoriza hifleri bu zonu aşarak uzak toprak parçacıklarından fosforu toplar ve bitkiye taşır; karşılığında sarı noktalarla gösterilen fotosentez şekerlerini alır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Plazmogami, Karyogami ve Dikaryotik ($n+n$) Evre">
+Mantarların eşeyli üremesi diğer ökaryotlardan çarpıcı bir biçimde ayrılır. İki uyumlu haploit ($n$) hif birleştiğinde önce yalnızca sitoplazmaları kaynaşır (**plazmogami**), ancak çekirdekleri hemen birleşmez! Bunun yerine her hücrenin içinde birbirinden ayrı iki haploit çekirdeğin bir arada yaşadığı **dikaryotik ($n+n$)** bir miselyum oluşur ve bu evre yıllarca sürebilir. Yalnızca şapka (bazidyokarp) olgunlaştığında çekirdekler kaynaşır (**karyogami** $\to 2n$ zigot) ve hemen ardından **mayozla** milyonlarca haploit ($n$) spor üretilir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Mantarların bitki ve hayvanlarla ortak/farklı özellikleri">
+Bir biyoloji öğrencisi laboratuvarda incelediği çok hücreli bir ökaryot canlıda şu özellikleri saptıyor:
+- Hücre duvarı taşıyor ancak selüloz tepkimesi vermiyor.
+- Fazla karbonhidratı glikojen olarak depoluyor.
+- Işıksız ortamda organik atıklar üzerinde hızla çoğalıyor.
+
+Bu canlının hangi alemde yer aldığını ve hücre duvarının kimyasal yapısını gerekçesiyle belirt.
+
+<Fragment slot="cozum">
+**1. Adım — Bitki olasılığını ele:**
+Bitkiler selüloz çeper taşır, nişasta depolar ve ototroftur. İncelenen canlı selüloz taşımıyor, glikojen depoluyor ve karanlıkta organik atıkla besleniyor $\implies$ Bitki değildir.
+
+**2. Adım — Hayvan olasılığını ele:**
+Hayvanlar glikojen depolar ve heterotroftur; ancak hiçbir hayvan hücresinde **hücre duvarı** bulunmaz $\implies$ Hayvan değildir.
+
+**3. Adım — Mantar tanısı koy:**
+Hücre duvarı taşıması, glikojen depolaması ve karanlıkta organik maddeyi ayrıştırarak heterotrof beslenmesi bu canlının **Mantarlar (Fungi)** aleminde yer aldığını kanıtlar. Hücre duvarı ise **kitin** yapılıdır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Radyoaktif karbon ($^{14}\text{C}$) izleme deneyi">
+Mikoriza simbiyozu kuran bir çam fidesi, radyoaktif $^{14}\text{CO}_2$ gazı içeren aydınlık bir cam fanusa yerleştiriliyor. Birkaç saat sonra topraktaki mikoriza mantarının hiflerinde radyoaktif $^{14}\text{C}$ atomlarına rastlanıyor. Bu gözlem hangi iki biyolojik süreci birlikte kanıtlar?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Mantarlar $\text{CO}_2$ özümlemesi (fotosentez) yapamaz! Öyleyse radyoaktif karbonun mantar hiflerine nasıl ulaştığını adım adım izlemeliyiz:
+
+1. **Çam fidesi fotosentez yaptı:** Yapraklar atmosferdeki $^{14}\text{CO}_2$'yi kullanarak radyoaktif $^{14}\text{C}$ içeren organik şekerler (glikoz/sükroz) sentezledi.
+2. **Floemle köke taşındı ve mantara aktarıldı:** Bitki, ürettiği bu radyoaktif şekerleri floem borularıyla köklerine indirdi ve mutualist ortağı olan **mikoriza mantarına** aktardı.
+
+**Sonuç:** Deney, mantarın fotosentez yaptığını değil; bitkinin fotosentezle ürettiği organik besinleri kökleri üzerinden **mikoriza mantarıyla paylaştığını** kanıtlar. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Mantarlar alemi ile ilgili aşağıdaki ifadelerden hangisi yanlıştır?"
+  options={[
+    "Hücre çeperleri kitin adı verilen azotlu polisakkaritten oluşur",
+    "Glikozun fazlasını bitkiler gibi nişasta değil, hayvanlar gibi glikojen olarak depolarlar",
+    "Hücre dışına sindirim enzimleri salgılayarak monomerleri emilim yoluyla alırlar",
+    "Kloroplast taşıyan türleri karanlıkta heterotrof, aydınlıkta ototrof beslenirler"
+  ]}
+  answer={3}
+  explanation="Hiçbir mantar türünde kloroplast veya klorofil bulunmaz; mantarların tamamı heterotroftur. Aydınlıkta ototrof, karanlıkta heterotrof beslenen canlı mantar değil, Protista alemindeki Öglena'dır."
+/>
+
+<NumericQuestion
+  question="Aynı toplam hacme sahip bir bitki kök tüyünün yarıçapı $12\ \mu\text{m}$, bir mikoriza mantar hifinin yarıçapı ise $1{,}5\ \mu\text{m}$ olarak ölçülüyor. Silindirik yapıların yüzey alanı / hacim oranı ($2/r$) dikkate alındığında, mikoriza hifi kök tüyüne göre kaç kat daha fazla yüzey alanı sunar?"
+  answer={8}
+  tolerance={0.1}
+  unit="kat"
+  hint="Yüzey/hacim oranı $2/r$ olduğundan oran $r_{\text{kök}} / r_{\text{hif}}$ değerine eşittir."
+  explanation="Oran $r_{\text{kök}} / r_{\text{hif}} = 12 / 1{,}5 = 8$ kattır. Bu ince yapı sayesinde mantar hifleri topraktan fosfor ve su emilimini katlayarak artırır."
+/>
+
+<NumericQuestion
+  question="Bir orman ekosisteminde bir çam ağacı yılda $400\ \text{g}$ organik karbon üretiyor ve bunun %15'ini köklerindeki mikoriza mantarına aktarıyor. Bu çam ağacı bir yılda mikoriza mantarına kaç gram karbon verir?"
+  answer={60}
+  tolerance={0.5}
+  unit="g"
+  hint="$400$ sayısının %15'ini ($400 \times 0{,}15$) hesapla."
+  explanation="$400 \times 0{,}15 = 60\ \text{g}$ organik karbon mikoriza ağına aktarılır; karşılığında ağaç çok daha yüksek miktarda fosfor ve su elde eder."
+/>
+
+## Özet
+
+- **Mantarlar (Fungi)**, tamamı **heterotrof** olan, **kitin** hücre çeperine sahip ve **glikojen** depolayan ökaryot canlılardır; filogenetik olarak bitkilere değil hayvanlara daha yakındırlar.
+- Bira mayası dışındaki mantarlar **hif** iplikçiklerinden oluşan **miselyum** ağı kurar; dış ortama **sindirim enzimleri** salgılayıp monomerleri emerek beslenirler.
+- **Ayrıştırıcı mantarlar** ekosistemdeki madde döngüsünün temel motorudur; **mikoriza** (mantar + bitki kökü) ve **liken** (mantar + alg/siyanobakteri) ise yaşamsal mutualizm örnekleridir.
+- Mantarlar **sporla** ürer; gerçek kök, gövde, yaprak, kloroplast ve iletim dokuları bulunmaz.

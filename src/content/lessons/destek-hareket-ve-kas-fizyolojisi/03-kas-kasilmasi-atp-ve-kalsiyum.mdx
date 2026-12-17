@@ -1,0 +1,155 @@
+---
+title: "Kas Kasılması, Kalsiyum, ATP ve Fizyolojik Tetanoz"
+description: "Nöromüsküler kavşakta asetilkolin salınımı, Ca²⁺ iyonlarının troponine bağlanması, çapraz köprü döngüsü, kas sarsısı, fizyolojik tetanoz ve enerji kullanım sırası."
+unit: destek-hareket-ve-kas-fizyolojisi
+order: 3
+duration: 19
+level: İleri
+objectives:
+  - "Motor nörondan gelen uyarının asetilkolin ve Ca²⁺ aracılığıyla aktin-miyozin çapraz köprü döngüsünü nasıl başlattığını basamak basamak açıklamak"
+  - "Tek kas sarsısının gizli, kasılma ve gevşeme evreleri ile dalga toplaması ve fizyolojik tetanoz mekanizmasını yorumlamak"
+  - "Kas kasılmasında kullanılan enerji kaynaklarının tüketim sırasını (ATP → Kreatin Fosfat → Glikojen) ve rigor mortis olgusunu gerekçelendirmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import MuscleTwitchSim from '../../../components/sims/MuscleTwitchSim.astro';
+
+## Beyinden gelen tek bir elektrik kıvılcımı nasıl ağır bir çantayı kaldırır?
+
+Bir çantayı yerden kaldırmaya karar verdiğin anda, beyin korteksinden omuriliğe ve oradan bir **motor nöron** boyunca saniyede onlarca metre hızla bir aksiyon potansiyeli fırlar. Peki elektriksel bir sinir sinyali, kolundaki protein ipliklerinin fiziksel olarak birbirinin üstüne kaymasına nasıl dönüşür? Bu elektriksel-mekanik çeviri sürecine **uyarılma–kasılma eşleşmesi** (*excitation–contraction coupling*) denir ve başrolde iki vazgeçilmez molekül oynar: **kalsiyum ($\text{Ca}^{2+}$)** ve **ATP**.
+
+### Kasılmanın Moleküler Senaryosu: 6 Basamakta Çapraz Köprü Döngüsü
+
+1. **Nöromüsküler Kavşak (Motor Uç Plak):** Motor nöronun akson ucuna gelen impuls, sinaptik keseciklerden boşluğa **asetilkolin (ACh)** salınmasını sağlar. ACh, kas hücresi zarındaki (*sarkolemma*) reseptörlere bağlanarak $\text{Na}^+$ kanallarını açar ve kas lifinde aksiyon potansiyeli (depolarizasyon) başlatır.
+2. **T-Tübülleri ve $\text{Ca}^{2+}$ Salınımı:** Elektriksel uyarı, zarın hücre içine yaptığı **T-tübülü** girintileriyle hızla derinlere iner ve **sarkoplazmik retikulumdan** sitoplazmaya (sarkoplazmaya) bol miktarda **$\text{Ca}^{2+}$ iyonu** salınmasını tetikler.
+3. **Troponin–Tropomiyozin Kilidinin Açılması:** Gevşek kasta **tropomiyozin** şeridi, aktin üzerindeki miyozin bağlanma bölgelerini kapalı tutar. Sarkoplazmaya yayılan $\text{Ca}^{2+}$ iyonları **troponin** proteinine bağlanır; troponinin şekli değişir ve tropomiyozini kenara çekerek aktin üzerindeki bağlanma noktalarını açığa çıkarır.
+4. **Çapraz Köprü ve Güç Vuruşu:** Enerji yüklü ($\text{ADP} + \text{P}_i$ bağlı) miyozin başları açık aktin noktalarına tutunarak **çapraz köprü** kurar. $\text{P}_i$ ve $\text{ADP}$ ayrılırken miyozin başı bükülür ve aktini sarkomerin merkezine çeker (*güç vuruşu*).
+5. **Yeni ATP ile Ayrılma:** Miyozin başının aktinden ayrılabilmesi için **yeni bir ATP molekülünün** miyozine bağlanması şarttır! Ardından miyozindeki **ATPaz** enzimi bu ATP'yi $\text{ADP} + \text{P}_i$'ye hidroliz ederek başı yeniden kurulu (yüksek enerjili) konuma getirir.
+6. **Gevşeme (Aktif Taşıma!):** Sinir uyarısı kesildiğinde asetilkolin parçalanır ve sarkoplazmadaki $\text{Ca}^{2+}$ iyonları **aktif taşıma (ATP harcanarak!)** ile tekrar sarkoplazmik retikuluma pompalanır. Tropomiyozin yeniden aktini örter ve kas gevşer.
+
+### Kas Sarsısı, Ya Hep Ya Hiç Yasası ve Fizyolojik Tetanoz
+
+Eşik değer veya üzerindeki tek bir uyarıya kas lifinin verdiği tek kasılma-gevşeme tepkisine **kas sarsısı (kasıl sarsı)** denir ve üç evreden oluşur:
+- **Gizli (Latent) Evre:** Uyarının verilmesiyle kasılmanın başlaması arasındaki kısa gecikme ($\approx 10\ \text{ms}$; $\text{Ca}^{2+}$ salınımı burada olur).
+- **Kasılma Evresi:** Çapraz köprüler çalışır, kas gerilimi tepe noktasına çıkar ($\approx 40\ \text{ms}$).
+- **Gevşeme Evresi:** $\text{Ca}^{2+}$ geri pompalanır ve kas eski hâline döner ($\approx 50\text{–}80\ \text{ms}$).
+
+Tek bir kas lifi **Ya Hep Ya Hiç Yasası**'na uyar: eşik değerin altındaki uyarılara hiç tepki vermez, eşik ve üstündeki tüm uyarılara ise aynı maksimum şiddette tepki verir. Buna karşılık binlerce farklı eşik değerine sahip liften oluşan **bütün bir kas demeti** (*kas dokusu*), uyarı şiddeti arttıkça daha fazla lifi devreye sokarak (**merdiven etkisi / motor birim toplanması**) giderek daha güçlü kasılır!
+
+Eğer kasa gevşemeye fırsat vermeden yüksek frekansta arka arkaya uyarılar gönderilirse kasılmalar üst üste biner (**dalga toplaması**) ve frekans yeterince yükseldiğinde kas sürekli kasılı kalır: buna **fizyolojik tetanoz (kramp)** denir. Ayrıca dinlenme hâlindeki sağlıklı iskelet kasları orta beyin kontrolünde sürekli hafif kasılı durur; bu hazırlık durumuna **kas tonusu** adı verilir (bayılma ve derin uykuda azalır).
+
+### Kas Enerji Metabolizması: Hangi Yakıt Hangi Sırayla Tüketilir?
+
+Yoğun bir egzersizde kas hücresi enerjiyi rastgele değil, hızdan kapasiteye doğru katı bir öncelik sırasıyla kullanır:
+
+| Sıra | Enerji Kaynağı / Yol | Tepkime Özeti | Kullanım Süresi | Hız & Özellik |
+| :--- | :--- | :--- | :--- | :--- |
+| **1.** | **Hazır ATP** | $\text{ATP} \to \text{ADP} + \text{P}_i + \text{Enerji}$ | İlk $2\text{–}3\ \text{sn}$ | Anlık; depolanma miktarı çok az |
+| **2.** | **Kreatin Fosfat (CP)** | $\text{CP} + \text{ADP} \xrightarrow{\text{kreatin kinaz}} \text{Kreatin} + \text{ATP}$ | $3\text{–}15\ \text{sn}$ | Çok hızlı; yalnızca kaslarda acil yedek |
+| **3.** | **Glikoz / Glikojen (O₂'li Solunum)** | $\text{Glikoz} + 6\text{O}_2 \to 6\text{CO}_2 + 6\text{H}_2\text{O} + \text{ATP}$ | Dakikalar – saatler | Yüksek verimli ($\sim 30\text{–}32\ \text{ATP}$), yorulma geç |
+| **4.** | **Laktik Asit Fermantasyonu** | $\text{Glikoz} \to 2\ \text{Laktik Asit} + 2\ \text{ATP}$ | O₂ yetersizliğinde | Hızlı ama verimsiz; beyne giderek yorgunluk hissi verir |
+
+<Callout type="formul" title="Kreatin Fosfat Tamponu ve Dinlenme Dönüşümü">
+Kasılma (yoğun egzersiz) sırasında:
+$$
+\text{Kreatin Fosfat} + \text{ADP} \longrightarrow \text{Kreatin} + \text{ATP}
+$$
+Dinlenme sırasında (O₂'li solunumla üretilen fazla ATP ile):
+$$
+\text{Kreatin} + \text{ATP} \longrightarrow \text{Kreatin Fosfat} + \text{ADP}
+$$
+Kasılma sırasında kas hücresinde **azalanlar:** ATP, Kreatin Fosfat, Glikoz, Glikojen, $\text{O}_2$. **Artanlar:** ADP, $\text{P}_i$, Kreatin, $\text{CO}_2$, Isı, (O₂ yetersizse) Laktik Asit!
+</Callout>
+
+<Callout type="dikkat" title="Ölüm sertliği (Rigor Mortis) ve Gevşemede ATP!">
+Öğrencilerin en çok şaşırdığı gerçek: **Hem kasılma hem de gevşeme sırasında ATP harcanır!** Çünkü miyozin başının aktinden kopabilmesi için yeni ATP bağlanması, ayrıca $\text{Ca}^{2+}$'nın sarkoplazmik retikuluma geri pompalanması için aktif taşıma gerekir. Ölümden birkaç saat sonra hücrede ATP tükendiğinde miyozin başları aktine kilitli kalır ve vücut kaskatı kesilir (**rigor mortis / ölüm sertliği**).
+</Callout>
+
+## Simülasyonla keşfet: Uyarı frekansı kas gerilimini ve enerjiyi nasıl etkiler?
+
+Aşağıdaki **Miyogram ve Enerji Rezervi** simülasyonunda uyarı frekansını değiştirerek 3 adımlı deneyi uygula:
+
+1. **Tek kas sarsısının evrelerini gör:** **🔹 Tek Uyarı (2 Hz)** düğmesine tıkla. Sol grafikte **Gizli**, **Kasılma** ve **Gevşeme** bantlarını ayırt et; gevşeme evresinin kasılma evresinden daha uzun sürdüğüne dikkat et.
+2. **Dalga toplamasını gözle:** **📈 Dalga Toplaması (14 Hz)** düğmesine bas. Kas tam gevşeyemeden gelen yeni uyarıların tepe gerilimi merdiven gibi yükselttiğini, sağda ise **Kreatin Fosfat** rezervinin hızla azaldığını incele.
+3. **Fizyolojik tetanoza geç:** **🔥 Tam Tetanoz (45 Hz)** düğmesine tıkla. Grafiğin düz bir maksimum gerilim platosuna oturduğunu, **Glikojen** tüketiminin hızlandığını ve oksijen yetersizliğiyle **Laktik Asit** çubuğunun fırladığını doğrula.
+
+<MuscleTwitchSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Düşük frekansta tek tek kasılan kas lifi, yüksek frekansta (40–50 Hz) kesintisiz maksimum kuvvet üretir. Günlük yaşamda bir bardağı sabit tutabilmen, motor birimlerin sırayla yüksek frekansta uyarılıp pürüzsüz bir gerilim oluşturması sayesindedir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Yavaş (Tip I) vs. Hızlı (Tip II) Kas Lifleri ve Cori Döngüsü">
+İskelet kasları tek tip değildir: **Tip I (kırmızı, yavaş kasılan)** lifler bol miyoglobin ve mitokondri içerir, oksidatif fosforilasyonla maraton koşucularında saatlerce dayanır. **Tip IIb (beyaz, hızlı kasılan)** lifler ise az miyoglobinli ama bol glikojenlidir; 100 m sprinterlerde patlayıcı güç üretip hızla laktik asit biriktirir. Egzersiz sonrası biriken laktik asit kanla **karaciğere** taşınır ve **Cori döngüsü** ile yeniden pirüvata/glikoza dönüştürülerek kasa geri gönderilir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Kasılma olaylarının kronolojik sıralaması">
+Bir iskelet kasının uyarılıp kasılması sürecindeki şu olayları doğru kronolojik sıraya diz:
+I. $\text{Ca}^{2+}$ iyonlarının troponine bağlanarak aktin bağlanma bölgelerini açması
+II. Motor nöron ucundan sinaptik boşluğa asetilkolin salınması
+III. Miyozin ATPaz aktivitesiyle aktin ipliklerinin merkeze kayması
+IV. Sarkoplazmik retikulumdan sarkoplazmaya $\text{Ca}^{2+}$ salınması
+
+<Fragment slot="cozum">
+Elektriksel uyarının kimyasal ve mekanik kasılmaya dönüşüm zincirini izleyelim:
+1. Önce motor nörondan **asetilkolin** salınır (**II**).
+2. Sarkolemma depolarize olur ve T-tübülleri aracılığıyla **sarkoplazmik retikulumdan $\text{Ca}^{2+}$** salınır (**IV**).
+3. Serbest $\text{Ca}^{2+}$ iyonları **troponine** bağlanıp tropomiyozini kenara çeker (**I**).
+4. Son olarak miyozin başları aktine tutunup **ATP harcayarak aktini kaydırır** (**III**).
+
+**Doğru Sıralama:** **II $\to$ IV $\to$ I $\to$ III**. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Egzersiz sırasında metabolit artışı-azalışı">
+100 metre sprint koşan bir atletin bacak kaslarında ilk $12\ \text{saniye}$ içinde aşağıdakilerden hangilerinin miktarı **artar**, hangilerinin miktarı **azalır**?
+(a) Kreatin fosfat, (b) Serbest kreatin, (c) Glikojen, (d) İnorganik fosfat ($\text{P}_i$), (e) Laktik asit.
+
+<Fragment slot="cozum">
+Yoğun sprintte önce hazır ATP, hemen ardından Kreatin Fosfat ve glikojen yıkımı (glikoliz + laktik asit fermantasyonu) devreye girer:
+- **Azalanlar:** Enerji depoları harcanır $\implies$ **(a) Kreatin fosfat** ve **(c) Glikojen** azalır.
+- **Artanlar:** Yıkım ürünleri birikir $\implies$ **(b) Serbest kreatin** (CP'nin fosfatı ADP'ye geçince geriye kalır), **(d) $\text{P}_i$** (ATP hidrolizinden) ve **(e) Laktik asit** artar.
+
+**Dikkat tuzağı:** Kreatin fosfat *azalırken*, serbest **kreatin** *artar*! Sınavda bu iki kelimeyi dikkatle oku. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Ölümden birkaç saat sonra vücut kaslarının kaskatı kesilmesinin (rigor mortis / ölüm sertliği) temel moleküler nedeni aşağıdakilerden hangisidir?"
+  options={[
+    "Motor nöronların ölümden sonra aşırı asetilkolin salgılamaya devam etmesi",
+    "ATP üretiminin durması sonucu miyozin başlarının aktinden ayrılamaması ve Ca²⁺'nın geri pompalanamaması",
+    "Aktin ve miyozin proteinlerinin aniden sindirim enzimleriyle parçalanması",
+    "Kreatin fosfat miktarının hücre içinde aşırı derecede yükselmesi"
+  ]}
+  answer={1}
+  explanation="Miyozin başının aktin ipliğinden ayrılabilmesi için yeni bir ATP molekülünün bağlanması gerekir. Ölüm sonrası ATP tükendiğinde çapraz köprüler kilitli kalır ve kas gevşeyemez (rigor mortis)."
+/>
+
+<NumericQuestion
+  question="Tek bir kas sarsısında gizli evre $10\ \text{ms}$, kasılma evresi $40\ \text{ms}$ ve gevşeme evresi $60\ \text{ms}$ sürüyorsa, bir tam kas sarsısının toplam süresi kaç milisaniyedir ($\text{ms}$)?"
+  answer={110}
+  tolerance={0.5}
+  unit="ms"
+  hint="Üç evrenin sürelerini topla: gizli + kasılma + gevşeme."
+  explanation="Toplam süre $= 10 + 40 + 60 = 110\ \text{ms}$'dir."
+/>
+
+<NumericQuestion
+  question="Bir kas hücresine saniyede $40$ kez eşik üstü uyarı ($40\ \text{Hz}$) gönderildiğinde ardışık iki uyarı arasındaki süre kaç milisaniye ($\text{ms}$) olur?"
+  answer={25}
+  tolerance={0.2}
+  unit="ms"
+  hint="$1\ \text{saniye} = 1000\ \text{ms}$ olduğuna göre $T = 1000 / f$ işlemini yap."
+  explanation="$T = \frac{1000\ \text{ms}}{40} = 25\ \text{ms}$. Bu süre tek bir sarsının gevşeme süresinden çok kısa olduğu için kas tam fizyolojik tetanoza girer."
+/>
+
+## Özet
+
+- Motor nörondan salınan **asetilkolin**, kas zarını depolarize ederek sarkoplazmik retikulumdan **$\text{Ca}^{2+}$** salınımını tetikler; $\text{Ca}^{2+}$ **troponine** bağlanıp tropomiyozini çeker ve aktin-miyozin çapraz köprülerini başlatır.
+- Hem kasılma hem de **gevşeme** ($\text{Ca}^{2+}$'nın aktif taşımayla geri pompalanması ve miyozinin aktinden ayrılması) **ATP** gerektirir; ATP yokluğu **rigor mortis** oluşturur.
+- Tek bir kas lifi **Ya Hep Ya Hiç Yasası**'na uyar; yüksek frekanslı uyarılarda kas gevşeyemez ve **fizyolojik tetanoza** girer.
+- Kas hücresi enerjiyi sırayla **Hazır ATP $\to$ Kreatin Fosfat $\to$ Glikojen (O₂'li solunum ve yetersiz O₂'de laktik asit fermantasyonu)** şeklinde kullanır.

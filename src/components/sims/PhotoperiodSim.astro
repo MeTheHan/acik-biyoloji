@@ -1,0 +1,351 @@
+---
+// Fotoperiyodizm (Kısa Gün / Uzun Gün Bitkileri) ve Fitokrom (Pr <-> Pfr) Simülasyonu
+---
+
+<ab-pperiod class="widget">
+  <div class="widget-header">🌙 Simülasyon: Fotoperiyodizm, Kritik Gece Süresi ve Fitokrom (P<sub>r</sub> ↔ P<sub>fr</sub>)</div>
+  <div class="widget-body">
+    <canvas aria-label="Gece süresine ve gece ortası kırmızı ışık flaşına göre kısa gün ve uzun gün bitkilerinin çiçeklenmesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Toplam Gece Süresi <output data-for="night" data-unit="saat"></output></label>
+        <input type="range" name="night" min="4" max="18" step="0.5" value="14" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-flash="1">🔴 Gece Ortası Kırmızı Flaş (Night-Break): KAPALI</button>
+        <button type="button" class="btn-secondary" data-n="8">☀️ Yaz (8s gece)</button>
+        <button type="button" class="btn-secondary" data-n="15">❄️ Kış (15s gece)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kesintisiz En Uzun Gece: <b data-r="unint">14,0</b> saat</span>
+      <span class="readout">Kısa Gün Bitkisi: <b data-r="sdp">🌸 Çiçeklenir</b></span>
+      <span class="readout">Uzun Gün Bitkisi: <b data-r="ldp">🌿 Vejetatif</b></span>
+      <span class="readout">Gece Sonu Fitokrom: <b data-r="phy">Pr baskın</b></span>
+    </div>
+    <p class="sim-note">Bitkiler gündüzü değil, <b>kesintisiz karanlık (gece) süresini</b> ölçer! Kritik gece süresi <b>12 saat</b> olsun: 14 saatlik bir gece ortasında verilen kısa bir <b>kırmızı ışık flaşı (660 nm)</b> P<sub>r</sub> → P<sub>fr</sub> dönüşümü yaratarak geceyi ikiye böler (7s + 7s) ve çiçeklenme sonucunu tamamen tersine çevirir.</p>
+  </div>
+</ab-pperiod>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbPperiod extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="night"]')!;
+      const nightIn = bindRange(this, 'night', () => draw(), 1);
+      const flashBtn = this.querySelector<HTMLButtonElement>('[data-flash]')!;
+      let cv = fitCanvas(canvas, 0.54);
+
+      let nightBreak = false;
+      const criticalNight = 12; // hours
+
+      flashBtn.addEventListener('click', () => {
+        nightBreak = !nightBreak;
+        flashBtn.classList.toggle('active', nightBreak);
+        flashBtn.textContent = nightBreak
+          ? '🔴 Gece Ortası Kırmızı Flaş (Night-Break): AÇIK'
+          : '🔴 Gece Ortası Kırmızı Flaş (Night-Break): KAPALI';
+        draw();
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-n]').forEach((b) => {
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.n!;
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const drawPlant = (
+        ctx: CanvasRenderingContext2D,
+        cx: number,
+        baseY: number,
+        blooms: boolean,
+        title: string,
+        subtitle: string,
+        flowerColor: string,
+        c: ReturnType<typeof themeColors>,
+      ) => {
+        // Pot
+        ctx.fillStyle = '#b06400';
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, baseY);
+        ctx.lineTo(cx + 22, baseY);
+        ctx.lineTo(cx + 16, baseY + 20);
+        ctx.lineTo(cx - 16, baseY + 20);
+        ctx.closePath();
+        ctx.fill();
+
+        // Stem
+        ctx.strokeStyle = '#2f9e44';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, baseY);
+        ctx.lineTo(cx, baseY - 56);
+        ctx.stroke();
+
+        // Leaves
+        ctx.fillStyle = '#40c057';
+        ctx.beginPath();
+        ctx.ellipse(cx - 14, baseY - 22, 13, 6, -0.45, 0, Math.PI * 2);
+        ctx.ellipse(cx + 14, baseY - 30, 13, 6, 0.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (blooms) {
+          // Blooming flower petals
+          const fy = baseY - 62;
+          for (let i = 0; i < 6; i++) {
+            const ang = (i * Math.PI) / 3;
+            ctx.fillStyle = flowerColor;
+            ctx.beginPath();
+            ctx.ellipse(cx + Math.cos(ang) * 11, fy + Math.sin(ang) * 11, 8, 5, ang, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.fillStyle = '#fcc419';
+          ctx.beginPath();
+          ctx.arc(cx, fy, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Closed vegetative leaf bud
+          ctx.fillStyle = '#2b8a3e';
+          ctx.beginPath();
+          ctx.ellipse(cx, baseY - 58, 6, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Labels
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(title, cx, baseY + 25);
+
+        ctx.fillStyle = blooms ? c.success : c.muted;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.fillText(blooms ? '🌸 ÇİÇEKLENİR' : '🌿 Çiçeklenmez', cx, baseY + 40);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.fillText(subtitle, cx, baseY + 54);
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const nightHrs = nightIn();
+        const dayHrs = 24 - nightHrs;
+        const maxUnintNight = nightBreak ? nightHrs / 2 : nightHrs;
+
+        const sdpBlooms = maxUnintNight >= criticalNight;
+        const ldpBlooms = maxUnintNight < criticalNight;
+        const pfrHigh = maxUnintNight < criticalNight;
+
+        const pad = 14;
+
+        // Top Panel: 24-Hour Photoperiod Bar
+        const barX = pad;
+        const barY = pad + 18;
+        const barW = W - pad * 2;
+        const barH = 34;
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`24 SAATLİK FOTOPERİYOT (Gündüz: ${fmt(dayHrs, 1)}s | Gece: ${fmt(nightHrs, 1)}s)`, pad, pad);
+
+        // Day segment (yellow)
+        const dayW = (dayHrs / 24) * barW;
+        ctx.fillStyle = '#ffd43b';
+        ctx.fillRect(barX, barY, dayW, barH);
+        // Night segment (deep navy)
+        ctx.fillStyle = '#1c2541';
+        ctx.fillRect(barX + dayW, barY, barW - dayW, barH);
+
+        // Night-break red flash right in the middle of the dark period
+        if (nightBreak) {
+          const flashX = barX + dayW + (barW - dayW) / 2;
+          ctx.fillStyle = '#ff2a2a';
+          ctx.fillRect(flashX - 4, barY - 3, 8, barH + 6);
+          ctx.fillStyle = '#ff2a2a';
+          ctx.font = 'bold 9.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText('660 nm FLAŞ', flashX, barY + barH + 5);
+        }
+
+        // Critical night length marker (measured from start of night)
+        const critX = barX + dayW + (criticalNight / 24) * barW;
+        if (critX <= barX + barW + 2) {
+          ctx.save();
+          ctx.strokeStyle = '#ff922b';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(critX, barY - 5);
+          ctx.lineTo(critX, barY + barH + 5);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Labels inside bar
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        if (dayW > 46) {
+          ctx.fillStyle = '#493800';
+          ctx.fillText(`☀️ ${fmt(dayHrs, 1)}s`, barX + dayW / 2, barY + barH / 2);
+        }
+        ctx.fillStyle = '#f8f9fa';
+        if (!nightBreak) {
+          ctx.fillText(`🌙 ${fmt(nightHrs, 1)}s`, barX + dayW + (barW - dayW) / 2, barY + barH / 2);
+        } else {
+          const halfW = (barW - dayW) / 4;
+          ctx.fillText(`${fmt(nightHrs / 2, 1)}s`, barX + dayW + halfW, barY + barH / 2);
+          ctx.fillText(`${fmt(nightHrs / 2, 1)}s`, barX + dayW + halfW * 3, barY + barH / 2);
+        }
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(barX, barY, barW, barH);
+
+        // Bottom Split: Plants (left 62%) and Phytochrome Switch (right 38%)
+        const botY = barY + barH + 22;
+        const botH = H - botY - pad;
+        const splitX = W * 0.62;
+
+        // Plants box
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.fillRect(pad, botY, splitX - pad * 1.5, botH);
+        ctx.strokeRect(pad, botY, splitX - pad * 1.5, botH);
+
+        const plantBaseY = botY + botH - 72;
+        const pBoxW = splitX - pad * 1.5;
+        drawPlant(
+          ctx,
+          pad + pBoxW * 0.28,
+          plantBaseY,
+          sdpBlooms,
+          'Kısa Gün Bitkisi',
+          '(Gece ≥ 12s gerekir)',
+          '#e64980',
+          c,
+        );
+        drawPlant(
+          ctx,
+          pad + pBoxW * 0.72,
+          plantBaseY,
+          ldpBlooms,
+          'Uzun Gün Bitkisi',
+          '(Gece < 12s gerekir)',
+          '#9775fa',
+          c,
+        );
+
+        // Right box: Phytochrome Pr <-> Pfr State
+        const rx = splitX + 4;
+        const rw = W - rx - pad;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.fillRect(rx, botY, rw, botH);
+        ctx.strokeRect(rx, botY, rw, botH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Fitokrom Anahtarı', rx + rw / 2, botY + 10);
+
+        const midY = botY + botH * 0.44;
+        const prX = rx + rw * 0.26;
+        const pfrX = rx + rw * 0.74;
+
+        // Pr circle
+        ctx.fillStyle = !pfrHigh ? '#339af0' : 'rgba(51, 154, 240, 0.25)';
+        ctx.strokeStyle = '#1971c2';
+        ctx.lineWidth = !pfrHigh ? 3 : 1.2;
+        ctx.beginPath();
+        ctx.arc(prX, midY, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = !pfrHigh ? '#fff' : c.text;
+        ctx.font = 'bold 12px system-ui';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Pr', prX, midY);
+
+        // Pfr circle
+        ctx.fillStyle = pfrHigh ? '#fa5252' : 'rgba(250, 82, 82, 0.25)';
+        ctx.strokeStyle = '#c92a2a';
+        ctx.lineWidth = pfrHigh ? 3 : 1.2;
+        ctx.beginPath();
+        ctx.arc(pfrX, midY, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = pfrHigh ? '#fff' : c.text;
+        ctx.fillText('Pfr', pfrX, midY);
+
+        // Arrows between Pr and Pfr
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        // Top arrow Pr -> Pfr (Red 660 nm)
+        ctx.beginPath();
+        ctx.moveTo(prX + 24, midY - 8);
+        ctx.lineTo(pfrX - 24, midY - 8);
+        ctx.stroke();
+        ctx.fillStyle = '#e03131';
+        ctx.font = 'bold 9px system-ui';
+        ctx.fillText('660 nm →', rx + rw / 2, midY - 19);
+
+        // Bottom arrow Pfr -> Pr (Darkness / 730 nm)
+        ctx.beginPath();
+        ctx.moveTo(pfrX - 24, midY + 8);
+        ctx.lineTo(prX + 24, midY + 8);
+        ctx.stroke();
+        ctx.fillStyle = c.muted;
+        ctx.fillText('← Karanlık', rx + rw / 2, midY + 20);
+
+        // Summary text inside phytochrome box
+        ctx.fillStyle = pfrHigh ? '#e03131' : '#1971c2';
+        ctx.font = 'bold 10px system-ui';
+        ctx.fillText(
+          pfrHigh ? 'Aktif Pfr YÜKSEK!' : 'Pfr karanlıkta Pr\'ye döndü',
+          rx + rw / 2,
+          botY + botH - 32,
+        );
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.fillText(
+          pfrHigh ? 'Uzun gün uyarılır, kısa gün baskılanır' : 'Kısa gün uyarılır, uzun gün baskılanır',
+          rx + rw / 2,
+          botY + botH - 16,
+        );
+
+        // Update readouts
+        out('unint').textContent = fmt(maxUnintNight, 1);
+        out('sdp').textContent = sdpBlooms ? '🌸 Çiçeklenir' : '🌿 Vejetatif (Baskılandı)';
+        out('ldp').textContent = ldpBlooms ? '🌸 Çiçeklenir' : '🌿 Vejetatif (Baskılandı)';
+        out('phy').textContent = pfrHigh ? 'Pfr (Aktif) yüksek' : 'Pr baskın (uzun karanlık)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-pperiod')) customElements.define('ab-pperiod', AbPperiod);
+</script>
+
+<style>
+  ab-pperiod { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active {
+    background: #e03131;
+    color: #fff;
+    border-color: #e03131;
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

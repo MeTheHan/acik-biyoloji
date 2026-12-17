@@ -1,0 +1,289 @@
+---
+// Kemik Yeniden Şekillenmesi: Osteoblast vs. Osteoklast & Kalsiyum Homeostazisi Simülasyonu
+---
+
+<ab-bone class="widget">
+  <div class="widget-header">🦴 Simülasyon: Kemik Yeniden Şekillenmesi ve Kalsiyum Homeostazisi</div>
+  <div class="widget-body">
+    <canvas aria-label="Osteoblast ve osteoklast dengesi, kemik mineral yoğunluğu ve kan kalsiyum seviyesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Hormon Dengesi (Kalsitonin ↔ Parathormon) <output data-for="pth" data-unit="%"></output></label>
+        <input type="range" name="pth" min="-100" max="100" step="5" value="0" />
+      </div>
+      <div class="control">
+        <label>D Vitamini &amp; Mekanik Egzersiz <output data-for="vitd" data-unit="%"></output></label>
+        <input type="range" name="vitd" min="0" max="100" step="5" value="60" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-preset="homeo">⚖️ Homeostazi</button>
+        <button type="button" class="btn-secondary" data-preset="pth">🔺 Yüksek PTH (Kemik Yıkımı)</button>
+        <button type="button" class="btn-secondary" data-preset="calc">🟦 Kalsitonin + Egzersiz</button>
+        <button type="button" class="btn-secondary" data-preset="osteo">⚠️ Osteoporoz Riski</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kemik Yoğunluğu (BMD): <b data-r="bmd">100</b> %</span>
+      <span class="readout">Kan Ca²⁺: <b data-r="ca">9,5</b> mg/dL</span>
+      <span class="readout">Net Denge: <b data-r="net">Dengede</b></span>
+    </div>
+    <p class="sim-note"><b>Osteoblastlar</b> kemik matriksi (kollajen + hidroksiapatit) inşa ederken, <b>osteoklastlar</b> asit ve enzimlerle kemiği yıkarak kana <b>Ca²⁺</b> salar. Parathormon (PTH) osteoklastları, kalsitonin ve mekanik yüklenme (egzersiz) ise osteoblastları destekler.</p>
+  </div>
+</ab-bone>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors, arrow } from '../../scripts/canvas';
+
+  class AbBone extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const pthSlider = this.querySelector<HTMLInputElement>('input[name="pth"]')!;
+      const vitSlider = this.querySelector<HTMLInputElement>('input[name="vitd"]')!;
+      const pthIn = bindRange(this, 'pth', () => draw(), 0);
+      const vitIn = bindRange(this, 'vitd', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+      let anim = 0;
+      let rafId = 0;
+
+      const presets: Record<string, [number, number]> = {
+        homeo: [0, 60],
+        pth: [80, 40],
+        calc: [-75, 90],
+        osteo: [75, 10],
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const [p, v] = presets[b.dataset.preset!];
+          pthSlider.value = String(p);
+          vitSlider.value = String(v);
+          pthSlider.dispatchEvent(new Event('input'));
+          vitSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pth = pthIn(); // -100 (high Calcitonin) to +100 (high PTH)
+        const vit = vitIn(); // 0 to 100
+
+        // Osteoblast activity (0..100) boosted by calcitonin (-pth) and vitD/exercise
+        const blast = Math.max(10, Math.min(100, 50 - pth * 0.35 + (vit - 50) * 0.45));
+        // Osteoclast activity (0..100) boosted by PTH and low vitD/exercise
+        const clast = Math.max(10, Math.min(100, 50 + pth * 0.42 - (vit - 50) * 0.25));
+        const netRate = blast - clast; // positive = bone gain, negative = resorption
+
+        // Derived steady-state BMD (%) and Blood Ca2+ (mg/dL, normal 8.5 - 10.5)
+        const bmd = Math.max(45, Math.min(130, 100 + netRate * 0.55));
+        const bloodCa = Math.max(7.2, Math.min(12.2, 9.5 + pth * 0.018 + (vit - 50) * 0.006));
+
+        const pad = 12;
+        const leftW = W * 0.62;
+
+        // Left panel: Bone matrix cross-section & Blood vessel
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, leftW - pad * 1.5, H - pad * 2);
+        ctx.strokeRect(pad, pad, leftW - pad * 1.5, H - pad * 2);
+
+        const bx = pad + 10;
+        const by = pad + 26;
+        const bw = leftW - pad * 1.5 - 20;
+        const bh = H - pad * 2 - 36;
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('KEMİK DOKUSU ↔ KAN DAMARI (Ca²⁺ ALIŞVERİŞİ)', bx, pad + 8);
+
+        // Top half: Blood vessel
+        const vesselH = bh * 0.32;
+        ctx.fillStyle = 'rgba(224, 49, 49, 0.14)';
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(bx, by, bw, vesselH);
+        ctx.strokeRect(bx, by, bw, vesselH);
+
+        ctx.fillStyle = c.danger;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.fillText(`Kan Damarı (Ca²⁺: ${fmt(bloodCa, 1)} mg/dL)`, bx + 8, by + 6);
+
+        // Moving Ca2+ ions inside blood vessel
+        const caCount = Math.round(6 + (bloodCa - 7.0) * 3.5);
+        for (let i = 0; i < caCount; i++) {
+          const ix = bx + 12 + ((i * 47 + anim * 28) % (bw - 24));
+          const iy = by + 24 + ((i * 19) % Math.max(12, vesselH - 32));
+          ctx.fillStyle = '#f59f00';
+          ctx.beginPath();
+          ctx.arc(ix, iy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Bottom half: Bone trabeculae & mineralized matrix
+        const boneY = by + vesselH + 28;
+        const boneH = bh - vesselH - 28;
+        const porosity = Math.max(0.08, Math.min(0.65, (130 - bmd) / 110));
+
+        ctx.fillStyle = 'rgba(245, 194, 107, 0.28)';
+        ctx.strokeStyle = '#d99b26';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(bx, boneY, bw, boneH);
+        ctx.strokeRect(bx, boneY, bw, boneH);
+
+        // Draw trabecular pores (bigger pores when BMD is lower -> osteoporosis!)
+        const cols = 6;
+        const rows = 2;
+        const cellW = bw / cols;
+        const cellH = boneH / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let col = 0; col < cols; col++) {
+            const px = bx + col * cellW + cellW / 2;
+            const py = boneY + r * cellH + cellH / 2 + 4;
+            const pr = Math.min(cellW, cellH) * 0.42 * porosity;
+            ctx.fillStyle = c.bg;
+            ctx.beginPath();
+            ctx.ellipse(px, py, pr * 1.25, pr * 0.85, 0.2 * (col % 2 ? 1 : -1), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.fillText(`Süngerimsi + Sıkı Kemik Matriksi (BMD: %${fmt(bmd, 0)})`, bx + 8, boneY + 5);
+
+        // Osteoblasts (blue builder cells) on left side of boundary
+        const nBlast = Math.max(1, Math.round(blast / 22));
+        for (let i = 0; i < nBlast; i++) {
+          const ox = bx + 22 + i * 24;
+          const oy = boneY - 4;
+          ctx.fillStyle = c.primary;
+          ctx.beginPath();
+          ctx.roundRect(ox - 8, oy - 7, 16, 12, 4);
+          ctx.fill();
+        }
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 9.5px system-ui';
+        ctx.fillText(`Osteoblast (${fmt(blast, 0)})`, bx + 12, by + vesselH + 4);
+
+        // Osteoclasts (red multinucleated resorbing cells) on right side of boundary
+        const nClast = Math.max(1, Math.round(clast / 25));
+        for (let i = 0; i < nClast; i++) {
+          const ox = bx + bw - 26 - i * 32;
+          const oy = boneY - 3;
+          ctx.fillStyle = c.danger;
+          ctx.beginPath();
+          ctx.arc(ox, oy, 9, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.fillStyle = c.danger;
+        ctx.textAlign = 'right';
+        ctx.fillText(`Osteoklast (${fmt(clast, 0)})`, bx + bw - 8, by + vesselH + 4);
+
+        // Flux arrows between blood and bone
+        const midX = bx + bw * 0.5;
+        if (netRate > 5) {
+          arrow(ctx, midX, by + vesselH + 2, midX, boneY - 2, c.primary, 'Ca²⁺ depolanır', 2.6);
+        } else if (netRate < -5) {
+          arrow(ctx, midX, boneY - 2, midX, by + vesselH + 2, c.danger, 'Ca²⁺ kana geçer', 2.6);
+        } else {
+          ctx.fillStyle = c.success;
+          ctx.textAlign = 'center';
+          ctx.font = 'bold 10px system-ui';
+          ctx.fillText('⇄ Dengeli Yenilenme', midX, by + vesselH + 14);
+        }
+
+        // Right panel: Activity bars & status gauge
+        const rx = leftW + 2;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, pad, rw, rh);
+        ctx.strokeRect(rx, pad, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Hücre Aktivitesi & Yoğunluk', rx + rw / 2, pad + 8);
+
+        const bars = [
+          { label: 'Osteoblast (Yapım)', val: blast, color: c.primary },
+          { label: 'Osteoklast (Yıkım)', val: clast, color: c.danger },
+          { label: 'Kemik Yoğunluğu', val: (bmd / 130) * 100, color: bmd < 75 ? c.danger : c.success },
+        ];
+
+        const barX = rx + 14;
+        const barW = rw - 28;
+        bars.forEach((b, idx) => {
+          const y0 = pad + 34 + idx * 46;
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'left';
+          ctx.fillText(b.label, barX, y0);
+          ctx.textAlign = 'right';
+          ctx.fillText(`${fmt(idx === 2 ? bmd : b.val, 0)}%`, barX + barW, y0);
+
+          ctx.fillStyle = c.border;
+          ctx.fillRect(barX, y0 + 15, barW, 14);
+          ctx.fillStyle = b.color;
+          ctx.fillRect(barX, y0 + 15, barW * (Math.min(100, b.val) / 100), 14);
+        });
+
+        // Normal Ca2+ reference indicator
+        const refY = pad + rh - 36;
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Normal Kan Ca²⁺: 8,5 – 10,5 mg/dL', rx + rw / 2, refY);
+        const statusTxt =
+          bmd < 75
+            ? '⚠️ Kemik erimesi (Osteoporoz) riski!'
+            : bloodCa > 10.5
+              ? '🔺 Hiperkalsemi eğilimi'
+              : bloodCa < 8.5
+                ? '🔻 Hipokalsemi eğilimi'
+                : '✅ Sağlıklı Kemik & Ca²⁺ Dengesi';
+        ctx.fillStyle = bmd < 75 || bloodCa > 10.5 || bloodCa < 8.5 ? c.danger : c.success;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.fillText(statusTxt, rx + rw / 2, refY + 15);
+
+        // Readouts
+        out('bmd').textContent = fmt(bmd, 0);
+        out('ca').textContent = fmt(bloodCa, 1);
+        out('net').textContent =
+          netRate > 5
+            ? 'Yapım Baskın (+BMD)'
+            : netRate < -5
+              ? 'Yıkım Baskın (-BMD)'
+              : 'Dinamik Denge';
+      };
+
+      const tick = () => {
+        anim += 0.025;
+        draw();
+        rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      rafId = requestAnimationFrame(tick);
+      this.addEventListener('disconnected', () => cancelAnimationFrame(rafId));
+    }
+  }
+  if (!customElements.get('ab-bone')) customElements.define('ab-bone', AbBone);
+</script>
+
+<style>
+  ab-bone { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

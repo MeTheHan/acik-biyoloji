@@ -1,0 +1,158 @@
+---
+title: "Klorofil, Işık Spektrumu ve Işığa Bağımlı Tepkimeler"
+description: "Kloroplastın tilakoit zarlarında güneş ışığının nasıl yakalandığını, Engelmann deneyini, suyun fotolizini, devirsiz fotofosforilasyonu ve kemiozmozla ATP sentezini keşfet."
+unit: fotosentez-ve-kemosentez
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Kloroplastın tilakoit zarları ile stroma bölgelerinin görevlerini ve klorofil pigmentlerinin ışık soğurma spektrumunu açıklamak"
+  - "Engelmann deneyinden hareketle mor-mavi ve kırmızı ışığın fotosentez hızını neden artırdığını, yeşil ışığın ise neden yansıtıldığını yorumlamak"
+  - "Işığa bağımlı tepkimelerde suyun fotolizi, elektron taşıma sistemi, oksijen çıkışı ve kemiozmozla ATP ve NADPH üretimini adım adım izlemek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PhotosystemLightSim from '../../../components/sims/PhotosystemLightSim.astro';
+
+## Bir yaprak neden yeşildir ve güneş ışığı nasıl kimyasal enerjiye dönüşür?
+
+Güneşli bir bahar sabahında eline taze bir ıspanak yaprağı aldığında, dünyadaki en eski ve en verimli güneş enerjisi santrallerinden birine bakıyorsun. Yaprak hücrelerindeki **kloroplastların** içindeki **tilakoit zarlar**, mikroskobik güneş panelleri gibi fotonları yakalar. Peki, güneş ışığı tüm renkleri içerdiği hâlde yapraklar neden **yeşil** görünür?
+
+Cevap, **klorofil** pigmentinin seçici soğurma davranışındadır. Klorofil a ve b, görünür ışığın **mor-mavi** ($430\text{–}460\ \text{nm}$) ve **kırmızı** ($650\text{–}680\ \text{nm}$) dalga boylarını güçlü biçimde soğurur; **yeşil** ($520\text{–}570\ \text{nm}$) ışığı ise büyük ölçüde yansıtır. Gözüne ulaşan şey, bitkinin geri çevirdiği yeşil ışıktır! 1883'te **Theodor Engelmann**, ipliksi *Spirogyra* algine prizmadan geçirdiği ışığı düşürerek bunu kanıtladı: Oksijen seven (aerobik) bakteriler en çok mor-mavi ve kırmızı bölgelerde toplandı; yeşil bölgede neredeyse hiç bakteri yoktu.
+
+### Kloroplastın İki Odalı Mimarisini Tanıyalım
+
+Fotosentez tek bir tepkime değil, kloroplastın iki farklı bölümünde iş birliği içinde yürüyen iki aşamalı bir süreçtir. İlk aşama olan **ışığa bağımlı tepkimeler**, üst üste dizilerek **grana** adını alan disk biçimli **tilakoit zarlarda** gerçekleşir. İkinci aşama olan **Calvin döngüsü** (ışıktan bağımsız tepkimeler) ise tilakoitlerin etrafını saran sıvı **stroma** bölgesinde yürür.
+
+| Fotosentez Yapısı / Pigmenti | Konumu | Temel Görevi | Kritik Özellik |
+| :--- | :--- | :--- | :--- |
+| **Klorofil a** | Tilakoit zarı (Fotosistem tepkime merkezi) | Doğrudan elektron fırlatarak ışık enerjisini kimyasal enerjiye çevirir | Merkezinde $\text{Mg}^{2+}$ iyonu taşır; tüm oksijenli fotosentetiklerde bulunur |
+| **Klorofil b ve Karotenoidler** | Tilakoit zarı (Anten kompleksi) | Klorofil a'nın yakalayamadığı dalga boylarını soğurup merkeze aktarır | Karotenoidler ayrıca aşırı ışıkta klorofili foto-hasardan korur |
+| **Fotosistem II (PS II, P680)** | Tilakoit zarı | Suyun **fotolizi** ile elektron açığını kapatır, $\text{O}_2$ açığa çıkarır | En iyi $680\ \text{nm}$ kırmızı ışığı soğurur; elektron akışını başlatır |
+| **Fotosistem I (PS I, P700)** | Tilakoit zarı | Elektronları yüksek enerjiye çıkarıp $\text{NADP}^+$ indirgenmesini sağlar | En iyi $700\ \text{nm}$ ışığı soğurur; stromada $\text{NADPH}$ oluşturur |
+| **ATP Sentaz** | Tilakoit zarı | Tilakoit boşluğundan stromaya akan $\text{H}^+$ iyonlarıyla $\text{ATP}$ üretir | Proton gradyanını kullanan **kemiozmoz** türbini gibi çalışır |
+
+### Işığa Bağımlı Tepkimeler: Z-Şeması ve Fotoliz
+
+Tilakoit zarına çarpan bir foton, **Fotosistem II (PS II)** içindeki anten pigmentleri boyunca sekerek tepkime merkezindeki **P680** klorofil a çiftine ulaşır. Uyarılan elektron, birincil elektron alıcısına sıçrar. Şimdi P680 elektron kaybetmiş, yani yükseltgenmiş durumdadır ve biyolojide bilinen en güçlü oksitleyicilerden birine dönüşür. Hemen yanı başındaki **su molekülünü parçalar (fotoliz)**:
+
+$$
+2\,\text{H}_2\text{O} \xrightarrow{\text{Işık, PS II}} 4\,\text{H}^+ + 4\,\text{e}^- + \text{O}_2\uparrow
+$$
+
+Dikkat et: Soluduğumuz atmosfer oksijeni karbondioksitten değil, **doğrudan suyun fotolizinden** gelir! Bu gerçek, 1940'larda ağır oksijen izotopu ($^{18}\text{O}$) kullanılarak deneysel olarak kanıtlanmıştır.
+
+PS II'den kopan yüksek enerjili elektronlar, **elektron taşıma sistemi (ETS)** boyunca **Fotosistem I'e (PS I)** akar. Bu akış sırasında açığa çıkan enerji, stromadaki protonları ($\text{H}^+$) tilakoit iç boşluğuna (lümene) pompalar. Hem bu pompalama hem de fotoliz nedeniyle tilakoit boşluğu asidik ($\text{pH} \approx 5$), stroma hafif bazik ($\text{pH} \approx 8$) olur. Bu proton farkı, **ATP sentaz** kanalından stromaya doğru akışı başlatır ve **kemiozmozla** $\text{ADP} + \text{P}_i \to \text{ATP}$ üretilir (**fotofosforilasyon**).
+
+PS I'e ulaşan elektronlar ikinci bir fotonla tekrar uyarılır ve **$\text{NADP}^+$ redüktaz** enzimiyle stromada $\text{NADP}^+$'yı **$\text{NADPH}$** formuna indirger. Böylece ışığa bağımlı tepkimeler, Calvin döngüsünün iki yakıtını (**ATP** ve **NADPH**) üretir ve yan ürün olarak atmosfere **$\text{O}_2$** verir.
+
+<Callout type="formul" title="Işığa Bağımlı Tepkimelerin Genel Özeti">
+$$
+\text{H}_2\text{O} + \text{ADP} + \text{P}_i + \text{NADP}^+ \xrightarrow{\text{Işık, Klorofil}} \text{ATP} + \text{NADPH} + \text{H}^+ + \tfrac{1}{2}\,\text{O}_2\uparrow
+$$
+**Kritik kurallar:**
+1. **Oksijenin kaynağı** daima $\text{H}_2\text{O}$'dur; $\text{CO}_2$ ışığa bağımlı evrede hiç kullanılmaz!
+2. **Üretilen ATP ve NADPH** hücrenin genel işleri (örneğin aktif taşıma) için harcanmaz; yalnızca kloroplast stromasındaki **Calvin döngüsünde** organik besin sentezlemek için kullanılır.
+3. Tilakoit boşluğunda $\text{H}^+$ derişimi yükselir ($\text{pH}$ düşer), stromada $\text{H}^+$ derişimi azalır ($\text{pH}$ yükselir).
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en çok karıştırılan iki tuzak!">
+Birincisi, "Bitki yeşil ışıkta hiç fotosentez yapmaz" cümlesi **yanlıştır**! Yeşil ışıkta fotosentez hızı *en düşüktür* ama sıfır değildir; çünkü yardımcı pigmentler ve klorofilin çok küçük bir kısmı yeşil bölgeden az da olsa foton yakalayabilir. İkincisi, ışığa bağımlı tepkimelerde **glikoz sentezlenmez** ve **$\text{CO}_2$ tüketilmez**; bu evrenin ürünleri yalnızca $\text{ATP}$, $\text{NADPH}$ ve $\text{O}_2$'dir.
+</Callout>
+
+## Simülasyonla keşfet: Engelmann deneyi ve dalga boyunun O₂ çıkışına etkisi
+
+Aşağıdaki interaktif laboratuvarda ışık dalga boyunu ($\lambda$) ve ışık şiddetini değiştirerek 3 adımlı deneyi uygula:
+
+1. **Mor-mavi ışığı dene:** **🔵 Mor-Mavi (440 nm)** butonuna bas; soğurmanın %90'ı aştığını, $\text{O}_2$ kabarcıklarının hızlandığını ve ATP/NADPH çubuğunun dolduğunu gör.
+2. **Yeşil ışıkta düşüşü ölç:** **🟢 Yeşil (545 nm)** butonuna geç; yeşil ışığın yansıtıldığını ve kabarcık hızının dibe vurduğunu not et.
+3. **Kırmızı tepeyi ve karanlığı kıyasla:** **🔴 Kırmızı (665 nm)** ile ikinci zirveyi gör; ardından **Işık Şiddeti** sürgüsünü %0'a çekerek fotolizin durduğunu doğrula.
+
+<PhotosystemLightSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Fotosentez eylem spektrumu (mavi-yeşil ana eğri), klorofil a ve b'nin soğurma eğrilerinin hemen üzerinde ve hafifçe daha geniş seyreder. Bunun sebebi, özellikle $460\text{–}510\ \text{nm}$ aralığında **karotenoidlerin** (beta-karoten, ksantofil) de ışık soğurup enerjiyi klorofil a'ya aktarmasıdır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Devirli (Siklik) Elektron Akışı">
+Devirsiz elektron akışı her $1\ \text{NADPH}$ için yaklaşık $1{,}3\ \text{ATP}$ üretirken Calvin döngüsü $1{,}5\ \text{ATP}$ ($18/12$) ister. Bu açığı kapatmak için bazı elektronlar PS I'den tekrar sitokrom $b_6f$ kompleksine döner (**devirli fotofosforilasyon**). Bu yolda $\text{O}_2$ ve $\text{NADPH}$ üretilmez, yalnızca fazladan **ATP** sentezlenir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Fotoliz stokiometrisi ve O₂ üretimi">
+Bir kloroplastın tilakoit zarlarında ışığa bağımlı tepkimeler sırasında $12$ molekül su ($\text{H}_2\text{O}$) fotolize uğramaktadır. Bu süreçte açığa çıkan **$\text{O}_2$ molekülü** ve **serbest elektron ($\text{e}^-$)** sayısı kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Fotoliz denklemini yaz:**
+$$
+2\,\text{H}_2\text{O} \to 4\,\text{H}^+ + 4\,\text{e}^- + \text{O}_2
+$$
+
+**2. Adım — $12$ molekül su için katsayıları $6$ ile çarp:**
+$$
+12\,\text{H}_2\text{O} \to 24\,\text{H}^+ + 24\,\text{e}^- + 6\,\text{O}_2
+$$
+
+**3. Adım — Sonuçları oku:**
+- Açığa çıkan oksijen gazı: **$6$ molekül $\text{O}_2$**
+- PS II'ye aktarılan elektron sayısı: **$24$ elektron ($\text{e}^-$)**
+
+**Kontrol:** Her su molekülünde $1$ oksijen atomu vardır; $12$ oksijen atomu tam $6$ adet $\text{O}_2$ molekülü oluşturur. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Ağır oksijen izotopu (¹⁸O) takibi">
+Bir araştırmacı, aydınlık ortamdaki yeşil bir bitkiye oksijen atomu işaretlenmiş su ($\text{H}_2{}^{18}\text{O}$) ve normal karbondioksit ($\text{C}{}^{16}\text{O}_2$) vermektedir. Fotosentez sonunda ağır oksijen izotopu ($^{18}\text{O}$) aşağıdaki ürünlerden **hangisinde** görülür? (Glikoz, atmosferik $\text{O}_2$ veya her ikisi?)
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Genel fotosentez denklemi ($6\,\text{CO}_2 + 6\,\text{H}_2\text{O} \to \text{C}_6\text{H}_{12}\text{O}_6 + 6\,\text{O}_2$) sadeleştirilmiş hâldedir; bu yüzden öğrenciler $\text{H}_2\text{O}$'daki oksijenin bir kısmının glikoza gittiğini zannedebilir!
+
+**1. Adım — Tam dengeli denklemi (12 su ile) yaz:**
+$$
+6\,\text{C}{}^{16}\text{O}_2 + 12\,\text{H}_2{}^{18}\text{O} \to \text{C}_6\text{H}_{12}{}^{16}\text{O}_6 + 6\,\text{H}_2{}^{16}\text{O} + 6\,{}^{18}\text{O}_2\uparrow
+$$
+
+**2. Adım — İzotopu izle:**
+Suyun fotolizi sırasında parçalanan $\text{H}_2{}^{18}\text{O}$ moleküllerindeki tüm $^{18}\text{O}$ atomları birleşerek **yalnızca serbest atmosfer oksijenini ($^{18}\text{O}_2$)** oluşturur. Glikozun yapısındaki oksijen atomları ise tamamen $\text{CO}_2$'den gelir.
+
+**Kontrol:** Bitkiye $\text{C}{}^{18}\text{O}_2$ verilseydi ağır izotop glikozda ve açığa çıkan yeni suda bulunacaktı; $\text{H}_2{}^{18}\text{O}$ verildiğinde ise **sadece serbest $\text{O}_2$ gazında** bulunur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki olaylardan hangisi fotosentezin ışığa bağımlı tepkimeleri sırasında tilakoit zarlarda GERÇEKLEŞMEZ?"
+  options={[
+    "Suyun fotolizi ile serbest oksijen gazının açığa çıkması",
+    "Elektron taşıma sistemi yardımıyla proton gradyanı oluşturulması",
+    "Karbondioksitin RuBisCO enzimi tarafından organik moleküle bağlanması",
+    "NADP+ molekülünün elektron ve proton alarak NADPH'a indirgenmesi"
+  ]}
+  answer={2}
+  explanation="Karbondioksitin RuBisCO enzimiyle tutulması ışığa bağımlı tepkimelerde değil, kloroplast stromasında yürüyen Calvin döngüsünde gerçekleşir."
+/>
+
+<NumericQuestion
+  question="Fotosentezin ışığa bağımlı tepkimelerinde $16$ molekül su ($\text{H}_2\text{O}$) fotolize uğradığında kaç molekül serbest $\text{O}_2$ gazı açığa çıkar?"
+  answer={8}
+  tolerance={0.1}
+  unit="molekül O₂"
+  hint="Her $2$ molekül $\text{H}_2\text{O}$ fotolizinden $1$ molekül $\text{O}_2$ çıkar."
+  explanation="$2\,\text{H}_2\text{O} \to 4\,\text{H}^+ + 4\,\text{e}^- + \text{O}_2$ denklemine göre $16\,\text{H}_2\text{O}$ parçalandığında $16 / 2 = 8$ molekül $\text{O}_2$ açığa çıkar."
+/>
+
+<NumericQuestion
+  question="Klorofil a'nın kırmızı bölgedeki en güçlü soğurma zirvesi (Fotosistem II tepkime merkezi P680) yaklaşık kaç nanometre ($\text{nm}$) dalga boyundadır?"
+  answer={680}
+  tolerance={15}
+  unit="nm"
+  hint="Fotosistem II'nin tepkime merkezinin adı olan P680 doğrudan dalga boyunu verir."
+  explanation="Fotosistem II'nin tepkime merkezi olan P680, $680\ \text{nm}$ dalga boyundaki kırmızı ışığı en verimli biçimde soğurur."
+/>
+
+## Özet
+
+- **Klorofil** pigmentleri mor-mavi ($430\text{–}460\ \text{nm}$) ve kırmızı ($650\text{–}680\ \text{nm}$) ışığı güçlü biçimde soğurur, yeşil ışığı büyük ölçüde yansıtır; Engelmann deneyi bu spektrumu aerobik bakterilerle kanıtlamıştır.
+- **Işığa bağımlı tepkimeler** tilakoit zarlarda yürür; suyun **fotolizi** ile $\text{O}_2$ açığa çıkar ve elektronlar PS II $\to$ ETS $\to$ PS I hattından akarak **kemiozmozla ATP** ve stromada **NADPH** üretir.
+- Bu evrede üretilen $\text{ATP}$ ve $\text{NADPH}$, bir sonraki derste inceleyeceğimiz **Calvin döngüsünün** yakıtıdır.

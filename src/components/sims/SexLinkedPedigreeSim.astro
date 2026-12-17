@@ -1,0 +1,289 @@
+---
+// X'e Bağlı Çekinik Kalıtım (Kırmızı-Yeşil Renk Körlüğü) ve Soyağacı Simülatörü
+---
+
+<ab-pedigree class="widget">
+  <div class="widget-header">👁️ Simülasyon: X'e Bağlı Çekinik Kalıtım (Renk Körlüğü) ve Soyağacı</div>
+  <div class="widget-body">
+    <canvas aria-label="X kromozomuna bağlı çekinik renk körlüğü çaprazlamalarında anne-baba soyağacı ile kız ve erkek çocuk olasılıklarını gösteren simülasyon"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Simülasyon Aile Örneklemi <output data-for="nkids" data-unit="çocuk"></output></label>
+        <input type="range" name="nkids" min="20" max="200" step="20" value="100" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-cross="c1">XᴿXʳ × XᴿY (Taşıyıcı × Sağlam)</button>
+        <button type="button" class="btn-secondary" data-cross="c2">XᴿXᴿ × XʳY (Sağlam × Hasta)</button>
+        <button type="button" class="btn-secondary" data-cross="c3">XᴿXʳ × XʳY (Taşıyıcı × Hasta)</button>
+        <button type="button" class="btn-secondary" data-cross="c4">XʳXʳ × XᴿY (Hasta × Sağlam)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Çaprazlama: <b data-r="cross">XᴿXʳ × XᴿY</b></span>
+      <span class="readout">Kız Çocukları (XX): <b data-r="girls">%0 Hasta, %50 Taşıyıcı</b></span>
+      <span class="readout">Erkek Çocukları (XY): <b data-r="boys">%50 Hasta</b></span>
+      <span class="readout">Tüm Çocuklarda Hasta: <b data-r="all">%25</b></span>
+    </div>
+    <p class="sim-note">Erkekler tek bir X kromozomunu (<b>yalnızca anneden</b>) aldıkları için taşıyıcı olamazlar; anneden <b>Xʳ</b> aldıkları anda renk körü olurlar. Kız çocukları ise ancak <b>hem anneden hem babadan</b> Xʳ alırsa renk körü olabilir!</p>
+  </div>
+</ab-pedigree>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface CrossSpec {
+    label: string;
+    momStatus: 'healthy' | 'carrier' | 'affected';
+    dadStatus: 'healthy' | 'affected';
+    momGeno: string;
+    dadGeno: string;
+    kids: { sex: 'F' | 'M'; geno: string; status: 'healthy' | 'carrier' | 'affected' }[];
+  }
+
+  const CROSSES: Record<string, CrossSpec> = {
+    c1: {
+      label: 'XᴿXʳ × XᴿY',
+      momStatus: 'carrier',
+      dadStatus: 'healthy',
+      momGeno: 'XᴿXʳ',
+      dadGeno: 'XᴿY',
+      kids: [
+        { sex: 'F', geno: 'XᴿXᴿ', status: 'healthy' },
+        { sex: 'F', geno: 'XᴿXʳ', status: 'carrier' },
+        { sex: 'M', geno: 'XᴿY', status: 'healthy' },
+        { sex: 'M', geno: 'XʳY', status: 'affected' },
+      ],
+    },
+    c2: {
+      label: 'XᴿXᴿ × XʳY',
+      momStatus: 'healthy',
+      dadStatus: 'affected',
+      momGeno: 'XᴿXᴿ',
+      dadGeno: 'XʳY',
+      kids: [
+        { sex: 'F', geno: 'XᴿXʳ', status: 'carrier' },
+        { sex: 'F', geno: 'XᴿXʳ', status: 'carrier' },
+        { sex: 'M', geno: 'XᴿY', status: 'healthy' },
+        { sex: 'M', geno: 'XᴿY', status: 'healthy' },
+      ],
+    },
+    c3: {
+      label: 'XᴿXʳ × XʳY',
+      momStatus: 'carrier',
+      dadStatus: 'affected',
+      momGeno: 'XᴿXʳ',
+      dadGeno: 'XʳY',
+      kids: [
+        { sex: 'F', geno: 'XᴿXʳ', status: 'carrier' },
+        { sex: 'F', geno: 'XʳXʳ', status: 'affected' },
+        { sex: 'M', geno: 'XᴿY', status: 'healthy' },
+        { sex: 'M', geno: 'XʳY', status: 'affected' },
+      ],
+    },
+    c4: {
+      label: 'XʳXʳ × XᴿY',
+      momStatus: 'affected',
+      dadStatus: 'healthy',
+      momGeno: 'XʳXʳ',
+      dadGeno: 'XᴿY',
+      kids: [
+        { sex: 'F', geno: 'XᴿXʳ', status: 'carrier' },
+        { sex: 'F', geno: 'XᴿXʳ', status: 'carrier' },
+        { sex: 'M', geno: 'XʳY', status: 'affected' },
+        { sex: 'M', geno: 'XʳY', status: 'affected' },
+      ],
+    },
+  };
+
+  class AbPedigree extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let curKey = 'c1';
+      let cv = fitCanvas(canvas, 0.5);
+
+      const nKidsIn = bindRange(this, 'nkids', () => render(), 0);
+
+      const syncBtns = () => {
+        this.querySelectorAll<HTMLButtonElement>('[data-cross]').forEach((b) => {
+          b.style.borderColor = b.dataset.cross === curKey ? 'var(--primary)' : '';
+        });
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-cross]').forEach((b) => {
+        b.addEventListener('click', () => {
+          curKey = b.dataset.cross!;
+          syncBtns();
+          render();
+        });
+      });
+
+      const drawNode = (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        r: number,
+        sex: 'F' | 'M',
+        status: 'healthy' | 'carrier' | 'affected',
+        label: string,
+        c: ReturnType<typeof themeColors>,
+      ) => {
+        ctx.save();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = status === 'affected' ? '#e03131' : status === 'carrier' ? '#f08c00' : c.text;
+        ctx.fillStyle = status === 'affected' ? '#fa5252' : c.surface;
+
+        if (sex === 'F') {
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+          if (status === 'carrier') {
+            ctx.fillStyle = '#fab005';
+            ctx.beginPath();
+            ctx.arc(x, y, r, Math.PI / 2, (3 * Math.PI) / 2);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.fillRect(x - r, y - r, r * 2, r * 2);
+          ctx.strokeRect(x - r, y - r, r * 2, r * 2);
+        }
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x, y + r + 14);
+        ctx.restore();
+      };
+
+      const render = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        const spec = CROSSES[curKey];
+        const N = nKidsIn();
+        ctx.clearRect(0, 0, W, H);
+
+        const girls = spec.kids.filter((k) => k.sex === 'F');
+        const boys = spec.kids.filter((k) => k.sex === 'M');
+        const gAff = girls.filter((k) => k.status === 'affected').length / 2;
+        const gCar = girls.filter((k) => k.status === 'carrier').length / 2;
+        const bAff = boys.filter((k) => k.status === 'affected').length / 2;
+        const allAff = spec.kids.filter((k) => k.status === 'affected').length / 4;
+
+        out('cross').textContent = spec.label;
+        out('girls').textContent = `%${fmt(gAff * 100, 0)} Hasta, %${fmt(gCar * 100, 0)} Taşıyıcı`;
+        out('boys').textContent = `%${fmt(bAff * 100, 0)} Hasta`;
+        out('all').textContent = `%${fmt(allAff * 100, 0)}`;
+
+        // Sol panel: 2 Kuşaklı Soyağacı
+        const pW = W * 0.54;
+        const midX = pW * 0.5;
+        const topY = 58;
+        const botY = H - 72;
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Soyağacı Diyagramı (○ Dişi, □ Erkek)', midX, 18);
+
+        // Ebeveyn bağlantı çizgileri
+        const momX = midX - 48;
+        const dadX = midX + 48;
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(momX + 16, topY);
+        ctx.lineTo(dadX - 16, topY);
+        ctx.moveTo(midX, topY);
+        ctx.lineTo(midX, (topY + botY) / 2);
+        ctx.stroke();
+
+        // Çocuk dalları
+        const span = Math.min(pW * 0.4, 118);
+        const xs = [midX - span, midX - span / 3, midX + span / 3, midX + span];
+        const barY = (topY + botY) / 2;
+        ctx.beginPath();
+        ctx.moveTo(xs[0], barY);
+        ctx.lineTo(xs[3], barY);
+        xs.forEach((kx) => {
+          ctx.moveTo(kx, barY);
+          ctx.lineTo(kx, botY - 15);
+        });
+        ctx.stroke();
+
+        drawNode(ctx, momX, topY, 15, 'F', spec.momStatus, spec.momGeno, c);
+        drawNode(ctx, dadX, topY, 15, 'M', spec.dadStatus, spec.dadGeno, c);
+
+        spec.kids.forEach((k, idx) => {
+          drawNode(ctx, xs[idx], botY, 14, k.sex, k.status, k.geno, c);
+        });
+
+        // Alt Lejant
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('○/□ Sağlam   ◐ Taşıyıcı Dişi   ●/■ Renk Körü', midX, H - 14);
+
+        // Sağ panel: Kız vs Erkek Olasılık Çubukları
+        const rX = pW + 8;
+        const rW = W - rX - 14;
+        const rY = 26;
+        const rH = H - 38;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.fillRect(rX, rY, rW, rH);
+        ctx.strokeRect(rX, rY, rW, rH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Cinsiyete Göre Dağılım (N = ${N})`, rX + rW / 2, rY - 8);
+
+        const bars = [
+          { label: 'Kız — Sağlam (XᴿXᴿ)', frac: 1 - gAff - gCar, col: '#12b886', n: Math.round((1 - gAff - gCar) * (N / 2)) },
+          { label: 'Kız — Taşıyıcı (XᴿXʳ)', frac: gCar, col: '#fab005', n: Math.round(gCar * (N / 2)) },
+          { label: 'Kız — Renk Körü (XʳXʳ)', frac: gAff, col: '#fa5252', n: Math.round(gAff * (N / 2)) },
+          { label: 'Erkek — Sağlam (XᴿY)', frac: 1 - bAff, col: '#228be6', n: Math.round((1 - bAff) * (N / 2)) },
+          { label: 'Erkek — Renk Körü (XʳY)', frac: bAff, col: '#e03131', n: Math.round(bAff * (N / 2)) },
+        ];
+
+        const rowH = (rH - 16) / bars.length;
+        bars.forEach((b, i) => {
+          const y0 = rY + 10 + i * rowH;
+          ctx.fillStyle = c.text;
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(b.label, rX + 10, y0 + 9);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = c.muted;
+          ctx.fillText(`%${fmt(b.frac * 100, 0)} (~${b.n})`, rX + rW - 10, y0 + 9);
+
+          const bW = rW - 20;
+          ctx.fillStyle = c.border;
+          ctx.fillRect(rX + 10, y0 + 14, bW, 10);
+          ctx.fillStyle = b.col;
+          ctx.fillRect(rX + 10, y0 + 14, bW * b.frac, 10);
+        });
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+        render();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', render);
+      syncBtns();
+      render();
+    }
+  }
+
+  if (!customElements.get('ab-pedigree')) customElements.define('ab-pedigree', AbPedigree);
+</script>
+
+<style>
+  ab-pedigree { display: block; }
+  .btn-row { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

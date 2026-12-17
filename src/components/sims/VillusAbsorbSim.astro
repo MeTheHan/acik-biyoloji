@@ -1,0 +1,273 @@
+---
+// İnce Bağırsak Villusunda Emilim Yolları: Kan Kılcalı vs. Lenf Kılcalı (Şilomikron)
+---
+
+<ab-villus class="widget">
+  <div class="widget-header">🧬 Simülasyon: İnce Bağırsak Villusunda Emilim Yolları (Kan vs. Lenf)</div>
+  <div class="widget-body">
+    <canvas aria-label="İnce bağırsak villusu kesitinde glikoz ve amino asitlerin kan kılcalına, yağların şilomikron olarak lenf kılcalına geçişi"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-nut="all">🔀 Tüm Besinler</button>
+        <button type="button" class="btn-secondary" data-nut="blood">🔴 Glikoz, Amino Asit, B/C Vit.</button>
+        <button type="button" class="btn-secondary" data-nut="lymph">🟡 Yağlar (Şilomikron), A/D/E/K Vit.</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Seçili Besin: <b data-r="nut">Tüm Besinler</b></span>
+      <span class="readout">İlk Damar: <b data-r="vessel">Kan + Lenf Kılcalı</b></span>
+      <span class="readout">Kalbe Ulaşım Yolu: <b data-r="route">Alt / Üst Ana Toplardamar</b></span>
+    </div>
+    <p class="sim-note">Suda çözünen besinler (<b>glikoz, amino asit, mineraller, B/C vitaminleri</b>) <b>kan kılcalı → kapı toplardamarı → karaciğer → alt ana toplardamar</b> yolunu; yağ asidi ve gliserolden oluşan <b>şilomikronlar + A/D/E/K vitaminleri</b> ise <b>lenf kılcalı → peke sarnıcı → göğüs lenf kanalı → sol köprücük altı toplardamarı → üst ana toplardamar</b> yolunu izler!</p>
+  </div>
+</ab-villus>
+
+<script>
+  import { fitCanvas, themeColors, arrow } from '../../scripts/canvas';
+
+  class AbVillus extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let mode: 'all' | 'blood' | 'lymph' = 'all';
+      let cv = fitCanvas(canvas, 0.52);
+      let anim = 0;
+      let rafId = 0;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-nut]').forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.nut as 'all' | 'blood' | 'lymph';
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 12;
+        const splitX = W * 0.46;
+
+        // Left panel: Villus anatomical cross-section
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+        ctx.strokeRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+
+        const vx = pad + (splitX - pad * 1.5) / 2;
+        const vTop = pad + 34;
+        const vBot = H - pad - 18;
+        const vW = Math.min(110, (splitX - pad * 2) * 0.48);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('İNCE BAĞIRSAK VİLLUSU KESİTİ', vx, pad + 8);
+
+        // Villus epithelial dome (brush border / microvilli)
+        ctx.fillStyle = 'rgba(245, 194, 107, 0.22)';
+        ctx.strokeStyle = '#d99b26';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(vx - vW / 2, vBot);
+        ctx.lineTo(vx - vW / 2, vTop + vW / 2);
+        ctx.arc(vx, vTop + vW / 2, vW / 2, Math.PI, 0);
+        ctx.lineTo(vx + vW / 2, vBot);
+        ctx.stroke();
+        ctx.fill();
+
+        // Central Lacteal (Lymph capillary - yellow/green)
+        const lymphAlpha = mode === 'blood' ? 0.22 : 1.0;
+        ctx.save();
+        ctx.globalAlpha = lymphAlpha;
+        ctx.fillStyle = 'rgba(245, 159, 0, 0.35)';
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.roundRect(vx - 11, vTop + 26, 22, vBot - vTop - 28, [10, 10, 0, 0]);
+        ctx.fill();
+        ctx.stroke();
+
+        // Animated chylomicrons moving down inside lacteal
+        if (mode !== 'blood') {
+          for (let i = 0; i < 4; i++) {
+            const cy = vTop + 34 + ((i * 34 + anim * 35) % (vBot - vTop - 42));
+            ctx.fillStyle = '#f59f00';
+            ctx.beginPath();
+            ctx.arc(vx, cy, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // Blood capillaries wrapping around lacteal (red/blue)
+        const bloodAlpha = mode === 'lymph' ? 0.22 : 1.0;
+        ctx.save();
+        ctx.globalAlpha = bloodAlpha;
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(vx - vW * 0.33, vBot);
+        ctx.lineTo(vx - vW * 0.33, vTop + 30);
+        ctx.arc(vx, vTop + 30, vW * 0.33, Math.PI, 0);
+        ctx.strokeStyle = c.primary;
+        ctx.lineTo(vx + vW * 0.33, vBot);
+        ctx.stroke();
+
+        // Red ascending + blue descending capillary segments
+        ctx.strokeStyle = c.danger;
+        ctx.beginPath();
+        ctx.moveTo(vx - vW * 0.33, vBot);
+        ctx.lineTo(vx - vW * 0.33, vTop + 30);
+        ctx.stroke();
+
+        // Animated glucose/amino acid dots moving down blood capillary
+        if (mode !== 'lymph') {
+          for (let i = 0; i < 4; i++) {
+            const by = vTop + 34 + ((i * 34 + anim * 42) % (vBot - vTop - 42));
+            ctx.fillStyle = c.danger;
+            ctx.beginPath();
+            ctx.arc(vx + vW * 0.33, by, 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // Lumen labels outside villus
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText('Bağırsak', pad + 8, vTop + 16);
+        ctx.fillText('Lümeni', pad + 8, vTop + 28);
+        ctx.fillStyle = '#d97706';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 9px system-ui';
+        ctx.fillText('Lenf', vx, vBot - 10);
+
+        // Right panel: Two-Route Flowchart to Right Atrium of Heart
+        const rx = splitX + 2;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, pad, rw, rh);
+        ctx.strokeRect(rx, pad, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('KALBİN SAĞ KULAKÇIĞINA TAŞINMA YOLLARI', rx + rw / 2, pad + 8);
+
+        const colW = (rw - 30) / 2;
+        const col1X = rx + 10;
+        const col2X = rx + 20 + colW;
+
+        const drawRouteCol = (
+          x: number,
+          title: string,
+          steps: string[],
+          col: string,
+          active: boolean,
+        ) => {
+          ctx.save();
+          ctx.globalAlpha = active ? 1.0 : 0.25;
+          ctx.fillStyle = col;
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(title, x + colW / 2, pad + 28);
+
+          const stepH = 24;
+          const gap = 14;
+          steps.forEach((s, idx) => {
+            const sy = pad + 46 + idx * (stepH + gap);
+            ctx.fillStyle = c.bg;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.roundRect(x, sy, colW, stepH, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = c.text;
+            ctx.font = 'bold 9.5px system-ui';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(s, x + colW / 2, sy + stepH / 2);
+
+            if (idx < steps.length - 1) {
+              arrow(ctx, x + colW / 2, sy + stepH + 1, x + colW / 2, sy + stepH + gap - 1, col, undefined, 1.8);
+            }
+          });
+          ctx.restore();
+        };
+
+        drawRouteCol(
+          col1X,
+          '🔴 KAN YOLU (Suda Çözünen)',
+          ['Villus Kan Kılcalı', 'Kapı Toplardamarı', 'Karaciğer (Süzme)', 'Alt Ana Toplardamar'],
+          c.danger,
+          mode !== 'lymph',
+        );
+
+        drawRouteCol(
+          col2X,
+          '🟡 LENF YOLU (Yağda Çözünen)',
+          ['Lenf Kılcalı (Şilomikron)', 'Peke Sarnıcı → Göğüs K.', 'Sol Köprücük Altı T.D.', 'Üst Ana Toplardamar'],
+          '#d97706',
+          mode !== 'blood',
+        );
+
+        // Meeting point at bottom: Heart Right Atrium
+        const heartY = pad + rh - 24;
+        ctx.fillStyle = c.primary;
+        ctx.beginPath();
+        ctx.roundRect(rx + 20, heartY - 10, rw - 40, 22, 6);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('❤️ İLK BULUŞMA NOKTASI: KALBİN SAĞ KULAKÇIĞI', rx + rw / 2, heartY + 1);
+
+        // Readouts
+        if (mode === 'blood') {
+          out('nut').textContent = 'Glikoz, Amino Asit, B & C Vit., Mineraller';
+          out('vessel').textContent = 'Villus Kan Kılcalı';
+          out('route').textContent = 'Kapı T.D. → Karaciğer → Alt Ana T.D.';
+        } else if (mode === 'lymph') {
+          out('nut').textContent = 'Yağlar (Şilomikron), A, D, E, K Vit.';
+          out('vessel').textContent = 'Villus Lenf Kılcalı';
+          out('route').textContent = 'Peke Sarnıcı → Göğüs Kanalı → Üst Ana T.D.';
+        } else {
+          out('nut').textContent = 'Tüm Besin Monomerleri';
+          out('vessel').textContent = 'Kan Kılcalı + Lenf Kılcalı';
+          out('route').textContent = 'Sağ Kulakçıkta Buluşurlar!';
+        }
+      };
+
+      const tick = () => {
+        anim += 0.025;
+        draw();
+        rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      rafId = requestAnimationFrame(tick);
+      this.addEventListener('disconnected', () => cancelAnimationFrame(rafId));
+    }
+  }
+  if (!customElements.get('ab-villus')) customElements.define('ab-villus', AbVillus);
+</script>
+
+<style>
+  ab-villus { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

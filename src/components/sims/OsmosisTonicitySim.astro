@@ -1,0 +1,270 @@
+---
+// Ozmoz ve Tonisite Laboratuvarı: Hayvan (Alyuvar) ve Bitki Hücresi Yan Yana
+---
+
+<ab-osmosis class="widget">
+  <div class="widget-header">💧 Simülasyon: Ozmoz ve Tonisite (Hayvan vs. Bitki Hücresi)</div>
+  <div class="widget-body">
+    <canvas aria-label="Hipotonik, izotonik ve hipertonik ortamlarda alyuvar ve bitki hücresinin ozmotik tepkisi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Dış Ortam Tuz Derişimi <output data-for="salt" data-unit="% NaCl"></output></label>
+        <input type="range" name="salt" min="0.0" max="2.0" step="0.1" value="0.9" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-s="0.1">💧 Hipotonik (%0,1)</button>
+        <button type="button" class="btn-secondary" data-s="0.9">⚖️ İzotonik (%0,9)</button>
+        <button type="button" class="btn-secondary" data-s="1.8">🧂 Hipertonik (%1,8)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Ortam: <b data-r="env">İzotonik</b></span>
+      <span class="readout">Net Su Akışı: <b data-r="flow">Dengede (Net = 0)</b></span>
+      <span class="readout">Alyuvar: <b data-r="rbc">Normal</b></span>
+      <span class="readout">Bitki: <b data-r="plant">Normal (Gevşek)</b></span>
+    </div>
+    <p class="sim-note">Hücre içi derişim sabit <b>%0,9 NaCl</b>'dir. Sürgüyü sola (hipotonik) veya sağa (hipertonik) çekerek suyun her zaman <b>çok olduğu yerden az olduğu yere</b> nasıl aktığını ve hücre çeperinin bitkiyi nasıl koruduğunu gözlemle.</p>
+  </div>
+</ab-osmosis>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors, arrow } from '../../scripts/canvas';
+
+  class AbOsmosis extends HTMLElement {
+    private raf = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="salt"]')!;
+      let cv = fitCanvas(canvas, 0.5);
+      let salt = 0.9;
+      let t = 0;
+
+      const saltIn = bindRange(this, 'salt', () => {
+        salt = saltIn();
+        updateReadouts();
+      }, 1);
+      salt = saltIn();
+
+      this.querySelectorAll<HTMLButtonElement>('[data-s]').forEach((b) => {
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.s!;
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const updateReadouts = () => {
+        if (salt < 0.75) {
+          out('env').textContent = `Hipotonik (%${fmt(salt, 1)})`;
+          out('flow').textContent = 'Hücre içine doğru ⟶';
+          out('rbc').textContent = salt <= 0.35 ? 'Hemoliz (Patladı! 💥)' : 'Şişiyor';
+          out('plant').textContent = 'Turgor (Gergin & Sağlıklı ✅)';
+        } else if (salt <= 1.05) {
+          out('env').textContent = `İzotonik (%${fmt(salt, 1)})`;
+          out('flow').textContent = 'Dinamik denge (Net = 0)';
+          out('rbc').textContent = 'Normal (Optimal ✅)';
+          out('plant').textContent = 'Normal (Gevşek)';
+        } else {
+          out('env').textContent = `Hipertonik (%${fmt(salt, 1)})`;
+          out('flow').textContent = 'Hücre dışına doğru ⟵';
+          out('rbc').textContent = 'Büzülme / Krenasyon';
+          out('plant').textContent = 'Plazmoliz (Zar çeperden ayrıldı)';
+        }
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Sol panel: Hayvan Hücresi | Sağ panel: Bitki Hücresi
+        const midX = W / 2;
+        const pad = 14;
+        const panelW = midX - pad * 1.5;
+        const panelH = H - pad * 2;
+
+        // Dış ortam sıvı rengi (tuz arttıkça daha koyu/sarımsı-mavi)
+        const saltFrac = salt / 2.0;
+        const bgAlpha = 0.08 + saltFrac * 0.16;
+
+        for (let idx = 0; idx < 2; idx++) {
+          const px = idx === 0 ? pad : midX + pad * 0.5;
+          ctx.fillStyle = `rgba(14, 165, 233, ${bgAlpha})`;
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(px, pad, panelW, panelH, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          // Çözünmüş tuz noktaları (dış ortamda)
+          const dots = Math.round(salt * 18);
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.75)';
+          for (let d = 0; d < dots; d++) {
+            const dx = px + 14 + ((d * 67 + 19) % Math.max(20, Math.floor(panelW - 28)));
+            const dy = pad + 32 + ((d * 43 + 11) % Math.max(20, Math.floor(panelH - 52)));
+            ctx.beginPath();
+            ctx.arc(dx, dy, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Başlıklar
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Hayvan Hücresi (Alyuvar)', pad + panelW / 2, pad + 20);
+        ctx.fillText('Bitki Hücresi (Çeperli)', midX + pad * 0.5 + panelW / 2, pad + 20);
+
+        const diff = 0.9 - salt; // >0 hipotonik (su girer), <0 hipertonik (su çıkar)
+        const cy = pad + panelH * 0.56;
+
+        // --- SOL: ALYUVAR ---
+        const rbcX = pad + panelW / 2;
+        const baseR = Math.min(panelW, panelH) * 0.25;
+        const pulse = Math.sin(t * 0.08) * 1.5;
+
+        if (salt <= 0.35) {
+          // Hemoliz (patlamış alyuvar)
+          const r = baseR * 1.28;
+          ctx.strokeStyle = '#dc2626';
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.35)';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([7, 5]);
+          ctx.beginPath();
+          ctx.arc(rbcX, cy, r + pulse, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#dc2626';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.fillText('HEMOLİZ!', rbcX, cy + 4);
+        } else if (salt > 1.1) {
+          // Büzülmüş (krenasyon - girintili çıkıntılı)
+          const shrink = Math.max(0.62, 1 - (salt - 0.9) * 0.35);
+          const r = baseR * shrink;
+          ctx.fillStyle = '#ef4444';
+          ctx.strokeStyle = '#991b1b';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          const spikes = 12;
+          for (let i = 0; i <= spikes * 2; i++) {
+            const a = (i * Math.PI) / spikes;
+            const rr = i % 2 === 0 ? r * 1.08 : r * 0.84;
+            const x = rbcX + Math.cos(a) * rr;
+            const y = cy + Math.sin(a) * rr;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // Normal veya hafif şişkin alyuvar
+          const scale = 1 + diff * 0.32;
+          const r = baseR * scale;
+          ctx.fillStyle = '#ef4444';
+          ctx.strokeStyle = '#991b1b';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(rbcX, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Ortadaki bikonkav çukur
+          ctx.fillStyle = 'rgba(153, 27, 27, 0.35)';
+          ctx.beginPath();
+          ctx.arc(rbcX, cy, r * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // --- SAĞ: BİTKİ HÜCRESİ ---
+        const plX = midX + pad * 0.5 + panelW / 2;
+        const wallW = Math.min(panelW * 0.62, 130);
+        const wallH = Math.min(panelH * 0.56, 108);
+
+        // Sert selüloz hücre çeperi (asla patlamaz!)
+        ctx.fillStyle = '#dcfce7';
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.roundRect(plX - wallW / 2, cy - wallH / 2, wallW, wallH, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        // Plazma zarı (hipertonikte büzülüp çeperden ayrılır = plazmoliz)
+        const memShrink = salt > 1.05 ? Math.min(0.32, (salt - 0.9) * 0.28) : 0;
+        const memW = wallW * (0.9 - memShrink);
+        const memH = wallH * (0.88 - memShrink);
+        ctx.fillStyle = '#86efac';
+        ctx.strokeStyle = '#166534';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(plX - memW / 2, cy - memH / 2, memW, memH, salt > 1.05 ? 24 : 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // Merkezi koful (hipotonikte şişer = turgor, hipertonikte küçülür)
+        const vacScale = Math.max(0.35, Math.min(0.84, 0.6 + diff * 0.32));
+        const vacW = memW * vacScale;
+        const vacH = memH * vacScale;
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.75)';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(plX - vacW / 2, cy - vacH / 2, vacW, vacH, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0c4a6e';
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.fillText('Koful', plX, cy + 3);
+
+        // Su hareket okları (H₂O)
+        const animOff = Math.sin(t * 0.1) * 4;
+        for (const cx of [rbcX, plX]) {
+          if (Math.abs(diff) < 0.12) {
+            // Çift yönlü eşit oklar
+            arrow(ctx, cx - 54, cy - 10, cx - 34, cy - 10, '#0284c7', undefined, 2);
+            arrow(ctx, cx - 34, cy + 10, cx - 54, cy + 10, '#0284c7', undefined, 2);
+          } else if (diff > 0) {
+            // İçeri net su girişi
+            arrow(ctx, cx - 64 + animOff, cy, cx - 36 + animOff, cy, '#0284c7', undefined, 2.6);
+            arrow(ctx, cx + 64 - animOff, cy, cx + 36 - animOff, cy, '#0284c7', undefined, 2.6);
+          } else {
+            // Dışarı net su çıkışı
+            arrow(ctx, cx - 36 - animOff, cy, cx - 64 - animOff, cy, '#0284c7', undefined, 2.6);
+            arrow(ctx, cx + 36 + animOff, cy, cx + 64 + animOff, cy, '#0284c7', undefined, 2.6);
+          }
+        }
+
+        // Alt durum etiketi
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillText('Hücre içi: %0,9 NaCl', rbcX, pad + panelH - 10);
+        ctx.fillText('Hücre içi: %0,9 NaCl', plX, pad + panelH - 10);
+
+        t += 1;
+        this.raf = requestAnimationFrame(draw);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', () => updateReadouts());
+      updateReadouts();
+      this.raf = requestAnimationFrame(draw);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.raf);
+    }
+  }
+  if (!customElements.get('ab-osmosis')) customElements.define('ab-osmosis', AbOsmosis);
+</script>
+
+<style>
+  ab-osmosis { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

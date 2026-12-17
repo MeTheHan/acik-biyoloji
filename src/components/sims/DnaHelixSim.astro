@@ -1,0 +1,295 @@
+---
+// Antiparalel DNA Çift Sarmalı, Chargaff Kuralı ve GC Oranı / Erime Sıcaklığı (Tm)
+---
+
+<ab-dnahelix class="widget">
+  <div class="widget-header">🧬 Simülasyon: Antiparalel DNA Çift Sarmalı, Hidrojen Bağları ve %GC Erime Sıcaklığı</div>
+  <div class="widget-body">
+    <canvas aria-label="Antiparalel 5'->3' ve 3'->5' DNA çift sarmalı, A=T ikili ve G≡C üçlü hidrojen bağları, Chargaff baz yüzdeleri ve erime sıcaklığı göstergesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Guanin + Sitozin Oranı (%GC) <output data-for="gc" data-unit="%"></output></label>
+        <input type="range" name="gc" min="20" max="80" step="5" value="50" />
+      </div>
+      <div class="control">
+        <label>Baz Çifti Sayısı (N) <output data-for="len" data-unit="bç"></output></label>
+        <input type="range" name="len" min="10" max="30" step="2" value="16" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-gc="30">AT-Zengin (%30 GC)</button>
+        <button type="button" class="btn-secondary" data-gc="50">Dengeli (%50 GC)</button>
+        <button type="button" class="btn-secondary" data-gc="75">Termofil (%75 GC)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Chargaff: <b data-r="chargaff">%25 A = %25 T | %25 G = %25 C</b></span>
+      <span class="readout">Toplam H-Bağı: <b data-r="hbonds">40</b></span>
+      <span class="readout">Erime Sıcaklığı (Tₘ): <b data-r="tm">89,8 °C</b></span>
+    </div>
+    <p class="sim-note"><b>A=T</b> arasında <b>2</b>, <b>G≡C</b> arasında <b>3</b> zayıf hidrojen bağı bulunur. <b>%GC</b> arttıkça toplam hidrojen bağı sayısı yükselir ve iki ipliği ayırmak için gereken erime sıcaklığı (<b>Tₘ</b>) artar.</p>
+  </div>
+</ab-dnahelix>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  const BASE_COLOR: Record<string, string> = {
+    A: '#e03131',
+    T: '#f08c00',
+    G: '#1971c2',
+    C: '#0ca678',
+  };
+
+  class AbDnaHelix extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const gcSlider = this.querySelector<HTMLInputElement>('input[name="gc"]')!;
+      const gcIn = bindRange(this, 'gc', () => rebuild(), 0);
+      const lenIn = bindRange(this, 'len', () => rebuild(), 0);
+      let cv = fitCanvas(canvas, 0.50);
+
+      let pairs: Array<{ left: 'A' | 'T' | 'G' | 'C'; right: 'A' | 'T' | 'G' | 'C'; bonds: 2 | 3 }> = [];
+
+      const rebuild = () => {
+        const gcPct = gcIn();
+        const total = lenIn();
+        const gcCount = Math.round((total * gcPct) / 100);
+        const atCount = total - gcCount;
+
+        // Deterministik fakat karışık dağılım (titreşimsiz)
+        const list: Array<{ left: 'A' | 'T' | 'G' | 'C'; right: 'A' | 'T' | 'G' | 'C'; bonds: 2 | 3 }> = [];
+        let gLeft = gcCount;
+        let aLeft = atCount;
+        for (let i = 0; i < total; i++) {
+          const wantGC = gLeft > 0 && (aLeft === 0 || (i * gcCount) % total < gcCount);
+          if (wantGC && gLeft > 0) {
+            list.push(i % 2 === 0 ? { left: 'G', right: 'C', bonds: 3 } : { left: 'C', right: 'G', bonds: 3 });
+            gLeft--;
+          } else {
+            list.push(i % 2 === 0 ? { left: 'A', right: 'T', bonds: 2 } : { left: 'T', right: 'A', bonds: 2 });
+            aLeft--;
+          }
+        }
+        pairs = list;
+
+        const actualGcPct = (gcCount / total) * 100;
+        const atPct = 100 - actualGcPct;
+        const hBonds = atCount * 2 + gcCount * 3;
+        const tm = 69.3 + 0.41 * actualGcPct;
+
+        out('chargaff').textContent = `%${fmt(atPct / 2, 1)} A = %${fmt(atPct / 2, 1)} T | %${fmt(actualGcPct / 2, 1)} G = %${fmt(actualGcPct / 2, 1)} C`;
+        out('hbonds').textContent = `${hBonds} (${atCount}×2 + ${gcCount}×3)`;
+        out('tm').textContent = `${fmt(tm, 1)} °C`;
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-gc]').forEach((b) => {
+        b.addEventListener('click', () => {
+          gcSlider.value = b.dataset.gc!;
+          gcSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = (now: number) => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const t = now * 0.0014;
+        const leftW = Math.max(240, W * 0.62);
+
+        // Sol panel: Antiparalel Çift Sarmal
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(10, 24, leftW - 18, H - 36);
+        ctx.strokeRect(10, 24, leftW - 18, H - 36);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Antiparalel DNA Çift Sarmalı (5\'→3\' ve 3\'→5\')', 14, 16);
+
+        const hX1 = 36;
+        const hX2 = leftW - 34;
+        const midY = 24 + (H - 36) / 2;
+        const amp = Math.min(54, (H - 96) / 2);
+        const n = pairs.length;
+
+        // 5' ve 3' uç etiketleri
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#1971c2';
+        ctx.fillText("5'", hX1 - 14, midY - amp - 6);
+        ctx.fillText("3'", hX2 + 12, midY - amp - 6);
+        ctx.fillStyle = '#d9480f';
+        ctx.fillText("3'", hX1 - 14, midY + amp + 14);
+        ctx.fillText("5'", hX2 + 12, midY + amp + 14);
+
+        // Önce hidrojen bağları ve baz basamakları
+        for (let i = 0; i < n; i++) {
+          const frac = n === 1 ? 0.5 : i / (n - 1);
+          const x = hX1 + frac * (hX2 - hX1);
+          const phase = frac * Math.PI * 2.2 + t;
+          const y1 = midY - Math.sin(phase) * amp;
+          const y2 = midY + Math.sin(phase) * amp;
+          const p = pairs[i];
+
+          // Yarı basamaklar
+          const midStepY = (y1 + y2) / 2;
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = BASE_COLOR[p.left];
+          ctx.beginPath();
+          ctx.moveTo(x, y1);
+          ctx.lineTo(x, midStepY - (y2 > y1 ? 4 : -4));
+          ctx.stroke();
+
+          ctx.strokeStyle = BASE_COLOR[p.right];
+          ctx.beginPath();
+          ctx.moveTo(x, y2);
+          ctx.lineTo(x, midStepY + (y2 > y1 ? 4 : -4));
+          ctx.stroke();
+
+          // Hidrojen bağları (2 veya 3 nokta)
+          if (Math.abs(y2 - y1) > 22) {
+            ctx.fillStyle = p.bonds === 3 ? '#1971c2' : '#e8590c';
+            const offsets = p.bonds === 3 ? [-4, 0, 4] : [-2.5, 2.5];
+            offsets.forEach((ox) => {
+              ctx.beginPath();
+              ctx.arc(x + ox, midStepY, 1.7, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          }
+
+          // Baz harfleri (yeterince açıksa)
+          if (Math.abs(y2 - y1) > 40 && n <= 22) {
+            ctx.font = 'bold 9px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = BASE_COLOR[p.left];
+            ctx.fillText(p.left, x, y1 + (y2 > y1 ? 13 : -6));
+            ctx.fillStyle = BASE_COLOR[p.right];
+            ctx.fillText(p.right, x, y2 + (y2 > y1 ? -6 : 13));
+          }
+        }
+
+        // Şeker-fosfat omurgaları
+        const drawBackbone = (sign: number, col: string) => {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          for (let px = hX1; px <= hX2; px += 3) {
+            const frac = (px - hX1) / (hX2 - hX1);
+            const phase = frac * Math.PI * 2.2 + t;
+            const py = midY + sign * Math.sin(phase) * amp;
+            if (px === hX1) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        };
+        drawBackbone(-1, '#1971c2');
+        drawBackbone(1, '#d9480f');
+
+        // Alt lejant
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#e03131';
+        ctx.fillText('■ A', 18, H - 20);
+        ctx.fillStyle = '#f08c00';
+        ctx.fillText('■ T (A=T: 2 H-bağı)', 42, H - 20);
+        ctx.fillStyle = '#1971c2';
+        ctx.fillText('■ G', 148, H - 20);
+        ctx.fillStyle = '#0ca678';
+        ctx.fillText('■ C (G≡C: 3 H-bağı)', 174, H - 20);
+
+        // Sağ panel: Chargaff Çubukları ve Termometre (Tm)
+        const rX = leftW + 4;
+        const rW = W - rX - 10;
+        const rY = 24;
+        const rH = H - 36;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(rX, rY, rW, rH);
+        ctx.strokeRect(rX, rY, rW, rH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Chargaff & Erime (Tₘ)', rX + rW / 2, 16);
+
+        const gcPct = (pairs.filter((p) => p.bonds === 3).length / Math.max(1, pairs.length)) * 100;
+        const atPct = 100 - gcPct;
+        const tm = 69.3 + 0.41 * gcPct;
+
+        const bars = [
+          { lbl: 'A', pct: atPct / 2, col: BASE_COLOR.A },
+          { lbl: 'T', pct: atPct / 2, col: BASE_COLOR.T },
+          { lbl: 'G', pct: gcPct / 2, col: BASE_COLOR.G },
+          { lbl: 'C', pct: gcPct / 2, col: BASE_COLOR.C },
+        ];
+
+        const barAreaW = rW - 58;
+        const barBaseY = rY + rH - 26;
+        const maxBarH = rH - 64;
+        const bw = Math.max(14, (barAreaW - 24) / 4);
+
+        bars.forEach((b, idx) => {
+          const bx = rX + 12 + idx * (bw + 6);
+          const bh = (b.pct / 50) * maxBarH;
+          ctx.fillStyle = b.col;
+          ctx.fillRect(bx, barBaseY - bh, bw, bh);
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(b.lbl, bx + bw / 2, barBaseY + 13);
+          ctx.fillStyle = c.muted;
+          ctx.font = '9px system-ui, sans-serif';
+          ctx.fillText(`%${Math.round(b.pct)}`, bx + bw / 2, barBaseY - bh - 4);
+        });
+
+        // Termometre (Tm: 70°C - 105°C)
+        const thX = rX + rW - 30;
+        const thTop = rY + 26;
+        const thH = rH - 62;
+        ctx.fillStyle = c.border;
+        ctx.fillRect(thX - 5, thTop, 10, thH);
+        const tmFrac = Math.max(0.05, Math.min(1, (tm - 70) / 35));
+        const fillH = thH * tmFrac;
+        ctx.fillStyle = tm > 95 ? '#e03131' : tm > 85 ? '#f08c00' : '#1971c2';
+        ctx.fillRect(thX - 5, thTop + thH - fillH, 10, fillH);
+        ctx.beginPath();
+        ctx.arc(thX, thTop + thH + 4, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${fmt(tm, 0)}°C`, thX, thTop - 6);
+
+        this.rafId = requestAnimationFrame(draw);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.50);
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', rebuild);
+      rebuild();
+      this.rafId = requestAnimationFrame(draw);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-dnahelix')) customElements.define('ab-dnahelix', AbDnaHelix);
+</script>
+
+<style>
+  ab-dnahelix { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

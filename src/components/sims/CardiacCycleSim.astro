@@ -1,0 +1,484 @@
+---
+// Kalp Döngüsü, Kapakçıklar (Lub-Dub) ve EKG (P-QRS-T) Simülasyonu
+---
+
+<ab-cardiac class="widget">
+  <div class="widget-header">❤️ Simülasyon: Kalp Döngüsü, Kapakçıklar (Lub–Dub) ve EKG (P–QRS–T)</div>
+  <div class="widget-body">
+    <canvas aria-label="Dört odacıklı kalp kasılma döngüsü ve eşzamanlı EKG dalgası"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Kalp Atım Hızı (HR) <output data-for="hr" data-unit="atım/dk"></output></label>
+        <input type="range" name="hr" min="45" max="180" step="1" value="72" />
+      </div>
+      <div class="control">
+        <label>Atım Hacmi (SV) <output data-for="sv" data-unit="mL"></output></label>
+        <input type="range" name="sv" min="50" max="110" step="1" value="70" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-preset="rest">😌 Dinlenme (72 / 70)</button>
+        <button type="button" class="btn-secondary" data-preset="athlete">🏃 Sporcu (52 / 95)</button>
+        <button type="button" class="btn-secondary" data-preset="exercise">🔥 Egzersiz (160 / 105)</button>
+        <button type="button" class="btn-secondary" data-action="toggle">⏸️ Duraklat</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kalp Debisi (CO): <b data-r="co">5,04</b> L/dk</span>
+      <span class="readout">Döngü Süresi: <b data-r="period">0,83</b> s</span>
+      <span class="readout">Evre: <b data-r="phase">Genel Diyastol</b></span>
+      <span class="readout">Kalp Sesi: <b data-r="sound">Sessiz Dolum</b></span>
+    </div>
+    <p class="sim-note"><b>P dalgası</b> kulakçık kasılmasını, <b>QRS kompleksi</b> karıncık kasılmasını (ve AV kapakların kapanarak <b>"Lub"</b> sesini çıkarmasını), <b>T dalgası</b> ise karıncık gevşemesini (ve yarımay kapakların kapanarak <b>"Dub"</b> sesini çıkarmasını) yansıtır.</p>
+  </div>
+</ab-cardiac>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbCardiac extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const hrSlider = this.querySelector<HTMLInputElement>('input[name="hr"]')!;
+      const svSlider = this.querySelector<HTMLInputElement>('input[name="sv"]')!;
+      const toggleBtn = this.querySelector<HTMLButtonElement>('[data-action="toggle"]')!;
+
+      const hrIn = bindRange(this, 'hr', () => draw(), 0);
+      const svIn = bindRange(this, 'sv', () => draw(), 0);
+
+      let cv = fitCanvas(canvas, 0.5);
+      let phase = 0; // 0..1 within a single cardiac cycle
+      let running = true;
+      let lastTime = performance.now();
+
+      const presets: Record<string, [number, number]> = {
+        rest: [72, 70],
+        athlete: [52, 95],
+        exercise: [160, 105],
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [hr, sv] = presets[btn.dataset.preset!];
+          hrSlider.value = String(hr);
+          svSlider.value = String(sv);
+          hrSlider.dispatchEvent(new Event('input'));
+          svSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      toggleBtn.addEventListener('click', () => {
+        running = !running;
+        toggleBtn.textContent = running ? '⏸️ Duraklat' : '▶️ Devam Et';
+        lastTime = performance.now();
+      });
+
+      // Realistic synthetic ECG voltage for phase p in [0, 1)
+      const ecgValue = (p: number) => {
+        const gauss = (x: number, mu: number, sig: number, amp: number) =>
+          amp * Math.exp(-0.5 * Math.pow((x - mu) / sig, 2));
+        let v = 0;
+        v += gauss(p, 0.12, 0.028, 0.22); // P wave (atrial depolarization)
+        v += gauss(p, 0.24, 0.008, -0.14); // Q
+        v += gauss(p, 0.265, 0.011, 1.05); // R peak
+        v += gauss(p, 0.29, 0.009, -0.26); // S
+        v += gauss(p, 0.53, 0.042, 0.34); // T wave (ventricular repolarization)
+        return v;
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const hr = hrIn();
+        const sv = svIn();
+        const period = 60 / hr; // seconds per beat
+        const co = (hr * sv) / 1000; // L/min
+
+        // Cardiac cycle sub-phases:
+        // 0.05 - 0.22: Atrial systole (Kulakçık Sistolü)
+        // 0.22 - 0.54: Ventricular systole (Karıncık Sistolü) -> AV close at 0.23 (LUB), SL open 0.26..0.52
+        // 0.54 - 1.00 & 0.00 - 0.05: General diastole (Genel Diyastol) -> SL close at 0.54 (DUB)
+        const isAtrialSys = phase >= 0.06 && phase < 0.22;
+        const isVentSys = phase >= 0.22 && phase < 0.54;
+        const avOpen = !isVentSys;
+        const slOpen = phase >= 0.27 && phase < 0.53;
+        const lubFlash = phase >= 0.22 && phase < 0.31;
+        const dubFlash = phase >= 0.53 && phase < 0.62;
+
+        // Squeeze factors for smooth animation
+        const atrialSqueeze = isAtrialSys ? Math.sin(((phase - 0.06) / 0.16) * Math.PI) : 0;
+        const ventSqueeze = isVentSys ? Math.sin(((phase - 0.22) / 0.32) * Math.PI) : 0;
+        const svScale = 0.85 + ((sv - 50) / 60) * 0.28;
+
+        const pad = 12;
+        const splitX = W * 0.48;
+
+        // --- LEFT PANEL: 4-CHAMBER HEART SCHEMATIC ---
+        const lx = pad;
+        const ly = pad;
+        const lw = splitX - pad * 1.4;
+        const lh = H - pad * 2;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(lx, ly, lw, lh);
+        ctx.strokeRect(lx, ly, lw, lh);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('4 ODACIKLI KALP (Anatomik Bakış)', lx + 10, ly + 8);
+
+        const hcx = lx + lw / 2;
+        const hcy = ly + lh * 0.55;
+        const cw = Math.min(lw * 0.34, 84);
+        const ah = Math.min(lh * 0.23, 56);
+        const vh = Math.min(lh * 0.33, 82);
+
+        const aScale = 1 - atrialSqueeze * 0.14;
+        const vScale = (1 - ventSqueeze * 0.17) * (0.94 + (svScale - 0.85) * 0.25);
+
+        // Oxygen-poor (anatomical right = viewer's left) & oxygen-rich (anatomical left = viewer's right)
+        const blueFill = 'rgba(51, 154, 240, 0.24)';
+        const blueStroke = '#228be6';
+        const redFill = 'rgba(224, 49, 49, 0.24)';
+        const redStroke = '#e03131';
+
+        // Helper for rounded chamber
+        const drawChamber = (
+          x: number,
+          y: number,
+          w: number,
+          h: number,
+          fill: string,
+          stroke: string,
+          label: string,
+          sub: string,
+        ) => {
+          const r = 12;
+          ctx.save();
+          ctx.fillStyle = fill;
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.roundRect(x - w / 2, y - h / 2, w, h, r);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, x, y - 6);
+          ctx.fillStyle = c.muted;
+          ctx.font = '9px system-ui, sans-serif';
+          ctx.fillText(sub, x, y + 7);
+          ctx.restore();
+        };
+
+        const raX = hcx - cw * 0.58;
+        const laX = hcx + cw * 0.58;
+        const atriaY = hcy - vh * 0.52 - ah * 0.32;
+        const ventY = hcy + vh * 0.28;
+
+        // Draw vessels leaving ventricles (Pulmonary artery & Aorta)
+        ctx.save();
+        ctx.lineWidth = 6;
+        // Pulmonary artery (blue, going up-left from RV)
+        ctx.strokeStyle = slOpen ? blueStroke : 'rgba(34, 139, 230, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(raX + cw * 0.22, ventY - vh * 0.42);
+        ctx.lineTo(raX + cw * 0.22, ly + 30);
+        ctx.stroke();
+        // Aorta (red, going up-right from LV)
+        ctx.strokeStyle = slOpen ? redStroke : 'rgba(224, 49, 49, 0.35)';
+        ctx.beginPath();
+        ctx.moveTo(laX - cw * 0.22, ventY - vh * 0.42);
+        ctx.lineTo(laX - cw * 0.22, ly + 30);
+        ctx.stroke();
+        ctx.restore();
+
+        // Vessel labels
+        ctx.fillStyle = c.muted;
+        ctx.font = '9px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Akciğer Atar.', raX + cw * 0.14, ly + 23);
+        ctx.fillText('Aort', laX - cw * 0.14, ly + 23);
+
+        // Draw 4 chambers
+        drawChamber(raX, atriaY, cw * aScale, ah * aScale, blueFill, blueStroke, 'Sağ Kulakçık', 'CO₂ zengin');
+        drawChamber(laX, atriaY, cw * aScale, ah * aScale, redFill, redStroke, 'Sol Kulakçık', 'O₂ zengin');
+        drawChamber(raX, ventY, cw * vScale, vh * vScale, blueFill, blueStroke, 'Sağ Karıncık', 'Akciğere');
+        drawChamber(laX, ventY, cw * vScale, vh * vScale, redFill, redStroke, 'Sol Karıncık', 'Vücuda (Aort)');
+
+        // Septum divider
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(hcx, atriaY - ah * 0.45);
+        ctx.lineTo(hcx, ventY + vh * 0.5);
+        ctx.stroke();
+
+        // AV Valves (between atria and ventricles)
+        const avY = (atriaY + ah * 0.5 + ventY - vh * 0.5) / 2;
+        const drawValve = (vx: number, vy: number, open: boolean, color: string) => {
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          if (open) {
+            ctx.moveTo(vx - 11, vy - 2);
+            ctx.lineTo(vx - 5, vy + 7);
+            ctx.moveTo(vx + 11, vy - 2);
+            ctx.lineTo(vx + 5, vy + 7);
+          } else {
+            ctx.moveTo(vx - 12, vy);
+            ctx.lineTo(vx + 12, vy);
+          }
+          ctx.stroke();
+          ctx.restore();
+        };
+
+        drawValve(raX - 4, avY, avOpen, lubFlash ? c.danger : c.text);
+        drawValve(laX + 4, avY, avOpen, lubFlash ? c.danger : c.text);
+
+        // Semilunar valves (at exits of ventricles)
+        const slY = ventY - vh * 0.45;
+        drawValve(raX + cw * 0.22, slY, slOpen, dubFlash ? c.accent : c.text);
+        drawValve(laX - cw * 0.22, slY, slOpen, dubFlash ? c.accent : c.text);
+
+        // Animated blood flow dots when valves open
+        if (avOpen) {
+          const drop = ((phase * 4) % 1) * 18;
+          ctx.fillStyle = blueStroke;
+          ctx.beginPath();
+          ctx.arc(raX - 4, avY - 6 + drop, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = redStroke;
+          ctx.beginPath();
+          ctx.arc(laX + 4, avY - 6 + drop, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (slOpen) {
+          const rise = ((phase * 5) % 1) * 32;
+          ctx.fillStyle = blueStroke;
+          ctx.beginPath();
+          ctx.arc(raX + cw * 0.22, slY - rise, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = redStroke;
+          ctx.beginPath();
+          ctx.arc(laX - cw * 0.22, slY - rise, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // LUB / DUB sound badges
+        if (lubFlash || dubFlash) {
+          const txt = lubFlash ? '🔊 LUB! (AV Kapaklar Kapandı)' : '🔊 DUB! (Yarımay Kapaklar Kapandı)';
+          const col = lubFlash ? c.danger : c.accent;
+          ctx.save();
+          ctx.fillStyle = col;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(txt, hcx, ly + lh - 6);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(
+            isAtrialSys ? 'AV kapaklar açık → Karıncıklar doluyor' : 'Tüm odacıklar gevşiyor (Pasif dolum)',
+            hcx,
+            ly + lh - 6,
+          );
+        }
+
+        // --- RIGHT PANEL: ECG (P-QRS-T) & PHASE TIMELINE ---
+        const rx = splitX + 4;
+        const ry = pad;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('EKG Dalgası (P – QRS – T) ve Kalp Döngüsü', rx + 10, ry + 8);
+
+        // ECG Grid
+        const gx = rx + 14;
+        const gy = ry + 30;
+        const gw = rw - 28;
+        const gh = rh * 0.56;
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 0.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 10; i++) {
+          const x = gx + (i / 10) * gw;
+          ctx.moveTo(x, gy);
+          ctx.lineTo(x, gy + gh);
+        }
+        for (let j = 0; j <= 4; j++) {
+          const y = gy + (j / 4) * gh;
+          ctx.moveTo(gx, y);
+          ctx.lineTo(gx + gw, y);
+        }
+        ctx.stroke();
+
+        const baseLineY = gy + gh * 0.72;
+        const ampScale = gh * 0.56;
+
+        // Draw full background ECG trace (1.5 cycles or 1 clear cycle)
+        ctx.strokeStyle = c.muted;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 180; i++) {
+          const p = i / 180;
+          const x = gx + p * gw;
+          const y = baseLineY - ecgValue(p) * ampScale;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Draw active swept ECG trace up to current phase
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        const steps = Math.max(2, Math.floor(phase * 180));
+        for (let i = 0; i <= steps; i++) {
+          const p = i / 180;
+          const x = gx + p * gw;
+          const y = baseLineY - ecgValue(p) * ampScale;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Moving dot on ECG
+        const curX = gx + phase * gw;
+        const curY = baseLineY - ecgValue(phase) * ampScale;
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(curX, curY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wave labels (P, QRS, T)
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('P', gx + 0.12 * gw, baseLineY - 0.27 * ampScale);
+        ctx.fillText('QRS', gx + 0.265 * gw, baseLineY - 1.07 * ampScale);
+        ctx.fillText('T', gx + 0.53 * gw, baseLineY - 0.39 * ampScale);
+
+        // Phase bar below ECG
+        const barY = gy + gh + 18;
+        const barH = 18;
+        const segments = [
+          { start: 0.0, end: 0.06, color: 'rgba(134, 142, 150, 0.25)', label: '' },
+          { start: 0.06, end: 0.22, color: 'rgba(51, 154, 240, 0.35)', label: 'Kulakçık' },
+          { start: 0.22, end: 0.54, color: 'rgba(224, 49, 49, 0.35)', label: 'Karıncık Sistolü' },
+          { start: 0.54, end: 1.0, color: 'rgba(64, 192, 87, 0.28)', label: 'Genel Diyastol' },
+        ];
+        segments.forEach((seg) => {
+          const sx = gx + seg.start * gw;
+          const sw = (seg.end - seg.start) * gw;
+          ctx.fillStyle = seg.color;
+          ctx.fillRect(sx, barY, sw, barH);
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 0.8;
+          ctx.strokeRect(sx, barY, sw, barH);
+          if (seg.label) {
+            ctx.fillStyle = c.text;
+            ctx.font = 'bold 9.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(seg.label, sx + sw / 2, barY + barH / 2);
+          }
+        });
+
+        // Vertical cursor across phase bar
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(curX, barY - 3);
+        ctx.lineTo(curX, barY + barH + 3);
+        ctx.stroke();
+
+        // Live CO formula readout inside right panel bottom
+        ctx.fillStyle = c.muted;
+        ctx.font = '10.5px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(
+          `CO = HR × SV = ${hr} × ${sv} mL = ${fmt(co, 2)} L/dk`,
+          gx,
+          barY + barH + 10,
+        );
+
+        // Update HTML readouts
+        out('co').textContent = fmt(co, 2);
+        out('period').textContent = fmt(period, 2);
+        out('phase').textContent = isAtrialSys
+          ? 'Kulakçık Sistolü'
+          : isVentSys
+            ? 'Karıncık Sistolü'
+            : 'Genel Diyastol';
+        out('sound').textContent = lubFlash
+          ? 'LUB (S1 — AV Kapak)'
+          : dubFlash
+            ? 'DUB (S2 — Yarımay)'
+            : 'Sessiz Dolum';
+      };
+
+      const tick = (now: number) => {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        if (running) {
+          const hr = hrIn();
+          const period = 60 / hr;
+          phase = (phase + dt / period) % 1;
+          draw();
+        }
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-cardiac')) customElements.define('ab-cardiac', AbCardiac);
+</script>
+
+<style>
+  ab-cardiac { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

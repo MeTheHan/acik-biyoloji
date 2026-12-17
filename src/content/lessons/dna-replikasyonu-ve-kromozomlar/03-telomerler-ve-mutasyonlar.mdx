@@ -1,0 +1,142 @@
+---
+title: "Kromatin, Telomerler, DNA Onarımı ve Mutasyonlar"
+description: "Ökaryotik kromatin paketlenmesini, uç replikasyon sorununu ve telomerazı, DNA hata okuma ile onarım sistemlerini ve nokta/çerçeve kayması mutasyonlarının etkisini keşfet."
+unit: dna-replikasyonu-ve-kromozomlar
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Nükleozom, histon proteinleri, ökromatin ve heterokromatin kavramlarıyla ökaryotik kromozom paketlenmesini açıklamak"
+  - "Doğrusal kromozomlarda uç replikasyon sorununu, telomer kısalmasını ve telomeraz enziminin yaşlanma ile kanserdeki rolünü yorumlamak"
+  - "Sessiz, yanlış anlamlı, anlamsız ve çerçeve kayması mutasyonlarını karşılaştırarak protein yapısına ve fenotipe etkilerini öngörmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import MutationImpactSim from '../../../components/sims/MutationImpactSim.astro';
+
+## 2 metrelik DNA çekirdeğe nasıl sığar ve kromozom uçları neden kısalır?
+
+Ökaryot bir hücrenin çekirdeği yalnızca $5\text{–}10\ \mu\text{m}$ çapındadır, ancak içindeki $46$ insan kromozomu uç uca eklense yaklaşık $2\ \text{metre}$ uzunluğa ulaşır. Bu devasa uzunluğu kırılmadan ve dolaşmadan paketlemek için DNA, pozitif yüklü **histon** proteinlerinin etrafına yaklaşık $1{,}65$ tur sarılarak **nükleozom** (ipteki boncuklar) yapısını oluşturur. Nükleozomlar üst üste kıvrılarak **kromatin** ipliğini meydana getirir.
+
+Hücre bölünmezken (interfazda) kromatin iki farklı yoğunlukta bulunur:
+- **Ökromatin:** Gevşek paketlenmiştir; RNA polimerazın erişimine açıktır ve **aktif olarak ifade edilen genleri** taşır.
+- **Heterokromatin:** Çok sıkı paketlenmiştir; genler genellikle sessizdir (örneğin sentromerler ve telomerler).
+
+### Uç Replikasyon Sorunu ve Telomerler
+
+Doğrusal ökaryot kromozomları bölünürken çok özel bir geometri problemiyle karşılaşır: Kesintili (lagging) zincirin en ucundaki son **RNA primeri** söküldüğünde, DNA polimerazın tutunup ileri doğru doldurabileceği bir $3'\text{-OH}$ ucu kalmaz! Bu nedenle her hücre bölünmesinde doğrusal kromozomların uçları bir miktar kısalır.
+
+Evrim bu soruna karşı kromozom uçlarına **telomer** adı verilen koruyucu kapaklar yerleştirmiştir. İnsanlarda telomerler binlerce kez tekrarlanan **`5'-TTAGGG-3'`** kodlamayan dizilerinden oluşur — tıpkı ayakkabı bağcığının ucundaki plastik koruyucu gibi, genlerin aşınmasını engeller. Vücut (somatik) hücrelerimizde telomerler belli bir eşiğe kadar kısaldığında hücre bölünmeyi durdurur (**Hayflick sınırı** ve hücresel yaşlanma). Buna karşılık eşey ana hücrelerinde, kök hücrelerde ve kanser hücrelerinin yaklaşık %90'ında **telomeraz** enzimi aktiftir; kendi taşıdığı RNA kalıbını kullanarak telomerleri yeniden uzatır ve hücreye neredeyse sınırsız bölünme gücü verir.
+
+### DNA Onarım Mekanizmaları ve Mutasyon Çeşitleri
+
+DNA Polimeraz III her $10^5$ bazda bir yanlış nükleotit yerleştirebilir; ancak kendi **hata okuma (*proofreading*)** özelliği ve sonrasındaki **yanlış eşleşme onarımı (*mismatch repair*)** ile **nükleotit eksizyon onarımı** (UV kaynaklı timin dimerlerini kesip yenileyen sistem) sayesinde net hata oranı $10^{10}$ bazda $1$'in altına iner! Yine de onarımdan kaçan kalıcı DNA dizisi değişikliklerine **mutasyon** denir.
+
+| Mutasyon Türü | DNA / mRNA Değişimi | Polipeptit (Protein) Etkisi | Biyolojik Örnek |
+| :--- | :--- | :--- | :--- |
+| **Sessiz (Silent)** | Tek baz değişir, ancak yeni kodon **aynı amino asidi** kodlar | Amino asit dizisi ve protein işlevi **değişmez** | `GAG` $\to$ `GAA` (ikisi de **Glu**) |
+| **Yanlış Anlamlı (Missense)** | Tek baz değişimi **farklı bir amino asit** kodlar | Tek amino asit değişir; etki hafif veya ağır olabilir | **Orak hücre anemisi**: `GAG` (Glu) $\to$ `GUG` (Val) |
+| **Anlamsız (Nonsense)** | Anlamlı bir kodon **DUR kodonuna** (`UAA`, `UAG`, `UGA`) dönüşür | Protein erken kesilir; çoğunlukla **işlevsizdir** | Bazı $\beta$-talasemi ve Duchenne mutasyonları |
+| **Çerçeve Kayması (Frameshift)** | $3$'ün katı **olmayan** sayıda ($+1$, $-1$, $+2$) baz eklenir veya silinir | Mutasyon noktasından sonraki **tüm kodonlar** kayar | Kistik fibrozis ve Tay-Sachs'ın bazı ağır alelleri |
+
+<Callout type="formul" title="Nokta Mutasyonu mu, Çerçeve Kayması mı?">
+Genetik kod **üçlü (triplet)** gruplar hâlinde, virgül veya boşluk olmadan okunur:
+- **Baz değişimi (sübstitüsyon):** Okuma çerçevesi bozulmaz; yalnızca **tek bir kodon** etkilenir (sessiz, yanlış anlamlı veya anlamsız).
+- **Ekleme / Silme (insersiyon / delesyon):** Eklenen veya silinen baz sayısı $\Delta n$ olmak üzere, $\Delta n \pmod 3 \neq 0$ ise **okuma çerçevesi kayar** ve geri kalan tüm protein dizisi bozulur. Eğer $\Delta n$ tam $3$'ün katıysa ($+3$ veya $-3$), çerçeve korunur; yalnızca $1$ amino asit eklenir veya eksilir.
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en çok karıştırılan iki kural!">
+Birincisi, **her mutasyon zararlı değildir** ve her mutasyon bir sonraki kuşağa aktarılmaz! Yalnızca **üreme (germ-line) hücrelerindeki** mutasyonlar kalıtsaldır; vücut (somatik) hücrelerindeki mutasyonlar (örneğin deri kanseri) yavruya geçmez. İkincisi, **orak hücre anemisi** çerçeve kayması değil, tek bir baz değişiminin (`CTC` $\to$ `CAC`, yani mRNA'da `GAG` $\to$ `GUG`) yol açtığı klasik bir **yanlış anlamlı (missense)** mutasyondur.
+</Callout>
+
+## Simülasyonla keşfet: Nokta mutasyonları ve çerçeve kayması laboratuvarı
+
+Aşağıdaki interaktif mutasyon laboratuvarında aynı DNA dizisi üzerinde 3 adımlı deneyi uygula:
+
+1. **Sessiz ile Yanlış Anlamlıyı kıyasla:** Önce **Normal**, ardından **Sessiz** butonuna bas; 4. kodonun `GAG` $\to$ `GAA` değişmesine rağmen amino asidin hâlâ **Glu** kaldığını gör. Şimdi **Yanlış Anlamlı (Orak Hücre)** butonuna tıkla ve `GUG` kodonunun polar **Glu** yerine hidrofobik **Val** koyduğunu gözlemle.
+2. **Erken DUR etkisini test et:** **Anlamsız (Erken DUR)** butonunu seç; 4. kodonun `UAG` durdurma kodonuna dönüşerek proteini 3. amino asitte kestiğini gör.
+3. **Çerçeve kaymasının yıkıcılığını izle:** **Çerçeve Kayması (+1 Baz)** butonuna tıkla ve **İncelenen Kodon** sürgüsünü 3'ten 5'e kaydır; tek bir `A` bazının eklenmesiyle 3. kodondan itibaren tüm mRNA ve amino asit zincirinin tamamen değiştiğini doğrula.
+
+<MutationImpactSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Genetik kodun **yozlaşmış (dejenere)** olması — yani çoğu amino asidin birden fazla kodonla (genellikle 3. bazın farklılaşmasıyla) şifrelenmesi — hücreyi sessiz mutasyonlara karşı koruyan doğal bir tampon görevi görür. Buna karşılık genin başlarına yakın bir $+1$ baz eklenmesi, neredeyse tüm proteini anlamsız hâle getirir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kseroderma Pigmentozum ve BRCA1/2">
+Nükleotit eksizyon onarım enzimlerindeki kalıtsal bozukluklar **Kseroderma Pigmentozum (XP)** hastalığına yol açar; bu bireyler güneşin UV ışınlarının oluşturduğu **timin dimerlerini** onaramadığı için çok genç yaşta deri kanserine yakalanır. Benzer şekilde **BRCA1** ve **BRCA2** genleri, çift iplik DNA kırıklarını **homolog rekombinasyonla** onaran proteinleri kodlar; bu genlerdeki işlev kaybı mutasyonları meme ve yumurtalık kanseri riskini belirgin biçimde artırır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Bir nokta mutasyonunun türünü belirleme">
+Bir genin kalıp DNA ipliğindeki `3'-...TAC GTG CTC...-5'` dizisinde 3. üçlü olan `CTC`, mutasyon sonucu `CTT` hâline gelmiştir. mRNA kodonlarında `GAG` ve `GAA` her ikisi de **Glutamik asit (Glu)** kodladığına göre, bu mutasyon hangi sınıfa girer ve proteine etkisi nedir?
+
+<Fragment slot="cozum">
+**1. Adım — Normal ve mutant mRNA kodonunu yaz ($5' \to 3'$):**
+- Normal DNA `3'-CTC-5'` $\to$ Normal mRNA `5'-GAG-3'` $\to$ **Glu**
+- Mutant DNA `3'-CTT-5'` $\to$ Mutant mRNA `5'-GAA-3'` $\to$ **Glu**
+
+**2. Adım — Mutasyon tipini sınıflandır:**
+DNA ve mRNA düzeyinde tek bir baz değişimi gerçekleşmiş, ancak şifrelenen amino asit değişmeden (**Glu**) kalmıştır.
+
+**Sonuç:** Bu bir **sessiz (silent) mutasyondur**; üretilen polipeptidin birincil yapısı ve işlevi değişmez. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): 1 baz silme mi, 3 baz silme mi daha ağır?">
+$300$ amino asitlik bir enzimi kodlayan genin başlarına yakın (5. kodon bölgesinde) iki farklı mutasyon inceleniyor:
+- **Mutasyon A:** Tek bir nükleotit ($-1$ baz) silinmiştir.
+- **Mutasyon B:** Ardışık üç nükleotit ($-3$ baz) silinmiştir.
+
+Hangi mutasyonun enzimin yapısını **daha ağır** bozması beklenir? Neden?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** İlk bakışta "3 baz kaybı, 1 baz kaybından daha büyük hasardır" diye düşünülebilir — oysa genetik kodun okuma çerçevesi tam tersini söyler!
+
+**1. Adım — Mutasyon A'yı ($-1$ baz) analiz et:**
+$1$, $3$'ün katı olmadığı için **çerçeve kayması (frameshift)** oluşur. 5. kodondan sonraki yaklaşık $295$ kodonun tamamı yanlış okunur ve büyük olasılıkla kısa süre içinde rastgele bir **erken DUR kodonu** ortaya çıkar. Enzim neredeyse kesin olarak tamamen işlevsiz kalır.
+
+**2. Adım — Mutasyon B'yi ($-3$ baz) analiz et:**
+$3$, tam olarak $1$ kodon uzunluğundadır. Okuma çerçevesi **bozulmaz**; 5. kodondan sonraki $295$ amino asidin tamamı doğru sırayla sentezlenir, yalnızca $1$ amino asit eksilir (aktif bölgeye denk gelmiyorsa enzim kısmen veya tamamen çalışmaya devam edebilir).
+
+**Sonuç:** **Mutasyon A ($-1$ baz)** çok daha ağır sonuç doğurur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Doğrusal ökaryot kromozomlarının uçlarında bulunan telomerler ve telomeraz enzimiyle ilgili aşağıdakilerden hangisi YANLIŞTIR?"
+  options={[
+    "Telomerler kodlamayan tekrar dizilerinden oluşarak genlerin replikasyonda aşınmasını önler.",
+    "Kesintili zincirin en ucundaki RNA primeri kaldırıldığında oluşan boşluk klasik DNA polimerazla doldurulamaz.",
+    "Telomeraz enzimi kendi taşıdığı RNA kalıbını kullanarak kromozom uçlarını uzatabilir.",
+    "Dairesel kromozoma sahip bakterilerde de uç replikasyon sorunu nedeniyle telomer kısalması görülür."
+  ]}
+  answer={3}
+  explanation="Bakterilerin kromozomu dairesel (halkasal) olduğu için serbest uçları yoktur; dolayısıyla uç replikasyon sorunu ve telomer kısalması yalnızca doğrusal ökaryot kromozomlarında görülür."
+/>
+
+<NumericQuestion
+  question="Bir insan hücresindeki somatik bölünme sırasında bir kromozomun telomer uzunluğu her bölünmede ortalama $60$ baz çifti kısalmaktadır. Başlangıçta fazladan $3000$ baz çiftlik telomer tamponuna sahip olan bu hücre, tampon tamamen tükenene kadar kaç kez bölünebilir?"
+  answer={50}
+  tolerance={0.5}
+  unit="bölünme"
+  hint="Toplam telomer tamponunu her bölünmedeki kısalma miktarına böl."
+  explanation="3000 bç / 60 bç/bölünme = 50 bölünme. Bu değer, somatik insan hücrelerindeki klasik Hayflick sınırına (yaklaşık 40–60 bölünme) karşılık gelir."
+/>
+
+<NumericQuestion
+  question="Bir DNA geninde ardışık $9$ nükleotitlik bir delesyon (silinme) meydana gelmiştir. Okuma çerçevesi bozulmadan, sentezlenen polipeptit zincirinden kaç amino asit eksilir?"
+  answer={3}
+  tolerance={0.1}
+  unit="amino asit"
+  hint="Her 3 nükleotit (1 kodon) 1 amino asidi şifreler."
+  explanation="9, 3'ün tam katı olduğu için çerçeve kayması oluşmaz; 9 / 3 = 3 kodon, yani 3 amino asit eksilir."
+/>
+
+## Özet
+
+- Ökaryotlarda DNA, **histon** proteinlerine sarılarak **nükleozomları** ve kromatini oluşturur; aktif genler gevşek **ökromatin**, sessiz bölgeler sıkı **heterokromatin** hâlindedir.
+- Doğrusal kromozomlardaki **uç replikasyon sorunu** nedeniyle her bölünmede **telomerler** kısalır; kök hücrelerde ve kanser hücrelerinde **telomeraz** bu kısalmayı telafi eder.
+- **Nokta mutasyonları** sessiz, yanlış anlamlı (ör. orak hücre anemisi) veya anlamsız (erken DUR) olabilir; $3$'ün katı olmayan ekleme/silmeler ise **çerçeve kaymasına** yol açarak proteini kökten bozar.

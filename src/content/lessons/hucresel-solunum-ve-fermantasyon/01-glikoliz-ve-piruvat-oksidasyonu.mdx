@@ -1,0 +1,157 @@
+---
+title: "Glikoliz ve Pirüvat Oksidasyonu"
+description: "Tüm canlılarda ortak olan glikoliz evresinin sitoplazmadaki ATP ve NADH bilançosu ile pirüvatın mitokondriye geçerek Asetil-CoA'ya dönüşümü."
+unit: hucresel-solunum-ve-fermantasyon
+order: 1
+duration: 15
+level: Temel
+objectives:
+  - "Glikolizin neden tüm canlı hücrelerde (prokaryot ve ökaryot) sitoplazmada gerçekleşen ortak bir başlangıç evresi olduğunu açıklamak"
+  - "Glikolizin enerji yatırım (2 ATP) ve enerji kazanç (4 ATP) evrelerini izleyerek net ürün bilançosunu çıkarmak"
+  - "Substrat düzeyinde fosforilasyon (SDF) ve NAD+ koenziminin indirgenmesi (NADH oluşumu) kavramlarını tanımlamak"
+  - "Pirüvat oksidasyonu (Krebs'e hazırlık) basamağında CO2 çıkışı, NADH ve Asetil-CoA üretimini hesaplamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import GlycolysisSim from '../../../components/sims/GlycolysisSim.astro';
+
+## Hücrenin yakıtını tek seferde yakmaması neden hayati önem taşır?
+
+Bir kâğıt parçasını kibritle tutuşturduğunda içindeki tüm kimyasal enerji bir anda alev ve ısı olarak dışarı fırlar; o ısıyı toplayıp iş yapmak neredeyse imkânsızdır. Canlı bir hücre de bir glikoz molekülünü ($\text{C}_6\text{H}_{12}\text{O}_6$) tek bir patlamayla yaksaydı kendi proteinlerini haşlayıp ölürdü! Bunun yerine hücresel solunum, glikozun bağlarındaki enerjiyi **onlarca küçük, kontrollü enzimatik basamakta** açığa çıkarır ve kullanılabilir enerji birimi olan **ATP**'ye dönüştürür.
+
+Bu uzun yolculuğun ilk kapısı **glikoliz**dir ("şekerin parçalanması"). Glikoliz o kadar eski ve temel bir metabolik yoldur ki dünyadaki **tüm canlılarda** — bakterilerden mantarlara, meşe ağaçlarından senin kas hücrelerine kadar — **sitoplazmada** gerçekleşir ve **oksijen gerektirmez**. Oksijenli solunum, oksijensiz solunum ve fermantasyonun tamamı glikolizle başlar!
+
+### Glikolizin İki Perdesi: Yatırım ve Kazanç
+
+Glikoz kararlı bir $6$ karbonlu ($6\text{C}$) moleküldür; onu ikiye bölebilmek için tıpkı bir iş kurarken başlangıç sermayesi koymak gibi önce biraz enerji harcamak gerekir. Glikoliz bu yüzden iki ana evreye ayrılır:
+
+1. **Enerji Yatırım Evresi:** Sitoplazmadaki $1$ glikoz ($6\text{C}$) molekülüne iki farklı enzim yardımıyla iki fosfat grubu eklenir; bunun için **$2\ \text{ATP}$ harcanır** (defosforilasyon). Böylece glikoz kararsız ve parçalanmaya hazır **fruktoz-1,6-bisfosfat** molekülüne dönüşür.
+2. **Bölünme ve Enerji Kazanç Evresi:** $6\text{C}$'lu bu kararsız molekül, iki adet $3\text{C}$'lu ara ürüne (**PGAL / G3P**) bölünür. Bundan sonraki her tepkime **iki paralel koldan** yürür:
+   - Her iki $3\text{C}$ molekülden koparılan yüksek enerjili elektronlar ve hidrojenler, elektron taşıyıcı koenzim olan **$\text{NAD}^+$** moleküllerine aktarılır: toplam **$2\ \text{NADH} + 2\ \text{H}^+$** üretilir.
+   - Yüksek enerjili fosfat grupları doğrudan $\text{ADP}$'ye aktarılarak **substrat düzeyinde fosforilasyon (SDF)** ile toplam **$4\ \text{ATP}$** sentezlenir.
+   - Yolun sonunda elimizde iki adet $3\text{C}$'lu **pirüvat (pirüvik asit)** molekülü kalır.
+
+Toplam bilançoya bak: $2\ \text{ATP}$ yatırdık, $4\ \text{ATP}$ kazandık $\implies$ **Net $2\ \text{ATP}$**, **$2\ \text{NADH}$** ve **$2\ \text{Pirüvat}$**! Dikkat et: Glikoliz boyunca **hiç $\text{CO}_2$ açığa çıkmaz**, çünkü başlangıçtaki $6$ karbonun tamamı ($2 \times 3 = 6$) iki pirüvat molekülünün içindedir.
+
+### Pirüvat Oksidasyonu: Mitokondriye Geçiş Bileti
+
+Ortamda oksijen varsa, ökaryot hücrelerde sitoplazmada oluşan pirüvat ($3\text{C}$) mitokondrinin **matriksine** taşınır. Pirüvat doğrudan Krebs döngüsüne giremez; önce **pirüvat dehidrogenaz** enzim kompleksi tarafından $2$ karbonlu **Asetil-CoA**'ya dönüştürülür (**pirüvat oksidasyonu** veya Krebs'e hazırlık evresi):
+
+- Her $1$ pirüvattan ($3\text{C}$) $1$ karbon koparılıp **$1\ \text{CO}_2$** olarak atmosfere verilir (dekarboksilasyon).
+- Kalan $2\text{C}$'lu asetil grubu yükseltgenirken **$1\ \text{NADH}$** üretilir ve koenzim A'ya bağlanarak **$1\ \text{Asetil-CoA}$** oluşur.
+- Bir glikozdan **$2$ pirüvat** geldiği için, **glikoz başına** pirüvat oksidasyonu bilançosu **$2\ \text{Asetil-CoA} + 2\ \text{CO}_2 + 2\ \text{NADH}$** şeklindedir. Bu basamakta **doğrudan ATP üretilmez!**
+
+| Evre | Gerçekleştiği Yer (Ökaryot) | Giren Molekül (1 Glikoz) | Çıkan Ürünler (1 Glikoz) | $\text{CO}_2$ Çıkışı | Net ATP |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| **Glikoliz** | Sitoplazma | $1$ Glikoz ($6\text{C}$) | $2$ Pirüvat ($3\text{C}$), $2\ \text{NADH}$ | **Yok ($0$)** | **$+2$ (SDF)** |
+| **Pirüvat Oksidasyonu** | Mitokondri matriksi | $2$ Pirüvat ($3\text{C}$) | $2$ Asetil-CoA ($2\text{C}$), $2\ \text{NADH}$ | **Var ($2\ \text{CO}_2$)** | **$0$** |
+
+<Callout type="formul" title="Glikoliz ve Pirüvat Oksidasyonu Net Denklemleri (1 Glikoz)">
+**Glikoliz (Sitoplazma):**
+$$
+\text{Glikoz (6C)} + 2\ \text{ATP} + 2\ \text{NAD}^+ + 4\ \text{ADP} + 2\ \text{P}_i \longrightarrow 2\ \text{Pirüvat (3C)} + 4\ \text{ATP} + 2\ \text{NADH} + 2\ \text{H}^+
+$$
+**Net Glikoliz Kazancı:** $2\ \text{Pirüvat} + 2\ \text{ATP (net)} + 2\ \text{NADH}$.
+
+**Pirüvat Oksidasyonu (Mitokondri Matriksi, $2$ Pirüvat için):**
+$$
+2\ \text{Pirüvat (3C)} + 2\ \text{NAD}^+ + 2\ \text{CoA} \longrightarrow 2\ \text{Asetil-CoA (2C)} + 2\ \text{CO}_2 + 2\ \text{NADH} + 2\ \text{H}^+
+$$
+</Callout>
+
+<Callout type="dikkat" title="Üç klasik sınav tuzağı: Oksijen, CO₂ ve toplam ATP!">
+1. **Glikolizde $\text{O}_2$ kullanılmaz ve $\text{CO}_2$ çıkmaz!** Solunumdaki ilk $\text{CO}_2$ çıkışı pirüvat oksidasyonunda gerçekleşir.
+2. Sorular bazen **"toplam üretilen ATP"** ($4\ \text{ATP}$) ile **"net ATP kazancı"** ($2\ \text{ATP}$) arasındaki farkı yoklar; soruyu dikkatle oku!
+3. Prokaryot (bakteri) hücrelerde mitokondri olmadığı için hem glikoliz hem de pirüvat oksidasyonu **sitoplazmada** gerçekleşir.
+</Callout>
+
+## Simülasyonla keşfet: Glikolizde yatırım-kazanç bilançosu
+
+Aşağıdaki Glikoliz simülasyonunda 3 adımlı deneyi gerçekleştir:
+
+1. **Enerji yatırımını gör:** **Sonraki Evre** butonuna bir kez tıkla. $6\text{C}$ glikozun iki ucuna fosfat bağlanırken harcanan ATP çubuğunun $-2$'ye çıktığını ve henüz hiç ATP üretilmediğini gözlemle.
+2. **Bölünme ve elektron aktarımını izle:** Bir kez daha **Sonraki Evre**'ye bas. $6\text{C}$ zincirin iki adet $3\text{C}$ moleküle bölündüğünü ve bu aşamada **$2\ \text{NADH}$** üretildiğini doğrula.
+3. **Net kazancı hesapla:** Son kez **Sonraki Evre**'ye tıkla. Toplam $4\ \text{ATP}$ üretilmesine rağmen baştaki $2\ \text{ATP}$ borcu düşüldüğünde **Net ATP** çubuğunun **$+2$** değerinde durduğunu ve elimizde $2$ adet $3\text{C}$ pirüvat kaldığını gör.
+
+<GlycolysisSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Glikoliz tek başına glikozdaki enerjinin yalnızca küçük bir kısmını ($2\ \text{ATP}$) serbest bırakır; enerjinin büyük bölümü hâlâ iki **pirüvat** molekülünün kimyasal bağlarında ve **$2\ \text{NADH}$** taşıyıcılarında saklıdır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Fosfofruktokinaz (PFK-1) ve allosterik kontrol">
+Hücre gereksiz yere glikoz yakmaz. Glikolizin ana hız sınırlayıcı enzimi, 3. basamakta görev alan **fosfofruktokinaz-1 (PFK-1)**'dir. Hücrede **ATP** ve Krebs ara ürünü olan **sitrat** düzeyi yükseldiğinde bu moleküller PFK-1'e allosterik olarak bağlanıp enzimi inhibe eder (negatif geri bildirim). Tersine, enerji tükendiğinde biriken **AMP** ve **ADP**, PFK-1'i aktive ederek glikoliz hızını anında artırır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Çoklu glikoz molekülünde glikoliz bilançosu">
+Bir hücrede **$5\ \text{mol}$ glikoz** molekülü glikoliz evresinden geçirildiğinde:
+1. Toplam kaç $\text{mol}$ ATP harcanır ve toplam kaç $\text{mol}$ ATP üretilir?
+2. Net kaç $\text{mol}$ ATP ve kaç $\text{mol}$ $\text{NADH}$ kazanılır?
+
+<Fragment slot="cozum">
+**1. Adım — 1 mol glikoz katsayılarını hatırla:**
+$1\ \text{mol}$ glikoz için: $2\ \text{ATP}$ harcanır, $4\ \text{ATP}$ üretilir, net $2\ \text{ATP}$ ve $2\ \text{NADH}$ kazanılır.
+
+**2. Adım — 5 mol glikoz için çarp:**
+- Harcanan ATP $= 5 \times 2 = \mathbf{10\ \text{mol}}$.
+- Toplam üretilen ATP $= 5 \times 4 = \mathbf{20\ \text{mol}}$.
+- Net ATP kazancı $= 20 - 10 = \mathbf{10\ \text{mol}}$.
+- Üretilen $\text{NADH} = 5 \times 2 = \mathbf{10\ \text{mol}}$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Pirüvat oksidasyonuna kadar toplam NADH ve CO₂">
+Oksijenli solunum yapan bir ökaryot hücrede **$3\ \text{mol}$ glikoz**, glikoliz ve hemen ardından **pirüvat oksidasyonu** evrelerini tamamladığında (henüz Krebs döngüsüne girmeden önce), toplam kaç $\text{mol}$ **$\text{CO}_2$** açığa çıkar ve toplam kaç $\text{mol}$ **$\text{NADH}$** sentezlenmiş olur?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler bazen pirüvat oksidasyonunda $1$ glikozdan $2$ pirüvat oluştuğunu unutup $\text{CO}_2$ ve $\text{NADH}$ sayısını yarıya indirir veya glikolizdeki $\text{NADH}$'ları toplamayı unutur!
+
+**1. Adım — 1 mol glikoz için iki evreyi topla:**
+- **Glikoliz:** $0\ \text{CO}_2$ ve $2\ \text{NADH}$.
+- **Pirüvat oksidasyonu ($2$ pirüvat):** $2\ \text{CO}_2$ ve $2\ \text{NADH}$.
+- **$1$ glikoz toplamı:** $2\ \text{CO}_2$ ve $4\ \text{NADH}$.
+
+**2. Adım — 3 mol glikoz için hesapla:**
+- Toplam $\text{CO}_2 = 3 \times 2 = \mathbf{6\ \text{mol}}$.
+- Toplam $\text{NADH} = 3 \times 4 = \mathbf{12\ \text{mol}}$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Glikoliz ve pirüvat oksidasyonu evreleri karşılaştırıldığında aşağıdakilerden hangisi **yalnızca pirüvat oksidasyonunda** gerçekleşir?"
+  options={[
+    "NAD⁺ koenziminin indirgenerek NADH oluşturması",
+    "Substrat düzeyinde fosforilasyonla ATP üretilmesi",
+    "Karbondioksit (CO₂) gazının açığa çıkması",
+    "Başlangıçta aktivasyon için ATP harcanması"
+  ]}
+  answer={2}
+  explanation="Her iki evrede de $\text{NADH}$ üretilir. ATP harcanması ve SDF ile ATP üretimi yalnızca glikolizde görülür. **$\text{CO}_2$ çıkışı** ise glikolizde hiç yoktur; ilk kez pirüvatın Asetil-CoA'ya dönüştüğü pirüvat oksidasyonunda gerçekleşir."
+/>
+
+<NumericQuestion
+  question="$4\ \text{mol}$ glikozun yalnızca glikoliz evresi tamamlandığında, substrat düzeyinde fosforilasyonla **toplam** kaç $\text{mol}$ ATP sentezlenir (harcanan düşülmeden)?"
+  answer={16}
+  tolerance={0.01}
+  unit="mol ATP"
+  hint="1 mol glikozda toplam 4 mol ATP üretilir (net 2 değil, toplam soruluyor!)."
+  explanation="$1\ \text{mol}$ glikozda glikolizle toplam $4\ \text{mol}$ ATP üretilir. $4 \times 4 = 16\ \text{mol}$ ATP."
+/>
+
+<NumericQuestion
+  question="Mitokondri matriksine giren $6\ \text{mol}$ pirüvatın tamamı Asetil-CoA'ya dönüştürüldüğünde kaç $\text{mol}$ $\text{CO}_2$ açığa çıkar?"
+  answer={6}
+  tolerance={0.01}
+  unit="mol CO₂"
+  hint="Her $1$ pirüvat ($3\text{C}$), $1$ Asetil-CoA ($2\text{C}$) olurken $1$ karbonunu $\text{CO}_2$ olarak kaybeder."
+  explanation="Her $1\ \text{mol}$ pirüvattan $1\ \text{mol}$ $\text{CO}_2$ açığa çıkar; $6\ \text{mol}$ pirüvattan $6\ \text{mol}$ $\text{CO}_2$ oluşur."
+/>
+
+## Özet
+
+- **Glikoliz**, tüm canlılarda sitoplazmada oksijensiz gerçekleşir; $1$ glikozdan **$2$ pirüvat, net $2\ \text{ATP}$ (SDF) ve $2\ \text{NADH}$** üretilir, $\text{CO}_2$ çıkmaz.
+- **Pirüvat oksidasyonu**, oksijenli ortamda ökaryotlarda mitokondri matriksinde gerçekleşir; $2$ pirüvattan **$2$ Asetil-CoA, $2\ \text{CO}_2$ ve $2\ \text{NADH}$** oluşur, ATP sentezlenmez.
+- İki evrenin sonunda glikozun $6$ karbonundan $2$'si $\text{CO}_2$ olarak ayrılmış, kalan $4$ karbon ise iki Asetil-CoA hâlinde Krebs döngüsüne hazırlanmıştır.

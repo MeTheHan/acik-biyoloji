@@ -1,0 +1,225 @@
+---
+// Enzim Aktivitesi: Sıcaklık (0–80 °C) ve pH (1–14) Eğrileri Simülasyonu
+---
+
+<ab-enzyme class="widget">
+  <div class="widget-header">🧪 Simülasyon: Enzim Aktivitesi, Sıcaklık Denatürasyonu ve Optimum pH</div>
+  <div class="widget-body">
+    <canvas aria-label="Sıcaklık ve pH değişimine göre enzim tepkime hızı eğrileri"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-enz="pepsin">Mide: Pepsin (pH 2)</button>
+        <button type="button" class="btn-secondary" data-enz="amilaz">Ağız: Amilaz (pH 7)</button>
+        <button type="button" class="btn-secondary" data-enz="tripsin">İnce Bağırsak: Tripsin (pH 8)</button>
+      </div>
+      <div class="control">
+        <label>Sıcaklık <output data-for="temp" data-unit="°C"></output></label>
+        <input type="range" name="temp" min="0" max="80" step="1" value="37" />
+      </div>
+      <div class="control">
+        <label>Ortam pH <output data-for="ph" data-unit=""></output></label>
+        <input type="range" name="ph" min="1" max="14" step="0.5" value="2.0" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Seçili Enzim: <b data-r="name">Pepsin</b></span>
+      <span class="readout">Bağıl Hız: <b data-r="rate">100</b> %</span>
+      <span class="readout">Aktif Merkez: <b data-r="state">Optimum (Doğal 3B Yapı)</b></span>
+    </div>
+    <p class="sim-note">Düşük sıcaklıkta (0 °C) enzim <b>denatüre olmaz</b>, yalnızca kinetik enerji azaldığı için geçici olarak yavaşlar. 55 °C'nin üzerinde ise protein yapısı <b>geri dönüşsüz denatüre olur!</b></p>
+  </div>
+</ab-enzyme>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type EnzKey = 'pepsin' | 'amilaz' | 'tripsin';
+
+  const ENZYMES: Record<EnzKey, { name: string; optPh: number; phWidth: number; color: string }> = {
+    pepsin: { name: 'Pepsin (Mide)', optPh: 2.0, phWidth: 1.4, color: '#e03131' },
+    amilaz: { name: 'Amilaz (Tükürük)', optPh: 7.0, phWidth: 1.7, color: '#2f9e44' },
+    tripsin: { name: 'Tripsin (İnce Bağırsak)', optPh: 8.0, phWidth: 1.6, color: '#1971c2' },
+  };
+
+  class AbEnzyme extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const phSlider = this.querySelector<HTMLInputElement>('input[name="ph"]')!;
+      const tempIn = bindRange(this, 'temp', () => draw(), 0);
+      const phIn = bindRange(this, 'ph', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.48);
+      let enz: EnzKey = 'pepsin';
+
+      const enzBtns = this.querySelectorAll<HTMLButtonElement>('[data-enz]');
+      enzBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          enz = b.dataset.enz as EnzKey;
+          enzBtns.forEach((x) => x.classList.toggle('active', x === b));
+          phSlider.value = String(ENZYMES[enz].optPh);
+          phSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      // Asymmetric enzyme temperature curve: peaks at 37 °C, sharp drop > 45 °C, 0 by 62 °C
+      const tempFactor = (t: number) => {
+        if (t <= 0) return 0.02;
+        if (t <= 37) return Math.exp(-Math.pow((t - 37) / 17.5, 2));
+        if (t >= 62) return 0;
+        return Math.exp(-Math.pow((t - 37) / 9.2, 2)) * Math.max(0, 1 - (t - 37) / 25);
+      };
+
+      const phFactor = (ph: number, opt: number, w: number) => {
+        const v = Math.exp(-Math.pow((ph - opt) / w, 2));
+        return v < 0.02 ? 0 : v;
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const t = tempIn();
+        const ph = phIn();
+        const info = ENZYMES[enz];
+        const tf = tempFactor(t);
+        const pf = phFactor(ph, info.optPh, info.phWidth);
+        const totalRate = Math.round(tf * pf * 100);
+
+        const pad = 14;
+        const gap = 16;
+        const gw = (W - pad * 2 - gap) / 2;
+        const gh = H - pad * 2;
+
+        // Helper for graph frame
+        const drawFrame = (x: number, title: string, xLabel: string) => {
+          ctx.fillStyle = c.surface;
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1.2;
+          ctx.fillRect(x, pad, gw, gh);
+          ctx.strokeRect(x, pad, gw, gh);
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(title, x + gw / 2, pad + 8);
+
+          const ax = x + 32;
+          const ay = pad + gh - 26;
+          const aw = gw - 44;
+          const ah = gh - 58;
+
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay - ah);
+          ctx.lineTo(ax, ay);
+          ctx.lineTo(ax + aw, ay);
+          ctx.stroke();
+
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px system-ui';
+          ctx.textAlign = 'right';
+          ctx.fillText(xLabel, ax + aw, ay + 14);
+          return { ax, ay, aw, ah };
+        };
+
+        // 1) Left graph: Activity vs Temperature
+        const g1 = drawFrame(pad, 'Tepkime Hızı – Sıcaklık', 'Sıcaklık (°C)');
+        // Denaturation shade (> 55 °C)
+        const x55 = g1.ax + (55 / 80) * g1.aw;
+        ctx.fillStyle = 'rgba(224, 49, 49, 0.12)';
+        ctx.fillRect(x55, g1.ay - g1.ah, g1.ax + g1.aw - x55, g1.ah);
+        ctx.fillStyle = c.danger;
+        ctx.font = 'bold 9.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Denatürasyon', (x55 + g1.ax + g1.aw) / 2, g1.ay - g1.ah + 12);
+
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let tt = 0; tt <= 80; tt += 1) {
+          const px = g1.ax + (tt / 80) * g1.aw;
+          const py = g1.ay - tempFactor(tt) * g1.ah * 0.9;
+          if (tt === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Ticks 0, 37, 80
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'center';
+        [0, 37, 80].forEach((v) => {
+          const px = g1.ax + (v / 80) * g1.aw;
+          ctx.fillText(`${v}°`, px, g1.ay + 4);
+        });
+
+        // Current T dot
+        const curTx = g1.ax + (t / 80) * g1.aw;
+        const curTy = g1.ay - tf * g1.ah * 0.9;
+        ctx.fillStyle = t >= 55 ? c.danger : c.primary;
+        ctx.beginPath(); ctx.arc(curTx, curTy, 5.5, 0, Math.PI * 2); ctx.fill();
+
+        // 2) Right graph: Activity vs pH (show all 3 enzymes, highlight selected)
+        const g2 = drawFrame(pad + gw + gap, 'Tepkime Hızı – pH (3 Enzim)', 'pH');
+
+        (['pepsin', 'amilaz', 'tripsin'] as EnzKey[]).forEach((k) => {
+          const e = ENZYMES[k];
+          const isSel = k === enz;
+          ctx.save();
+          ctx.strokeStyle = e.color;
+          ctx.lineWidth = isSel ? 2.8 : 1.3;
+          ctx.globalAlpha = isSel ? 1 : 0.35;
+          ctx.beginPath();
+          for (let p = 1; p <= 14; p += 0.2) {
+            const px = g2.ax + ((p - 1) / 13) * g2.aw;
+            const py = g2.ay - phFactor(p, e.optPh, e.phWidth) * g2.ah * 0.9;
+            if (p === 1) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // pH ticks 2, 7, 8, 14
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'center';
+        [2, 7, 12].forEach((v) => {
+          const px = g2.ax + ((v - 1) / 13) * g2.aw;
+          ctx.fillText(String(v), px, g2.ay + 4);
+        });
+
+        // Current pH dot
+        const curPx = g2.ax + ((ph - 1) / 13) * g2.aw;
+        const curPy = g2.ay - pf * g2.ah * 0.9;
+        ctx.fillStyle = info.color;
+        ctx.beginPath(); ctx.arc(curPx, curPy, 5.5, 0, Math.PI * 2); ctx.fill();
+
+        // Readouts
+        out('name').textContent = info.name;
+        out('rate').textContent = fmt(totalRate, 0);
+        let state = 'Optimum (Doğal 3B Yapı)';
+        if (t >= 55) state = 'Denatüre (Geri Dönüşsüz Bozulma!)';
+        else if (t <= 5) state = 'İnaktif / Yavaş (Soğukta Bozulmaz)';
+        else if (pf < 0.2) state = 'pH Uyumsuz (Aktif Merkez Bozuldu)';
+        else if (totalRate < 70) state = 'Kısmi Aktivite';
+        out('state').textContent = state;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-enzyme')) customElements.define('ab-enzyme', AbEnzyme);
+</script>
+
+<style>
+  ab-enzyme { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); color: var(--primary); font-weight: 700; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

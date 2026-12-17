@@ -1,0 +1,166 @@
+---
+title: "Komünite Yapısı, Ekolojik Niş ve Süksesyon"
+description: "Ekolojik niş, Gause'un rekabetçi dışlama ilkesi, kaynak paylaşımı, ekoton, baskın ve kilit taşı türler ile birincil ve ikincil ekolojik süksesyon."
+unit: populasyon-ve-komunite-ekolojisi
+order: 3
+duration: 20
+level: İleri
+objectives:
+  - "Habitat ile ekolojik niş arasındaki farkı ve Gause'un rekabetçi dışlama ilkesini kaynak paylaşımı üzerinden açıklamak"
+  - "Baskın tür, kilit taşı tür ve ekoton (geçiş bölgesi) kavramlarının komünite biyoçeşitliliğine etkisini analiz etmek"
+  - "Birincil süksesyon ile ikincil süksesyonun başlangıç koşullarını, hızını ve klimaks komüniteye ulaşma evrelerini karşılaştırmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SuccessionSim from '../../../components/sims/SuccessionSim.astro';
+
+## Çıplak bir volkanik kaya nasıl 200 yılda yemyeşil bir ormana dönüşür?
+
+1883 yılında Endonezya'daki Krakatau yanardağı tarihin en şiddetli patlamalarından biriyle patladığında, ada üzerindeki tüm canlı yaşamı ve toprağı tamamen silip süpürdü; geriye yalnızca steril, sıcak, çıplak lav kayaları kaldı. O gün adaya bakan biri orada bir daha asla yaşam olmayacağını düşünebilirdi. Oysa yalnızca 9 ay sonra rüzgârla taşınan bir örümcek, birkaç yıl içinde likenler ve eğrelti otları, yarım yüzyıl sonra ise yüzlerce kuş ve ağaç türüyle dolu gür bir tropikal yağmur ormanı adayı yeniden fethetti! Bir komünitenin zaman içinde aşama aşama başka bir komüniteye dönüşmesine **ekolojik süksesyon (sıralı değişim)** diyoruz.
+
+Bu dönüşümü anlamak için önce bir komünitenin iç mimarisine — yani türlerin nasıl yan yana sığabildiğine — yakından bakalım.
+
+### Habitat, Ekolojik Niş ve Gause'un Rekabetçi Dışlama İlkesi
+
+Ekolojide çok ünlü bir benzetme vardır: **Habitat** bir canlının *adresi*, **ekolojik niş** ise o canlının ekosistemdeki *mesleğidir*. Bir baykuş ile bir şahin aynı ormanda (aynı habitatta) yaşayabilir; ancak baykuş gece avlanırken şahin gündüz avlandığı için ekolojik nişleri farklıdır. Bir türün ne yediği, günün hangi saatinde aktif olduğu, hangi sıcaklık aralığında yaşadığı ve hangi avcılarla etkileştiği onun ekolojik nişini oluşturur.
+
+Peki iki farklı türün ekolojik nişleri **birebir aynı** olursa ne olur? 1934 yılında Rus biyolog Georgy Gause, iki farklı terliksi hayvan türünü (*Paramecium aurelia* ve *Paramecium caudatum*) ayrı deney tüplerinde yetiştirdiğinde her ikisinin de klasik S-eğrisiyle büyüdüğünü gördü. Ancak ikisini **aynı deney tüpüne** koyduğunda, kaynakları daha verimli kullanan *P. aurelia* hayatta kalırken *P. caudatum* 16 gün içinde tamamen yok oldu! Bu deney **rekabetçi dışlama ilkesini** ortaya koydu: *Tamamen aynı ekolojik nişi paylaşan iki tür, sınırlı kaynaklı bir ortamda süresiz olarak bir arada yaşayamaz.*
+
+Doğada türler bu yok oluştan kaçınmak için evrimsel olarak **kaynak paylaşımı (niş ayrışması)** geliştirir. Örneğin Kuzey Amerika'daki beş farklı ötleğen kuşu türü aynı ladin ağacında yaşar ama biri yalnızca ağacın tepe dallarında, diğeri orta dış dallarda, bir diğeri gövdeye yakın iç dallarda böcek avlar. Böylece bir türün rakipler yokken işgal edebileceği geniş **temel niş**, rekabet nedeniyle daha dar ama güvenli **gerçekleşen nişe** dönüşür.
+
+### Komüniteyi Şekillendiren Özel Kavramlar: Ekoton, Baskın Tür ve Kilit Taşı Tür
+
+İki farklı komünitenin (örneğin orman ile çayırın ya da kara ile gölün) kesiştiği geçiş bölgelerine **ekoton** denir. Ekotonlar her iki komüniteden de türler barındırdığı için **tür çeşitliliği yüksek**, ancak rekabet şiddetli olduğu için **birey sayısı genellikle düşüktür** (kenar etkisi).
+
+Komünitede sayıca ve biyokütlece en fazla bulunan, ortama fiziksel kimliğini veren türe **baskın tür** denir (örneğin bir çam ormanındaki kızılçamlar). Buna karşılık sayıca az olmasına rağmen ekosistemin dengesini ayakta tutan, yok olduğunda tüm besin ağının çökmesine yol açan türlere **kilit taşı tür** adı verilir (Yellowstone'daki kurtlar veya Pasifik kıyısındaki deniz samurları gibi).
+
+### Birincil ve İkincil Ekolojik Süksesyon
+
+Bozulan veya yeni oluşan bir alanda türlerin sırayla birbirinin yerini alması iki farklı yoldan gerçekleşir:
+
+| Özellik | Birincil (Primer) Süksesyon | İkincil (Sekonder) Süksesyon |
+| :--- | :--- | :--- |
+| **Başlangıç Zemini** | Toprak ve yaşam yoktur (çıplak lav, buzul çekilmesi, kaya) | Toprak, humus ve tohum bankası korunmuştur |
+| **Tetikleyici Olay** | Volkanik patlama, buzul erimesi, yeni ada oluşumu | Orman yangını, sel, terk edilmiş tarım arazisi |
+| **Öncü Türler** | Likenler ve kara yosunları (kayayı asitle aşındırır) | Tek yıllık hızlı büyüyen otlar ve yabani bitkiler |
+| **Klimaksa Ulaşma Süresi** | Çok uzun (yüzlerce — binlerce yıl) | Çok daha hızlı (onlarca — 100 yıl) |
+| **Son Evre** | **Klimaks komünite** (iklimle dengeli olgun orman) | **Klimaks komünite** (dengeli ekosistem) |
+
+**Birincil süksesyonun klasik sırası** sınavların vazgeçilmezidir:
+$$\text{Çıplak Kaya} \to \text{Likenler} \to \text{Yosunlar} \to \text{Otsu Bitkiler} \to \text{Çalılar} \to \text{İğne Yapraklı / Geniş Yapraklı Klimaks Orman}$$
+Likenler salgıladıkları organik asitlerle kayayı ufalayıp ilk ince toprak tabakasını oluşturur. Toprak derinleştikçe su tutma kapasitesi artar; otlar, çalılar ve nihayet gölgeye dayanıklı uzun ömürlü ağaçlar yerleşerek kararlı **klimaks komüniteyi** kurar.
+
+<Callout type="formul" title="Tür Çeşitliliği Ölçümü: Shannon Çeşitlilik İndeksi (H')">
+Ekolojistler bir komünitenin çeşitliliğini yalnızca tür sayısıyla (*tür zenginliği*) değil, türlerin göreceli bolluklarıyla (*eşitlik*) birlikte ölçer:
+$$
+H' = -\sum_{i=1}^{S} p_i \ln(p_i)
+$$
+Burada $S$ toplam tür sayısı, $p_i$ ise $i$. türün komünitedeki birey oranıdır ($n_i / N$). Tüm türler eşit oranda dağıldığında $H'$ en yüksek değerine ($\ln S$) ulaşır.
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda büyük tuzak: Orman yangını birincil mi ikincil mi?">
+Öğrencilerin en sık düştüğü tuzak, büyük bir orman yangınını "her şey yandığı için birincil süksesyon" sanmaktır. Hayır! Yangından sonra yerde **toprak tabakası, mineraller ve toprağın altında uyuyan tohumlar** hâlâ mevcuttur. Bu nedenle orman yangını, kesim veya terk edilmiş tarla sonrası yenilenme kesinlikle **ikincil süksesyondur**. Birincil süksesyon için toprağın sıfırdan, çıplak kayadan oluşması şarttır!
+</Callout>
+
+## Simülasyonla keşfet: Birincil ve ikincil süksesyonun hızını karşılaştır
+
+Aşağıdaki etkileşimli süksesyon simülasyonunda mod düğmelerini ve zaman sürgüsünü kullanarak 3 adımlı deneyi uygula:
+
+1. **Birincil süksesyonun sabırlı başlangıcı:** **🪨 Birincil Süksesyon (Çıplak Kaya)** modunda zamanı $0$'dan $40$. yıla çek. Toprağın henüz birkaç santimetre olduğunu ve yalnızca öncü **likenler ile yosunların** tutunabildiğini gör.
+2. **Klimaksa ulaş:** Aynı modda sürgüyü $160$. yıla getir. Toprak derinliğinin $65\ \text{cm}$'yi aştığını, tür çeşitliliğinin katlandığını ve **klimaks ormanın** kurulduğunu incele.
+3. **Yangın sonrası hızı karşılaştır:** **🔥 İkincil Süksesyon (Yangın Sonrası)** düğmesine bas ve sürgüyü $40$. yıla geri al. Hazır toprak ($35\ \text{cm}$) sayesinde 40. yılda bile çalı ve genç ağaçların hızla yükseldiğini, klimaksa birincil süksesyondan neredeyse **iki kat hızlı** ulaşıldığını doğrula!
+
+<SuccessionSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Süksesyon ilerledikçe yalnızca bitkiler değişmez; **toprak derinliği**, **organik madde (humus)**, **toplam biyokütle** ve **besin ağı karmaşıklığı** da paralel biçimde artar. Üstelik klimaks aşamasında bile doğa tamamen donuk değildir; küçük fırtınalar ve devrilen ağaçlar sürekli mini yenilenme boşlukları açar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Orta Düzey Bozulma Hipotezi (IDH)">
+Ekolojide *Intermediate Disturbance Hypothesis* (Joseph Connell) şunu öngörür: Tür çeşitliliği ne aşırı sık ve yıkıcı bozulmaların olduğu (yalnızca hızlı öncü türlerin yaşayabildiği) ne de hiç bozulma olmayan (en güçlü rakibin diğer tüm türleri dışladığı) ortamlarda maksimumdur. En yüksek biyoçeşitlilik, **orta sıklıkta ve orta şiddette** doğal bozulmaların yaşandığı komünitelerde ortaya çıkar; çünkü hem öncü hem de klimaks türler aynı peyzajda birlikte barınabilir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Birincil süksesyon aşamalarını sıralama">
+Buzulun erimesiyle ortaya çıkan çıplak bir kaya yüzeyinde gerçekleşecek birincil süksesyonun aşağıdaki evrelerini kronolojik sıraya koy:
+I. Çalı ve genç iğne yapraklı ağaçlar
+II. Liken ve kara yosunları
+III. Klimaks geniş yapraklı orman
+IV. Otsu bitkiler ve çayırlar
+
+<Fragment slot="cozum">
+**1. Adım — Öncü türü belirle:**
+Topraksız çıplak kayaya ilk tutunabilen canlılar, salgıladıkları asitlerle kayayı parçalayan **liken ve yosunlardır (II)**.
+
+**2. Adım — Toprak kalınlaşmasına göre devam et:**
+İnce toprak oluşunca önce köksapları sığ olan **otsu bitkiler (IV)**, ardından daha derin toprak isteyen **çalılar ve genç ağaçlar (I)** gelir.
+
+**3. Adım — Son kararlı aşamayı yerleştir:**
+En sonda bölge iklimine tam uyumlu **klimaks orman (III)** oluşur.
+
+**Sonuç:** Doğru sıralama **II → IV → I → III** şeklindedir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Shannon çeşitlilik indeksini karşılaştırma">
+Her ikisinde de 4 farklı ağaç türü ve toplam 100 ağaç bulunan iki orman komünitesi inceleniyor:
+- **Komünite A:** Türler $25, 25, 25, 25$ birey olarak eşit dağılmıştır.
+- **Komünite B:** Türler $91, 3, 3, 3$ birey olarak dağılmıştır.
+
+Hangi komünitenin **tür zenginliği**, hangisinin **Shannon çeşitlilik indeksi ($H'$)** daha yüksektir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Tür zenginliği ile tür çeşitliliği aynı şey değildir!
+
+- **Tür Zenginliği ($S$):** Her iki komünitede de tam **4 tür** bulunduğu için tür zenginlikleri **eşittir** ($S_A = S_B = 4$).
+- **Göreceli Bolluk (Eşitlik) ve $H'$:** Komünite A'da her türün oranı $p_i = 0{,}25$ olduğundan:
+$$
+H'_A = -4 \times (0{,}25 \cdot \ln 0{,}25) = \ln 4 \approx 1{,}39
+$$
+Komünite B'de ise tek bir tür (%91) baskın olduğu için eşitlik çok düşüktür:
+$$
+H'_B = -\left(0{,}91 \ln 0{,}91 + 3 \times 0{,}03 \ln 0{,}03\right) \approx 0{,}40
+$$
+
+**Sonuç:** Tür zenginlikleri eşittir, ancak **Komünite A'nın Shannon çeşitlilik indeksi çok daha yüksektir** ($1{,}39 > 0{,}40$). ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aynı ladin ağacında yaşayan beş farklı ötleğen kuşu türünün, ağacın farklı yükseklik ve dal bölgelerinde beslenerek rekabetten kaçınması aşağıdaki ekolojik kavramlardan hangisine doğrudan örnektir?"
+  options={[
+    "Birincil ekolojik süksesyon",
+    "Kaynak paylaşımı (ekolojik niş ayrışması)",
+    "Amensalizm etkileşimi",
+    "Yoğunluktan bağımsız popülasyon kontrolü"
+  ]}
+  answer={1}
+  explanation="Aynı kaynak üzerinde birebir aynı nişi paylaşan türler Gause ilkesine göre birbirini dışlar; ötleğen kuşları ağacın farklı mikro bölgelerini kullanarak kaynak paylaşımı (niş ayrışması) yapar ve bir arada yaşar."
+/>
+
+<NumericQuestion
+  question="Tamamen eşit birey dağılımına sahip 4 farklı türden oluşan bir komünitede her bir türün göreceli bolluk oranı ($p_i$) kaçtır?"
+  answer={0.25}
+  tolerance={0.01}
+  unit="oran"
+  hint="Eşit dağılımda $p_i = 1 / S$ formülünü uygula ($S = 4$)."
+  explanation="4 tür eşit dağıldığında her tür toplam bireylerin $1/4 = 0{,}25$'ini (%25'ini) oluşturur."
+/>
+
+<NumericQuestion
+  question="Bir bölgede birincil süksesyonla klimaks ormana ulaşmak 180 yıl, aynı iklimde yangın sonrası ikincil süksesyonla klimaks ormana ulaşmak ise 60 yıl sürmektedir. İkincil süksesyon birincil süksesyona göre kaç kat daha hızlı gerçekleşmiştir?"
+  answer={3}
+  tolerance={0.05}
+  unit="kat"
+  hint="Birincil süksesyon süresini ikincil süksesyon süresine böl."
+  explanation="$180 / 60 = 3$ kat daha hızlı gerçekleşmiştir; çünkü toprakta humus ve tohum bankası hâlihazırda mevcuttur."
+/>
+
+## Özet
+
+- **Habitat** bir canlının yaşadığı yer (adres), **ekolojik niş** ise ekosistemdeki işlev ve kaynak kullanım biçimidir (meslek).
+- **Gause'un rekabetçi dışlama ilkesine** göre tamamen aynı nişi paylaşan iki tür bir arada kalamaz; doğada türler **kaynak paylaşımı** yaparak temel nişlerinden daha dar **gerçekleşen nişlere** yerleşir.
+- **Ekotonlar** iki komünitenin kesişim bölgeleridir; tür çeşitliliği yüksek, rekabet fazladır. **Baskın tür** biyokütlece en çok olan, **kilit taşı tür** ise az sayıda olmasına karşın ekosistemi ayakta tutan türdür.
+- **Birincil süksesyon** topraksız çıplak kayada likenlerle başlar ve çok yavaş ilerler; **ikincil süksesyon** ise yangın gibi bozulmalar sonrası mevcut toprak üzerinde çok daha hızlı biçimde **klimaks komüniteye** ulaşır.

@@ -1,0 +1,165 @@
+---
+title: "Kan Dokusu, Hemoglobin, Bohr Etkisi ve Lenf Sistemi"
+description: "Kan plazması ve hücresel elemanların görevleri, kan pıhtılaşma kaskadı, hemoglobinin sigmoidal oksijen ayrışma eğrisi, Bohr etkisi, fetal hemoglobin (HbF) ve lenf dolaşımı."
+unit: dolasim-ve-bagisiklik-sistemi
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Kanın plazma ve hücresel elemanlarının (alyuvar, akyuvar, trombosit) yapı ve görevlerini karşılaştırmak"
+  - "Hemoglobinin kooperatif bağlanma sayesinde neden sigmoidal bir O₂ ayrışma eğrisi çizdiğini ve Bohr etkisinin aktif kaslara oksijen teslimatını nasıl artırdığını açıklamak"
+  - "Fetal hemoglobinin (HbF) yüksek O₂ ilgisini ve lenf sisteminin doku sıvısı dengesi ile yağ emilimindeki rolünü kavramak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import HemoglobinCurveSim from '../../../components/sims/HemoglobinCurveSim.astro';
+
+## Damarlarında akan sıvı bir doku: Kanın bileşimi
+
+Kan, ilk bakışta homojen kırmızı bir sıvı gibi görünse de aslında **özelleşmiş bir bağ dokusudur**. Bir tüp kanı santrifüjde hızla döndürdüğünde iki ana katmana ayrılır: üstte yaklaşık **%55** hacim kaplayan saman sarısı **kan plazması** ve altta yaklaşık **%45** hacim kaplayan **kan hücreleri** (bu hücresel orana *hematokrit* denir).
+
+Plazmanın %90–92'si sudur; geri kalanında glikoz, amino asitler, iyonlar, hormonlar ve hayati **plazma proteinleri** bulunur. **Albümin** kanın ozmotik basıncını dengeler, **immünoglobülinler (antikorlar)** savunmada görev alır, **fibrinojen** ise kanamanın durdurulmasında başrol oynar. (Plazmadan fibrinojen ve pıhtılaşma faktörleri çıkarıldığında geriye kalan sıvıya **serum** denir.)
+
+### Kan Hücrelerinin Görev Dağılımı
+
+Kırmızı kemik iliğindeki kök hücrelerden üretilen üç temel hücresel eleman, birbirinden tamamen farklı uzmanlıklara sahiptir:
+
+| Kan Elemanı | Normal Sayı ($1\ \text{mm}^3$ kanda) | Çekirdek ve Organel (Olgun Memeli) | Temel Görev |
+| :--- | :--- | :--- | :--- |
+| **Alyuvar (Eritrosit)** | $4{,}5\text{–}5{,}5$ milyon | **Yok** (daha fazla hemoglobin için!) | $\text{O}_2$ ve $\text{CO}_2$ taşıma |
+| **Akyuvar (Lökosit)** | $4.000\text{–}10.000$ | **Var** (aktif bölünme/protein sentezi) | Patojenlere karşı bağışıklık savunması |
+| **Kan Pulcuğu (Trombosit)** | $150.000\text{–}400.000$ | **Yok** (megakaryosit sitoplazma parçası) | Damar zedelenmesinde kan pıhtılaşması |
+
+Bir damar kesildiğinde kan kaybını durdurmak için **pıhtılaşma kaskadı** saniyeler içinde devreye girer: hasarlı dokudan ve trombositlerden salınan **tromboplastin**, $\text{Ca}^{2+}$ iyonları ve K vitamini yardımıyla inaktif **protrombini** aktif **trombine** dönüştürür. Trombin ise plazmada çözünmüş hâlde dolaşan **fibrinojeni**, çözünmeyen lifli **fibrin** ağına çevirir. Bu ağ kan hücrelerini hapsederek pıhtıyı oluşturur.
+
+### Hemoglobin ve Sigmoidal $\text{O}_2$ Ayrışma Eğrisi
+
+Tek bir alyuvarın içinde yaklaşık **250 milyon hemoglobin** molekülü bulunur. Her hemoglobin, demir ($\text{Fe}^{2+}$) içeren dört **hem** grubu ve dört globin zincirinden oluştuğu için en fazla **4 adet $\text{O}_2$** molekülü bağlayabilir. Ancak hemoglobinin asıl biyokimyasal dehası, oksijeni basit doğrusal bir orantıyla değil, **kooperatif (iş birliği içinde) bağlanmayla** yakalamasıdır:
+
+Birinci $\text{O}_2$ molekülü hemoglobine bağlandığında proteinin üç boyutlu biçimi hafifçe değişir (*T-durumundan R-durumuna geçiş*) ve bu değişiklik, kalan üç bölgenin oksijene olan ilgisini dramatik biçimde artırır. İşte bu kooperatif etkileşim, oksijen kısmi basıncına ($P_{\text{O}_2}$) karşı çizilen $\text{HbO}_2$ doygunluk grafiğinin **S-biçimli (sigmoidal)** olmasını sağlar.
+
+Bu S-şekli fizyolojik açıdan paha biçilmezdir:
+- **Üst düz plato ($70\text{–}100\ \text{mmHg}$):** Akciğer alveollerinde $P_{\text{O}_2} \approx 100\ \text{mmHg}$'dir ve hemoglobin %97–98 doygundur. Yüksek dağa çıktığında alveol basıncı $70\ \text{mmHg}$'ye düşse bile doygunluk hâlâ %92'nin üstünde kalır — yani hemoglobin sana güvenli bir tampon sağlar.
+- **Dik orta yokuş ($20\text{–}40\ \text{mmHg}$):** Dinlenen dokularda $P_{\text{O}_2} \approx 40\ \text{mmHg}$ iken, sprint koşan aktif kaslarda $20\ \text{mmHg}$'ye iner. Eğri bu aralıkta çok dik olduğu için kısmi basınçtaki küçük bir düşüş bile hemoglobinin büyük miktarda $\text{O}_2$'yi hızla kasa bırakmasını tetikler!
+
+### Bohr Etkisi ve Fetal Hemoglobin (HbF)
+
+Aktif çalışan bir kas hücresi çok fazla $\text{CO}_2$ ve laktik asit üretir; ayrıca ısı açığa çıkarır. Kanda artan $\text{CO}_2$, suyla birleşerek karbonik aside ($\text{H}_2\text{CO}_3$) dönüşür ve serbest $\text{H}^+$ iyonları **kan pH'ını düşürür** ($7{,}4 \to 7{,}2$). İşte **Bohr etkisi** tam burada devreye girer: düşen pH (artan asitlik) ve yükselen sıcaklık, hemoglobinin yapısını hafifçe değiştirerek oksijene olan ilgisini azaltır. Ayrışma eğrisi **sağa kayar** ($P_{50}$ artar). Bu ilk bakışta olumsuz gibi görünse de tam tersine harika bir adaptasyondur: hemoglobin, oksijene en çok ihtiyaç duyan sıcak ve asidik kas dokusuna ulaştığında elindeki oksijeni çok daha cömertçe bırakır!
+
+Anne karnındaki fetüs ise akciğerlerini kullanamaz; oksijeni plasenta aracılığıyla anne kanından almak zorundadır. Bunun için fetüs, yetişkin hemoglobininden (HbA) farklı bir alt birim dizilimine sahip **fetal hemoglobin (HbF)** üretir. HbF'nin ayrışma eğrisi **sola kayıktır** ($P_{50} \approx 19\ \text{mmHg}$); yani aynı oksijen basıncında anne hemoglobininden daha yüksek ilgiyle oksijen bağlar ve oksijeni anne kanından fetüs dolaşımına çeker.
+
+### Lenf Sistemi: Dolaşımın Sessiz İkinci Ağı
+
+Starling hipotezini hatırla: kılcal damarlardan doku sıvısına süzülen sıvının yaklaşık %90'ı toplardamar ucunda geri emilir. Peki geriye kalan %10'luk sıvı ve kılcallardan sızan küçük proteinler ne olur? Eğer toplanmasalardı saatler içinde vücudun şişer ve kan hacmin tehlikeli biçimde düşerdi. İşte **lenf sistemi** bu fazlalığı tek ucu kapalı **lenf kılcallarıyla** toplar, **lenf düğümlerinde** akyuvarlarla süzer ve göğüs bölgesindeki **sol köprücük altı toplardamarı** ile **sağ köprücük altı toplardamarı** üzerinden tekrar kan dolaşımına katar. Lenf sistemi ayrıca ince bağırsaktan emilen **yağ asidi, gliserol ve A, D, E, K vitaminlerinin** kana taşınmasını da üstlenir. (Unutma: lenf sıvısında **alyuvar bulunmaz**, bu yüzden renksizdir; akyuvar bulunur!)
+
+<Callout type="formul" title="Hill Denklemi, P50 ve Bohr Kayması">
+Hemoglobinin oksijen doygunluğu ($S$), oksijen kısmi basıncı ($P_{\text{O}_2}$) ve hemoglobinin %50 doygunluğa ulaştığı basınç olan **$P_{50}$** değeriyle **Hill denklemi** üzerinden modellenir ($n \approx 2{,}7$ kooperatiflik katsayısı):
+$$
+S = \frac{(P_{\text{O}_2})^n}{(P_{\text{O}_2})^n + (P_{50})^n} \times 100
+$$
+- **Sağa kayma (Bohr etkisi):** $\text{pH} \downarrow$, $P_{\text{CO}_2} \uparrow$, Sıcaklık $\uparrow \implies P_{50} \uparrow$ (O₂ ilgisi azalır, dokulara O₂ bırakımı artar).
+- **Sola kayma (HbF veya alkaloz):** $\text{pH} \uparrow$, Sıcaklık $\downarrow$ veya HbF $\implies P_{50} \downarrow$ (O₂ ilgisi artar).
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda sık düşülen tuzak: $P_{50}$ artarsa ilgi artar mı?">
+Tam tersi! **$P_{50}$**, hemoglobinin yarısını oksijenle doyurmak için gereken basınçtır. Bir enzimin $K_m$ değeri gibi düşün: yarı doygunluğa ulaşmak için **daha yüksek** oksijen basıncı gerekiyorsa ($P_{50}$ büyümüşse), hemoglobinin oksijene ilgisi **azalmış** demektir. Yani **yüksek $P_{50}$ = düşük ilgi (sağa kayma)**; **düşük $P_{50}$ = yüksek ilgi (sola kayma)**!
+</Callout>
+
+## Simülasyonla keşfet: Bohr etkisi kaslara ne kadar ekstra $\text{O}_2$ kazandırır?
+
+Aşağıdaki hemoglobin ayrışma eğrisi simülasyonunda 3 adımlı deneyi uygula:
+
+1. **Normal dinlenmeyi kaydet:** **⚖️ Normal (pH 7,4 / 37 °C)** düğmesine tıkla. $P_{50}$ değerinin $27{,}0\ \text{mmHg}$, alveol doygunluğunun %97,2 ve aktif kasa ($20\ \text{mmHg}$) bırakılan $\text{O}_2$ oranının yaklaşık %65,4 olduğunu not et.
+2. **Bohr etkisini tetikle:** **🏃 Egzersiz / Bohr (pH 7,2 / 39,5 °C)** düğmesine bas. Eğrinin belirgin biçimde **sağa kaydığını**, $P_{50}$'nin yaklaşık $38{,}6\ \text{mmHg}$'ye çıktığını, alveol yüklemesinin hâlâ %93'e yakın kaldığını ama aktif kasa bırakılan $\text{O}_2$ miktarının **%78'in üzerine** fırladığını gözlemle!
+3. **Fetal hemoglobini karşılaştır:** Normal moda dön ve **👶 Fetal Hemoglobin (HbF) Göster** düğmesine tıkla. Yeşil HbF eğrisinin sola kayık olduğunu ($P_{50} = 19\ \text{mmHg}$) ve plasentadaki düşük $P_{\text{O}_2}$ değerlerinde bile HbF'nin HbA'dan çok daha yüksek doygunluğa ulaştığını gör.
+
+<HemoglobinCurveSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Bohr etkisinde eğri sağa kayarken alveoldeki ($100\ \text{mmHg}$) oksijen yüklemesi çok az düşer, ancak dokudaki ($20\text{–}40\ \text{mmHg}$) oksijen boşalımı büyük oranda artar. Sigmoidal eğrinin geometrisi sayesinde akciğerde yükleme kaybı neredeyse yaşamadan kaslara ekstra oksijen pompalamış olursun!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: 2,3-BPG ve Yüksek İrtifa Adaptasyonu">
+Deniz seviyesinden $3500\ \text{m}$ yüksekliğe çıktığında ilk günlerde baş dönmesi yaşarsın; ancak birkaç gün içinde alyuvarların **2,3-bisfosfogliserat (2,3-BPG)** adlı glikoliz ara ürününü daha fazla üretmeye başlar. 2,3-BPG, yetişkin hemoglobininin (HbA) beta zincirlerinin ortasına bağlanarak T-durumunu kararlılaştırır, eğriyi sağa kaydırır ve dokulara oksijen bırakımını kolaylaştırır. Fetal hemoglobin (HbF) ise beta yerine **gama ($\gamma$) zinciri** taşıdığından 2,3-BPG'ye zayıf bağlanır — HbF'nin yüksek oksijen ilgisinin moleküler sırrı tam olarak budur!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Dokuya bırakılan oksijen yüzdesinin hesaplanması">
+Akciğer kılcallarından çıkan temiz kanda hemoglobinin oksijen doygunluğu %98'dir. Dinlenen bir organdan geçen toplardamar kanında doygunluk %73, yoğun egzersiz yapan bir bacak kasından geçen kanda ise %23 olarak ölçülüyor. Buna göre aktif kas dokusu, dinlenen dokuya göre birim kandan kaç kat daha fazla oksijen çekmiştir?
+
+<Fragment slot="cozum">
+**1. Adım — Dinlenen dokuya bırakılan $\text{O}_2$ oranını bul:**
+$$
+\Delta S_{\text{dinlenme}} = 98\% - 73\% = 25\%
+$$
+
+**2. Adım — Aktif kasa bırakılan $\text{O}_2$ oranını bul:**
+$$
+\Delta S_{\text{kas}} = 98\% - 23\% = 75\%
+$$
+
+**3. Adım — İki oranı karşılaştır:**
+$$
+\frac{\Delta S_{\text{kas}}}{\Delta S_{\text{dinlenme}}} = \frac{75\%}{25\%} = 3\ \text{kat}
+$$
+
+**Kontrol:** Aktif kas hem daha düşük $P_{\text{O}_2}$ hem de Bohr etkisi sayesinde aynı hacimdeki kandan 3 kat daha fazla oksijen çeker. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Karşılaştırma): Kan plazması, serum ve lenf sıvısı">
+Sağlıklı bir insanın kan plazması, kan serumu ve lenf sıvısı karşılaştırıldığında aşağıdakilerden hangisi **üçünde de** ortak olarak bulunur?
+I. Su ve çözünmüş glikoz
+II. Alyuvar (eritrosit)
+III. Fibrinojen
+IV. Akyuvar (lökosit)
+
+<Fragment slot="cozum">
+Her bir maddeyi üç sıvı için ayrı ayrı kontrol edelim:
+- **I. Su ve glikoz:** Plazmada, serumda ve lenf sıvısında ortak olarak bulunur. (**Doğru**)
+- **II. Alyuvar:** Plazma ve serum hücresiz sıvılardır; lenf sıvısında da alyuvar yoktur. (**Yanlış**)
+- **III. Fibrinojen:** Plazmada vardır, fakat **serumda** pıhtılaşma faktörleri çıkarıldığı için bulunmaz. (**Yanlış**)
+- **IV. Akyuvar:** Lenf sıvısında bulunur, ancak santrifüj edilmiş plazma ve serumda hücre bulunmaz. (**Yanlış**)
+
+**Sonuç:** Yalnızca **I** üç sıvıda da ortaktır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Yoğun egzersiz yapan bir iskelet kasının kılcal damarlarından geçen kanda pH değerinin 7,4'ten 7,2'ye düşmesi, hemoglobinin O₂ ayrışma eğrisini nasıl etkiler?"
+  options={[
+    "Eğri sola kayar, P₅₀ azalır ve hemoglobin oksijeni bırakmaz",
+    "Eğri sağa kayar, P₅₀ artar ve hemoglobinin O₂ ilgisi azalarak kasa daha fazla O₂ bırakılır (Bohr etkisi)",
+    "Eğri doğrusal hâle gelir ve hemoglobin yalnızca CO₂ taşımaya başlar",
+    "Alyuvarlar çekirdek oluşturarak yeni hemoglobin sentezler"
+  ]}
+  answer={1}
+  explanation="Bohr etkisine göre kanda artan CO₂ ve H⁺ derişimi (düşen pH) ile yükselen sıcaklık, hemoglobin O₂ ayrışma eğrisini sağa kaydırır. P₅₀ yükselir, oksijene ilgi azalır ve aktif dokulara daha fazla O₂ teslim edilir."
+/>
+
+<NumericQuestion
+  question="Sağlıklı bir yetişkinin akciğer alveollerinde %97 doygunluğa ulaşan hemoglobin, yoğun çalışan bir kas dokusunda %22 doygunluğa düşüyor. Hemoglobinin taşıdığı oksijenin yüzde kaçı bu kas dokusuna bırakılmıştır?"
+  answer={75}
+  tolerance={0.5}
+  unit="%"
+  hint="Bırakılan oksijen yüzdesi $\Delta S = S_{\text{alveol}} - S_{\text{kas}}$ farkıyla bulunur."
+  explanation="$\Delta S = 97 - 22 = 75\%$ oksijen kas dokusuna bırakılmıştır."
+/>
+
+<NumericQuestion
+  question="Tek bir hemoglobin molekülü yapısındaki demir içeren hem grupları aracılığıyla en fazla kaç adet $\text{O}_2$ molekülü bağlayabilir?"
+  answer={4}
+  tolerance={0.05}
+  unit="molekül"
+  hint="Hemoglobin dört globin zinciri ve her zincirde bir adet $\text{Fe}^{2+}$ içeren hem grubundan oluşan tetramerik bir proteindir."
+  explanation="Her hemoglobin molekülünde 4 hem grubu bulunur; dolayısıyla tam doygunlukta en fazla 4 adet $\text{O}_2$ molekülü bağlar."
+/>
+
+## Özet
+
+- Kan **%55 plazma** (su, iyonlar, albümin, antikorlar, fibrinojen) ve **%45 kan hücrelerinden** (alyuvar, akyuvar, trombosit) oluşur; pıhtılaşma tromboplastin → trombin → fibrin zinciriyle gerçekleşir.
+- Hemoglobin 4 $\text{O}_2$ bağlayan kooperatif bir proteindir; bu özellik **sigmoidal $\text{O}_2$ ayrışma eğrisini** doğurur.
+- **Bohr etkisi**, aktif dokularda düşen pH ve artan sıcaklıkla eğriyi **sağa kaydırarak** ($P_{50} \uparrow$) oksijenin kasa kolayca bırakılmasını sağlar; **fetal hemoglobin (HbF)** ise sola kayık eğrisiyle ($P_{50} \downarrow$) plasentada anne kanından $\text{O}_2$ çeker.
+- **Lenf sistemi** doku sıvısının fazlasını kana geri döndürür, yağları ve A, D, E, K vitaminlerini taşır ve lenf düğümleriyle bağışıklığa destek verir.

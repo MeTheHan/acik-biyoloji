@@ -1,0 +1,156 @@
+---
+title: "PCR (Polimeraz Zincir Tepkimesi) ve Agaroz Jel Elektroforezi"
+description: "Tek bir DNA molekülünden saatler içinde milyonlarca kopya üreten PCR döngülerini, Taq polimerazın sırrını ve DNA parçalarını uzunluklarına göre ayıran agaroz jel elektroforezini keşfet."
+unit: biyoteknoloji-ve-genetik-muhendisligi
+order: 1
+duration: 15
+level: Temel
+objectives:
+  - "PCR tepkimesinin denatürasyon, bağlanma ve uzama aşamalarını sıcaklık değerleri ve görev alan moleküllerle birlikte açıklamak"
+  - "Taq DNA polimeraz enziminin ısıya dayanıklı olmasının PCR döngülerindeki kritik önemini ve 2ⁿ üstel çoğaltma kuralını hesaplamak"
+  - "Agaroz jel elektroforezinde DNA parçalarının elektrik alanında katottan anoda doğru uzunluklarına göre nasıl ayrıldığını yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PcrGelSim from '../../../components/sims/PcrGelSim.astro';
+
+## Tek bir saç telinden milyonlarca DNA kopyası nasıl elde edilir?
+
+Bir adli tıp uzmanının olay yerinde bulduğu küçücük bir kan lekesinden ya da bir klinisyenin burun sürüntüsünden aldığı birkaç viral RNA parçasından kesin bir genetik tanı koyabildiğini hiç düşündün mü? Çıplak gözle görülemeyen o tek bir DNA molekülünü doğrudan analiz etmek imkânsızdır. İşte **Kary Mullis**'in 1983'te geliştirdiği ve ona Nobel Kimya Ödülü'nü kazandıran **Polimeraz Zincir Tepkimesi (PCR)**, biyolojinin moleküler fotokopi makinesi gibi çalışarak tek bir hedef DNA bölgesini birkaç saat içinde **milyonlarca hatta milyarlarca kopyaya** çoğaltır.
+
+Peki hücre içinde $37\ ^\circ\text{C}$'de çalışan insan DNA polimerazı bu iş için kullanılamaz mıydı? Kullanılamazdı; çünkü DNA'nın iki zincirini birbirinden ayırmak için tüpü neredeyse kaynama noktasına ($95\ ^\circ\text{C}$) ısıtmamız gerekir ve sıradan enzimler bu sıcaklıkta anında **denatüre olup** işlevini yitirir. Çözüm, Yellowstone Milli Parkı'ndaki kaynar kaplıcalarda yaşayan termofilik *Thermus aquaticus* bakterisinden geldi: **Taq DNA polimeraz**! Bu olağanüstü enzim $95\ ^\circ\text{C}$'ye dayanır ve $72\ ^\circ\text{C}$'de ışık hızıyla yeni DNA zincirleri sentezler.
+
+### PCR Tüpünün İçinde Neler Var ve Bir Döngü Nasıl İşler?
+
+Bir PCR tepkimesini başlatmak için mikroskobik bir tüpe beş temel bileşen koyarsın: çoğaltmak istediğin **kalıp DNA**, hedef bölgenin başlangıç ve bitiş sınırlarını belirleyen kısa tek zincirli **ileri ve geri primerler**, yeni zincirin tuğlaları olan **dNTP'ler** (deoksinükleotit trifosfatlar: dATP, dTTP, dGTP, dCTP), ısıya dayanıklı **Taq DNA polimeraz** ve enzimin çalışması için $\text{Mg}^{2+}$ iyonu içeren **tampon çözelti**.
+
+Tüpü **ısıl döngüleyici (thermal cycler)** cihazına yerleştirdiğinde, her PCR döngüsü üç temel sıcaklık basamağından geçer:
+
+| PCR Aşaması | Tipik Sıcaklık | Süre | Gerçekleşen Moleküler Olay |
+| :--- | :--- | :--- | :--- |
+| **1. Denatürasyon** | $94\text{–}96\ ^\circ\text{C}$ | $20\text{–}30\ \text{sn}$ | Çift zincirli DNA'nın bazları arasındaki **hidrojen bağları** kopar; iki tek zincir ayrılır. |
+| **2. Bağlanma (Annealing)** | $50\text{–}65\ ^\circ\text{C}$ | $20\text{–}40\ \text{sn}$ | Sentetik **primerler**, hedef DNA zincirlerinin tamamlayıcı $3'$ uçlarına hidrojen bağlarıyla tutunur. |
+| **3. Uzama (Extension)** | $72\ ^\circ\text{C}$ | $30\text{–}60\ \text{sn}$ | **Taq DNA polimeraz**, primerlerin $3'$ ucundan başlayarak $5' \to 3'$ yönünde yeni DNA zincirlerini sentezler. |
+
+Her döngü sonunda elindeki hedef DNA miktarı **iki katına** çıkar. İlk başta $N_0$ adet çift zincirli kalıp DNA ile başladıysan, $n$ döngü sonunda teorik kopya sayısı üstel olarak patlar:
+
+<Callout type="formul" title="PCR Üstel Çoğaltma Formülü">
+$$
+N_n = N_0 \cdot 2^n
+$$
+- **$N_0$:** Başlangıçtaki çift zincirli hedef DNA kopya sayısı
+- **$n$:** Tamamlanan PCR döngü sayısı
+- **$N_n$:** $n$. döngü sonundaki toplam çift zincirli hedef DNA kopya sayısı
+
+Örneğin tek bir DNA molekülü ($N_0 = 1$) ile $20$ döngü sonunda $2^{20} = 1{.}048{.}576$ (bir milyondan fazla!), $30$ döngü sonunda ise $1$ milyardan fazla kopya elde edilir.
+</Callout>
+
+### Agaroz Jel Elektroforezi: DNA Parçalarını Boyutlarına Göre Ayırmak
+
+PCR bittiğinde tüpün içi şeffaf bir sıvı gibi görünür. Gerçekten doğru uzunluktaki DNA parçasını çoğaltıp çoğaltmadığını nasıl anlarsın? İşte burada devreye **agaroz jel elektroforezi** girer. Agaroz, deniz yosunundan elde edilen ve soğuyunca mikroskobik gözenekli bir eleğe dönüşen bir polisakkarittir.
+
+DNA'nın şeker-fosfat omurgasındaki **fosfat grupları ($\text{PO}_4^{3-}$)** nedeniyle DNA molekülü nötr pH'ta **net negatif (−) yüklüdür**. DNA örneklerini jelin **negatif kutup (katot, −)** tarafındaki kuyucuklara yüklersin ve elektrik akımı verirsin. Negatif yüklü DNA parçaları, zıt yük tarafından çekilerek **pozitif kutba (anot, +)** doğru göç etmeye başlar.
+
+Buradaki fiziksel kural son derece sezgiseldir: Jel gözenekleri kalabalık bir orman gibidir. **Küçük (kısa) DNA parçaları** bu gözeneklerden kolayca sıyrılıp **daha hızlı ve daha uzağa** (anoda daha yakın) giderken, **büyük (uzun) DNA parçaları** sürtünmeye takılıp **daha yavaş** ilerler ve kuyucuğa daha yakın kalır. Yan şeride uzunlukları bilinen standart bir **DNA belirteci (ladder)** yükleyerek, UV ışığı altında parlayan bantların baz çifti (**bç**) uzunluğunu milimetrik olarak okursun.
+
+<Callout type="dikkat" title="Sınavlarda en çok düşülen iki tuzak!">
+Birincisi, agaroz jelde DNA'nın göç yönü daima **negatiften (−) pozitife (+)** doğrudur; çünkü DNA'nın omurgasındaki fosfatlar negatif yüklüdür. İkincisi, "Büyük DNA parçaları daha ağır olduğu için yerçekimiyle dibe (ileri) gider" düşüncesi **yanlıştır**! Jel yataydır ve sürtünme belirleyicidir: **en küçük parça en uzağa**, en büyük parça kuyucuğa en yakın konuma gider.
+</Callout>
+
+## Simülasyonla keşfet: PCR döngü sayısı ve DNA uzunluğunun jele etkisi
+
+Aşağıdaki interaktif laboratuvarda PCR döngülerini ve agaroz jel elektroforezini birlikte test ederek 3 adımlı deneyi uygula:
+
+1. **Üstel patlamayı izle:** **PCR Döngü Sayısı (n)** sürgüsünü $5$'ten $25$'e çek; kopya sayısının $32$'den $33{,}55\ \text{milyona}$ fırladığını ve sağdaki jelde **PCR** bandının giderek parlaklaştığını gör.
+2. **Boyut-göç ilişkisini kanıtla:** **Hedef DNA Uzunluğu** sürgüsünü önce $200\ \text{bç}$'ye, sonra $1600\ \text{bç}$'ye getir; kısa parçanın $+$ anoda yaklaşırken uzun parçanın kuyucuğa yakın kaldığını kontrol şeridi ($800\ \text{bç}$) ile kıyasla.
+3. **Isıl aşamaları tek tek incele:** **95 °C Denatürasyon**, **55 °C Bağlanma** ve **72 °C Uzama** butonlarına sırayla basarak hidrojen bağlarının kopmasını, primerlerin tutunmasını ve Taq polimerazın zincir uzatmasını izle.
+
+<PcrGelSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Jel elektroforezinde göç mesafesi DNA uzunluğu ile doğrusal değil, **logaritmik** olarak ters orantılıdır. Yani $100\ \text{bç}$ ile $250\ \text{bç}$ arasındaki mesafe farkı, $1000\ \text{bç}$ ile $2000\ \text{bç}$ arasındaki farktan belirgin biçimde daha geniştir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Gerçek Zamanlı PCR (qPCR) ve RT-PCR">
+Klasik PCR yalnızca son noktada jelde bant gösterir; **qPCR (kantitatif PCR)** ise floresan boyalar (SYBR Green veya TaqMan probu) kullanarak her döngüdeki DNA artışını eşzamanlı ölçer ve **eşik döngüsü ($C_t$)** değeriyle başlangıçtaki DNA miktarını hassas biçimde belirler. COVID-19 gibi RNA virüslerinde ise önce **ters transkriptaz** enzimiyle viral RNA'dan tamamlayıcı DNA (**cDNA**) sentezlenir; buna **RT-PCR** denir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): PCR döngüsü sonunda kopya sayısı hesabı">
+Bir araştırmacı, başlangıçta $5$ adet çift zincirli hedef DNA molekülü içeren bir tüpte **10 döngü** PCR gerçekleştiriyor. İdeal koşullarda tepkime sonunda tüpte kaç adet çift zincirli hedef DNA molekülü bulunur?
+
+<Fragment slot="cozum">
+**1. Adım — PCR üstel çoğaltma formülünü yaz:**
+$$
+N_n = N_0 \cdot 2^n
+$$
+
+**2. Adım — Verilenleri ($N_0 = 5$, $n = 10$) yerine koy:**
+$$
+N_{10} = 5 \cdot 2^{10} = 5 \cdot 1024 = 5120
+$$
+
+**3. Adım — Sonucu yorumla:**
+Tepkime sonunda tüpte **$5120$ adet** çift zincirli hedef DNA molekülü oluşur.
+
+**Kontrol:** Her döngüde sayı ikiye katlanır; $2^{10} = 1024$ biyolojide ve bilgisayar biliminde çok sık karşımıza çıkan temel bir değerdir. $5 \times 1024 = 5120$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): DNA parmak izi ve jel elektroforezi yorumu">
+Bir babalık testi laboratuvarında aynı DNA bölgesi PCR ile çoğaltılıp restriksiyon enzimiyle kesildikten sonra agaroz jelde yürütülmüştür. Kuyucuktan ($-$ katottan) anoda ($+$) doğru ölçülen göç mesafeleri şöyledir: **X bandı** $1{,}8\ \text{cm}$, **Y bandı** $4{,}2\ \text{cm}$, **Z bandı** $6{,}5\ \text{cm}$. Bu üç DNA parçasını **en uzundan en kısaya** doğru sırala ve nedenini açıkla.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler sıkça "En uzağa giden Z bandı en büyük (en uzun) parçadır" hatasına düşer! Oysa agaroz jelde tam tersi geçerlidir.
+
+**1. Adım — Göç mesafesi ile uzunluk arasındaki kuralı uygula:**
+- **En az göç eden** parça jel gözeneklerinde en çok takılan, yani **en uzun** parçadır: **X ($1{,}8\ \text{cm}$)**.
+- **Ortada kalan** parça orta uzunluktadır: **Y ($4{,}2\ \text{cm}$)**.
+- **Anoda en çok yaklaşan** parça gözeneklerden en rahat geçen, yani **en kısa** parçadır: **Z ($6{,}5\ \text{cm}$)**.
+
+**2. Adım — En uzundan en kısaya sıralamayı yaz:**
+$$
+\text{X} > \text{Y} > \text{Z}
+$$
+
+**Kontrol:** Küçük parçalar hızlı koşar, büyük parçalar geride kalır. Z en uzağa gittiğine göre en kısadır; X en geride kaldığına göre en uzundur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="PCR tepkimesinde 95 °C'de DNA zincirlerini ayırdıktan sonra sıcaklığın yaklaşık 55 °C'ye düşürülmesinin temel amacı aşağıdakilerden hangisidir?"
+  options={[
+    "DNA'nın şeker-fosfat omurgasındaki fosfodiester bağlarını koparmak",
+    "Sentetik primerlerin kalıp DNA üzerindeki tamamlayıcı bölgelere hidrojen bağlarıyla bağlanmasını sağlamak",
+    "Taq DNA polimeraz enzimini kalıcı olarak etkisiz hâle getirmek",
+    "Negatif yüklü DNA parçalarının agaroz jelde anoda doğru hareketini başlatmak"
+  ]}
+  answer={1}
+  explanation="50–65 °C aralığındaki bağlanma (annealing) basamağı, kısa tek zincirli primerlerin kalıp DNA zincirlerindeki hedef dizilere hidrojen bağlarıyla tutunmasını sağlar; böylece Taq polimeraz 72 °C'de uzamayı başlatabilir."
+/>
+
+<NumericQuestion
+  question="Başlangıçta tek bir çift zincirli hedef DNA molekülü ($N_0 = 1$) ile başlatılan bir PCR tepkimesinde $8$ döngü sonunda kaç adet hedef DNA kopyası elde edilir?"
+  answer={256}
+  tolerance={0.1}
+  unit="kopya"
+  hint="$N_n = 1 \cdot 2^8$ işlemini hesapla."
+  explanation="Her PCR döngüsünde DNA kopyası ikiye katlandığı için $8$ döngü sonunda $2^8 = 256$ kopya oluşur."
+/>
+
+<NumericQuestion
+  question="Isıya dayanıklı Taq DNA polimeraz enziminin PCR döngüsünde yeni DNA zincirini en verimli biçimde uzattığı (extension) standart sıcaklık kaç °C'dir?"
+  answer={72}
+  tolerance={2}
+  unit="°C"
+  hint="PCR'ın üçüncü basamağı olan uzama (extension) evresinin sıcaklığını hatırla: 95 °C → 55 °C → ? °C."
+  explanation="Thermus aquaticus bakterisinden elde edilen Taq DNA polimerazın optimum çalışma sıcaklığı $72\ ^\circ\text{C}$'dir."
+/>
+
+## Özet
+
+- **PCR (Polimeraz Zincir Tepkimesi)**, $95\ ^\circ\text{C}$ **denatürasyon**, $\approx 55\ ^\circ\text{C}$ **bağlanma** ve $72\ ^\circ\text{C}$ **uzama** döngüleriyle ısıya dayanıklı **Taq DNA polimeraz** kullanarak hedef DNA'yı $2^n$ hızında üstel olarak çoğaltır.
+- **Agaroz jel elektroforezinde** fosfat gruplarından dolayı negatif (−) yüklü olan DNA molekülleri elektrik alanında **katottan (−) anoda (+)** göçer.
+- Jel gözeneklerinden **küçük DNA parçaları hızlı ve uzağa**, büyük DNA parçaları ise yavaş ve kuyucuğa yakın göçer; standart DNA belirteciyle karşılaştırılarak parçaların baz çifti (bç) uzunluğu saptanır.

@@ -1,0 +1,248 @@
+---
+// Krebs (Sitrik Asit) Döngüsü: 6C Sitrat -> 5C -> 4C Oksaloasetat (1 Tur veya 2 Tur / Glikoz)
+---
+
+<ab-krebs class="widget">
+  <div class="widget-header">🔄 Simülasyon: Krebs Döngüsü (Sitrik Asit Döngüsü) Takipçisi</div>
+  <div class="widget-body">
+    <canvas aria-label="Krebs döngüsünde 6C sitratın 5C ve 4C bileşiklere dönüşümü, CO2 çıkışı ve NADH, FADH2, ATP üretimi"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-act="step">▶ Sonraki Basamak</button>
+        <button type="button" class="btn-secondary" data-act="reset">↺ Sıfırla</button>
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-turns="1">1 Tur (1 Asetil-CoA)</button>
+        <button type="button" class="btn-secondary" data-turns="2">2 Tur (1 Glikoz)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Mod: <b data-r="mode">1 Tur</b></span>
+      <span class="readout">CO₂: <b data-r="co2">0</b></span>
+      <span class="readout">NADH: <b data-r="nadh">0</b></span>
+      <span class="readout">FADH₂: <b data-r="fadh">0</b></span>
+      <span class="readout">ATP (SDF): <b data-r="atp">0</b></span>
+    </div>
+    <p class="sim-note" data-r="desc">Basamak 1: Asetil-CoA (2C) ile Oksaloasetat (4C) birleşerek 6 karbonlu Sitrik Asit (Sitrat) oluşturur.</p>
+  </div>
+</ab-krebs>
+
+<script>
+  import { fitCanvas, themeColors } from '../../scripts/canvas';
+
+  const PHASES = [
+    {
+      name: 'Sitrat Oluşumu (2C + 4C → 6C)',
+      co2: 0,
+      nadh: 0,
+      fadh: 0,
+      atp: 0,
+      desc: 'Basamak 1: Mitokondri matriksinde Asetil-CoA (2C) ile Oksaloasetat (4C) birleşerek 6 karbonlu Sitrat (6C) oluşturur.',
+    },
+    {
+      name: 'İlk Dekarboksilasyon (6C → 5C)',
+      co2: 1,
+      nadh: 1,
+      fadh: 0,
+      atp: 0,
+      desc: 'Basamak 2: 6C Sitrat yükseltgenir; 1 karbon CO₂ olarak ayrılır (5C bileşik kalır) ve 1 NADH sentezlenir.',
+    },
+    {
+      name: 'İkinci Dekarboksilasyon + ATP (5C → 4C)',
+      co2: 2,
+      nadh: 2,
+      fadh: 0,
+      atp: 1,
+      desc: 'Basamak 3: 5C bileşikten 1 CO₂ daha ayrılır (4C kalır); 1 NADH ve substrat düzeyinde fosforilasyonla 1 ATP (GTP) üretilir.',
+    },
+    {
+      name: 'Oksaloasetat Yenilenmesi (4C → 4C)',
+      co2: 2,
+      nadh: 3,
+      fadh: 1,
+      atp: 1,
+      desc: 'Basamak 4: 4C ara bileşik son kez yükseltgenerek Oksaloasetat (4C) yenilenir; bu sırada 1 FADH₂ ve 1 NADH daha kazanılır!',
+    },
+  ];
+
+  class AbKrebs extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.52);
+      let step = 0;
+      let turns = 1;
+
+      const turnBtns = [...this.querySelectorAll<HTMLButtonElement>('[data-turns]')];
+      turnBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          turns = Number(b.dataset.turns);
+          turnBtns.forEach((x) => x.classList.toggle('active', x === b));
+          update();
+        });
+      });
+
+      this.querySelector('[data-act="step"]')!.addEventListener('click', () => {
+        step = (step + 1) % PHASES.length;
+        update();
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', () => {
+        step = 0;
+        update();
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const cx = W * 0.44;
+        const cy = H * 0.56;
+        const R = Math.min(W * 0.25, H * 0.34);
+
+        // Başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('Yer: Mitokondri Matriksi', 12, 20);
+
+        // Ana çember
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Aktif yay vurgusu
+        const startAng = -Math.PI / 2;
+        const endAng = startAng + ((step + 1) / 4) * Math.PI * 2;
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, startAng, endAng);
+        ctx.stroke();
+
+        // Asetil-CoA girişi (üstten)
+        ctx.fillStyle = '#f59e0b';
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(cx - 50, cy - R - 42, 100, 22, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Asetil-CoA (2C) ×${turns}`, cx, cy - R - 27);
+
+        // 4 Düğüm (Sitrat 6C, 5C, 4C, Oksaloasetat 4C)
+        const nodes = [
+          { ang: -Math.PI / 2, label: 'Sitrat', sub: '6C', col: '#0ea5e9' },
+          { ang: 0, label: 'α-Ketoglutarat', sub: '5C', col: '#8b5cf6' },
+          { ang: Math.PI / 2, label: 'Süksinat', sub: '4C', col: '#ec4899' },
+          { ang: Math.PI, label: 'Oksaloasetat', sub: '4C', col: '#14b8a6' },
+        ];
+
+        nodes.forEach((n, i) => {
+          const nx = cx + Math.cos(n.ang) * R;
+          const ny = cy + Math.sin(n.ang) * R;
+          const active = i <= step;
+          ctx.beginPath();
+          ctx.arc(nx, ny, active ? 21 : 18, 0, Math.PI * 2);
+          ctx.fillStyle = active ? n.col : c.bg;
+          ctx.fill();
+          ctx.strokeStyle = n.col;
+          ctx.lineWidth = active ? 3 : 2;
+          ctx.stroke();
+
+          ctx.fillStyle = active ? '#fff' : c.text;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.sub, nx, ny);
+          ctx.textBaseline = 'alphabetic';
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          const lx = nx + Math.cos(n.ang) * 34;
+          const ly = ny + Math.sin(n.ang) * 28 + (n.ang === -Math.PI / 2 ? 42 : 4);
+          if (i !== 0) ctx.fillText(n.label, lx, ly);
+        });
+
+        // Merkez etiket
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('KREBS', cx, cy - 4);
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillText(`DÖNGÜSÜ (×${turns})`, cx, cy + 12);
+
+        // Sağ tarafta anlık ürün kutusu
+        const ph = PHASES[step];
+        const px = W * 0.74;
+        const pw = W * 0.23;
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(px, 24, pw, H - 48, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Toplam Ürün', px + pw / 2, 44);
+
+        const rows = [
+          { k: 'CO₂', v: ph.co2 * turns, col: '#64748b' },
+          { k: 'NADH', v: ph.nadh * turns, col: '#8b5cf6' },
+          { k: 'FADH₂', v: ph.fadh * turns, col: '#f59e0b' },
+          { k: 'ATP', v: ph.atp * turns, col: '#22c55e' },
+        ];
+        rows.forEach((r, i) => {
+          const ry = 70 + i * 32;
+          ctx.fillStyle = r.col;
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(r.k, px + 12, ry);
+          ctx.textAlign = 'right';
+          ctx.fillText(String(r.v), px + pw - 12, ry);
+        });
+      };
+
+      const update = () => {
+        const ph = PHASES[step];
+        out('mode').textContent = turns === 1 ? '1 Tur (1 Asetil-CoA)' : '2 Tur (1 Glikoz)';
+        out('co2').textContent = String(ph.co2 * turns);
+        out('nadh').textContent = String(ph.nadh * turns);
+        out('fadh').textContent = String(ph.fadh * turns);
+        out('atp').textContent = String(ph.atp * turns);
+        out('desc').textContent = ph.desc;
+        draw();
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      update();
+    }
+  }
+  if (!customElements.get('ab-krebs')) customElements.define('ab-krebs', AbKrebs);
+</script>
+
+<style>
+  ab-krebs { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

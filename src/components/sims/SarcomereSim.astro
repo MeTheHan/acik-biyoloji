@@ -1,0 +1,257 @@
+---
+// Huxley Kayan İplikler Hipotezi: Sarkomer Kasılma Simülasyonu
+---
+
+<ab-sarcom class="widget">
+  <div class="widget-header">💪 Simülasyon: Huxley Kayan İplikler Hipotezi ve Sarkomer Bantları</div>
+  <div class="widget-body">
+    <canvas aria-label="Sarkomer kasılması sırasında Z çizgileri, A bandı, I bandı ve H bandı değişimi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Kasılma Yüzdesi <output data-for="contr" data-unit="%"></output></label>
+        <input type="range" name="contr" min="0" max="100" step="1" value="15" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-c="0">😌 Gevşek (%0)</button>
+        <button type="button" class="btn-secondary" data-c="50">⚡ Yarı Kasılı (%50)</button>
+        <button type="button" class="btn-secondary" data-c="100">🔥 Tam Kasılı (%100)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Sarkomer Boyu: <b data-r="sarc">2,68</b> µm</span>
+      <span class="readout">A Bandı (Miyozin): <b data-r="aband">1,60</b> µm (SABİT!)</span>
+      <span class="readout">I Bandı: <b data-r="iband">1,08</b> µm</span>
+      <span class="readout">H Bandı: <b data-r="hband">0,68</b> µm</span>
+    </div>
+    <p class="sim-note">Kas kasılırken <b>aktin (ince)</b> iplikler <b>miyozin (kalın)</b> ipliklerin arasına kayar: <b>Z çizgileri</b> yaklaşır, <b>I bandı</b> ve <b>H bandı</b> daralır (tam kasılmada H bandı kaybolur), ancak miyozin boyuna eşit olan <b>A bandı KESİNLİKLE DEĞİŞMEZ!</b></p>
+  </div>
+</ab-sarcom>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbSarcom extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="contr"]')!;
+      const contrIn = bindRange(this, 'contr', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-c]').forEach((b) => {
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.c!;
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const drawBracket = (
+        ctx: CanvasRenderingContext2D,
+        x1: number,
+        x2: number,
+        y: number,
+        color: string,
+        label: string,
+        above = false,
+      ) => {
+        if (x2 - x1 < 4) return;
+        const dir = above ? -1 : 1;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x1, y + dir * 7);
+        ctx.lineTo(x2, y + dir * 7);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = above ? 'bottom' : 'top';
+        ctx.fillText(label, (x1 + x2) / 2, y + dir * 10);
+        ctx.restore();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pct = contrIn() / 100; // 0..1
+
+        // Physiological lengths in micrometers (µm):
+        // Myosin (A-band) = 1.60 µm (STRICTLY CONSTANT)
+        // Actin (each side from Z-line) = 1.00 µm (STRICTLY CONSTANT)
+        // Sarcomere relaxed = 2.80 µm, fully contracted = 2.00 µm
+        const A_um = 1.6;
+        const actin_um = 1.0;
+        const sarc_um = 2.8 - pct * 0.8;
+        const I_um = Math.max(0, sarc_um - A_um); // total I-band (two halves)
+        const H_um = Math.max(0, sarc_um - 2 * actin_um); // H-zone in center
+
+        const pad = 16;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+        const cx = W / 2;
+        const scale = (W - 96) / 3.0; // px per µm
+        const zLeft = cx - (sarc_um / 2) * scale;
+        const zRight = cx + (sarc_um / 2) * scale;
+        const aLeft = cx - (A_um / 2) * scale;
+        const aRight = cx + (A_um / 2) * scale;
+        const actinLenPx = actin_um * scale;
+
+        const topY = pad + 44;
+        const botY = H - pad - 56;
+        const midY = (topY + botY) / 2;
+
+        // Subtle shaded region for A-band (constant width!)
+        ctx.fillStyle = 'rgba(224, 49, 49, 0.07)';
+        ctx.fillRect(aLeft, topY - 6, aRight - aLeft, botY - topY + 12);
+
+        // Subtle shaded region for H-band (shrinks to 0)
+        const hLeft = zLeft + actinLenPx;
+        const hRight = zRight - actinLenPx;
+        if (hRight > hLeft + 2) {
+          ctx.fillStyle = 'rgba(245, 159, 0, 0.14)';
+          ctx.fillRect(hLeft, topY - 4, hRight - hLeft, botY - topY + 8);
+        }
+
+        // M-line (center dashed)
+        ctx.save();
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cx, topY - 10);
+        ctx.lineTo(cx, botY + 10);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('M', cx, topY - 12);
+
+        // Z-lines (zig-zag dark bars on left & right)
+        const drawZLine = (zx: number) => {
+          ctx.save();
+          ctx.strokeStyle = c.text;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          const steps = 10;
+          const stepH = (botY - topY) / steps;
+          for (let i = 0; i <= steps; i++) {
+            const xOff = i % 2 === 0 ? -3 : 3;
+            const yy = topY + i * stepH;
+            if (i === 0) ctx.moveTo(zx + xOff, yy);
+            else ctx.lineTo(zx + xOff, yy);
+          }
+          ctx.stroke();
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('Z çizgisi', zx, topY - 12);
+          ctx.restore();
+        };
+        drawZLine(zLeft);
+        drawZLine(zRight);
+
+        // Actin (thin blue filaments) anchored to Z-lines
+        const rows = 4;
+        const rowGap = (botY - topY) / rows;
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 3;
+        for (let i = 0; i < rows; i++) {
+          const y = topY + rowGap * (i + 0.5) - rowGap * 0.28;
+          const y2 = topY + rowGap * (i + 0.5) + rowGap * 0.28;
+          [y, y2].forEach((ay) => {
+            ctx.beginPath();
+            ctx.moveTo(zLeft, ay);
+            ctx.lineTo(zLeft + actinLenPx, ay);
+            ctx.moveTo(zRight, ay);
+            ctx.lineTo(zRight - actinLenPx, ay);
+            ctx.stroke();
+          });
+        }
+
+        // Myosin (thick red filaments with cross-bridge heads) centered on M-line
+        for (let i = 0; i < rows; i++) {
+          const my = topY + rowGap * (i + 0.5);
+          ctx.strokeStyle = c.danger;
+          ctx.lineWidth = 6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(aLeft, my);
+          ctx.lineTo(aRight, my);
+          ctx.stroke();
+
+          // Myosin heads (cross-bridges)
+          ctx.strokeStyle = c.danger;
+          ctx.lineWidth = 1.6;
+          const headCount = 6;
+          for (let h = 0; h < headCount; h++) {
+            const t = (h + 1) / (headCount + 1);
+            const hxL = cx - 10 - t * ((aRight - aLeft) / 2 - 14);
+            const hxR = cx + 10 + t * ((aRight - aLeft) / 2 - 14);
+            const tilt = 4 + pct * 3;
+            [hxL, hxR].forEach((hx, side) => {
+              const dir = side === 0 ? -1 : 1;
+              ctx.beginPath();
+              ctx.moveTo(hx, my - 3);
+              ctx.lineTo(hx + dir * tilt, my - 9);
+              ctx.moveTo(hx, my + 3);
+              ctx.lineTo(hx + dir * tilt, my + 9);
+              ctx.stroke();
+            });
+          }
+        }
+
+        // Brackets below for A-band, I-band (left half), and H-band
+        drawBracket(ctx, aLeft, aRight, botY + 8, c.danger, `A Bandı = ${fmt(A_um, 2)} µm (Sabit)`, false);
+        drawBracket(ctx, zLeft, aLeft, botY + 30, c.primary, `½ I Bandı`, false);
+        if (hRight > hLeft + 10) {
+          drawBracket(ctx, hLeft, hRight, topY - 4, '#d97706', `H Bandı (${fmt(H_um, 2)} µm)`, true);
+        } else {
+          ctx.fillStyle = '#d97706';
+          ctx.font = 'bold 10.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('H Bandı Kayboldu! (0,00 µm)', cx, topY - 24);
+        }
+
+        // Legend top-left
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('— İnce iplik: Aktin (1,00 µm sabit)', pad + 10, pad + 6);
+        ctx.fillStyle = c.danger;
+        ctx.textAlign = 'right';
+        ctx.fillText('▬ Kalın iplik: Miyozin (1,60 µm sabit)', W - pad - 10, pad + 6);
+
+        // Readouts
+        out('sarc').textContent = fmt(sarc_um, 2);
+        out('aband').textContent = fmt(A_um, 2);
+        out('iband').textContent = fmt(I_um, 2);
+        out('hband').textContent = fmt(H_um, 2);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-sarcom')) customElements.define('ab-sarcom', AbSarcom);
+</script>
+
+<style>
+  ab-sarcom { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

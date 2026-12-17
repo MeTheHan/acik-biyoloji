@@ -1,0 +1,163 @@
+---
+title: "Kalp Döngüsü, İletim Sistemi ve Kan Basıncı"
+description: "Dört odacıklı insan kalbinin anatomisi, SA–AV düğümü elektriksel iletimi, EKG dalgaları, kalp debisi hesabı, büyük–küçük kan dolaşımı ve damarlarda kan basıncı dinamikleri."
+unit: dolasim-ve-bagisiklik-sistemi
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - "İnsan kalbinin dört odacığını, kapakçıkların görevlerini ve büyük–küçük kan dolaşımının rotasını açıklamak"
+  - "Sinoatriyal (SA) düğümden Purkinje liflerine uzanan elektriksel iletimi ve EKG'deki P–QRS–T dalgalarını kalp döngüsüyle eşleştirmek"
+  - "Kalp debisi (CO = HR × SV) ve Starling kılcal damar madde alışverişi mekanizmasını sayısal problemlerle yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CardiacCycleSim from '../../../components/sims/CardiacCycleSim.astro';
+
+## Göğsünde ömür boyu durmadan çalışan iki aşamalı pompa
+
+Şu an bu satırları okurken göğüs kafesinin biraz solunda, yaklaşık yumruğun büyüklüğünde bir kas organı dakikada ortalama 72 kez kasılıp gevşiyor. Bir insan ömrü boyunca yaklaşık **2,5 ila 3 milyar kez** atan kalp, tek bir pompa gibi görünse de aslında yan yana kaynaşmış **iki ayrı pompa** gibi çalışır. Kalbin sağ tarafı vücuttan dönen oksijence fakir (karbondioksitçe zengin) kanı alır ve temizlenmesi için akciğerlere gönderir (**küçük kan dolaşımı**). Kalbin sol tarafı ise akciğerlerden gelen oksijence zengin kanı alır ve yüksek basınçla aort üzerinden beyinden ayak parmaklarına kadar tüm vücuda pompalar (**büyük kan dolaşımı**).
+
+Bu iki tarafın birbirine karışmamasını aradaki kaslı bölme (**septum**) sağlar. Üstteki iki odacık kanı toplayan **kulakçıklar (atriyumlar)**, alttaki iki kalın duvarlı odacık ise kanı damarlara fırlatan **karıncıklardır (ventriküller)**. Özellikle **sol karıncığın** kas tabakası (*miyokart*), sağ karıncığa göre yaklaşık üç kat daha kalındır; çünkü sağ karıncık kanı yalnızca birkaç santimetre ötedeki akciğerlere iterken, sol karıncık kanı tüm vücut kılcallarından geçirecek kadar büyük bir basınç üretmek zorundadır.
+
+### Kalp Kapakçıkları ve Tek Yönlü Akış: "Lub–Dub" Sesleri Nereden Gelir?
+
+Kanın kalp içinde asla geri kaçmaması için dört stratejik kapakçık görev yapar. Sağ kulakçık ile sağ karıncık arasında üç yaprakçıklı **triküspit kapak**, sol kulakçık ile sol karıncık arasında iki yaprakçıklı **biküspit (mitral) kapak** bulunur. Bu ikisine topluca **atriyoventriküler (AV) kapaklar** denir. Karıncıkların çıkışında — sağ karıncıktan akciğer atardamarına ve sol karıncıktan aorta açılan kapılarda — ise **yarımay (semilunar) kapakçıkları** yer alır.
+
+Bir stetoskopla kalbini dinlediğinde duyduğun o meşhur **"lub–dub"** ritmi kasların kasılma sesi değil, **kapakçıkların hızla kapanma sesidir**:
+- **Birinci kalp sesi (S1 — "Lub"):** Karıncıklar kasılmaya başladığı anda iç basınç fırlar ve kanın kulakçıklara geri kaçmasını önlemek için **AV kapaklar** sertçe kapanır.
+- **İkinci kalp sesi (S2 — "Dub"):** Karıncıklar gevşemeye geçtiğinde aort ve akciğer atardamarındaki kan geriye doğru itilir; bu geri akış **yarımay kapakçıklarını** kapatarak daha kısa ve keskin ikinci sesi üretir.
+
+### Kalbin Kendi Kendini Uyarabilmesi: SA Düğümü ve EKG
+
+İskelet kaslarının aksine kalp kası **miyojeniktir**; yani beyinden sinir uyarısı gelmese bile kendi ritmik elektriksel uyarısını üretebilir (elbette otonom sinir sistemi ve adrenalin hızını artırıp azaltabilir). Bu elektriksel zincir tam bir saat hassasiyetinde ilerler:
+
+1. **Sinoatriyal (SA) Düğüm (Doğal Kalp Pili):** Sağ kulakçık duvarında yer alır. Kendiliğinden aksiyon potansiyeli başlatır; uyarı iki kulakçığa hızla yayılır ve kulakçıklar kasılır (**EKG'de P dalgası**).
+2. **Atriyoventriküler (AV) Düğüm:** Kulakçıklarla karıncıklar arasındaki sınırda bulunur. Uyarıyı yaklaşık **0,1 saniye geciktirir** — bu hayati duraklama, karıncıklar kasılmadan önce kulakçıkların içindeki kanı tamamen karıncıklara boşaltmasına zaman tanır.
+3. **His Demetleri ve Purkinje Lifleri:** Gecikmenin ardından uyarı karıncık duvarının tabanından yukarıya doğru yıldırım hızıyla yayılır. Karıncıklar aşağıdan yukarıya doğru güçlü biçimde kasılır (**EKG'de QRS kompleksi**) ve kanı damarlara fırlatır.
+4. **Karıncık Gevşemesi:** Kasılma bitince karıncık hücreleri yeniden polarize olur (**EKG'de T dalgası**) ve tüm odacıkların gevşediği **genel diyastol** evresine girilir.
+
+### Damar Tipleri: Atardamar, Kılcal Damar ve Toplardamar Karşılaştırması
+
+Kalpten çıkan kan yüksek basınçlı atardamarlardan geçer, madde alışverişinin yapıldığı mikroskobik kılcal damarlara dağılır ve toplardamarlarla kalbe geri döner. Bu üç damar tipinin yapısal ve fiziksel özellikleri sınavlarda en sık karşılaştırılan başlıklardır:
+
+| Özellik | Atardamar (Arter) | Kılcal Damar (Kapiller) | Toplardamar (Ven) |
+| :--- | :--- | :--- | :--- |
+| **Kan Akış Yönü** | Kalpten organlara | Atardamardan toplardamara | Organlardan kalbe |
+| **Duvar Yapısı** | Kalın düz kas + bol elastik lif | Tek katlı yassı epitel (*endotel*) | İnce düz kas, geniş lümen |
+| **Kan Basıncı** | En yüksek ($120/80\ \text{mmHg}$) | Orta–düşük ($32 \to 15\ \text{mmHg}$) | En düşük ($0\text{–}10\ \text{mmHg}$) |
+| **Kan Akış Hızı** | En hızlı | **En yavaş** (toplam kesit alanı en geniş!) | Orta (atardamardan yavaş) |
+| **Tek Yönlü Kapakçık** | Yok (kalp çıkışı hariç) | Yok | **Var** (kalp seviyesinin altındakilerde) |
+| **Madde Alışverişi** | Yapılmaz | **Yalnızca burada yapılır** | Yapılmaz |
+
+<Callout type="formul" title="Kalp Debisi (Cardiac Output) ve Ortalama Kan Basıncı">
+Kalbin bir dakikada vücuda pompaladığı toplam kan hacmine **kalp debisi** ($\text{CO}$) denir. Bu değer, dakikadaki kalp atım hızı ($\text{HR}$) ile her kasılmada sol karıncıktan atılan **atım hacminin** ($\text{SV}$) çarpımına eşittir:
+$$
+\text{CO} = \text{HR} \times \text{SV}
+$$
+Dinlenme hâlindeki sağlıklı bir yetişkinde $\text{HR} \approx 72\ \text{atım/dk}$ ve $\text{SV} \approx 70\ \text{mL}$ olduğunda:
+$$
+\text{CO} = 72 \times 70\ \text{mL/dk} = 5040\ \text{mL/dk} \approx 5{,}04\ \text{L/dk}
+$$
+Kılcal damarlarda madde alışverişi ise **Starling hipotezine** göre kan basıncı ($P_{\text{kan}}$) ile kan proteinlerinin oluşturduğu sabit ozmotik basınç ($P_{\text{ozm}} \approx 25\ \text{mmHg}$) arasındaki farkla yürür: atardamar ucunda $P_{\text{kan}} > P_{\text{ozm}}$ olduğu için besin ve oksijen dokuya süzülür; toplardamar ucunda $P_{\text{kan}} < P_{\text{ozm}}$ olduğu için atıklar kana geri emilir.
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda iki klasik tuzak: Akciğer damarları ve akış hızı!">
+Birincisi, "tüm atardamarlar temiz (oksijence zengin) kan taşır" ifadesi **yanlıştır**! **Akciğer atardamarı** kalpten çıktığı için atardamardır ama kirli (oksijence fakir) kan taşır; **akciğer toplardamarı** ise kalbe döndüğü için toplardamardır ama temiz kan taşır. İkincisi, kılcal damarların tek tek çapı çok küçük olmasına rağmen sayıları milyarları bulduğundan **toplam kesit alanları en geniştir**; bu nedenle kanın akış hızı en düşük kılcal damarlarda ölçülür — tıpkı dar bir nehrin geniş bir göle dökülünce yavaşlaması gibi!
+</Callout>
+
+## Simülasyonla keşfet: Kalp hızı arttıkça EKG ve debi nasıl değişir?
+
+Aşağıdaki kalp döngüsü ve EKG simülasyonunda sürgüleri ve hazır düğmeleri kullanarak şu 3 adımı uygula:
+
+1. **Dinlenme ritmini izle:** **😌 Dinlenme (72 / 70)** düğmesine tıkla. Sol panelde AV kapakların kapandığı an **LUB!** sesinin tam **QRS kompleksiyle**, yarımay kapakların kapandığı an **DUB!** sesinin ise **T dalgasının** hemen bitimiyle çakıştığını gözlemle.
+2. **Sporcu kalbinin sırrını keşfet:** **🏃 Sporcu (52 / 95)** düğmesine bas. Kalp atım hızı dakikada 52'ye düşmesine rağmen atım hacmi 95 mL'ye çıktığı için kalp debisinin hâlâ yaklaşık $4{,}94\ \text{L/dk}$ düzeyinde kaldığını gör!
+3. **Egzersiz moduna geç:** **🔥 Egzersiz (160 / 105)** düğmesine tıkla. Döngü süresinin $0{,}83\ \text{s}$'den $0{,}38\ \text{s}$'ye kısaldığını ve kalp debisinin $16{,}8\ \text{L/dk}$'ya — dinlenmenin 3 katından fazlasına — fırladığını doğrula.
+
+<CardiacCycleSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kalp atım hızı arttığında kalp döngüsünün en çok kısalan bölümü **genel diyastol** (dinlenme ve dolum) evresidir. Düzenli dayanıklılık egzersizi yapan sporcularda kalp kası güçlendiği için **atım hacmi (SV)** büyür; bu sayede kalp aynı debiyi daha düşük nabızla, yani kendini daha az yorarak sağlayabilir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Frank–Starling Yasası ve Poiseuille Akışı">
+Kardiyovasküler fizyolojide **Frank–Starling yasası**, kalbe dönen kan hacmi (*venöz dönüş*) arttıkça karıncık kası liflerinin daha fazla gerildiğini ve aktin–miyozin örtüşmesinin optimize olmasıyla kasılma gücünün otomatik olarak yükseldiğini ifade eder. Damarlardaki akış direnci ($R$) ise **Poiseuille yasasına** göre damar yarıçapının dördüncü kuvvetiyle ters orantılıdır ($R \propto 1/r^4$). Bu yüzden arteriyol yarıçapının sadece %10 daralması bile akış direncini yaklaşık %52 artırarak kan basıncını hızla düzenler!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Egzersiz sırasında kalp debisinin hesaplanması">
+Dinlenme hâlinde nabzı $70\ \text{atım/dk}$ ve atım hacmi $70\ \text{mL}$ olan bir öğrencinin, tempolu koşu sırasında nabzı $150\ \text{atım/dk}$'ya, atım hacmi ise $100\ \text{mL}$'ye yükseliyor. Bu öğrencinin kalp debisi dinlenmeden koşuya geçerken kaç $\text{L/dk}$ artmıştır?
+
+<Fragment slot="cozum">
+**1. Adım — Dinlenme kalp debisini hesapla:**
+$$
+\text{CO}_{\text{dinlenme}} = \text{HR}_1 \times \text{SV}_1 = 70 \times 70 = 4900\ \text{mL/dk} = 4{,}9\ \text{L/dk}
+$$
+
+**2. Adım — Koşu sırasındaki kalp debisini hesapla:**
+$$
+\text{CO}_{\text{koşu}} = \text{HR}_2 \times \text{SV}_2 = 150 \times 100 = 15000\ \text{mL/dk} = 15{,}0\ \text{L/dk}
+$$
+
+**3. Adım — Artış miktarını bul:**
+$$
+\Delta \text{CO} = 15{,}0 - 4{,}9 = 10{,}1\ \text{L/dk}
+$$
+
+**Kontrol:** Egzersizde hem nabız hem de atım hacmi birlikte arttığı için kaslara dakikada $10{,}1\ \text{litre}$ daha fazla kan gönderilir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Yorum): Starling hipotezi ve ödem oluşumu">
+Bir hastanın kan plazmasındaki albümin proteini düzeyi karaciğer yetmezliği nedeniyle belirgin biçimde düşmüştür. Starling hipotezine göre bu hastanın kılcal damarlarında madde alışverişi nasıl etkilenir ve dokularda hangi belirti ortaya çıkar?
+
+<Fragment slot="cozum">
+**1. Adım — Ozmotik basıncı değerlendir:**
+Kanın protein ozmotik basıncını ($P_{\text{ozm}}$) başlıca albümin gibi plazma proteinleri oluşturur. Albümin azalınca $P_{\text{ozm}}$ normal değeri olan $25\ \text{mmHg}$'nin altına düşer.
+
+**2. Adım — Süzülme ve geri emilimi karşılaştır:**
+- Atardamar ucunda süzülme basıncı ($P_{\text{kan}} - P_{\text{ozm}}$) **artar**; doku sıvısına normalden daha fazla su geçer.
+- Toplardamar ucunda geri emilim basıncı ($P_{\text{ozm}} - P_{\text{kan}}$) **azalır**; doku sıvısı kana yeterince geri çekilemez.
+
+**Sonuç:** Doku boşluklarında sıvı birikir ve klinik olarak **ödem** (şişlik) oluşur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Elektrokardiyogram (EKG) kaydında gözlenen QRS kompleksi sırasında kalpte aşağıdakilerden hangisi doğrudan gerçekleşir?"
+  options={[
+    "Kulakçıklar kasılır ve yarımay kapakçıkları kapanır",
+    "Karıncıklar depolarize olarak kasılmaya başlar ve AV kapakların kapanmasıyla birinci kalp sesi (Lub) duyulur",
+    "Tüm kalp odacıkları gevşer ve genel diyastol evresi başlar",
+    "Yalnızca sağ kulakçık kasılarak kanı aort damarına pompalar"
+  ]}
+  answer={1}
+  explanation="QRS kompleksi uyarının His demetleri ve Purkinje lifleriyle karıncıklara yayılıp karıncık kasılmasını (sistolünü) başlatmasını gösterir. Bu anda yükselen karıncık basıncı AV kapakları (triküspit ve biküspit) kapatarak 'Lub' (S1) sesini oluşturur."
+/>
+
+<NumericQuestion
+  question="Bir sporcunun dinlenme hâlindeki kalp atım hızı $50\ \text{atım/dk}$ ve her atımda sol karıncıktan pompaladığı atım hacmi $100\ \text{mL}$'dir. Bu sporcunun kalp debisi ($\text{CO}$) kaç $\text{L/dk}$'dır?"
+  answer={5}
+  tolerance={0.1}
+  unit="L/dk"
+  hint="$\text{CO} = \text{HR} \times \text{SV}$ formülünü uygula ve bulduğun $\text{mL/dk}$ değerini $1000$'e bölerek $\text{L/dk}$'ya çevir."
+  explanation="$\text{CO} = 50 \times 100 = 5000\ \text{mL/dk} = 5\ \text{L/dk}$."
+/>
+
+<NumericQuestion
+  question="Kalp atım hızı dakikada $120$ atım olan bir bireyde, tek bir kalp döngüsünün (bir atımın) süresi kaç saniyedir?"
+  answer={0.5}
+  tolerance={0.02}
+  unit="s"
+  hint="Bir dakika $60$ saniyedir; tek bir döngü süresi $T = 60 / \text{HR}$ formülüyle bulunur."
+  explanation="$T = 60\ \text{s} / 120\ \text{atım} = 0{,}5\ \text{s}$."
+/>
+
+## Özet
+
+- İnsan kalbi dört odacıklı çift bir pompadır: sağ taraf kirli kanı akciğerlere (**küçük dolaşım**), sol taraf temiz kanı tüm vücuda (**büyük dolaşım**) gönderir.
+- Kalp sesleri kapakçıkların kapanmasıyla oluşur: **AV kapakların** kapanması *"Lub" (S1)*, **yarımay kapakçıkların** kapanması *"Dub" (S2)* sesini verir.
+- Elektriksel uyarı **SA düğümü → AV düğümü → His demeti → Purkinje lifleri** sırasını izler; EKG'de **P** kulakçık kasılmasını, **QRS** karıncık kasılmasını, **T** karıncık gevşemesini temsil eder.
+- Kan basıncı en yüksek atardamarlarda, kan akış hızı ise toplam kesit alanı en geniş olan **kılcal damarlarda** en düşüktür; madde alışverişi Starling hipotezine göre yalnızca kılcallarda gerçekleşir.

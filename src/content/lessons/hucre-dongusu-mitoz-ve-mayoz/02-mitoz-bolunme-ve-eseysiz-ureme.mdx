@@ -1,0 +1,162 @@
+---
+title: "Mitoz Bölünme Evreleri ve Eşeysiz Üreme"
+description: "Karyokinezin dört aşamasını (profaz, metafaz, anafaz, telofaz), bitki ve hayvan hücrelerindeki sitokinez farkını, kromozom-DNA grafiklerini ve eşeysiz üreme çeşitlerini öğren."
+unit: hucre-dongusu-mitoz-ve-mayoz
+order: 2
+duration: 16
+level: Temel
+objectives:
+  - "Mitoz bölünmenin profaz, metafaz, anafaz ve telofaz evrelerindeki yapısal değişimleri ve kromozom hareketlerini sırasıyla açıklamak"
+  - "Hayvan hücrelerindeki boğumlanma ile bitki hücrelerindeki ara lamel oluşumunu karşılaştırmak"
+  - "Mitoz temelli eşeysiz üreme çeşitlerini (bölünme, tomurcuklanma, vejetatif, rejenerasyon, sporla üreme) gerçek canlı örnekleriyle ilişkilendirmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import MitosisPhasesSim from '../../../components/sims/MitosisPhasesSim.astro';
+
+## Tek bir döllenmiş yumurtadan trilyonlarca özdeş hücre nasıl oluşur?
+
+Senin vücudundaki yaklaşık $37$ trilyon hücrenin tamamı, tek bir döllenmiş yumurta hücresinin (**zigot**) art arda geçirdiği **mitoz bölünmelerle** meydana geldi. Üstelik bugün bile kemik iliğin her saniye milyonlarca yeni kan hücresi, bağırsak epitelin ise birkaç günde bir yepyeni bir örtü tabakası üretiyor. Bütün bu yenilenme sürecinde genetik bilginin tek bir harfi bile kaybolmadan her iki yavru hücreye eksiksiz kopyalanması gerekir. İşte **mitoz bölünme**, bir ana hücreden genetik olarak birbirinin ve ana hücrenin **tıpatıp aynısı iki yavru hücre** üreten kusursuz fotokopi mekanizmasıdır.
+
+Mitoz; hem **haploit ($n$)**, hem **diploit ($2n$)**, hem de **triploit ($3n$)** hücrelerde gerçekleşebilir. Tek hücreli ökaryotlarda (örneğin amip veya öglena) **üremeyi** sağlarken, çok hücreli canlılarda **büyüme, gelişme, doku onarımı ve eşeysiz üreme** görevlerini üstlenir.
+
+### Karyokinez (Çekirdek Bölünmesi): Dört Sahnelik Kusursuz Koreografi
+
+İnterfazda DNA'sını eşleyen ($2C \to 4C$) hücre, **karyokinez** adı verilen dört ardışık aşamaya girer. Sırayı kolayca hatırlamak için **P-M-A-T** kısaltmasını kullanabilirsin:
+
+1. **Profaz:** İnterfazdaki gevşek kromatin iplikleri kısalıp kalınlaşarak ışık mikroskobunda görülebilen **kardeş kromatitli kromozomlara** dönüşür. Çekirdek zarı ve çekirdekçik eriyerek kaybolur. Hayvan hücrelerinde eşlenmiş **sentrozomlar** zıt kutuplara göç eder ve aralarında mikrotübüllerden oluşan **iğ iplikleri** kurulur. (Yüksek yapılı bitki hücrelerinde sentrozom yoktur; iğ ipliklerini sitoplazmadaki özel mikrotübül düzenleyici bölgeler üretir.)
+2. **Metafaz:** İğ iplikleri kromozomların **kinetokor** proteinlerine tutunarak tüm kromozomları hücrenin tam ortasındaki **ekvatoral düzleme** tek sıra hâlinde dizer. Kromozomların en yoğun, en belirgin ve sayılabilir olduğu evre metafazdır! Genetik laboratuvarlarında **karyotip analizi** (örneğin Down sendromu tanısı) bu nedenle daima metafaz fotoğrafından yapılır.
+3. **Anafaz:** Mitozun en dramatik anıdır. Kardeş kromatitleri bir arada tutan sentromerler ayrılır ve iğ ipliklerinin kısalmasıyla her kardeş kromatit zıt kutuplara çekilir. Ayrıldıkları andan itibaren her kromatit artık bağımsız bir **kromozom** sayılır! Bu yüzden anafazda tek hücre içindeki kromozom sayısı **geçici olarak iki katına** çıkar ($2n \to 4n$).
+4. **Telofaz:** Kutuplara ulaşan kromozomlar yeniden açılarak ince kromatin ipliklerine döner. İğ iplikleri kaybolur, iki kutupta iki yeni **çekirdek zarı** ve çekirdekçik oluşur. Kısacası telofaz, profazın neredeyse tam tersidir.
+
+### Sitokinez (Sitoplazma Bölünmesi): Hayvan vs. Bitki Farkı
+
+Çekirdek bölünmesi tamamlanırken sitoplazma da ikiye paylaşılır. Bu aşamada hücre duvarının varlığı belirleyici bir fark yaratır:
+
+| Özellik | Hayvan Hücresinde Mitoz | Bitki Hücresinde Mitoz |
+| :--- | :--- | :--- |
+| **Sentrozom** | Vardır; iğ ipliklerinin organizasyonuna katılır | Yoktur (yüksek yapılı bitkilerde); sitoplazmik proteinler iğ ipliği üretir |
+| **Sitokinez Mekanizması** | **Boğumlanma** (aktin-miyozin mikrofilament halkası dıştan içe daralır) | **Ara lamel (hücre plağı)** oluşumu (Golgi kesecikleri içten dışa birleşir) |
+| **Hücre Duvarı Etkisi** | Esnek zar kolayca büzülerek ikiye ayrılır | Sert selüloz çeper boğumlanmaya izin vermez; yeni duvar ortadan kurulur |
+| **Oluşan Hücreler** | Genetik olarak özdeş $2$ hücre (aynı kromozom sayısı) | Genetik olarak özdeş $2$ hücre (aynı kromozom sayısı) |
+
+### Eşeysiz Üreme: Mitozun Doğadaki Yansımaları
+
+Tek bir ata bireyden döllenme olmaksızın, temeli **mitoz bölünmeye** dayanan yeni bireyler oluşmasına **eşeysiz üreme** denir. Eşeysiz üremede mutasyon olmadığı sürece **genetik çeşitlilik oluşmaz**; bu sayede çevreye zaten mükemmel uyum sağlamış bir canlı çok hızlı biçimde çoğalabilir.
+
+- **İkiye Bölünme:** Amip, paramesyum, öglena (ve prokaryot olan bakterilerde amitoz benzeri basit bölünme) ile hızlı çoğalma.
+- **Tomurcuklanma:** Bira mayası ve hidrada ana canlının vücudunda oluşan çıkıntının büyüyerek yeni bireye dönüşmesi.
+- **Vejetatif Üreme:** Bitkilerin dal, yaprak, yumru (patates), sürünücü gövde (çilek) veya çelikleme/aşılama yoluyla aynı kalıtsal nitelikte yeni bitkiler vermesi.
+- **Rejenerasyon (Yenilenme):** Planarya veya denizyıldızında kopan vücut parçalarının eksik kısımlarını tamamlayarak tam bir bireye dönüşmesi. (Dikkat: Kertenkelenin kopan kuyruğunu yenilemesi üreme değil, yalnızca **organ düzeyinde yenilenmedir**!)
+- **Sporla Üreme:** Mantarlar, kara yosunları ve eğrelti otlarında olumsuz koşullara dayanıklı **$n$ kromozomlu sporların** uygun ortamda mitozla çimlenmesi.
+
+<Callout type="formul" title="Art Arda Mitoz Bölünme Formülü">
+Bir ana hücre art arda $n$ kez mitoz bölünme geçirdiğinde oluşan toplam hücre sayısı:
+$$
+\text{Hücre Sayısı} = 2^n
+$$
+Oluşan tüm hücrelerin **kromozom sayısı** ($2n$) ve **DNA dizilimi** (mutasyon yoksa) başlangıçtaki ana hücreyle tamamen aynıdır.
+</Callout>
+
+<Callout type="dikkat" title="Anafaz tuzağına dikkat et!">
+Sınavlarda en sık sorulan grafik sorusu şudur: "$2n = 4$ kromozomlu bir hücrenin mitoz anafazında hücrede kaç kromozom bulunur?" Cevap $4$ değil, **$8$**'dir! Çünkü kardeş kromatitler ayrıldığı anda her biri bağımsız birer kromozom kabul edilir. Sitokinez tamamlanıp iki ayrı hücre oluştuğunda her yeni hücrede yeniden $4$ kromozom bulunur.
+</Callout>
+
+## Simülasyonla keşfet: 2n = 4 kromozomlu bir hücrede mitoz
+
+Aşağıdaki interaktif animasyonda sürgüyü kaydırarak veya aşama butonlarına basarak 3 adımlı gözlemi tamamla:
+
+1. **Metafaz dizilimini incele:** **Metafaz** butonuna bas. $4$ adet X biçimli kromozomun ($8$ kromatit) hücrenin tam ortasında tek sıra hâlinde dizildiğini ve sağdaki DNA çubuğunun $4C$ olduğunu gör.
+2. **Anafaz sıçramasını yakala:** **Anafaz** butonuna geç. Kardeş kromatitler zıt kutuplara çekilirken sağdaki **Kromozom** çubuğunun aniden $4$'ten **$8$'e** sıçradığına dikkat et!
+3. **Sitokinezi tamamla:** **Telofaz / Sitokinez** butonuna bas. Hücre zarının boğumlanarak ikiye ayrıldığını ve her biri $2n = 4$ kromozomlu, $2C$ DNA'lı **iki özdeş diploit hücrenin** oluştuğunu doğrula.
+
+<MitosisPhasesSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Mitoz bölünme boyunca **homolog kromozomlar asla eşleşmez** (sinapsis veya tetrat oluşmaz) ve **krossing-over görülmez**. Tüm olay, eşlenmiş kardeş kromatitlerin adil biçimde iki kutba paylaştırılmasından ibarettir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kinetokor Motor Proteinleri ve Anafaz A/B">
+Anafaz aslında iki eş zamanlı mekanizmayla yürür: **Anafaz A**'da kinetokor mikrotübülleri her iki uçtan depolimerize olurken dinein/kinezin motor proteinleri kromatitleri kutuplara çeker. **Anafaz B**'de ise kutupsal mikrotübüller birbirinin üzerinden kayarak hücrenin iki kutbunu birbirinden uzaklaştırır ve sitokinez için alanı genişletir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Art arda mitoz ve kromozom hesabı">
+Kromozom sayısı $2n = 24$ olan bir bitki meristem hücresi, uygun laboratuvar koşullarında art arda **$4$ kez mitoz bölünme** geçiriyor. Bölünmeler sonunda toplam kaç hücre oluşur ve her bir hücrenin kromozom sayısı kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Toplam hücre sayısını hesapla:**
+Her mitoz hücre sayısını ikiye katlar ($2^n$):
+$$
+\text{Hücre Sayısı} = 2^4 = 16\ \text{hücre}
+$$
+
+**2. Adım — Her hücrenin kromozom sayısını belirle:**
+Mitoz bölünmede kromozom sayısı korunduğu için oluşan $16$ hücrenin her biri yine **$2n = 24$** kromozoma sahiptir.
+
+**Kontrol:** $1 \to 2 \to 4 \to 8 \to 16$ şeklinde 4 adımda $16$ hücre elde edilir ve hepsi $24$ kromozomludur. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Metafaz ve Anafazda kromatit vs. kromozom">
+$2n = 18$ kromozomlu bir hayvan hücresi mitoz bölünme geçirmektedir. Bu hücrenin **metafaz** evresindeki **kromatit sayısı** ile **anafaz** evresindeki geçici **kromozom sayısının** toplamı kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler bazen anafazda kromatit sayısının da iki katına çıktığını sanır; oysa DNA anafazda yeniden eşlenmez!
+
+**1. Adım — Metafazdaki kromatit sayısını bul:**
+Hücrede $18$ kromozom vardır ve interfazdaki $\text{S}$ evresinden sonra her kromozom $2$ kardeş kromatitten oluşur:
+$$
+\text{Metafaz kromatit sayısı} = 18 \times 2 = 36
+$$
+
+**2. Adım — Anafazdaki kromozom sayısını bul:**
+Anafazda $18$ kromozomun $36$ kardeş kromatiti birbirinden ayrılır. Ayrılan her kromatit artık bağımsız bir **kromozom** sayıldığı için hücrede geçici olarak **$36$ kromozom** bulunur.
+
+**3. Adım — Toplamı hesapla:**
+$$
+36 + 36 = 72
+$$
+
+**Kontrol:** Metafazdaki $36$ kromatit anafazda $36$ bağımsız kromozoma dönüşmüştür; toplamları $72$'dir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Yüksek yapılı bir bitki hücresinin mitoz bölünmesi sırasında aşağıdakilerden hangisi GERÇEKLEŞMEZ?"
+  options={[
+    "Kromozomların metafaz evresinde ekvatoral düzleme dizilmesi",
+    "Anafaz evresinde kardeş kromatitlerin zıt kutuplara çekilmesi",
+    "Sitokinez sırasında hücre zarının dıştan içe boğumlanması",
+    "Golgi aygıtı keseciklerinin birleşerek ara lamel oluşturması"
+  ]}
+  answer={2}
+  explanation="Bitki hücrelerinde sert selüloz hücre duvarı bulunduğu için sitokinez dıştan içe boğumlanma ile değil, Golgi keseciklerinin oluşturduğu ara lamel (hücre plağı) ile içten dışa gerçekleşir."
+/>
+
+<NumericQuestion
+  question="Bir ana hücre art arda $5$ kez mitoz bölünme geçirdiğinde toplam kaç yavru hücre oluşur?"
+  answer={32}
+  tolerance={0.1}
+  unit="hücre"
+  hint="Art arda $n$ mitoz sonunda $2^n$ hücre oluşur."
+  explanation="$2^5 = 32$ yavru hücre oluşur."
+/>
+
+<NumericQuestion
+  question="$2n = 12$ kromozomlu bir vücut hücresinin mitoz anafaz evresinde, tek hücre içinde geçici olarak kaç kromozom sayılır?"
+  answer={24}
+  tolerance={0.1}
+  unit="kromozom"
+  hint="Anafazda kardeş kromatitler ayrıldığı için kromozom sayısı geçici olarak iki katına çıkar."
+  explanation="Her bir kromozomun $2$ kardeş kromatiti anafazda ayrılıp bağımsız kromozom hâline gelir: $12 \times 2 = 24$ kromozom."
+/>
+
+## Özet
+
+- **Mitoz bölünme**, tek bir hücreden genetik olarak özdeş **iki yavru hücre** oluşturur ve kromozom sayısını sabit tutar ($2n \to 2n$ veya $n \to n$).
+- **Karyokinez** sırasıyla **Profaz $\to$ Metafaz $\to$ Anafaz $\to$ Telofaz** evrelerinden geçer; anafazda kardeş kromatitlerin ayrılmasıyla kromozom sayısı geçici olarak iki katına çıkar.
+- **Sitokinez** hayvan hücrelerinde mikrofilamentlerle **boğumlanma**, bitki hücrelerinde ise Golgi kaynaklı **ara lamel** oluşumuyla gerçekleşir.
+- **Eşeysiz üreme** mitoz temellidir; genetik çeşitlilik sağlamadan hızlı çoğalmaya olanak tanır.

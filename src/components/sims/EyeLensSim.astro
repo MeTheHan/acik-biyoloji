@@ -1,0 +1,269 @@
+---
+// Göz Kusurları (Normal, Miyop, Hipermetrop) ve Merceklerle Düzeltme Simülasyonu
+---
+
+<ab-eyelens class="widget">
+  <div class="widget-header">👁️ Simülasyon: Göz Kusurları (Miyop / Hipermetrop) ve Mercek Düzeltmesi</div>
+  <div class="widget-body">
+    <canvas aria-label="Göz küresi, göz merceği, düzeltici mercek ve ışık ışınlarının retina üzerindeki odaklanması"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <span class="ctrl-tag">Göz Durumu:</span>
+        <button type="button" class="btn-secondary" data-eye="normal">👁️ Normal Göz</button>
+        <button type="button" class="btn-secondary" data-eye="miyop">🔍 Miyop (Uzağı Bulanık)</button>
+        <button type="button" class="btn-secondary" data-eye="hipermetrop">📖 Hipermetrop (Yakını Bulanık)</button>
+      </div>
+      <div class="control btn-row">
+        <span class="ctrl-tag">Gözlük Merceği:</span>
+        <button type="button" class="btn-secondary" data-lens="none">🚫 Düzeltme YOK</button>
+        <button type="button" class="btn-secondary" data-lens="kalin">)( Kalın Kenarlı (İçbükey)</button>
+        <button type="button" class="btn-secondary" data-lens="ince">() İnce Kenarlı (Dışbükey)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Göz: <b data-r="eye">Miyop</b></span>
+      <span class="readout">Mercek: <b data-r="lens">Düzeltme YOK</b></span>
+      <span class="readout">Odak Konumu: <b data-r="focus">Retinanın Önünde</b></span>
+      <span class="readout">Görüntü: <b data-r="clarity">Bulanık ✗</b></span>
+    </div>
+    <p class="sim-note"><b>Miyop</b> gözde göz küresi normalden uzundur (veya mercek fazla kırıcıdır); görüntü retinanın <b>önüne</b> düşer ve ışığı dağıtan <b>kalın kenarlı mercekle</b> düzeltilir. <b>Hipermetrop</b> gözde ise görüntü retinanın <b>arkasına</b> düşer ve <b>ince kenarlı mercekle</b> öne çekilir.</p>
+  </div>
+</ab-eyelens>
+
+<script>
+  import { fitCanvas, themeColors } from '../../scripts/canvas';
+
+  class AbEyeLens extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.48);
+
+      let eye: 'normal' | 'miyop' | 'hipermetrop' = 'miyop';
+      let lens: 'none' | 'kalin' | 'ince' = 'none';
+
+      const eyeBtns = this.querySelectorAll<HTMLButtonElement>('[data-eye]');
+      const lensBtns = this.querySelectorAll<HTMLButtonElement>('[data-lens]');
+
+      const updateUI = () => {
+        eyeBtns.forEach((b) => {
+          b.style.outline = b.dataset.eye === eye ? '2px solid var(--primary)' : 'none';
+        });
+        lensBtns.forEach((b) => {
+          b.style.outline = b.dataset.lens === lens ? '2px solid var(--accent)' : 'none';
+        });
+        draw();
+      };
+
+      eyeBtns.forEach((b) =>
+        b.addEventListener('click', () => {
+          eye = b.dataset.eye as typeof eye;
+          updateUI();
+        }),
+      );
+      lensBtns.forEach((b) =>
+        b.addEventListener('click', () => {
+          lens = b.dataset.lens as typeof lens;
+          updateUI();
+        }),
+      );
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 14;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+        const cy = H / 2 + 4;
+        const glassesX = W * 0.28;
+        const eyeLensX = W * 0.46;
+        const baseRx = Math.min(W * 0.17, H * 0.34);
+        const eyeRx = eye === 'miyop' ? baseRx * 1.18 : eye === 'hipermetrop' ? baseRx * 0.84 : baseRx;
+        const eyeRy = baseRx * 0.94;
+        const eyeCx = eyeLensX + eyeRx * 0.72;
+        const retinaX = eyeCx + eyeRx;
+
+        // Draw Eyeball
+        ctx.save();
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(eyeCx, cy, eyeRx, eyeRy, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Retina arc (yellowish/accent highlight at back of eye)
+        ctx.strokeStyle = '#f59f00';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(eyeCx, cy, eyeRx - 2, eyeRy - 2, 0, -0.75, 0.75);
+        ctx.stroke();
+
+        // Optic nerve exit
+        ctx.fillStyle = c.muted;
+        ctx.fillRect(retinaX - 2, cy - 12, 22, 24);
+        ctx.restore();
+
+        // Crystalline eye lens (always biconvex)
+        ctx.fillStyle = '#339af0';
+        ctx.globalAlpha = 0.32;
+        ctx.beginPath();
+        ctx.ellipse(eyeLensX, cy, 10, eyeRy * 0.56, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#339af0';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Corrective external lens (glasses)
+        const lensH = eyeRy * 0.78;
+        if (lens === 'kalin') {
+          // Concave (diverging) lens
+          ctx.fillStyle = c.accent;
+          ctx.globalAlpha = 0.25;
+          ctx.beginPath();
+          ctx.moveTo(glassesX - 11, cy - lensH);
+          ctx.lineTo(glassesX + 11, cy - lensH);
+          ctx.quadraticCurveTo(glassesX + 2, cy, glassesX + 11, cy + lensH);
+          ctx.lineTo(glassesX - 11, cy + lensH);
+          ctx.quadraticCurveTo(glassesX - 2, cy, glassesX - 11, cy - lensH);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else if (lens === 'ince') {
+          // Convex (converging) lens
+          ctx.fillStyle = c.primary;
+          ctx.globalAlpha = 0.25;
+          ctx.beginPath();
+          ctx.ellipse(glassesX, cy, 10, lensH, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = c.primary;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Compute focal X position
+        // Base focal point for normal eye is exact retinaX of normal eye
+        const normalRetinaX = eyeLensX + baseRx * 1.72;
+        let focalX = normalRetinaX; // Natural eye lens focus
+        if (lens === 'kalin') focalX += baseRx * 0.31; // Diverges -> pushes focus backward
+        if (lens === 'ince') focalX -= baseRx * 0.28; // Converges -> pulls focus forward
+
+        const diff = focalX - retinaX; // < -6: front, > +6: behind, else: ON RETINA
+        const isSharp = Math.abs(diff) <= 8;
+
+        // Trace 3 parallel light rays
+        const rayOffsets = [-eyeRy * 0.36, 0, eyeRy * 0.36];
+        ctx.strokeStyle = isSharp ? c.success : c.danger;
+        ctx.lineWidth = 2;
+
+        rayOffsets.forEach((dy) => {
+          const startX = pad + 18;
+          const y1 = cy + dy;
+          let yAtEye = y1;
+          if (lens === 'kalin') yAtEye = cy + dy * 1.24;
+          if (lens === 'ince') yAtEye = cy + dy * 0.76;
+
+          ctx.beginPath();
+          ctx.moveTo(startX, y1);
+          ctx.lineTo(glassesX, y1);
+          ctx.lineTo(eyeLensX, yAtEye);
+
+          // Continue ray to retina or past retina if behind
+          if (focalX <= retinaX) {
+            ctx.lineTo(focalX, cy);
+            // Continue slightly past focus to retina
+            const slope = (cy - yAtEye) / (focalX - eyeLensX);
+            const yRet = cy + slope * (retinaX - focalX);
+            ctx.lineTo(retinaX, yRet);
+          } else {
+            // Intersects retina before focusing
+            const slope = (cy - yAtEye) / (focalX - eyeLensX);
+            const yRet = yAtEye + slope * (retinaX - eyeLensX);
+            ctx.lineTo(retinaX, yRet);
+            ctx.stroke();
+            // Dashed extension behind retina
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(retinaX, yRet);
+            ctx.lineTo(Math.min(W - pad - 14, focalX), cy);
+            ctx.stroke();
+            ctx.restore();
+            return;
+          }
+          ctx.stroke();
+        });
+
+        // Focal point marker
+        const drawFocusX = Math.min(W - pad - 14, focalX);
+        ctx.fillStyle = isSharp ? c.success : c.danger;
+        ctx.beginPath();
+        ctx.arc(drawFocusX, cy, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Labels
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Gelen Işınlar', pad + 56, cy - eyeRy * 0.56);
+        if (lens !== 'none') {
+          ctx.fillText(lens === 'kalin' ? 'Kalın Kenarlı' : 'İnce Kenarlı', glassesX, cy - lensH - 10);
+        }
+        ctx.fillText('Göz Merceği', eyeLensX, cy - eyeRy - 6);
+        ctx.fillStyle = '#f59f00';
+        ctx.fillText('Retina (Sarı Benek)', retinaX - 18, cy + eyeRy + 14);
+
+        // Status badge
+        ctx.fillStyle = isSharp ? c.success : c.danger;
+        ctx.font = 'bold 12px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText(
+          isSharp
+            ? '✓ Odak tam RETİNA üzerinde — Net Görüntü!'
+            : diff < 0
+              ? '✗ Odak retinanın ÖNÜNDE — Görüntü Bulanık'
+              : '✗ Odak retinanın ARKASINDA — Görüntü Bulanık',
+          pad + 14,
+          pad + 20,
+        );
+
+        // Readouts
+        out('eye').textContent =
+          eye === 'normal' ? 'Normal Göz' : eye === 'miyop' ? 'Miyop (Uzun Göz Küresi)' : 'Hipermetrop (Kısa Göz Küresi)';
+        out('lens').textContent =
+          lens === 'none' ? 'Düzeltme YOK' : lens === 'kalin' ? 'Kalın Kenarlı (İçbükey)' : 'İnce Kenarlı (Dışbükey)';
+        out('focus').textContent = isSharp
+          ? 'Tam Retina (Sarı Benek) Üzerinde'
+          : diff < 0
+            ? 'Retinanın Önünde'
+            : 'Retinanın Arkasında';
+        out('clarity').textContent = isSharp ? 'Net Görüntü ✓' : 'Bulanık Görüntü ✗';
+      };
+
+      updateUI();
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+    }
+  }
+
+  if (!customElements.get('ab-eyelens')) customElements.define('ab-eyelens', AbEyeLens);
+</script>
+
+<style>
+  ab-eyelens { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+  .ctrl-tag { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-right: 0.25rem; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

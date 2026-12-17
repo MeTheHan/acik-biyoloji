@@ -1,0 +1,154 @@
+---
+title: "Sinaptik Plastisite, Öğrenme ve Bellek"
+description: "Beynin deneyimle kendini yeniden şekillendirme yeteneği: Hebb öğrenmesi, NMDA ve AMPA reseptörleri, uzun süreli potansiyasyon (LTP), bellek türleri ve aralıklı tekrarın nörobiyolojisi."
+unit: norobilim-ve-sistem-biyolojisi
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - "Sinaptik plastisite ve Hebb kuralının öğrenme ile belleğin hücresel temeli olduğunu açıklamak"
+  - "NMDA ve AMPA reseptörlerinin uzun süreli potansiyasyon (LTP) mekanizmasındaki işbirliğini kavramak"
+  - "Kısa süreli ve uzun süreli bellek ayrımını aralıklı tekrar stratejisiyle ilişkilendirmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SynapticLtpSim from '../../../components/sims/SynapticLtpSim.astro';
+
+## Bisiklet sürmeyi öğrendiğinde beyninde fiziksel olarak ne değişir?
+
+İlk kez gitar çalmaya çalıştığını ya da yeni bir yabancı dilde kelime ezberlediğini düşün. Başlangıçta parmakların tellere takılır, kelimeler ertesi sabah zihninden uçup gider. Ama haftalar sonra o akoru düşünmeden basabilir, o kelimeyi anında hatırlayabilirsin. Peki bu değişim soyut bir "zihin gücü" müdür, yoksa kafatasının içindeki nöron ağlarında gerçekten **fiziksel bir mimari dönüşüm** mü gerçekleşir?
+
+Modern nörobilimin en heyecan verici keşiflerinden biri şudur: Yetişkin insan beyni bile sabit kablolanmış bir bilgisayar devresi değildir. Yaklaşık $86$ milyar nöron arasındaki **trilyonlarca sinaps**, her yeni deneyimde, her tekrarda ve her uykuda güçlenir, zayıflar, yeni bağlantılar filizlendirir ya da kullanılmayanları budar. Beynin deneyimlere yanıt olarak sinaptik bağlantılarını yeniden düzenleyebilme yeteneğine **nöroplastisite** (*sinaptik plastisite*) denir.
+
+### Hebb Kuralı: "Birlikte Ateşlenen Nöronlar Birbirine Bağlanır"
+
+Kanadalı psikolog Donald Hebb, 1949 yılında öğrenmenin hücresel kuralını tek bir çarpıcı ilkeyle özetledi: Presinaptik bir nöron, postsinaptik bir nöronu tekrar tekrar uyararak onun ateşlenmesine katkıda bulunuyorsa, bu iki nöron arasındaki sinaps metabolik ve yapısal olarak güçlenir. Nörobilimde bu ilke kısaca **"birlikte ateşlenen nöronlar birbirine bağlanır"** (*neurons that fire together, wire together*) sözüyle anılır.
+
+Bu kuralın hipokampusta (yeni anıların kodlandığı beyin bölgesinde) gözlenen en ünlü hücresel mekanizması **Uzun Süreli Potansiyasyon (LTP — Long-Term Potentiation)** adını taşır. LTP sırasında bir sinaps yüksek frekanslı veya tekrarlı uyarılara maruz kaldığında, aynı presinaptik uyarıya karşı postsinaptik nöronun ürettiği elektriksel yanıt (uyarıcı postsinaptik potansiyel, **EPSP**) saatlerce, günlerce, hatta yıllarca daha büyük hâle gelir. Tam tersi durumda — iki nöron eşzamanlı ateşlenmediğinde veya sinaps uzun süre kullanılmadığında — sinaptik güç azalır; buna da **Uzun Süreli Depresyon (LTD)** denir. Öğrenmek kadar gereksiz bilgiyi unutmak ve motor becerileri inceltmek de LTP ile LTD arasındaki hassas dengeye dayanır.
+
+### LTP'nin Moleküler Sahnesi: Glutamat, AMPA ve NMDA İşbirliği
+
+Bir öğrenme anında sinaptik boşlukta neler olduğunu mikroskop altında izlediğimizi hayal et. Uyarıcı sinapsların büyük çoğunluğunda presinaptik uçtan **glutamat** nörotransmitteri salınır. Postsinaptik dendritik dikenin zarında ise glutamatı bekleyen iki kritik iyon kanalı bulunur: **AMPA** ve **NMDA** reseptörleri.
+
+1. **Zayıf ve tek seferlik uyarı:** Glutamat hem AMPA hem NMDA reseptörlerine bağlanır. AMPA kanalları hemen açılır ve içeri $\text{Na}^+$ iyonları girer; küçük bir depolarizasyon oluşur. Ancak NMDA kanalının içi dinlenme zar potansiyelinde bir **$\text{Mg}^{2+}$ (magnezyum) tıkacıyla** kapalıdır; bu yüzden NMDA henüz açılmaz ve sinaps kalıcı olarak güçlenmez.
+2. **Güçlü ve eşzamanlı uyarı (Hebb koşulu):** Presinaptik uç hızlı ve yoğun glutamat saldığında AMPA kanallarından bol miktarda $\text{Na}^+$ girer ve postsinaptik zar güçlü biçimde depolarize olur. Pozitifleşen iç ortam, pozitif yüklü $\text{Mg}^{2+}$ tıkacını elektrostatik itmeyle NMDA kanalından dışarı fırlatır!
+3. **Kalsiyum sinyali ve yeni AMPA reseptörleri:** Tıkaç açılınca NMDA kanalından hücre içine yoğun **$\text{Ca}^{2+}$ (kalsiyum)** iyonları akar. Kalsiyum, hücre içinde **CaMKII** gibi kinaz enzimlerini aktive eder. Bu enzimler, hücre içinde yedekte bekleyen yeni **AMPA reseptörlerini** dendritik diken zarına taşır. Sonuç: Artık aynı miktarda glutamat salınsa bile daha fazla AMPA kanalı açılacak, sinaps çok daha güçlü yanıt verecektir!
+
+### Bellek Türleri ve Beyin Bölgeleri
+
+Bellek tek bir "depo" değildir; farklı bilgi türleri beynin farklı devrelerinde işlenir ve saklanır:
+
+| Bellek Türü | Saklanan Bilgi | Başlıca Beyin Bölgesi | Hücresel / Moleküler Özellik |
+| :--- | :--- | :--- | :--- |
+| **Çalışma (Kısa Süreli) Belleği** | Telefon numarasını birkaç saniye akılda tutma | Prefrontal korteks | Geçici nöronal ateşleme döngüleri; yeni protein sentezi gerekmez |
+| **Açık (Bildirimsel) Bellek** | Olaylar (epizodik) ve olgular/ders bilgileri (semantik) | Hipokampus → Neokorteks | LTP ile kodlanır, uyku sırasında kortekse aktarılır (pekiştirme) |
+| **Örtük (Prosedürel) Bellek** | Bisiklet sürme, yüzme, klavye kullanma | Beyincik (serebellum) ve bazal gangliyonlar | Motor sinapslarda kalıcı LTP/LTD yeniden düzenlenmesi |
+| **Duygusal Bellek** | Korku koşullaması, güçlü duygusal anılar | Amigdala ve hipokampus | Adrenalin ve kortizol sinyalleriyle LTP hızlandırılır |
+
+<Callout type="formul" title="Ebbinghaus Unutma Eğrisi ve Sinaptik Kararlılık">
+Bir bilgiyi öğrendikten $t$ gün sonra hatırlama oranı ($R$), sinaptik bağlantıların kararlılık sabitine ($S$, gün cinsinden) bağlı olarak üstel biçimde azalır:
+$$
+R(t) = e^{-t / S}
+$$
+Burada $e \approx 2{,}718$ doğal logaritma tabanıdır. Aralıklı tekrar (*spaced repetition*) her oturumda **geç faz LTP** süreçlerini tetikleyerek $S$ kararlılık sabitini katlayarak büyütür; böylece unutma eğrisi dramatik biçimde yataylaşır.
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda ve günlük hayatta büyük yanılgı: Son gece sabaha kadar çalışmak!">
+Sınava bir gece kala aynı konuyu 10 kez üst üste okumak (*cramming*), sinapsta yalnızca **erken faz LTP** oluşturur ve çalışma belleğini geçici olarak doldurur. Oysa kalıcı **geç faz LTP** için nöron çekirdeğinde yeni genlerin okunması, yeni yapısal proteinlerin sentezlenmesi ve **derin uyku** sırasında hipokampusun anıları neokortekse aktarması gerekir. Uykusuz bir gecenin ardından ertesi hafta neredeyse her şeyin uçup gitmesinin biyolojik nedeni budur!
+</Callout>
+
+## Simülasyonla keşfet: Aralıklı tekrar sinapsı nasıl yeniden inşa eder?
+
+Aşağıdaki etkileşimli sinaptik plastisite simülasyonunda 3 adımlı deneyi uygula ve hem dendritik dikendeki AMPA reseptörlerini hem de sağdaki 30 günlük hatırlama eğrisini gözle:
+
+1. **Tekrarın etkisini ölç:** **📅 Aralıklı Tekrar (Spaced)** modu seçiliyken tekrar sürgüsünü $1$'den $12$'ye doğru yavaşça kaydır. Postsinaptik dendritik dikenin genişlediğini, zar üzerindeki yeşil **AMPA reseptörlerinin** hızla çoğaldığını ve 30. gün hatırlama oranının yükseldiğini izle.
+2. **Son gece sıkıştırmayla karşılaştır:** Sürgüyü $12$ tekrarda bırak ve **🌙 Son Gece Sıkıştırma (Crammed)** düğmesine tıkla. Aynı sayıda tekrar yapmana rağmen CREB sinyalinin zayıf kaldığını, AMPA reseptörlerinin azaldığını ve 30. gün hatırlama eğrisinin hızla çöktüğünü gör.
+3. **Sinapsı ateşle:** **⚡ Sinapsı Ateşle** düğmesine basarak presinaptik uçtan glutamat salınımını tetikle ve iki mod arasındaki EPSP (sinaptik güç) farkını oku.
+
+<SynapticLtpSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Aynı $12$ tekrarı günlere yaydığında ($1$, $3$, $7$, $14$. günlerde olduğu gibi) nöronlar her oturum arasında yeni proteinler üretip dendritik dikeni fiziksel olarak büyütmeye zaman bulur. Bu yüzden çalışma süreni artırmak yerine tekrarlarını aralıklı planlamak beyninin biyolojisiyle tam uyum içindedir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Erken LTP'den Geç Faz LTP'ye (CaMKII → CREB → Protein Sentezi)">
+**Erken faz LTP (E-LTP)** $1$–$3$ saat sürer ve yeni gen ifadesi gerektirmez; NMDA kanalından giren $\text{Ca}^{2+}$, kalmodulin üzerinden **CaMKII** enzimini otofosforilasyonla aktive eder, mevcut AMPA reseptörlerini fosforile ederek iletkenliklerini artırır ve veziküllerdeki yedek AMPA'ları membrana ekzositozla yerleştirir. **Geç faz LTP (L-LTP)** ise günler ve yıllar sürer: tekrarlı uyarılarla yükselen cAMP/PKA ve MAPK sinyalleri çekirdeğe ulaşır, **CREB** transkripsiyon faktörünü fosforile eder. CREB; **BDNF** (beyin kaynaklı nörotrofik faktör) ve aktin iskelet proteinlerinin sentezini başlatarak dendritik dikenin kalıcı olarak büyümesini ve yeni sinapsların oluşmasını sağlar.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Ebbinghaus eğrisiyle hatırlama oranını hesaplama">
+Bir öğrenci yeni öğrendiği biyoloji terimlerini yalnızca bir kez okuyup bırakıyor ve bu bilginin bellek kararlılık sabiti $S = 2\ \text{gün}$ oluyor. Öğrenci $2$ gün sonra terimlerin yaklaşık yüzde kaçını hatırlar? ($e^{-1} \approx 0{,}37$ alınız.)
+
+<Fragment slot="cozum">
+**1. Adım — Ebbinghaus unutma formülünü yaz:**
+$$
+R(t) = e^{-t / S}
+$$
+
+**2. Adım — Verilen değerleri ($t = 2\ \text{gün}$, $S = 2\ \text{gün}$) yerine koy:**
+$$
+R(2) = e^{-2 / 2} = e^{-1} \approx 0{,}37
+$$
+
+**3. Adım — Yüzdeye çevir:**
+$$
+0{,}37 \times 100 = \%37
+$$
+
+**Yorum:** Tekrar yapılmadığında yalnızca $2$ gün içinde bilginin yaklaşık **%63'ü** unutulur. İlk tekrarı $24$ saat içinde yapmak $S$ sabitini hızla büyüterek bu çöküşü engeller. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Analiz): NMDA reseptör blokerinin LTP üzerine etkisi">
+Bir nörobilim laboratuvarında fare hipokampus kesitlerine, **NMDA reseptörlerini seçici olarak bloke eden** AP5 adlı madde uygulanıyor; ancak AMPA reseptörleri açık bırakılıyor. Bu deneyde yüksek frekanslı uyarı verildiğinde aşağıdakilerden hangisi gözlenir?
+I. Bazal (normal) sinaptik iletim AMPA kanalları üzerinden sürmeye devam eder.
+II. Postsinaptik hücreye NMDA aracılı $\text{Ca}^{2+}$ girişi engellenir.
+III. Uzun süreli potansiyasyon (LTP) başarıyla oluşur.
+
+<Fragment slot="cozum">
+**Adım adım molekül düzeyinde analiz et:**
+- **I. İfade (Doğru):** Normal bazal sinaptik iletimde glutamat AMPA reseptörlerini açar ve $\text{Na}^+$ girişi ile standart EPSP oluşur. AP5, AMPA reseptörlerini bloke etmediği için temel iletim sürer.
+- **II. İfade (Doğru):** NMDA kanalları bloke edildiğinden zar depolarize olsa bile $\text{Ca}^{2+}$ iyonları NMDA üzerinden dendritik dikene giremez.
+- **III. İfade (Yanlış):** LTP'yi başlatan kritik tetikleyici, NMDA kanallarından giren $\text{Ca}^{2+}$ iyonlarının CaMKII ve CREB yolunu uyarmasıdır. NMDA bloke edildiğinde **LTP oluşamaz**.
+
+**Sonuç:** Yalnızca **I ve II** gözlenir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Uzun süreli potansiyasyon (LTP) sırasında NMDA reseptörlerinin 'çakışma dedektörü' (coincidence detector) olarak adlandırılmasının temel nedeni nedir?"
+  options={[
+    "Yalnızca inhibitör GABA nörotransmitteri ile açılmaları",
+    "Açılabilmek için hem presinaptik glutamat bağlanmasına hem de postsinaptik depolarizasyonla Mg²⁺ tıkacının kalkmasına ihtiyaç duymaları",
+    "Sadece uyku sırasında aktif olup uyanıkken tamamen kapanmaları",
+    "Hücre dışına kalsiyum pompalayarak sinapsı zayıflatmaları"
+  ]}
+  answer={1}
+  explanation="NMDA kanalı yalnızca glutamat bağlandığında değil, aynı anda postsinaptik zarın (AMPA kanalları sayesinde) depolarize olup kanal içindeki Mg²⁺ tıkacını uzaklaştırmasıyla açılır. Böylece iki nöronun eşzamanlı ateşlendiğini algılar."
+/>
+
+<NumericQuestion
+  question="Başlangıçta bir dendritik dikende $4$ adet AMPA reseptörü vardır. Aralıklı tekrar sonrası gerçekleşen LTP ile reseptör sayısı $3{,}5$ katına çıktığında zar üzerinde toplam kaç adet AMPA reseptörü bulunur?"
+  answer={14}
+  tolerance={0.1}
+  unit="adet"
+  hint="Başlangıç reseptör sayısını ($4$) artış katsayısı ($3{,}5$) ile çarp."
+  explanation="$4 \times 3{,}5 = 14$ adet AMPA reseptörü bulunur; bu artış aynı glutamat uyarısına karşı EPSP genliğini belirgin biçimde yükseltir."
+/>
+
+<NumericQuestion
+  question="Aralıklı tekrar sayesinde bir bilginin bellek kararlılık sabiti $S = 30\ \text{gün}$ değerine ulaşıyor. $30$ gün sonra hatırlama oranı yaklaşık yüzde kaçtır? ($e^{-1} \approx 0{,}37$ alınız.)"
+  answer={37}
+  tolerance={1}
+  unit="%"
+  hint="$R(30) = e^{-30/30} = e^{-1}$ değerini yüzdeye çevir."
+  explanation="$R(30) = e^{-30/30} = e^{-1} \approx 0{,}37$, yani $30$ gün sonra bile yaklaşık %37 hatırlama korunur."
+/>
+
+## Özet
+
+- **Sinaptik plastisite**, nöronlar arası bağlantıların deneyim ve tekrarla güçlenmesi (**LTP**) veya zayıflaması (**LTD**) sürecidir; **Hebb kuralı** ("birlikte ateşlenen nöronlar birbirine bağlanır") öğrenmenin temel ilkesidir.
+- **NMDA reseptörü**, hem presinaptik glutamat hem de postsinaptik depolarizasyon ($\text{Mg}^{2+}$ tıkacının kalkması) gerektirdiği için eşzamanlılığı algılar; içeri giren $\text{Ca}^{2+}$ yeni **AMPA reseptörlerinin** zara yerleşmesini tetikler.
+- **Aralıklı tekrar ve uyku**, geç faz LTP'yi (CREB aktivasyonu ve yeni protein sentezi) tetikleyerek bilgilerin hipokampustan neokortekse kalıcı biçimde pekiştirilmesini sağlar.

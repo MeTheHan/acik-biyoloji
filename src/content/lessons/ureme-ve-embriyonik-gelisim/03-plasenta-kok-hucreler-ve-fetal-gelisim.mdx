@@ -1,0 +1,155 @@
+---
+title: "Plasenta, Embriyonik Zarlar, Kök Hücreler ve Fetal Gelişim"
+description: "Amniyon, koryon, allantois ve vitellüs zarları, plasentada anne-bebek madde alışverişi, totipotent-pluripotent-multipotent kök hücre hiyerarşisi, diferansiyel gen ifadesi ve fetal gelişim."
+unit: ureme-ve-embriyonik-gelisim
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Plasentanın yapısını, göbek kordonu damarlarını ve anne ile fetüs kanının karışmadan nasıl madde alışverişi yaptığını açıklamak"
+  - "Amniyon, koryon, vitellüs ve allantois embriyonik zarlarının memelilerdeki görevlerini ayırt etmek"
+  - "Totipotent, pluripotent ve multipotent kök hücrelerin farklılaşma potansiyelini diferansiyel gen ifadesi (epigenetik anahtarlar) üzerinden yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import StemCellSim from '../../../components/sims/StemCellSim.astro';
+
+## Anne ile bebeğin kanı hiç karışmaz — peki bebek 9 ay boyunca nasıl beslenir ve nefes alır?
+
+İnsan gebeliği yaklaşık **40 hafta (280 gün / 9 ay 10 gün)** sürer. İlk 8 haftada gelişen canlıya **embriyo**, 9. haftadan doğuma kadar olan döneme ise **fetüs** denir. Fetüs anne rahminde tamamen sıvı dolu bir kesenin içinde yüzer; akciğerleri henüz hava solumaz, sindirim sistemi yemek yemez ve böbrekleri atıkları dışarı atmaz. Peki tüm bu yaşamsal görevleri 9 ay boyunca kim üstlenir? Cevap, hem annenin endometriyum dokusundan hem de embriyonun **koryon** zarından ortaklaşa kurulan mucizevi geçici organ: **plasenta**!
+
+Plasenta, fetüs ile anne arasındaki biyolojik gümrük kapısıdır. Fetüs, plasentaya **göbek kordonu** ile bağlanır. Göbek kordonunda **2 atardamar** (fetüsten plasentaya $\text{CO}_2$ ve metabolik atıkça zengin kirli kanı götürür) ve **1 toplardamar** (plasentadan fetüse $\text{O}_2$ ve besince zengin temiz kanı getirir) bulunur. Burada çok önemli bir biyolojik kural geçerlidir: **anne kanı ile fetüs kanı plasentada asla birbirine karışmaz!** İki dolaşım ince bir kılcal zar bariyeriyle ayrılır. Bu sayede anne ile bebeğin kan grupları farklı olsa bile (örneğin anne O, bebek A grubu) kanlar pıhtılaşmaz.
+
+Madde alışverişi bu bariyer boyunca difüzyon, kolaylaştırılmış difüzyon ve aktif taşımayla yürür:
+- **Anneden fetüse geçenler:** $\text{O}_2$, glikoz, amino asitler, yağ asitleri, vitaminler, mineraller, su ve bağışıklık sağlayan **IgG antikorları**. (Ne yazık ki alkol, nikotin, bazı ilaçlar ve kızamıkçık/HIV gibi bazı virüsler de plasentayı geçip fetüse zarar verebilir!)
+- **Fetüsten anneye geçenler:** $\text{CO}_2$, üre ve diğer azotlu metabolik atıklar.
+- **Geçemeyenler:** Kan hücreleri (alyuvar, akyuvar) ve büyük plazma proteinleri.
+
+### Embriyonik Zarlar: Yaşam Destek Kapsülü
+
+Omurgalılarda (sürüngen, kuş ve memeliler) embriyoyu koruyan ve besleyen 4 temel embriyonik zar vardır:
+1. **Amniyon Zarı ve Sıvısı:** Embriyoyu çepeçevre sarar; içindeki amniyon sıvısı bebeği mekanik darbelerden, sıcaklık değişimlerinden ve kurumaktan korur, rahatça hareket etmesini sağlar.
+2. **Koryon Zarı:** En dıştaki zardır; memelilerde parmaksı uzantılar (*koryon villusları*) oluşturarak anne endometriyumuyla birlikte **plasentayı** kurar.
+3. **Vitellüs Kesesi:** Kuş ve sürüngenlerde besin deposudur; plasentalı memelilerde çok küçüktür ve erken embriyonik dönemde ilk **kan hücrelerinin** üretildiği yer olarak görev yapar.
+4. **Allantois:** Kuş ve sürüngenlerde metabolik atık deposudur; insanlarda körelerek **göbek kordonu damarlarının** oluşumuna katılır.
+
+### Kök Hücreler ve Diferansiyel Gen İfadesi
+
+Vücudundaki bir sinir hücresi (nöron) ile bir alyuvar öncül hücresinin çekirdeğindeki DNA harfiyen aynıdır. Öyleyse neden biri elektriksel sinyal taşırken diğeri hemoglobin üretir? Yanıt **diferansiyel (farklılaşmış) gen ifadesindedir**. Hücreler embriyonik gelişim boyunca hangi genlerin **açık (aktif)**, hangilerinin **kapalı (epigenetik olarak susturulmuş)** olacağını belirleyen kimyasal sinyaller alırlar. Bir hücre ne kadar az genini kilitlemişse farklılaşma esnekliği (**potansiyeli**) o kadar yüksektir:
+
+| Kök Hücre Tipi | Bulunduğu Yer / Kaynak | Dönüşebileceği Hücreler | Örnek / Özellik |
+| :--- | :--- | :--- | :--- |
+| **Totipotent** | Zigot ve ilk 4–8 blastomer | **Tüm organizma + plasenta** (embriyo dışı zarlar dâhil) | Tek başına yeni bir birey (tek yumurta ikizi) oluşturabilir |
+| **Pluripotent** | Blastosist iç hücre kitlesi (Embriyonik kök hücre) | **3 germ yaprağının tüm hücreleri** (200+ tip) | Plasenta oluşturamaz; rejeneratif tıpta en yüksek potansiyel |
+| **Multipotent** | Kemik iliği, göbek kordonu kanı, erişkin dokular | **Yalnızca kendi doku ailesine ait** hücreler | Kemik iliği kök hücresi $\to$ alyuvar, akyuvar, trombosit |
+| **Farklılaşmış Hücre** | Olgun organlar (beyin, kas, kan) | Yalnızca kendi özelleşmiş işlevini yürütür | Nöron, iskelet kası, olgun alyuvar (bölünme yeteneği sınırlı/yok) |
+
+<Callout type="formul" title="Fetal Hemoglobinin (HbF) Oksijen Üstünlüğü ve Göbek Kordonu Akışı">
+Fetüsün kanında bulunan **fetal hemoglobin ($\text{HbF}$)**, yetişkin hemoglobinine ($\text{HbA}$) göre oksijene daha yüksek ilgi gösterir:
+$$
+K_{\text{ilgi}}(\text{HbF}) > K_{\text{ilgi}}(\text{HbA}) \implies \text{O}_2 \text{ anne kanından fetüs kanına kolayca geçer!}
+$$
+Göbek kordonu damarlarının yönü (yetişkin damarlarıyla karıştırma!):
+$$
+\text{Göbek Atardamarı (2 adet): Fetüs} \xrightarrow{\text{Kirli kan (CO}_2\text{, üre)}} \text{Plasenta}
+$$
+$$
+\text{Göbek Toplardamarı (1 adet): Plasenta} \xrightarrow{\text{Temiz kan (O}_2\text{, besin)}} \text{Fetüs}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda iki büyük tuzak: Plasenta bir iç salgı bezidir ve Göbek Damarları terstir!">
+Birincisi, plasenta yalnızca beslenme/solunum organı değildir; aynı zamanda gebeliğin 3. ayından itibaren **progesteron ve östrojen** üreten dev bir **endokrin (iç salgı) bezidir** (korpus luteumun görevini devralır!). İkincisi, yetişkinlerde atardamarlar genellikle temiz kan taşır (akciğer atardamarı hariç); fetüste ise **göbek atardamarları kirli kan**, **göbek toplardamarı temiz kan** taşır!
+</Callout>
+
+## Simülasyonla keşfet: Aynı DNA'dan farklı hücreler nasıl doğar?
+
+Aşağıdaki kök hücre simülasyonunda 6 farklı hücre tipi arasında geçiş yaparak 3 adımlı deneyi uygula:
+
+1. **En yüksek potansiyeli gör:** **🌟 Totipotent (Zigot)** ve **✨ Pluripotent (Embriyonik)** düğmelerini karşılaştır. Totipotentte hem **Kök Hücre (Oct4)** hem de **Trofoblast (Plasenta)** genlerinin açık olduğunu; pluripotentte ise plasenta geninin kapandığını fark et.
+2. **Erişkin kök hücreye geç:** **🩸 Multipotent (Kemik İliği)** düğmesine tıkla. Farklılaşma esnekliğinin %48'e düştüğünü ve pluripotensi geninin kapandığını gör.
+3. **Özelleşmiş hücrelerin gen anahtarlarını kıyasla:** Sırasıyla **🧠 Nöron**, **💪 Kas Hücresi** ve **🔴 Alyuvar** düğmelerine bas. Üçünün de **DNA dizilimi %100 aynı** olduğu hâlde her birinde yalnızca kendi görevine ait tek bir uzmanlık geninin (**AÇIK**) kaldığını, **Ev İşleri (Glikoliz/ATP)** geninin ise tüm canlı hücrelerde hep açık durduğunu doğrula!
+
+<StemCellSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Vücudundaki her hücre bir orkestranın tüm notalarına (aynı DNA'ya) sahiptir; ancak kemancı yalnızca keman satırını (nöron genlerini), çellist yalnızca çello satırını (kas genlerini) çalar! Diğer satırlar silinmez, yalnızca epigenetik olarak susturulur.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: iPSC (Uyarılmış Pluripotent Kök Hücreler) ve Yamanaka Faktörleri">
+2006 yılında Shinya Yamanaka (2012 Nobel Tıp Ödülü), tamamen farklılaşmış erişkin deri hücrelerine yalnızca **4 transkripsiyon faktörü geni** (*Oct4, Sox2, Klf4, c-Myc* — **Yamanaka faktörleri**) aktararak bu hücrelerin biyolojik saatini geri sarmayı ve onları tekrar **pluripotent kök hücrelere (iPSC)** dönüştürmeyi başardı. Bu buluş, embriyo kullanmadan hastanın kendi derisinden doku reddi riski olmayan kalp, sinir veya pankreas hücreleri üretmenin kapısını araladı!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Plasentada anne ve fetüs arasındaki madde geçişi">
+Sağlıklı bir gebelikte anne kanı ile fetüs kanı arasında plasenta bariyerinden geçebilen ve geçemeyen maddeleri sınıflandır:
+**Glikoz, Alyuvar, $\text{O}_2$, Fibrinojen, Üre, Antikor (IgG), Amino asit**
+
+<Fragment slot="cozum">
+**1. Adım — Anneden fetüse geçebilenler (küçük besinler, gazlar ve IgG):**
+- **Glikoz**, **$\text{O}_2$**, **Amino asit** ve bağışıklık sağlayan **Antikor (IgG)** plasentadan fetüse geçer.
+
+**2. Adım — Fetüsten anneye geçebilenler (atıklar):**
+- **Üre** (ve $\text{CO}_2$) fetüs kanından anne kanına geçerek annenin böbrek/akciğerleriyle atılır.
+
+**3. Adım — Plasentadan geçemeyenler:**
+- **Alyuvar** (kan hücresi) ve **Fibrinojen** (büyük kan proteini) anne ile fetüs kanı karışmadığı için plasentadan **geçemez**. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Kök hücre potansiyellerini sıralama">
+Aşağıdaki hücreleri **farklılaşma potansiyeli en yüksekten en düşüğe** doğru sırala ve hangilerinin tek başına hem embriyoyu hem de plasentayı oluşturabileceğini belirt:
+I. Kemik iliğindeki kan kök hücresi (Hematopoietik)
+II. Döllenmiş yumurta (Zigot)
+III. Blastosist iç hücre kitlesi (Embriyonik kök hücre)
+IV. Olgun beyin nöronu
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Embriyonik kök hücreler (pluripotent) vücuttaki tüm organlara dönüşebilir ama **plasenta (trofoblast) oluşturamaz**! Plasentayı da yapabilen yalnızca **totipotent** hücrelerdir.
+
+- **II (Zigot):** Totipotent — en yüksek potansiyel (**hem embriyo hem plasenta** oluşturabilir).
+- **III (İç hücre kitlesi):** Pluripotent — 3 germ yaprağının tüm hücrelerini yapar, plasenta yapamaz.
+- **I (Kemik iliği kök hücresi):** Multipotent — yalnızca kan hücrelerini yapar.
+- **IV (Olgun nöron):** Farklılaşmasını tamamlamış, potansiyeli en düşük hücredir.
+
+**Sonuç:** Sıralama **II > III > I > IV**; hem embriyoyu hem plasentayı oluşturabilen yalnızca **II**'dir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="İnsan embriyosunun gelişim sürecinde görev yapan plasenta ve göbek kordonuyla ilgili aşağıdaki ifadelerden hangisi doğrudur?"
+  options={[
+    "Anne kanı ile fetüs kanı plasenta içinde doğrudan birbirine karışır",
+    "Göbek kordonundaki iki atardamar fetüsten plasentaya karbondioksit ve ürece zengin kan taşır",
+    "Plasenta yalnızca madde alışverişi yapar, hiçbir hormon salgılamaz",
+    "Annenin alyuvar hücreleri göbek toplardamarıyla doğrudan fetüsün dolaşımına geçer"
+  ]}
+  answer={1}
+  explanation="Göbek kordonundaki 2 atardamar fetüsteki kirli kanı (CO₂ ve üre) plasentaya götürür, 1 toplardamar ise temiz kanı (O₂ ve besin) fetüse getirir. Anne ve fetüs kanı asla karışmaz, alyuvarlar geçmez ve plasenta progesteron ile östrojen salgılar."
+/>
+
+<NumericQuestion
+  question="İnsanda normal gebelik süresi son adet tarihinden itibaren ortalama $40$ hafta olarak kabul edilir. Bu süre toplam kaç güne eşittir?"
+  answer={280}
+  tolerance={1}
+  unit="gün"
+  hint="$1\ \text{hafta} = 7\ \text{gün}$ olduğundan $40 \times 7$ işlemini yap."
+  explanation="$40 \times 7 = 280\ \text{gün}$ (yaklaşık 9 ay 10 gün) normal insan gebelik süresidir."
+/>
+
+<NumericQuestion
+  question="Fetüsü plasentaya bağlayan sağlıklı bir insan göbek kordonunda toplam kaç adet kan damarı bulunur? (Atardamar + toplardamar toplamı)"
+  answer={3}
+  tolerance={0.05}
+  unit="damar"
+  hint="Göbek kordonunda 2 atardamar ve 1 toplardamar yer alır."
+  explanation="2 göbek atardamarı + 1 göbek toplardamarı = toplam 3 kan damarı bulunur."
+/>
+
+## Özet
+
+- **Plasenta**, anne ve fetüs kanını birbirine karıştırmadan $\text{O}_2$, besin, antikor ve atık alışverişini yürütür; ayrıca gebeliğin devamı için **progesteron ve östrojen** salgılar.
+- **Amniyon sıvısı** fetüsü darbelere karşı korurken, **göbek kordonundaki** 2 atardamar kirli kanı plasentaya, 1 toplardamar ise temiz kanı fetüse taşır.
+- Kök hücre potansiyeli **Totipotent > Pluripotent > Multipotent > Farklılaşmış hücre** sırasıyla azalır; tüm somatik hücreler aynı DNA'ya sahip olup farklı dokulara **diferansiyel gen ifadesiyle** dönüşür.

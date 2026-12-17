@@ -1,0 +1,254 @@
+---
+// Ökaryotik Transkripsiyon, İntron Kesilmesi (Splicing) ve Alternatif Kırpılma Laboratuvarı
+---
+
+<ab-transcr class="widget">
+  <div class="widget-header">✂️ Simülasyon: Transkripsiyon, 5' Şapka, Poli-A Kuyruğu ve Alternatif Kırpılma (Splicing)</div>
+  <div class="widget-body">
+    <canvas aria-label="Pre-mRNA'dan intronların kesilmesi, 5' şapka ve Poli-A kuyruğu eklenmesi ve alternatif ekzon birleşimleriyle farklı proteinlerin üretilmesi"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-iso="1234">Ekzon 1–2–3–4 (Tam)</button>
+        <button type="button" class="btn-secondary" data-iso="124">Ekzon 1–2–4 (Ekzon 3 Atla)</button>
+        <button type="button" class="btn-secondary" data-iso="134">Ekzon 1–3–4 (Ekzon 2 Atla)</button>
+      </div>
+      <div class="control">
+        <label>Poli-A Kuyruk Uzunluğu <output data-for="polya" data-unit="A"></output></label>
+        <input type="range" name="polya" min="50" max="250" step="25" value="150" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Olgun mRNA Ekzonları: <b data-r="exons">1 – 2 – 3 – 4</b></span>
+      <span class="readout">Üretilen Protein: <b data-r="prot">İzofom A (Kas Tropomiyozini, 420 aa)</b></span>
+      <span class="readout">mRNA Ömrü (Kararlılık): <b data-r="stab">Orta-Yüksek (~6 saat)</b></span>
+    </div>
+    <p class="sim-note">Ökaryotlarda tek bir gen, <b>splisozom</b> tarafından farklı ekzon kombinasyonlarıyla birleştirilerek (<b>alternatif kırpılma</b>) birbirinden farklı işlevlere sahip birden fazla protein üretebilir. <b>5' şapka</b> ve <b>Poli-A kuyruğu</b> mRNA'yı sitoplazmadaki enzimlerden korur.</p>
+  </div>
+</ab-transcr>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type IsoKey = '1234' | '124' | '134';
+
+  const ISOS: Record<IsoKey, { kept: number[]; name: string; aa: number; role: string; col: string }> = {
+    '1234': {
+      kept: [1, 2, 3, 4],
+      name: 'İzofom A (İskelet Kası)',
+      aa: 420,
+      role: 'Tam uzunlukta yapısal protein',
+      col: '#1971c2',
+    },
+    '124': {
+      kept: [1, 2, 4],
+      name: 'İzofom B (Düz Kas)',
+      aa: 315,
+      role: 'Ekzon 3 yok — esnek bağlanma',
+      col: '#0ca678',
+    },
+    '134': {
+      kept: [1, 3, 4],
+      name: 'İzofom C (Beyin / Nöron)',
+      aa: 340,
+      role: 'Ekzon 2 yok — sinaptik düzenleme',
+      col: '#ae3ec9',
+    },
+  };
+
+  const EXON_COLS: Record<number, string> = {
+    1: '#1971c2',
+    2: '#e8590c',
+    3: '#0ca678',
+    4: '#ae3ec9',
+  };
+
+  class AbTranscr extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let iso: IsoKey = '1234';
+      const polyAIn = bindRange(this, 'polya', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-iso]').forEach((b) => {
+        b.addEventListener('click', () => {
+          iso = b.dataset.iso as IsoKey;
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const cfg = ISOS[iso];
+        const polyA = polyAIn();
+
+        // 1. Satır: Pre-mRNA (Çekirdek içi, intron + ekzon)
+        const y1 = 42;
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('1. Öncül mRNA (Pre-mRNA) — Çekirdek', 14, y1 - 14);
+
+        const segs = [
+          { type: 'E', id: 1, w: 0.16 },
+          { type: 'I', id: 1, w: 0.12 },
+          { type: 'E', id: 2, w: 0.16 },
+          { type: 'I', id: 2, w: 0.12 },
+          { type: 'E', id: 3, w: 0.16 },
+          { type: 'I', id: 3, w: 0.12 },
+          { type: 'E', id: 4, w: 0.16 },
+        ];
+        const trackX = 36;
+        const trackW = W - 72;
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText("5'", trackX - 8, y1 + 17);
+        ctx.textAlign = 'left';
+        ctx.fillText("3'", trackX + trackW + 8, y1 + 17);
+
+        let curX = trackX;
+        segs.forEach((s) => {
+          const sw = s.w * trackW;
+          if (s.type === 'E') {
+            const kept = cfg.kept.includes(s.id);
+            ctx.fillStyle = EXON_COLS[s.id];
+            ctx.globalAlpha = kept ? 1 : 0.28;
+            ctx.beginPath();
+            ctx.roundRect(curX, y1, sw, 26, 5);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = kept ? EXON_COLS[s.id] : '#e03131';
+            ctx.lineWidth = kept ? 1 : 1.5;
+            if (!kept) ctx.setLineDash([3, 3]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = kept ? '#ffffff' : c.text;
+            ctx.font = 'bold 10px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Ekzon ${s.id}`, curX + sw / 2, y1 + 17);
+          } else {
+            ctx.fillStyle = c.border;
+            ctx.fillRect(curX, y1 + 9, sw, 8);
+            ctx.fillStyle = c.muted;
+            ctx.font = '9px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('intron ✂', curX + sw / 2, y1 + 36);
+          }
+          curX += sw;
+        });
+
+        // Splisozom oku
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⬇ Splisozom: İntronlar çıkarılır + 5\' m⁷G Şapka & 3\' Poli-A eklenir', W / 2, y1 + 58);
+
+        // 2. Satır: Olgun mRNA
+        const y2 = 122;
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('2. Olgun mRNA — Sitoplazmaya Gönderilmeye Hazır', 14, y2 - 12);
+
+        const capW = 54;
+        const tailW = 36 + ((polyA - 50) / 200) * 64;
+        const exonUnitW = Math.min(82, (W - 60 - capW - tailW) / 4);
+        const totalMatW = capW + cfg.kept.length * exonUnitW + tailW;
+        let mx = (W - totalMatW) / 2;
+
+        // 5' Cap
+        ctx.fillStyle = '#f08c00';
+        ctx.beginPath();
+        ctx.roundRect(mx, y2, capW, 28, [14, 4, 4, 14]);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText("5' Şapka", mx + capW / 2, y2 + 17);
+        mx += capW + 3;
+
+        // Seçili Ekzonlar
+        cfg.kept.forEach((eid) => {
+          ctx.fillStyle = EXON_COLS[eid];
+          ctx.beginPath();
+          ctx.roundRect(mx, y2, exonUnitW - 3, 28, 4);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillText(`E${eid}`, mx + (exonUnitW - 3) / 2, y2 + 17);
+          mx += exonUnitW;
+        });
+
+        // 3' Poli-A kuyruğu
+        ctx.fillStyle = '#495057';
+        ctx.beginPath();
+        ctx.roundRect(mx + 2, y2 + 3, tailW, 22, [4, 11, 11, 4]);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px monospace';
+        const aStr = polyA >= 200 ? 'AAAAAAAA' : polyA >= 125 ? 'AAAAAA' : 'AAAA';
+        ctx.fillText(aStr, mx + 2 + tailW / 2, y2 + 17);
+
+        // 3. Satır: Üretilen Protein İzofomu
+        const y3 = 188;
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('3. Translasyon Sonucu Protein İzofomu', 14, y3 - 12);
+
+        const pBoxW = Math.min(360, W - 40);
+        const pBoxX = (W - pBoxW) / 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = cfg.col;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(pBoxX, y3, pBoxW, 44, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        // Protein renkli domain boncukları
+        cfg.kept.forEach((eid, idx) => {
+          const cx = pBoxX + 26 + idx * 24;
+          ctx.fillStyle = EXON_COLS[eid];
+          ctx.beginPath();
+          ctx.arc(cx, y3 + 22, 9, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`${cfg.name} (${cfg.aa} aa)`, pBoxX + 122, y3 + 19);
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.fillText(cfg.role, pBoxX + 122, y3 + 35);
+
+        const hours = 1.5 + (polyA / 250) * 8.5;
+        out('exons').textContent = cfg.kept.join(' – ');
+        out('prot').textContent = `${cfg.name} (${cfg.aa} aa)`;
+        out('stab').textContent = `${polyA} A → ~${fmt(hours, 1)} saat yarı ömür`;
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('ab-transcr')) customElements.define('ab-transcr', AbTranscr);
+</script>
+
+<style>
+  ab-transcr { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

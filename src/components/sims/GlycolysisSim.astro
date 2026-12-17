@@ -1,0 +1,261 @@
+---
+// Glikoliz Enerji Bilançosu: 2 ATP Yatırım -> 4 ATP Kazanç -> Net 2 ATP + 2 NADH + 2 Pirüvat
+---
+
+<ab-glycol class="widget">
+  <div class="widget-header">⚡ Simülasyon: Glikoliz Enerji Bilançosu ve Karbon Bölünmesi</div>
+  <div class="widget-body">
+    <canvas aria-label="Glikoliz evreleri: 6 karbonlu glikozun iki 3 karbonlu pirüvata bölünmesi ve ATP bilançosu"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-act="prev">◀ Önceki</button>
+        <button type="button" class="btn-secondary" data-act="next">▶ Sonraki Evre</button>
+        <button type="button" class="btn-secondary" data-act="reset">↺ Başa Dön</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Evre: <b data-r="stage">1 / 4</b></span>
+      <span class="readout">Harcanan ATP: <b data-r="inv">0</b></span>
+      <span class="readout">Üretilen ATP: <b data-r="prod">0</b></span>
+      <span class="readout">Net ATP: <b data-r="net">0</b></span>
+      <span class="readout">NADH: <b data-r="nadh">0</b></span>
+    </div>
+    <p class="sim-note" data-r="desc">Başlangıç: Sitoplazmada 1 adet 6 karbonlu Glikoz molekülü reaksiyona girmeye hazır.</p>
+  </div>
+</ab-glycol>
+
+<script>
+  import { fitCanvas, themeColors, arrow } from '../../scripts/canvas';
+
+  const STAGES = [
+    {
+      title: 'Başlangıç (Glikoz 6C)',
+      inv: 0,
+      prod: 0,
+      nadh: 0,
+      desc: 'Başlangıç: Sitoplazmada 1 adet 6 karbonlu (6C) Glikoz molekülü reaksiyona girmeye hazır. Henüz ATP harcanmadı.',
+    },
+    {
+      title: '1. Enerji Yatırım Evresi',
+      inv: 2,
+      prod: 0,
+      nadh: 0,
+      desc: 'Enerji Yatırımı: Glikozu kararsız ve tepkimeye hazır hâle getirmek için 2 ATP harcanır (Fruktoz-1,6-bisfosfat oluşur).',
+    },
+    {
+      title: '2. Bölünme ve Yükseltgenme',
+      inv: 2,
+      prod: 0,
+      nadh: 2,
+      desc: 'Bölünme: 6C yapı iki adet 3C moleküle (PGAL/G3P) ayrılır. Elektronlar 2 NAD⁺ koenzimine aktarılır ve 2 NADH üretilir!',
+    },
+    {
+      title: '3. Enerji Kazanç Evresi (Sonuç)',
+      inv: 2,
+      prod: 4,
+      nadh: 2,
+      desc: 'Kazanç: Substrat düzeyinde fosforilasyonla 4 ATP üretilir ve 2 Pirüvat (3C) oluşur. Net kâr: 2 ATP + 2 NADH + 2 Pirüvat!',
+    },
+  ];
+
+  class AbGlycol extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.48);
+      let idx = 0;
+
+      this.querySelector('[data-act="prev"]')!.addEventListener('click', () => {
+        idx = Math.max(0, idx - 1);
+        update();
+      });
+      this.querySelector('[data-act="next"]')!.addEventListener('click', () => {
+        idx = Math.min(STAGES.length - 1, idx + 1);
+        update();
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', () => {
+        idx = 0;
+        update();
+      });
+
+      const drawCarbonChain = (
+        ctx: CanvasRenderingContext2D,
+        cx: number,
+        cy: number,
+        n: number,
+        phosphates: number[],
+        label: string,
+        textCol: string,
+      ) => {
+        const r = 10;
+        const gap = 24;
+        const startX = cx - ((n - 1) * gap) / 2;
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(startX, cy);
+        ctx.lineTo(startX + (n - 1) * gap, cy);
+        ctx.stroke();
+
+        for (let i = 0; i < n; i++) {
+          const x = startX + i * gap;
+          ctx.beginPath();
+          ctx.arc(x, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = '#0ea5e9';
+          ctx.fill();
+          ctx.strokeStyle = '#0369a1';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('C', x, cy + 0.5);
+        }
+
+        phosphates.forEach((pIdx) => {
+          const px = pIdx === -1 ? startX - 20 : startX + (n - 1) * gap + 20;
+          ctx.beginPath();
+          ctx.arc(px, cy, 8, 0, Math.PI * 2);
+          ctx.fillStyle = '#facc15';
+          ctx.fill();
+          ctx.strokeStyle = '#a16207';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          ctx.fillStyle = '#422006';
+          ctx.font = 'bold 9px system-ui, sans-serif';
+          ctx.fillText('P', px, cy + 0.5);
+        });
+
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = textCol;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, cx, cy + 26);
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const st = STAGES[idx];
+        const leftW = W * 0.62;
+
+        // Başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 13px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(st.title, 14, 22);
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui, sans-serif';
+        ctx.fillText('Yer: Sitoplazma (Oksijen gerektirmez)', 14, 38);
+
+        // Sol: Karbon iskeleti diyagramı
+        const midX = leftW * 0.5;
+        const midY = H * 0.56;
+
+        if (idx === 0) {
+          drawCarbonChain(ctx, midX, midY, 6, [], '1 × Glikoz (6C)', c.text);
+        } else if (idx === 1) {
+          drawCarbonChain(ctx, midX, midY, 6, [-1, 1], 'Fruktoz-1,6-bisfosfat (6C + 2P)', c.text);
+          arrow(ctx, midX, midY - 46, midX, midY - 20, '#ef4444', undefined, 2.4);
+          ctx.fillStyle = '#ef4444';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('−2 ATP (Aktivasyon Yatırımı)', midX, midY - 52);
+        } else if (idx === 2) {
+          drawCarbonChain(ctx, midX - 74, midY, 3, [-1], 'G3P (3C)', c.text);
+          drawCarbonChain(ctx, midX + 74, midY, 3, [1], 'G3P (3C)', c.text);
+          ctx.fillStyle = '#10b981';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('+2 NADH Üretildi (2 NAD⁺ indirgendi)', midX, midY - 44);
+          arrow(ctx, midX - 40, midY - 16, midX - 60, midY - 34, '#10b981', undefined, 2);
+          arrow(ctx, midX + 40, midY - 16, midX + 60, midY - 34, '#10b981', undefined, 2);
+        } else {
+          drawCarbonChain(ctx, midX - 74, midY, 3, [], 'Pirüvat (3C)', c.text);
+          drawCarbonChain(ctx, midX + 74, midY, 3, [], 'Pirüvat (3C)', c.text);
+          ctx.fillStyle = '#16a34a';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('+4 ATP (Substrat Düzeyinde)  |  NET: +2 ATP', midX, midY - 44);
+        }
+
+        // Sağ: Enerji Bilanço Çubuk Grafiği
+        const bx = leftW + 10;
+        const bw = W - bx - 16;
+        const by = 24;
+        const bh = H - 46;
+
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ATP & NADH Bilançosu', bx + bw / 2, by + 18);
+
+        const bars = [
+          { label: 'Yatırım', val: st.inv, max: 4, col: '#ef4444', prefix: '−' },
+          { label: 'Üretilen', val: st.prod, max: 4, col: '#22c55e', prefix: '+' },
+          { label: 'Net ATP', val: Math.max(0, st.prod - st.inv), max: 4, col: '#eab308', prefix: '+' },
+          { label: 'NADH', val: st.nadh, max: 4, col: '#8b5cf6', prefix: '+' },
+        ];
+        const colW = (bw - 20) / bars.length;
+        const baseY = by + bh - 24;
+        const maxBarH = bh - 68;
+
+        bars.forEach((b, i) => {
+          const x = bx + 10 + i * colW + colW * 0.2;
+          const w = colW * 0.6;
+          const h = (b.val / b.max) * maxBarH;
+          ctx.fillStyle = b.col;
+          ctx.beginPath();
+          ctx.roundRect(x, baseY - h, w, h, 4);
+          ctx.fill();
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(b.val === 0 ? '0' : `${b.prefix}${b.val}`, x + w / 2, baseY - h - 5);
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.fillText(b.label, x + w / 2, baseY + 13);
+        });
+      };
+
+      const update = () => {
+        const st = STAGES[idx];
+        out('stage').textContent = `${idx + 1} / ${STAGES.length}`;
+        out('inv').textContent = String(st.inv);
+        out('prod').textContent = String(st.prod);
+        out('net').textContent = String(st.prod - st.inv);
+        out('nadh').textContent = String(st.nadh);
+        out('desc').textContent = st.desc;
+        draw();
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.48);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      update();
+    }
+  }
+  if (!customElements.get('ab-glycol')) customElements.define('ab-glycol', AbGlycol);
+</script>
+
+<style>
+  ab-glycol { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

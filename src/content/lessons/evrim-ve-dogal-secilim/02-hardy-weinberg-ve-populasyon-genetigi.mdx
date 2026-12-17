@@ -1,0 +1,160 @@
+---
+title: "Hardy–Weinberg Dengesi ve Popülasyon Genetiği"
+description: "Gen havuzu, alel ve genotip frekansları, Hardy-Weinberg denklemleri (p + q = 1 ve p² + 2pq + q² = 1), dengeyi bozan beş evrimsel etken, genetik sürüklenme, darboğaz ve kurucu etkisi."
+unit: evrim-ve-dogal-secilim
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Bir popülasyonun gen havuzunda alel (p, q) ve genotip (p², 2pq, q²) frekanslarını hesaplamak"
+  - "Hardy-Weinberg dengesinin sağlanması için gereken beş temel varsayımı sıralamak"
+  - "Genetik sürüklenme, darboğaz etkisi, kurucu etkisi ve gen akışının alel frekanslarını nasıl değiştirdiğini analiz etmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import HardyWeinbergSim from '../../../components/sims/HardyWeinbergSim.astro';
+
+## Baskın bir alel nesiller geçtikçe neden çekinik aleli yok etmez?
+
+Mendel genetiğini öğrendiğinde aklına şu zekice soru gelmiş olabilir: *Madem baskın alel ($A$) heterozigot bireylerde ($Aa$) çekinik aleli ($a$) gizliyor, o zaman yüzlerce nesil sonra baskın özellikler tüm popülasyonu ele geçirip çekinik özellikleri tamamen silmeli değil mi?* Örneğin insanlarda altı parmaklılık (polidaktili) **baskın** bir alelle kalıtılır; buna rağmen toplumda hâlâ çok nadirdir. Neden?
+
+Bu soruyu 1908 yılında İngiliz matematikçi **Godfrey Hardy** ve Alman hekim **Wilhelm Weinberg** birbirinden bağımsız olarak çözdü. Gösterdikleri şey popülasyon genetiğinin temel taşı oldu: Eşeyli üreme ve Mendel ayrışımı, tek başına bir alelin frekansını **asla değiştirmez**! Dışarıdan bir evrimsel kuvvet (seçilim, göç, mutasyon veya rastgele sürüklenme) etki etmediği sürece, bir popülasyonun **gen havuzundaki** alel ve genotip frekansları nesilden nesile aynen korunur. İşte bu teorik sıfır-evrim durumuna **Hardy–Weinberg dengesi** denir.
+
+### Gen Havuzu, Alel Frekansı ve Genotip Frekansı
+
+Aynı türün belirli bir bölgede yaşayan ve birbirleriyle üreyebilen bireylerinin oluşturduğu topluluğa **popülasyon**, bu bireylerin taşıdığı tüm alellerin toplamına ise **gen havuzu** adı verilir. İki alelli ($A$ ve $a$) bir gen lokusunu ele alalım:
+
+- Baskın alelin ($A$) gen havuzundaki oranına **$p$**, çekinik alelin ($a$) oranına **$q$** denir.
+- Başka alel olmadığı için bu iki oranın toplamı daima $1$'dir ($p + q = 1$).
+- Rastgele çiftleşme varsayımı altında bir yumurtanın $A$ taşıma olasılığı $p$, bir spermin $A$ taşıma olasılığı $p$ olduğundan, $AA$ genotipli yavru olasılığı $p \times p = p^2$ olur. Benzer biçimde $aa$ olasılığı $q^2$, heterozigot $Aa$ (anne $A$ + baba $a$ veya anne $a$ + baba $A$) olasılığı ise $2pq$'dur.
+
+<Callout type="formul" title="Hardy–Weinberg Denklemleri">
+İki alelli ($A, a$) dengedeki bir popülasyonda alel ve genotip frekansları şu iki temel denklemle bağlanır:
+$$
+p + q = 1 \qquad \text{(alel frekansları toplamı)}
+$$
+$$
+p^2 + 2pq + q^2 = 1 \qquad \text{(genotip frekansları toplamı)}
+$$
+Burada:
+- $p^2$: Homozigot baskın ($AA$) bireylerin oranı,
+- $2pq$: Heterozigot ($Aa$, yani taşıyıcı) bireylerin oranı,
+- $q^2$: Homozigot çekinik ($aa$) bireylerin oranıdır.
+
+**Altın kural:** Sorularda daima önce çekinik fenotipli bireylerin oranından ($q^2$) yola çık; karekökünü alarak $q = \sqrt{q^2}$ bul, sonra $p = 1 - q$ ile diğer tüm değerlere ulaş!
+</Callout>
+
+### Hardy–Weinberg Dengesini Bozan Beş Evrimsel Etken
+
+Hardy–Weinberg dengesi gerçek doğada neredeyse hiçbir popülasyonda tam olarak sağlanmaz — ama asıl gücü tam da buradadır! Bir popülasyonda beklenen genotip frekansları ile gözlenenler uyuşmuyorsa, orada **evrimin (mikroevrimin) aktif olarak işlediğini** matematiksel olarak kanıtlamış oluruz. Dengeyi bozan beş temel mekanizma şunlardır:
+
+| Evrimsel Etken | Mekanizma | Gen Havuzuna Etkisi | Örnek |
+| :--- | :--- | :--- | :--- |
+| **Doğal Seçilim** | Uyumlu genotiplerin daha çok üremesi | Adaptif alellerin frekansını sistematik artırır | Antibiyotik direnci, sanayi melanizmi |
+| **Genetik Sürüklenme** | Küçük popülasyonda rastgele örnekleme hatası | Alel frekanslarını rastgele dalgalandırır; çeşitliliği azaltır | **Darboğaz etkisi** (çitalar), **Kurucu etkisi** (ada türleri) |
+| **Gen Akışı (Göç)** | Popülasyonlar arası birey veya gamet alışverişi | İki popülasyonu genetik olarak birbirine benzetir | Rüzgârla taşınan polenler, kıtalar arası insan göçü |
+| **Mutasyon** | DNA dizisindeki rastgele değişimler | Yeni alellerin **birincil kaynağıdır** (tek başına yavaş) | Orak hücre alelinin ortaya çıkması |
+| **Rastgele Olmayan Eş Seçimi** | Benzer bireylerin veya akraba evliliğinin artması | Alel frekansını doğrudan değiştirmez, ama **homozigotluğu artırır** | Eşeysel seçilim, izole köylerde akraba evliliği |
+
+<Callout type="dikkat" title="En sık düşülen soru tuzağı: q² ile q'yu karıştırmak!">
+Bir soruda *"popülasyonun %16'sı çekinik fenotiplidir ($aa$)"* dendiğinde $q = 0{,}16$ **DEĞİLDİR**! Çekinik fenotipli bireylerin oranı $q^2 = 0{,}16$'dır. Önce karekök almalısın: $q = \sqrt{0{,}16} = 0{,}40$, buradan $p = 1 - 0{,}40 = 0{,}60$ ve taşıyıcı (heterozigot) oranı $2pq = 2(0{,}60)(0{,}40) = 0{,}48$ (%48) çıkar.
+</Callout>
+
+## Simülasyonla keşfet: Büyük popülasyon dengesi vs. küçük popülasyonda genetik sürüklenme
+
+Aşağıdaki etkileşimli Hardy–Weinberg ve genetik sürüklenme laboratuvarında 3 adımlı deneyi uygula:
+
+1. **Denge matematiğini doğrula:** **🏟️ Büyük Popülasyon (N = 2000, Denge)** modundayken **p** sürgüsünü $0{,}50$'ye getir. Heterozigot ($Aa$) oranının tam $2pq = \%50$ ile maksimuma ulaştığını gör. **⏩ +10 Nesil** düğmesine bas: $p$ çizgisinin kesikli denge çizgisinin hemen üzerinde neredeyse hiç sapmadan kaldığını gözlemle.
+2. **Genetik sürüklenmeyi gözle:** Şimdi **🏝️ Küçük Popülasyon (N = 20, Sürüklenme)** moduna geç ($p = 0{,}50$ kalsın) ve **⏩ +10 Nesil** düğmesine art arda bas. Hiçbir seçilim baskısı olmadığı hâlde $p$ değerinin çılgınca zikzaklar çizdiğini, birkaç on nesil içinde ya $p = 1{,}0$'a (sabitlenme) ya da $p = 0{,}0$'a (yok olma) çarptığını gör!
+3. **Kurucu etkisini test et:** $N = 20$ modunda sürgüyü $p = 0{,}20$'ye indirip yeniden +10 nesil örnekle. Nadir bir alelin küçük popülasyonlarda ne kadar çabuk kaybolabileceğini (veya şans eseri hızla yükselebileceğini) incele.
+
+<HardyWeinbergSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Genetik sürüklenme **uyumsal değildir** — yani popülasyona en yararlı aleli değil, tamamen şans eseri hangi alel bir sonraki nesle daha çok çekildiyse onu korur. Doğal afet sonrası çok az bireyin hayatta kaldığı **darboğaz etkisinde** (örneğin Afrika çitalarında) genetik çeşitlilik tehlikeli biçimde düşer ve tür hastalıklara karşı savunmasız kalır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Heterozigot Avantajı ve Dengeleyici Seçilim">
+Bazı gen lokuslarında heterozigot bireyler ($Aa$) her iki homozigot genotipten ($AA$ ve $aa$) daha yüksek uyum başarısına sahiptir ($w_{Aa} > w_{AA}$ ve $w_{Aa} > w_{aa}$). Bunun en ünlü örneği Sahra Altı Afrika'daki **orak hücre alelidir** ($Hb^S$): $Hb^S Hb^S$ homozigotları ağır orak hücre anemisi yaşarken, normal $Hb^A Hb^A$ bireyleri ölümcül sıtmaya duyarlıdır. Heterozigot $Hb^A Hb^S$ bireyleri ise hem sağlıklıdır hem de sıtma parazitine dirençlidir! Bu **heterozigot avantajı**, zararlı görünen $Hb^S$ alelinin popülasyonda $q^* = s_1 / (s_1 + s_2)$ denge frekansında kalıcı olarak korunmasını sağlar.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Çekinik hastalıktan taşıyıcı frekansı bulma">
+Hardy–Weinberg dengesindeki $10\,000$ kişilik bir insan popülasyonunda otozomal çekinik bir özellik olan albinizm ($aa$), her $10\,000$ kişide $1$ kişide görülmektedir. Bu popülasyonda heterozigot taşıyıcı ($Aa$) bireylerin oranı ve yaklaşık sayısı kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — $q^2$ değerini yaz ve $q$'yu bul:**
+$$
+q^2 = \frac{1}{10\,000} = 0{,}0001 \implies q = \sqrt{0{,}0001} = 0{,}01
+$$
+
+**2. Adım — $p$ alel frekansını hesapla:**
+$$
+p = 1 - q = 1 - 0{,}01 = 0{,}99
+$$
+
+**3. Adım — Taşıyıcı ($Aa$) frekansını ve birey sayısını bul:**
+$$
+2pq = 2 \times 0{,}99 \times 0{,}01 = 0{,}0198 \approx \%1{,}98
+$$
+Toplam taşıyıcı sayısı: $10\,000 \times 0{,}0198 = 198$ kişi.
+
+**Dikkat çekici sonuç:** $10\,000$ kişilik toplumda yalnızca $1$ hasta ($aa$) varken neredeyse $200$ sağlıklı taşıyıcı ($Aa$) vardır! Nadir çekinik alellerin büyük çoğunluğu heterozigotlarda saklanır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Gözlenen genotiplerden denge testi yapma">
+$500$ kır çiçeğinden oluşan bir popülasyonda kırmızı çiçek ($AA$) sayısı $320$, pembe çiçek ($Aa$) sayısı $160$ ve beyaz çiçek ($aa$) sayısı $20$'dir. Bu popülasyon Hardy–Weinberg dengesinde midir?
+
+<Fragment slot="cozum">
+**1. Adım — Gerçek alel frekanslarını ($p$ ve $q$) doğrudan sayarak bul:**
+$500$ diploid bitkide toplam $2 \times 500 = 1000$ alel vardır.
+- $A$ aleli sayısı $= 2(320) + 160 = 800 \implies p = \dfrac{800}{1000} = 0{,}80$
+- $a$ aleli sayısı $= 2(20) + 160 = 200 \implies q = \dfrac{200}{1000} = 0{,}20$
+
+**2. Adım — Hardy–Weinberg'in beklediği genotip sayılarını hesapla:**
+- Beklenen $AA = p^2 \times 500 = (0{,}80)^2 \times 500 = 0{,}64 \times 500 = 320$
+- Beklenen $Aa = 2pq \times 500 = 2(0{,}80)(0{,}20) \times 500 = 0{,}32 \times 500 = 160$
+- Beklenen $aa = q^2 \times 500 = (0{,}20)^2 \times 500 = 0{,}04 \times 500 = 20$
+
+**Karar:** Gözlenen sayılar ($320, 160, 20$) beklenen sayılarla birebir örtüştüğü için bu popülasyon **tam Hardy–Weinberg dengesindedir**. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Büyük bir göçmen kuş sürüsünden yalnızca 12 birey fırtınayla uzak bir okyanus adasına sürüklenip burada yeni bir koloni kuruyor. Yeni ada popülasyonundaki alel frekanslarının ana karadakinden belirgin biçimde farklı olması hangi evrimsel olayla açıklanır?"
+  options={[
+    "Dengeleyici doğal seçilim",
+    "Kurucu etkisi (genetik sürüklenme)",
+    "Yüksek mutasyon hızı",
+    "Rastgele çiftleşme dengesi"
+  ]}
+  answer={1}
+  explanation="Ana popülasyondan kopan çok küçük bir grubun yeni bir yaşam alanı kurması sonucu oluşan alel frekansı sapmasına 'kurucu etkisi' (founder effect) denir ve genetik sürüklenmenin özel bir biçimidir."
+/>
+
+<NumericQuestion
+  question="Hardy–Weinberg dengesindeki bir popülasyonda çekinik fenotipli ($aa$) bireylerin oranı $\%9$ ($0{,}09$) ise heterozigot ($Aa$) bireylerin yüzdesi kaçtır?"
+  answer={42}
+  tolerance={0.5}
+  unit="%"
+  hint="Önce $q = \sqrt{0{,}09} = 0{,}3$ ve $p = 1 - 0{,}3 = 0{,}7$ bul, ardından $2pq \times 100$ hesapla."
+  explanation="$q = 0{,}3$ ve $p = 0{,}7$ olduğundan heterozigot oranı $2pq = 2 \times 0{,}7 \times 0{,}3 = 0{,}42$, yani $\%42$'dir."
+/>
+
+<NumericQuestion
+  question="Baskın alel frekansı $p = 0{,}6$ olan dengedeki $1000$ bireylik bir popülasyonda homozigot baskın ($AA$) birey sayısı kaçtır?"
+  answer={360}
+  tolerance={1}
+  unit="birey"
+  hint="Homozigot baskın frekansı $p^2$'dir; toplam birey sayısıyla çarp."
+  explanation="$p^2 = (0{,}6)^2 = 0{,}36$ olduğundan $1000 \times 0{,}36 = 360$ birey $AA$ genotiplidir."
+/>
+
+## Özet
+
+- **Hardy–Weinberg dengesi**, evrimsel etkenler yokken bir popülasyonun gen havuzundaki alel ($p + q = 1$) ve genotip ($p^2 + 2pq + q^2 = 1$) frekanslarının nesiller boyu sabit kalacağını gösterir.
+- Dengenin bozulması için beş temel etken vardır: **doğal seçilim**, **genetik sürüklenme**, **gen akışı (göç)**, **mutasyon** ve **rastgele olmayan eş seçimi**.
+- Küçük popülasyonlarda **genetik sürüklenme** (darboğaz ve kurucu etkisi) alel frekanslarını rastgele değiştirir ve genetik çeşitliliği hızla azaltır.

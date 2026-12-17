@@ -1,0 +1,205 @@
+---
+// Ekstremofil Arkeler ve Çevresel Tolerans (Sıcaklık, pH, Tuzluluk) Simülasyonu
+---
+
+<ab-extrem class="widget">
+  <div class="widget-header">🌋 Simülasyon: Ekstremofil Arkeler Laboratuvarı</div>
+  <div class="widget-body">
+    <canvas aria-label="Sıcaklık, pH ve tuzluluk değerlerine göre Termofil, Halofil, Asidofil ve E. coli hayatta kalma oranları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Sıcaklık <output data-for="temp" data-unit="°C"></output></label>
+        <input type="range" name="temp" min="0" max="120" step="2" value="37" />
+      </div>
+      <div class="control">
+        <label>Ortam pH <output data-for="ph" data-unit=""></output></label>
+        <input type="range" name="ph" min="1" max="12" step="0.5" value="7" />
+      </div>
+      <div class="control">
+        <label>Tuzluluk (NaCl) <output data-for="salt" data-unit="%"></output></label>
+        <input type="range" name="salt" min="0" max="30" step="1" value="1" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-preset="body">🧬 İnsan Bağırsağı (37 °C, pH 7, %1)</button>
+        <button type="button" class="btn-secondary" data-preset="vent">🌋 Hidrotermal Baca (95 °C, pH 6, %3)</button>
+        <button type="button" class="btn-secondary" data-preset="salt">🧂 Tuz Gölü (35 °C, pH 7.5, %25)</button>
+        <button type="button" class="btn-secondary" data-preset="acid">🧪 Asitli Kaplıca (65 °C, pH 2, %1)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Termofil Arke: <b data-r="thermo">4</b>%</span>
+      <span class="readout">Halofil Arke: <b data-r="halo">6</b>%</span>
+      <span class="readout">Asidofil Arke: <b data-r="acido">5</b>%</span>
+      <span class="readout">E. coli (Bakteri): <b data-r="ecoli">100</b>%</span>
+    </div>
+    <p class="sim-note"><b>Arkelerin sırrı:</b> Bakteri ve ökaryot zarlarındaki <i>ester</i> bağları yerine dallanmış hidrokarbon zincirli <b>eter bağlı lipitler</b> ve tek tabakalı (monolayer) zar yapıları sayesinde arkeler kaynar hidrotermal bacalarda ve aşırı asitli/tuzlu göllerde denatüre olmadan yaşayabilir!</p>
+  </div>
+</ab-extrem>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbExtrem extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+
+      const tempIn = bindRange(this, 'temp', () => draw(), 0);
+      const phIn = bindRange(this, 'ph', () => draw(), 1);
+      const saltIn = bindRange(this, 'salt', () => draw(), 0);
+
+      const setSlider = (name: string, val: number) => {
+        const el = this.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+        el.value = String(val);
+        el.dispatchEvent(new Event('input'));
+      };
+
+      const presets: Record<string, [number, number, number]> = {
+        body: [37, 7.0, 1],
+        vent: [95, 6.0, 3],
+        salt: [35, 7.5, 25],
+        acid: [65, 2.0, 1],
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [t, p, s] = presets[btn.dataset.preset!];
+          setSlider('temp', t);
+          setSlider('ph', p);
+          setSlider('salt', s);
+        });
+      });
+
+      const gauss = (x: number, mu: number, sigma: number) => Math.exp(-0.5 * ((x - mu) / sigma) ** 2);
+
+      const calcSurvival = (t: number, ph: number, salt: number) => {
+        const thermo = gauss(t, 92, 16) * gauss(ph, 6.5, 2.2) * gauss(salt, 3, 7);
+        const halo = gauss(t, 38, 16) * gauss(ph, 7.5, 2.0) * gauss(salt, 24, 5.5);
+        const acido = gauss(t, 65, 22) * gauss(ph, 2.0, 1.3) * gauss(salt, 2, 6);
+        const ecoli = gauss(t, 37, 9) * gauss(ph, 7.0, 1.4) * gauss(salt, 1, 3.2);
+        return {
+          thermo: Math.round(thermo * 100),
+          halo: Math.round(halo * 100),
+          acido: Math.round(acido * 100),
+          ecoli: Math.round(ecoli * 100),
+        };
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const t = tempIn();
+        const ph = phIn();
+        const salt = saltIn();
+        const surv = calcSurvival(t, ph, salt);
+
+        const pad = 12;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+        // Header showing current habitat conditions
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`Ortam Koşulları: ${t} °C  •  pH ${fmt(ph, 1)}  •  %${salt} NaCl`, pad + 14, pad + 10);
+
+        const items = [
+          {
+            name: 'Termofil Arke',
+            sub: 'Pyrolobus / Thermus (Opt: ~92 °C)',
+            val: surv.thermo,
+            col: '#e8590c',
+          },
+          {
+            name: 'Halofil Arke',
+            sub: 'Halobacterium (Opt: %20–28 Tuz)',
+            val: surv.halo,
+            col: '#ae3ec9',
+          },
+          {
+            name: 'Asidofil Arke',
+            sub: 'Sulfolobus (Opt: pH 1,5–3)',
+            val: surv.acido,
+            col: '#f08c00',
+          },
+          {
+            name: 'E. coli (Mezofil Bakteri)',
+            sub: 'Standart bakteri (Opt: 37 °C, pH 7)',
+            val: surv.ecoli,
+            col: c.primary,
+          },
+        ];
+
+        const startY = pad + 40;
+        const rowH = (H - pad * 2 - 52) / items.length;
+        const labelW = Math.min(185, W * 0.36);
+        const barX = pad + 14 + labelW;
+        const barMaxW = W - barX - pad - 54;
+
+        items.forEach((it, idx) => {
+          const y = startY + idx * rowH;
+          const cy = y + rowH * 0.45;
+
+          // Organism label
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(it.name, pad + 14, cy);
+
+          ctx.fillStyle = c.muted;
+          ctx.font = '9.5px system-ui';
+          ctx.textBaseline = 'top';
+          ctx.fillText(it.sub, pad + 14, cy + 2);
+
+          // Bar track
+          const bh = Math.min(22, rowH * 0.48);
+          const by = cy - bh / 2;
+          ctx.fillStyle = c.bg;
+          ctx.strokeStyle = c.border;
+          ctx.fillRect(barX, by, barMaxW, bh);
+          ctx.strokeRect(barX, by, barMaxW, bh);
+
+          // Filled bar
+          const fw = (it.val / 100) * barMaxW;
+          ctx.fillStyle = it.val >= 40 ? it.col : c.muted;
+          ctx.fillRect(barX, by, Math.max(2, fw), bh);
+
+          // Percentage label
+          ctx.fillStyle = it.val >= 40 ? c.text : c.muted;
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`%${it.val}`, barX + barMaxW + 8, cy);
+        });
+
+        out('thermo').textContent = String(surv.thermo);
+        out('halo').textContent = String(surv.halo);
+        out('acido').textContent = String(surv.acido);
+        out('ecoli').textContent = String(surv.ecoli);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('ab-extrem')) customElements.define('ab-extrem', AbExtrem);
+</script>
+
+<style>
+  ab-extrem { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,150 @@
+---
+title: "Krebs Döngüsü (Sitrik Asit Döngüsü)"
+description: "Mitokondri matriksinde Asetil-CoA'nın tamamen CO2'ye parçalanması; 6C sitrattan 4C oksaloasetata döngüsel dönüşüm ve NADH, FADH2, ATP bilançosu."
+unit: hucresel-solunum-ve-fermantasyon
+order: 2
+duration: 16
+level: Orta
+objectives:
+  - "Asetil-CoA (2C) ile Oksaloasetat (4C) birleşerek 6C Sitrat oluşturmasını ve döngünün neden 'Sitrik Asit Döngüsü' olarak adlandırıldığını açıklamak"
+  - "Krebs döngüsünde 6C → 5C → 4C karbon azalması boyunca açığa çıkan CO2, NADH, FADH2 ve ATP sayılarını 1 tur ve 2 tur (1 glikoz) için hesaplamak"
+  - "Glikozdaki 6 karbon atomunun solunumun hangi basamaklarında CO2'ye dönüştüğünü izlemek"
+  - "Krebs döngüsünün doğrudan O2 kullanmamasına rağmen oksijensiz ortamda neden durduğunu kavramak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import KrebsCycleSim from '../../../components/sims/KrebsCycleSim.astro';
+
+## Glikozun geri kalan enerjisini söküp alan dönme dolap
+
+Glikoliz ve pirüvat oksidasyonu tamamlandığında elimizde $1$ glikozdan gelen **$2$ adet Asetil-CoA ($2\text{C}$)** molekülü vardır. Bu iki molekül hâlâ glikozun kimyasal enerjisinin büyük kısmını içinde taşır. Şimdi ökaryot hücrelerde **mitokondri matriksinde** (prokaryotlarda sitoplazmada), Hans Krebs'in 1937'de keşfettiği ve adını ilk kararlı üründen alan **Krebs Döngüsü (Sitrik Asit Döngüsü)** sahneye çıkar.
+
+Bu evrenin neden düz bir çizgi değil de bir **döngü** olduğunu merak edebilirsin: Çünkü döngüye giren $2\text{C}$'lu asetil grubu, matriks içinde hazır bekleyen $4\text{C}$'lu **oksaloasetat** molekülüne bağlanır; döngü boyunca $2$ karbon $\text{CO}_2$ olarak koparılır ve yolun sonunda başlangıçtaki $4\text{C}$'lu oksaloasetat **yeniden oluşturulur**! Böylece oksaloasetat hiç tükenmeden bir sonraki Asetil-CoA'yı karşılamaya hazır hâlde bekler.
+
+### 1 Turda Neler Olur? ($6\text{C} \to 5\text{C} \to 4\text{C}$)
+
+Tek bir **Asetil-CoA ($2\text{C}$)** molekülünün döngüyü bir kez dönmesini adım adım izleyelim:
+
+1. **Sitrat Oluşumu ($2\text{C} + 4\text{C} \to 6\text{C}$):** Asetil-CoA'nın $2$ karbonlu asetil kısmı, $4$ karbonlu **oksaloasetat** ile birleşir ve $6$ karbonlu **sitrik asit (sitrat)** oluşur. Koenzim A ($\text{CoA}$) serbest kalarak yeni bir pirüvatı karşılamaya döner.
+2. **İlk Dekarboksilasyon ($6\text{C} \to 5\text{C}$):** Sitrat yeniden düzenlenip yükseltgenir. $1$ karbon **$1\ \text{CO}_2$** olarak ayrılır, geriye $5$ karbonlu bir bileşik ($\alpha$-ketoglutarat) kalır ve **$1\ \text{NADH}$** sentezlenir.
+3. **İkinci Dekarboksilasyon ve ATP Üretimi ($5\text{C} \to 4\text{C}$):** $5\text{C}$ ara bileşikten $1$ karbon daha **$1\ \text{CO}_2$** şeklinde ayrılır; geriye $4\text{C}$'lu bir bileşik (süksinat) kalır. Bu aşamada **$1\ \text{NADH}$** ve substrat düzeyinde fosforilasyonla **$1\ \text{ATP}$** (hayvan hücrelerinde önce $\text{GTP}$ oluşup $\text{ATP}$'ye çevrilir) kazanılır.
+4. **Oksaloasetatın Yenilenmesi ($4\text{C} \to 4\text{C}$):** $4\text{C}$ bileşik artık karbon kaybetmeden iki kez daha yükseltgenir: Önce **$\text{FAD}$** koenzimi indirgenerek **$1\ \text{FADH}_2$**, ardından **$\text{NAD}^+$** indirgenerek **$1\ \text{NADH}$** üretilir ve $4\text{C}$ **oksaloasetat** yeniden ortaya çıkar!
+
+### 1 Tur vs. 2 Tur (1 Glikoz) Bilançosu
+
+Biyoloji sınavlarında en çok puan getiren (ve dikkatsizlikte en çok puan götüren) nokta budur: **1 glikozdan 2 adet Asetil-CoA oluştuğu için Krebs döngüsü glikoz başına TAM 2 KEZ döner!**
+
+| Ürün / Olay | 1 Tur (1 Asetil-CoA) | 2 Tur (1 Glikoz) | Solunumdaki İşlevi |
+| :--- | :---: | :---: | :--- |
+| **$\text{CO}_2$ çıkışı** | $2\ \text{CO}_2$ | **$4\ \text{CO}_2$** | Glikozun kalan tüm karbonlarının atılması |
+| **$\text{NADH}$ üretimi** | $3\ \text{NADH}$ | **$6\ \text{NADH}$** | Yüksek enerjili elektronların ETS'ye taşınması |
+| **$\text{FADH}_2$ üretimi** | $1\ \text{FADH}_2$ | **$2\ \text{FADH}_2$** | Elektronların ETS'ye (Kompleks II'den) taşınması |
+| **ATP üretimi (SDF)** | $1\ \text{ATP}$ | **$2\ \text{ATP}$** | Doğrudan kullanılabilir kimyasal enerji |
+
+Karbon hesabını kontrol et: Başlangıçtaki glikozda **$6$ karbon** vardı. Pirüvat oksidasyonunda **$2\ \text{CO}_2$**, Krebs döngüsünün $2$ turunda ise **$4\ \text{CO}_2$** açığa çıktı. Toplam $2 + 4 = \mathbf{6\ \text{CO}_2}$! Yani Krebs döngüsü bittiğinde, yediğin glikozun karbon iskeleti **tamamen parçalanıp $\text{CO}_2$'ye dönüşmüştür**. Geriye kalan tüm enerji ise artık **$\text{NADH}$** ve **$\text{FADH}_2$** moleküllerinin taşıdığı elektronlardadır!
+
+<Callout type="formul" title="Krebs Döngüsü Net Denklemi (1 Glikoz = 2 Tur)">
+$$
+2\ \text{Asetil-CoA} + 6\ \text{NAD}^+ + 2\ \text{FAD} + 2\ \text{ADP} + 2\ \text{P}_i + 4\ \text{H}_2\text{O} \longrightarrow 4\ \text{CO}_2 + 6\ \text{NADH} + 6\ \text{H}^+ + 2\ \text{FADH}_2 + 2\ \text{ATP} + 2\ \text{CoA}
+$$
+**Glikoliz + Pirüvat Oksidasyonu + Krebs Toplamı (ETS öncesi, 1 Glikoz için):**
+- **$\text{CO}_2$:** $0 + 2 + 4 = \mathbf{6\ \text{CO}_2}$
+- **ATP (SDF):** $2\ (\text{net}) + 0 + 2 = \mathbf{4\ \text{ATP}}$
+- **$\text{NADH}$:** $2 + 2 + 6 = \mathbf{10\ \text{NADH}}$
+- **$\text{FADH}_2$:** $0 + 0 + 2 = \mathbf{2\ \text{FADH}_2}$
+</Callout>
+
+<Callout type="dikkat" title="Kritik sınav sorusu: Krebs döngüsü O₂ kullanır mı?">
+Krebs döngüsünün hiçbir tepkimesinde **doğrudan $\text{O}_2$ molekülü tepkimeye girmez!** Buna rağmen ortamda oksijen yoksa Krebs döngüsü de **durur**. Neden? Çünkü oksijen yokluğunda ETS çalışamaz; $\text{NADH}$ ve $\text{FADH}_2$ elektronlarını bırakıp tekrar $\text{NAD}^+$ ve $\text{FAD}$'a dönüşemez. Boş elektron taşıyıcı ($\text{NAD}^+$ ve $\text{FAD}$) kalmayınca Krebs enzimleri kilitlenir! Ayrıca unutma: **$\text{FADH}_2$ yalnızca Krebs döngüsünde** üretilir (glikolizde ve pirüvat oksidasyonunda hiç üretilmez).
+</Callout>
+
+## Simülasyonla keşfet: 1 turdan 2 tura Krebs bilançosu
+
+Aşağıdaki Krebs Döngüsü takipçisinde 3 adımlı deneyi uygula:
+
+1. **Tek turu adım adım izle:** **1 Tur (1 Asetil-CoA)** seçiliyken **Sonraki Basamak** butonuna art arda bas. $6\text{C}$ Sitrattan $5\text{C}$'ye ve $4\text{C}$'ye geçerken tam olarak hangi basamaklarda $\text{CO}_2$, $\text{NADH}$, $\text{ATP}$ ve $\text{FADH}_2$ çıktığını izle.
+2. **Döngü sonu bilançosunu oku:** 4. basamakta (Oksaloasetat yenilendiğinde) $1$ tur için ürün tablosunun **$2\ \text{CO}_2$, $3\ \text{NADH}$, $1\ \text{FADH}_2$, $1\ \text{ATP}$** olduğunu doğrula.
+3. **1 Glikoz (2 Tur) moduna geç:** **2 Tur (1 Glikoz)** butonuna tıkla. Tüm çıktıların anında ikiye katlandığını (**$4\ \text{CO}_2$, $6\ \text{NADH}$, $2\ \text{FADH}_2$, $2\ \text{ATP}$**) gözlemle.
+
+<KrebsCycleSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Krebs döngüsünün asıl görevi doğrudan çok ATP üretmek değildir (glikoz başına yalnızca $2\ \text{ATP}$ üretir). Asıl görevi, glikozdaki elektronları yüksek verimle toplayıp **$6\ \text{NADH}$** ve **$2\ \text{FADH}_2$** hâlinde bir sonraki dev enerji santraline (ETS) sevk etmektir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Krebs döngüsünün amfibolik doğası">
+Krebs döngüsü yalnızca yıkım (**katabolik**) yapan bir yol değildir; aynı zamanda pek çok biyosentez (**anabolik**) tepkimesine hammadde sağlar — bu çift yönlü özelliğe **amfibolik yol** denir. Örneğin **sitrat** yağ asidi ve kolesterol sentezine, **$\alpha$-ketoglutarat** ve **oksaloasetat** çeşitli amino asitlerin sentezine, **süksinil-CoA** ise hemoglobin yapısındaki **hem** grubunun sentezine gider. Ara ürünler eksildiğinde pirüvattan doğrudan oksaloasetat üreten **anaplerotik tepkimeler** döngüyü yeniden doldurur.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): 3 mol glikozun Krebs döngüsü ürünleri">
+Oksijenli solunuma katılan **$3\ \text{mol}$ glikoz** için **yalnızca Krebs döngüsünde** üretilen $\text{CO}_2$, $\text{NADH}$, $\text{FADH}_2$ ve $\text{ATP}$ miktarlarını hesaplayınız.
+
+<Fragment slot="cozum">
+**1. Adım — 1 mol glikoz (2 tur Krebs) bilançosunu yaz:**
+$1\ \text{mol}$ glikoz $\implies 2\ \text{mol}$ Asetil-CoA $\implies 2$ tur Krebs:
+$4\ \text{CO}_2$, $6\ \text{NADH}$, $2\ \text{FADH}_2$, $2\ \text{ATP}$.
+
+**2. Adım — 3 mol glikoz için tüm değerleri $3$ ile çarp:**
+- $\text{CO}_2 = 3 \times 4 = \mathbf{12\ \text{mol}}$
+- $\text{NADH} = 3 \times 6 = \mathbf{18\ \text{mol}}$
+- $\text{FADH}_2 = 3 \times 2 = \mathbf{6\ \text{mol}}$
+- $\text{ATP (SDF)} = 3 \times 2 = \mathbf{6\ \text{mol}}$ ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Glikoz yerine doğrudan Asetil-CoA verilirse!">
+Bir deneyde mitokondri matriksine glikoz yerine doğrudan **$4\ \text{mol}$ Asetil-CoA** veriliyor. Bu moleküllerin tamamı Krebs döngüsünden geçtiğinde toplam kaç $\text{mol}$ **$\text{CO}_2$** ve kaç $\text{mol}$ **$\text{NADH}$** üretilir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Soruda glikoz değil doğrudan **Asetil-CoA** verilmiştir! Eğer "$4 \times 6 = 24\ \text{NADH}$" dersen, her Asetil-CoA'yı $1$ glikoz sanmış ve sonucu iki kat fazla bulmuş olursun!
+
+**1. Adım — Asetil-CoA sayısını tur sayısına eşitle:**
+Her $1\ \text{mol}$ Asetil-CoA, Krebs döngüsünü **$1$ tur** döndürür. Dolayısıyla $4\ \text{mol}$ Asetil-CoA = **$4$ tur Krebs**.
+
+**2. Adım — 1 tur katsayılarını ($2\ \text{CO}_2$, $3\ \text{NADH}$) $4$ ile çarp:**
+- $\text{CO}_2 = 4 \times 2 = \mathbf{8\ \text{mol}}$.
+- $\text{NADH} = 4 \times 3 = \mathbf{12\ \text{mol}}$.
+
+**Kontrol:** $4\ \text{mol}$ Asetil-CoA, $2\ \text{mol}$ glikoza eşdeğerdir; $2$ glikozun Krebs çıktısı da $2 \times 4 = 8\ \text{CO}_2$ ve $2 \times 6 = 12\ \text{NADH}$ verir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Oksijenli solunumda 1 mol glikozun yıkımı sırasında **FADH₂** molekülü hangi evrede ve kaç mol olarak sentezlenir?"
+  options={[
+    "Glikolizde — 2 mol",
+    "Pirüvat oksidasyonunda — 2 mol",
+    "Krebs döngüsünde — 2 mol",
+    "Krebs döngüsünde — 6 mol"
+  ]}
+  answer={2}
+  explanation="$\text{FADH}_2$ yalnızca **Krebs döngüsünde** sentezlenir. $1$ turda $1\ \text{mol}$, $1$ glikoz için ($2$ tur) toplam **$2\ \text{mol}$ $\text{FADH}_2$** üretilir. ($6\ \text{mol}$ olan $\text{NADH}$'dır.)"
+/>
+
+<NumericQuestion
+  question="Oksijenli solunumda $1\ \text{mol}$ glikozun ETS'ye ulaşana kadar (glikoliz + pirüvat oksidasyonu + Krebs döngüsü) toplamda kaç $\text{mol}$ $\text{NADH}$ üretilmiş olur?"
+  answer={10}
+  tolerance={0.01}
+  unit="mol NADH"
+  hint="Üç evreyi topla: Glikoliz ($2$) + Pirüvat oksidasyonu ($2$) + Krebs ($6$)."
+  explanation="Glikolizde $2$, pirüvat oksidasyonunda $2$, Krebs'in $2$ turunda $6\ \text{mol}$ olmak üzere toplam $2 + 2 + 6 = 10\ \text{mol}$ $\text{NADH}$ üretilir."
+/>
+
+<NumericQuestion
+  question="Krebs döngüsüne giren Asetil-CoA molekülleri sonucunda toplam $10\ \text{mol}$ $\text{CO}_2$ açığa çıkmıştır. Bu süreçte Krebs döngüsü kaç **tur** dönmüştür?"
+  answer={5}
+  tolerance={0.01}
+  unit="tur"
+  hint="Krebs döngüsünün her $1$ turunda $2\ \text{mol}$ $\text{CO}_2$ açığa çıkar."
+  explanation="Her turda $2\ \text{CO}_2$ çıktığından tur sayısı $= 10 / 2 = 5$ turdur."
+/>
+
+## Özet
+
+- **Krebs döngüsü**, ökaryotlarda **mitokondri matriksinde** gerçekleşir ve $1$ glikozdan gelen $2$ Asetil-CoA için **2 tur** döner.
+- $1$ glikoz ($2$ tur) bilançosu: **$4\ \text{CO}_2$, $6\ \text{NADH}$, $2\ \text{FADH}_2$ ve $2\ \text{ATP}$ (SDF)**.
+- Glikozun tüm karbonları pirüvat oksidasyonu ($2\ \text{CO}_2$) ve Krebs ($4\ \text{CO}_2$) sonunda tamamen $\text{CO}_2$'ye dönüşür.
+- Krebs doğrudan $\text{O}_2$ tüketmez; ancak $\text{NAD}^+$ ve $\text{FAD}$'ın yenilenmesi için ETS'ye ve dolayısıyla oksijene bağımlıdır.

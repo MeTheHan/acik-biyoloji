@@ -1,0 +1,151 @@
+---
+title: "Doğal Seçilim, Varyasyon ve Adaptasyon"
+description: "Darwin-Wallace doğal seçilim mekanizması, kalıtsal varyasyon kaynakları, uyum başarısı (fitness), sanayi melanizmi ve yönlü, dengeleyici, dallandırıcı seçilim tipleri."
+unit: evrim-ve-dogal-secilim
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Doğal seçilimin işlemesi için gerekli olan varyasyon, kalıtım ve farklı üreme başarısı koşullarını açıklamak"
+  - "Adaptasyon ile modifikasyon arasındaki farkı ve uyum başarısı (fitness) kavramını ayırt etmek"
+  - "Yönlü, dengeleyici ve dallandırıcı seçilimin popülasyon fenotip dağılımını nasıl değiştirdiğini yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import NaturalSelectionSim from '../../../components/sims/NaturalSelectionSim.astro';
+
+## Zürafanın boynu neden uzundur? Bir güve neden isli ağaçta koyulaşır?
+
+Doğada nereye baksan nefes kesici bir uyum görürsün: çöl tilkisinin ısıyı dağıtmak için devleşmiş kulakları, kaktüsün su kaybını önlemek için dikene dönüşmüş yaprakları, bir yaprak böceğinin damarlarına kadar gerçek bir yaprağa benzeyen kanatları... Yüzyıllar boyunca doğa bilginleri şu soruyu sordu: *Canlılar çevrelerine bu kadar kusursuz nasıl uyum sağlıyor?*
+
+1809'da Jean-Baptiste Lamarck, bireylerin yaşamları boyunca çok kullandıkları organların geliştiğini ve bu **sonradan kazanılan özelliklerin** yavrulara aktarıldığını ileri sürdü. Lamarck'a göre bir zürafa yüksek dallara uzandıkça boynu biraz uzar, yavruları da bu uzamış boyunla doğardı. Ancak modern genetik bize bunun doğru olmadığını gösterdi: spor yaparak kas geliştiren bir insanın bebeği kaslı doğmaz; çünkü vücut hücrelerindeki değişimler (modifikasyonlar) üreme hücrelerindeki DNA'yı değiştirmez.
+
+Gerçek mekanizmayı 1859'da **Charles Darwin** ve eşzamanlı olarak **Alfred Russel Wallace** ortaya koydu: **doğal seçilim**. Doğal seçilimde çevre, bireye "ihtiyacı olan" özelliği sıfırdan vermez; bunun yerine popülasyonda *zaten var olan* kalıtsal çeşitlilik (varyasyon) içinden o ortamda hayatta kalma ve üreme şansı en yüksek olan bireyleri adeta bir elekten geçirir.
+
+### Doğal Seçilimin Dört Temel Direği
+
+Bir popülasyonda doğal seçilimin gerçekleşebilmesi için dört basit ama sarsılmaz koşul yeterlidir:
+
+1. **Kalıtsal Varyasyon:** Aynı türün bireyleri arasında mutasyon, krossing-over ve homolog kromozomların rastgele dağılımı nedeniyle kalıtsal farklılıklar bulunur (örneğin güvelerde açık, ara ve koyu kanat renkleri).
+2. **Aşırı Üreme ve Sınırlı Kaynaklar:** Her canlı popülasyonu, ortamın besin ve yaşam alanı kapasitesinin çok üzerinde yavru üretme potansiyeline sahiptir; bu da kaçınılmaz bir yaşam mücadelesi doğurur.
+3. **Farklı Hayatta Kalma ve Üreme (Seçilim):** Çevre koşullarına daha uyumlu özellikler taşıyan bireyler, avcılardan daha iyi saklanır, hastalıklara daha çok direnir veya daha fazla besin bulur; dolayısıyla daha çok yavru bırakır.
+4. **Kuşaklar Boyu Birikim (Adaptasyon):** Avantajlı alellerin popülasyondaki frekansı nesiller boyunca artar. Popülasyonun ortalama özelliği çevreye uyum yönünde kayar — işte bu kalıtsal uyum özelliklerine **adaptasyon** denir.
+
+### Sanayi Melanizmi ve Doğal Seçilimin Üç Temel Tipi
+
+Doğal seçilimin en ünlü tarihsel kanıtı, 19. yüzyıl İngiltere'sindeki **huş güvesi (*Biston betularia*)** öyküsüdür. Sanayi Devrimi öncesinde huş ağaçlarının kabukları açık renkli likenlerle kaplıydı; açık renkli güveler mükemmel kamufle olurken koyu (melanik) güveler kuşlara kolay yem oluyordu. Kömür fabrikalarının isi likenleri öldürüp ağaç kabuklarını simsiyah yapınca seçilim baskısı tersine döndü: koyu güveler saklanmayı başardı ve 50 yıl içinde Manchester çevresinde popülasyonun %90'ından fazlasını oluşturdu. Hava kirliliği yasalarıyla kabuklar yeniden açıldığında ise açık renkli güveler tekrar yükselişe geçti!
+
+Doğal seçilim her zaman tek bir ucu desteklemez; çevre koşullarına bağlı olarak popülasyonun fenotip dağılımını üç farklı biçimde şekillendirir:
+
+| Seçilim Tipi | Desteklenen Fenotip | Fenotip Dağılımına Etkisi | Klasik Biyolojik Örnek |
+| :--- | :--- | :--- | :--- |
+| **Yönlü Seçilim** | İki uçtan yalnızca biri | Ortalama değer bir uca kayar; çeşitlilik hafif azalır | Sanayi melanizminde koyu güveler; antibiyotik direnci |
+| **Dengeleyici Seçilim** | Ara (ortalama) fenotip | İki uç elenir; dağılım daralır, ortalama sabit kalır | İnsanlarda doğum ağırlığı ($\approx 3{,}2\text{–}3{,}5\ \text{kg}$ en avantajlı) |
+| **Dallandırıcı Seçilim** | Her iki uç birden | Ara fenotip elenir; dağılım iki tepeli olur, türleşmeye zemin hazırlar | Farklı tohum boyutlarıyla beslenen Afrika ispinozları |
+
+<Callout type="formul" title="Göreli Uyum Başarısı (Fitness, w) ve Seçilim Katsayısı (s)">
+Evrimsel biyolojide **uyum başarısı (fitness)**, bir bireyin ne kadar güçlü ya da iri olduğu değil, gen havuzuna sonraki nesilde ne kadar **yaşayabilir ve verimli yavru** aktardığıdır. Bir genotipin mutlak yavru sayısı $W_i$ ve popülasyondaki en başarılı genotipin yavru sayısı $W_{\max}$ ise göreli uyum başarısı ($w_i$) ve seçilim katsayısı ($s_i$) şöyle hesaplanır:
+$$
+w_i = \frac{W_i}{W_{\max}} \qquad (0 \le w_i \le 1), \qquad s_i = 1 - w_i
+$$
+En uyumlu fenotip için $w = 1$ ve $s = 0$'dır. Bir fenotip hiç üreyemiyorsa $w = 0$ ve $s = 1$ (tam ölümcül seçilim) olur.
+</Callout>
+
+<Callout type="dikkat" title="En sık yapılan 3 evrim yanılgısı">
+1. **"Bireyler evrimleşir" (YANLIŞ):** Bireyler yalnızca gelişir veya fizyolojik olarak uyumlanır (*aklimatizasyon*); **evrimleşen birim popülasyondur**.
+2. **"Doğal seçilim yeni mutasyon yaratır" (YANLIŞ):** Mutasyonlar çevrenin ihtiyacına göre değil, rastgele oluşur. Doğal seçilim, popülasyonda hâlihazırda bulunan kalıtsal varyantlar arasından *seçer*.
+3. **"Adaptasyon ile modifikasyon aynıdır" (YANLIŞ):** Güneşte bronzlaşmak veya sporla kas yapmak kalıtsal olmayan **modifikasyondur**; kutup ayısının kalın yağ tabakası ve beyaz kürkü ise kalıtsal **adaptasyondur**.
+</Callout>
+
+## Simülasyonla keşfet: Kabuk rengi ve seçilim tipi güveleri nasıl dönüştürür?
+
+Aşağıdaki etkileşimli doğal seçilim laboratuvarında 3 adımlı deneyi uygula ve fenotip dağılımındaki değişimi canlı izle:
+
+1. **Sanayi Devrimi'ni canlandır (Yönlü Seçilim):** **➡️ Yönlü Seçilim** seçiliyken **Kabuk Koyuluğu** sürgüsünü %90'a getir (isli huş kabuğu). Ardından **⏭️ +5 Nesil** düğmesine iki kez tıkla. Koyu fenotipin hızla baskın hâle geldiğini, açık fenotipin ise keskin biçimde düştüğünü gözlemle.
+2. **Temiz hava yasasını uygula:** Şimdi sürgüyü %10'a çek (açık likenli kabuk) ve tekrar **⏭️ +5 Nesil** uygula. Doğal seçilimin "ileriye dönük sabit bir yönü" olmadığını, yalnızca *o anki* çevre koşullarına göre işlediğini gör.
+3. **Dengeleyici ve Dallandırıcı seçilimi kıyasla:** **🎯 Dengeleyici Seçilim** moduna geçip +5 nesil ilerlet (ara fenotip %80'in üzerine çıkar). Sonra **🔀 Dallandırıcı Seçilim** modunu seçip +5 nesil ilerlet; parçalı habitatta ara fenotipin elenip iki ucun (açık ve koyu) birlikte yükseldiğini doğrula.
+
+<NaturalSelectionSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Yönlü seçilimde bile elenen fenotip bir anda %0'a inip tamamen yok olmaz; çünkü hem mutasyon/gen akışı hem de çekinik alellerin heterozigot bireylerde "saklanabilmesi" popülasyonda bir miktar genetik çeşitlilik kalmasını sağlar. Çevre değiştiğinde bu gizli rezerv popülasyonun yeniden uyum sağlamasına olanak tanır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Eşeysel Seçilim ve Handikap İlkesi">
+Tavus kuşunun dev ve renkli kuyruğu yırtıcılardan kaçmayı zorlaştırdığı hâlde doğal seçilimle neden elenmemiştir? Darwin bu bilmeceyi **eşeysel seçilim (sexual selection)** kavramıyla çözdü: bazı özellikler hayatta kalma şansını biraz düşürse bile eş bulma ve üreme başarısını katlayarak net uyum başarısını ($w$) artırır. Amotz Zahavi'nin **Handikap İlkesi**'ne göre, böylesine maliyetli bir kuyruğu taşıyıp hâlâ hayatta kalabilen bir erkek, dişiye yüksek genetik kalitesini ve parazitsiz sağlığını "dürüst bir sinyal" olarak kanıtlamış olur.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Göreli uyum başarısı (w) ve seçilim katsayısı (s) hesabı">
+İsli bir ormanda koyu renkli güveler ortalama $W_{\text{koyu}} = 40$ ergin yavru, ara renkli güveler $W_{\text{ara}} = 28$ yavru, açık renkli güveler ise kuşlar tarafından kolayca fark edildikleri için yalnızca $W_{\text{açık}} = 10$ yavru bırakabiliyor. Açık renkli güvelerin göreli uyum başarısını ($w_{\text{açık}}$) ve seçilim katsayısını ($s_{\text{açık}}$) hesapla.
+
+<Fragment slot="cozum">
+**1. Adım — En yüksek üreme başarısını ($W_{\max}$) belirle:**
+En fazla yavru bırakan fenotip koyu güvelerdir: $W_{\max} = 40$.
+
+**2. Adım — Açık güvelerin göreli uyum başarısını hesapla:**
+$$
+w_{\text{açık}} = \frac{W_{\text{açık}}}{W_{\max}} = \frac{10}{40} = 0{,}25
+$$
+
+**3. Adım — Seçilim katsayısını bul:**
+$$
+s_{\text{açık}} = 1 - w_{\text{açık}} = 1 - 0{,}25 = 0{,}75
+$$
+
+**Yorum:** Açık renkli güveler üzerinde oldukça şiddetli bir seçilim baskısı ($s = 0{,}75$, yani %75'lik üreme dezavantajı) vardır; bu nedenle koyu fenotip birkaç nesil içinde popülasyona hâkim olur. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Seçilim tipini grafik ve senaryodan tanıma">
+İnsanlarda çok düşük doğum ağırlığına sahip bebekler ($< 2\ \text{kg}$) enfeksiyonlara ve ısı kaybına karşı savunmasızken, çok yüksek doğum ağırlığına sahip bebekler ($> 4{,}5\ \text{kg}$) doğum sırasında ciddi komplikasyon riski taşır. En yüksek hayatta kalma oranı $3{,}0\text{–}3{,}5\ \text{kg}$ aralığındadır. Bu durum hangi seçilim tipine örnektir ve popülasyonun fenotipik varyansını nasıl etkiler?
+
+<Fragment slot="cozum">
+**1. Adım — Hangi uçların elendiğini kontrol et:**
+Hem alt uç ($< 2\ \text{kg}$) hem de üst uç ($> 4{,}5\ \text{kg}$) seçilimle eleniyor; buna karşılık **ara (ortalama) fenotip** ($3{,}0\text{–}3{,}5\ \text{kg}$) en yüksek uyum başarısına sahip.
+
+**2. Adım — Seçilim tipini adlandır:**
+Her iki ucu eleyip ortalamayı koruyan mekanizma **dengeleyici (stabilize edici) seçilimdir**.
+
+**3. Adım — Dağılıma etkisini belirt:**
+Popülasyonun ortalama doğum ağırlığı yaklaşık sabit kalır, ancak uç değerler azaldığı için **fenotipik varyans (dağılım genişliği) daralır**. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir tarım zararlısına karşı yıllarca aynı böcek ilacı kullanıldığında popülasyonun ilaca dirençli hâle gelmesini en doğru açıklayan mekanizma aşağıdakilerden hangisidir?"
+  options={[
+    "Böcekler ilaca maruz kaldıkça hayatta kalmak için bilinçli olarak direnç geni üretir",
+    "İlaç, popülasyonda zaten rastgele mutasyonlarla var olan dirençli bireyleri seçerek bunların üreme oranını artırır",
+    "Böceklerin vücut hücrelerinde oluşan modifikasyonlar eşey hücreleriyle yavrulara aktarılır",
+    "İlaç tüm bireylerde aynı anda yararlı bir kromozom mutasyonu tetikler"
+  ]}
+  answer={1}
+  explanation="Doğal seçilim yeni bir mutasyon yaratmaz; popülasyonda rastgele mutasyonlarla önceden var olan dirençli bireyler ilaç uygulamasında hayatta kalır ve üreyerek direnç alelinin frekansını hızla yükseltir."
+/>
+
+<NumericQuestion
+  question="Bir popülasyonda en başarılı fenotip ortalama $50$ yavru, başka bir fenotip ise ortalama $35$ yavru bırakmaktadır. İkinci fenotipin göreli uyum başarısı ($w$) kaçtır?"
+  answer={0.7}
+  tolerance={0.02}
+  unit=""
+  hint="$w = W_i / W_{\max}$ formülünü kullan."
+  explanation="$w = 35 / 50 = 0{,}70$ olarak bulunur."
+/>
+
+<NumericQuestion
+  question="Göreli uyum başarısı $w = 0{,}45$ olan bir genotipin seçilim katsayısı ($s$) kaçtır?"
+  answer={0.55}
+  tolerance={0.02}
+  unit=""
+  hint="$s = 1 - w$ bağıntısını uygula."
+  explanation="$s = 1 - 0{,}45 = 0{,}55$'tir."
+/>
+
+## Özet
+
+- **Doğal seçilim**, popülasyonda hâlihazırda bulunan kalıtsal varyasyonlar arasından mevcut çevre koşullarında en yüksek **uyum başarısına ($w$)** sahip bireylerin daha fazla yavru bırakmasıyla işler.
+- Bireyler değil **popülasyonlar evrimleşir**; kalıtsal olan **adaptasyon** ile kalıtsal olmayan **modifikasyon** birbirinden kesin olarak ayrılır.
+- Çevre baskısına göre doğal seçilim üç ana biçimde görülür: tek ucu kayıran **yönlü seçilim**, ortalamayı koruyan **dengeleyici seçilim** ve iki ucu birden destekleyen **dallandırıcı seçilim**.

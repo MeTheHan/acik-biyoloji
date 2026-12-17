@@ -1,0 +1,190 @@
+---
+// Floemde Münch Basınç-Akış Hipotezi Simülasyonu (Kaynak → Havuz Taşınımı)
+---
+
+<ab-phloem class="widget">
+  <div class="widget-header">🍯 Simülasyon: Floemde Münch Basınç-Akış Teorisi (Kaynak → Havuz)</div>
+  <div class="widget-body">
+    <canvas aria-label="Kaynak yapraktan floeme aktif sükroz yüklenmesi, ksilemden ozmotik su girişi ve havuza kütle akışı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Fotosentez & Sükroz Yükleme Hızı <output data-for="photo" data-unit="%"></output></label>
+        <input type="range" name="photo" min="10" max="100" step="5" value="75" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kaynak Basıncı (P₁): <b data-r="p1">1,45 MPa</b></span>
+      <span class="readout">Havuz Basıncı (P₂): <b data-r="p2">0,40 MPa</b></span>
+      <span class="readout">Kütle Akış Hızı (ΔP): <b data-r="flow">1,05 MPa</b></span>
+    </div>
+    <p class="sim-note"><b>Kaynakta (yaprak)</b> aktif taşımayla yüklenen sükroz, ksilemden ozmozla su çeker ve hidrostatik basıncı (P₁) yükseltir. <b>Havuzda (kök/meyve)</b> şeker boşaldıkça basınç (P₂) düşer; özsuyu basınç farkıyla akar!</p>
+  </div>
+</ab-phloem>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors, arrow } from '../../scripts/canvas';
+
+  class AbPhloem extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const photoIn = bindRange(this, 'photo', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+      let t = 0;
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const photo = photoIn(); // 10..100
+        const p1 = 0.45 + (photo / 100) * 1.35; // MPa
+        const p2 = 0.35 + (photo / 100) * 0.1;  // MPa
+        const dp = Math.max(0.05, p1 - p2);
+
+        // Background
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(10, 10, W - 20, H - 20);
+        ctx.strokeRect(10, 10, W - 20, H - 20);
+
+        const xylX = W * 0.24;
+        const phlX = W * 0.52;
+        const tubeW = 46;
+        const topY = 38;
+        const botY = H - 38;
+        const tubeH = botY - topY;
+
+        // Xylem Tube (Left - Blue, upward water)
+        ctx.fillStyle = 'rgba(51, 154, 240, 0.16)';
+        ctx.strokeStyle = '#1971c2';
+        ctx.lineWidth = 2;
+        ctx.fillRect(xylX, topY, tubeW, tubeH);
+        ctx.strokeRect(xylX, topY, tubeW, tubeH);
+        ctx.fillStyle = '#1971c2';
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('KSİLEM (Su)', xylX + tubeW / 2, topY - 10);
+
+        // Phloem Sieve Tube (Center - Amber/Green, downward sucrose sap)
+        ctx.fillStyle = 'rgba(245, 159, 0, 0.16)';
+        ctx.strokeStyle = '#e67700';
+        ctx.lineWidth = 2;
+        ctx.fillRect(phlX, topY, tubeW, tubeH);
+        ctx.strokeRect(phlX, topY, tubeW, tubeH);
+        ctx.fillStyle = '#e67700';
+        ctx.fillText('FLOEM (Kalbur Boru)', phlX + tubeW / 2, topY - 10);
+
+        // Sieve plates (kalbur plakları)
+        ctx.save();
+        ctx.strokeStyle = '#d9480f';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 2;
+        [0.33, 0.66].forEach((f) => {
+          const py = topY + tubeH * f;
+          ctx.beginPath(); ctx.moveTo(phlX, py); ctx.lineTo(phlX + tubeW, py); ctx.stroke();
+        });
+        ctx.restore();
+
+        // Source Cell (Top Right - Leaf)
+        const boxX = W * 0.72;
+        const boxW = W - boxX - 20;
+        ctx.fillStyle = 'rgba(64, 192, 87, 0.25)';
+        ctx.strokeStyle = '#2f9e44';
+        ctx.lineWidth = 2;
+        ctx.fillRect(boxX, topY, boxW, 66);
+        ctx.strokeRect(boxX, topY, boxW, 66);
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('🍃 KAYNAK (Yaprak)', boxX + boxW / 2, topY + 24);
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui';
+        ctx.fillText('Aktif sükroz yükleme (ATP)', boxX + boxW / 2, topY + 44);
+
+        // Sink Cell (Bottom Right - Root/Fruit)
+        ctx.fillStyle = 'rgba(139, 90, 43, 0.22)';
+        ctx.strokeStyle = '#8b5a2b';
+        ctx.lineWidth = 2;
+        ctx.fillRect(boxX, botY - 66, boxW, 66);
+        ctx.strokeRect(boxX, botY - 66, boxW, 66);
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.fillText('🥕 HAVUZ (Kök / Meyve)', boxX + boxW / 2, botY - 42);
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui';
+        ctx.fillText('Sükroz boşaltımı → Nişasta', boxX + boxW / 2, botY - 22);
+
+        // Arrows: Source -> Phloem (ATP active loading)
+        arrow(ctx, boxX - 4, topY + 33, phlX + tubeW + 6, topY + 33, '#2f9e44', '', 2.4);
+        // Arrows: Xylem -> Phloem at top (Osmosis H2O influx)
+        arrow(ctx, xylX + tubeW + 4, topY + 33, phlX - 4, topY + 33, '#1971c2', '', 2.4);
+        // Arrows: Phloem -> Sink at bottom (Unloading)
+        arrow(ctx, phlX + tubeW + 6, botY - 33, boxX - 4, botY - 33, '#8b5a2b', '', 2.4);
+        // Arrows: Phloem -> Xylem at bottom (Water returns to xylem)
+        arrow(ctx, phlX - 4, botY - 33, xylX + tubeW + 4, botY - 33, '#1971c2', '', 2.4);
+
+        // Labels between tubes
+        const midX = (xylX + tubeW + phlX) / 2;
+        ctx.fillStyle = '#1971c2';
+        ctx.font = 'bold 9.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('H₂O (Ozmoz)', midX, topY + 20);
+        ctx.fillText('H₂O dönüş', midX, botY - 46);
+
+        // Animated water dots rising in xylem
+        for (let i = 0; i < 6; i++) {
+          const prog = (t * 0.35 + i / 6) % 1;
+          const wy = botY - 8 - prog * (tubeH - 16);
+          ctx.fillStyle = '#339af0';
+          ctx.beginPath(); ctx.arc(xylX + tubeW / 2 + Math.sin(i * 2) * 8, wy, 4, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Animated sucrose + water bulk flow descending in phloem
+        const speed = 0.15 + dp * 0.45;
+        const count = Math.max(4, Math.round(photo / 12));
+        for (let i = 0; i < count; i++) {
+          const prog = (t * speed + i / count) % 1;
+          const py = topY + 10 + prog * (tubeH - 20);
+          ctx.fillStyle = '#f08c00';
+          ctx.beginPath(); ctx.arc(phlX + tubeW / 2 + Math.cos(i * 1.9) * 10, py, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Pressure tags inside phloem
+        ctx.fillStyle = c.danger;
+        ctx.font = 'bold 10px system-ui';
+        ctx.fillText(`P₁=${fmt(p1, 2)}`, phlX + tubeW / 2, topY + 16);
+        ctx.fillStyle = c.muted;
+        ctx.fillText(`P₂=${fmt(p2, 2)}`, phlX + tubeW / 2, botY - 8);
+
+        // Readouts
+        out('p1').textContent = `${fmt(p1, 2)} MPa`;
+        out('p2').textContent = `${fmt(p2, 2)} MPa`;
+        out('flow').textContent = `${fmt(dp, 2)} MPa`;
+      };
+
+      const tick = () => {
+        t += 0.025;
+        draw();
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+  if (!customElements.get('ab-phloem')) customElements.define('ab-phloem', AbPhloem);
+</script>
+
+<style>
+  ab-phloem { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

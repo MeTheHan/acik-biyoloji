@@ -1,0 +1,159 @@
+---
+title: "İskelet Sistemi, Kemik Dokusu ve Eklemler"
+description: "İnsan iskeletinin yapısı, sıkı ve süngerimsi kemik dokusu, osteoblast-osteoklast yeniden şekillenmesi, kıkırdak çeşitleri ve eklem tipleri."
+unit: destek-hareket-ve-kas-fizyolojisi
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Sıkı (sert) ve süngerimsi kemik dokusunu, Havers kanallarını, periostu ve kırmızı-sarı kemik iliğini yapı-işlev ilişkisiyle açıklamak"
+  - "Osteoblast, osteosit ve osteoklast hücrelerinin kemik yeniden şekillenmesi ve kalsiyum homeostazisindeki rollerini karşılaştırmak"
+  - "Hiyalin, elastik ve fibröz kıkırdak çeşitleri ile oynar, yarı oynar ve oynamaz eklemlerin anatomik özelliklerini ayırt etmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import BoneRemodelSim from '../../../components/sims/BoneRemodelSim.astro';
+
+## Kemiği cansız bir taş sütun mu sanıyorsun?
+
+Bir müzede gördüğün kurutulmuş iskelet sana kemiklerin cansız, hareketsiz birer mineral çubuğu olduğunu düşündürebilir. Oysa şu an tam bu satırı okurken senin uyluk kemiğinin içinde milyonlarca canlı hücre arı gibi çalışıyor: bir grup hücre eski kemik dokusunu asit salgılayarak eritiyor, hemen arkasından başka bir grup hücre taze kollajen lifler örüp üzerine kalsiyum kristalleri döşüyor! İnsan iskeleti öylesine dinamiktir ki yetişkin bir bireyin tüm iskelet kütlesinin yaklaşık %10'u her yıl baştan aşağı yenilenir.
+
+Yetişkin bir insanın iskeletinde toplam **206 kemik** bulunur (yenidoğan bebeklerde yaklaşık 270–300 kıkırdak-kemik parça zamanla kaynaşır). İskeletimiz yalnızca vücuda dik duruş ve mekanik destek vermekle kalmaz; beyni (kafatası), kalbi ve akciğerleri (göğüs kafesi) korur, kaslara tutunma yüzeyi sağlayarak harekete katılır, **kalsiyum ($\text{Ca}^{2+}$)** ve **fosfat ($\text{PO}_4^{3-}$)** için devasa bir mineral deposu görevi görür ve kırmızı kemik iliğinde kan hücrelerini (*hematopoez*) üretir.
+
+### Kemik Dokusunun Yapısı: Organik Esneklik + İnorganik Sertlik
+
+Kemik dokusu, **osein** adı verilen hücreler arası madde ve bu maddenin içindeki kemik hücrelerinden oluşur. Oseinin yaklaşık %30'u **organik** (kollajen protein lifleri — kemiğe esneklik ve çekme direnci verir), %70'i ise **inorganik** mineral tuzlarıdır — özellikle **hidroksiapatit** kristalleri ($\text{Ca}_{10}(\text{PO}_4)_6(\text{OH})_2$). Yaş ilerledikçe inorganik madde oranı artıp organik kollajen oranı azaldığı için yaşlı bireylerin kemikleri daha sert ama aynı zamanda daha kırılgan hâle gelir.
+
+Kemik dokusunda üç temel hücre tipi görev yapar:
+- **Osteoblast (Yapım hücresi):** Taze organik matriks (osteoid) salgılar ve mineralleşmeyi başlatır.
+- **Osteosit (Olgun kemik hücresi):** Kendi ürettiği matriksin içine (*lakün* adı verilen boşluklara) gömülmüş olgun osteoblasttır; ince sitoplazmik uzantılarla mekanik basıncı algılar ve kemik bakımını yönetir.
+- **Osteoklast (Yıkım hücresi):** Çok çekirdekli dev makrofaj kökenli hücrelerdir; asit ($\text{H}^+$) ve enzim salgılayarak kemik matriksini eritir (*rezorpsiyon*) ve kana $\text{Ca}^{2+}$ verir.
+
+### Sıkı Kemik, Süngerimsi Kemik ve Uzun Kemiğin Anatomisi
+
+Uzun bir kemiği (örneğin uyluk kemiği — *femur*) boyuna kestiğinde iki farklı kemik dokusunu hemen ayırt edersin:
+
+1. **Sıkı (Sert) Kemik Dokusu:** Tüm kemiklerin dış kısmında ve uzun kemiklerin gövdesinde (*diyafiz*) bulunur. **Osteon** adı verilen iç içe geçmiş halkasal lamellerden oluşur. Her osteonun ortasında kan damarları ve sinirlerin geçtiği boyuna **Havers kanalları**, bu kanalları birbirine enine bağlayan **Volkmann kanalları** yer alır.
+2. **Süngerimsi Kemik Dokusu:** Uzun kemiklerin şişkin baş kısımlarında (*epifiz*) ve kısa, yassı, düzensiz kemiklerin iç kısmında bulunur. Gözenekli *trabekül* ağı sayesinde kemiği ağırlaştırmadan darbelere karşı müthiş bir direnç sağlar; boşlukları **kırmızı kemik iliği** (kan hücresi üretimi) ile doludur.
+
+Uzun kemiklerin dışını saran **periost (kemik zarı)**, bol kan damarı ve osteoblast içerir; kemiğin **enine kalınlaşmasını**, beslenmesini ve kırıldığında onarılmasını sağlar. Kemiğin **boyca uzaması** ise baş ile gövde arasındaki kıkırdak yapılı **epifiz plağı** sayesinde gerçekleşir (18–22 yaşlarında kemikleşerek boy uzamasını durdurur). Uzun kemiklerin gövde ortasındaki ilik kanalında ise yağ depolayan **sarı kemik iliği** bulunur (yalnızca uzun kemiklerde!).
+
+### Kıkırdak Dokusu ve Eklem Çeşitleri
+
+**Kıkırdak dokusu**, *kondrosit* hücreleri ve *kondrin* ara maddesinden oluşur. En kritik özelliği **kan damarı ve sinir içermemesidir**; bu yüzden çevresindeki bağ dokusundan *difüzyonla* beslenir ve zedelendiğinde çok yavaş iyileşir. Üç çeşittir: **hiyalin kıkırdak** (embriyo iskeleti, soluk borusu, kaburga uçları, eklem başları), **elastik kıkırdak** (kulak kepçesi, östaki borusu, epiglottis) ve basınca en dayanıklı **fibröz kıkırdak** (omurlar arası diskler, diz menisküsü).
+
+İki kemiğin birleştiği bölgelere **eklem** denir:
+
+| Eklem Tipi | Hareket Yeteneği | Yapısal Özellik | Örnekler |
+| :--- | :--- | :--- | :--- |
+| **Oynar Eklem** | Geniş ve serbest hareket | Eklem kapsülü, **sinoviyal zar**, kaygan **sinoviyal sıvı**, eklem kıkırdağı, ligamentler | Omuz, kalça, diz, dirsek, parmak |
+| **Yarı Oynar Eklem** | Sınırlı hareket | Kemikler arasında fibröz kıkırdak disk; sinoviyal sıvı yok | Omurlar arası eklemler, kaburga-göğüs kemiği |
+| **Oynamaz Eklem** | Hareket yok | Testere dişi gibi girintili çıkıntılı sıkı bağlanma | Kafatası kemikleri (alt çene hariç!), sağrı-kuyruk sokumu |
+
+<Callout type="formul" title="Kemik Kütlesi Dengesi ve Kalsiyum Homeostazisi">
+$$
+\text{Net Kemik Değişimi} = \text{Osteoblast Aktivitesi (Yapım)} - \text{Osteoklast Aktivitesi (Yıkım)}
+$$
+Kan kalsiyum düzeyi normalde $8{,}5\text{–}10{,}5\ \text{mg/dL}$ aralığında tutulur:
+- **Kan $\text{Ca}^{2+}$ düşerse:** Paratiroit bezinden **Parathormon (PTH)** salgılanır $\to$ osteoklastlar uyarılır $\to$ kemikten kana $\text{Ca}^{2+}$ geçer.
+- **Kan $\text{Ca}^{2+}$ yükselirse:** Tiroit bezinden **Kalsitonin** salgılanır $\to$ osteoklastlar baskılanır, osteoblastlar desteklenir $\to$ kandan kemiğe $\text{Ca}^{2+}$ depolanır.
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda sık düşülen 3 tuzak">
+1. **Kırmızı kemik iliği** tüm kemik çeşitlerinde (uzun, kısa, yassı, düzensiz) bulunur; buna karşılık **sarı kemik iliği** ve **epifiz plağı** yalnızca *uzun kemiklere* özgüdür!
+2. Kafatasındaki kemikler oynamaz eklemle bağlıdır, ancak **alt çene kemiği (mandibula)** istisnadır — şakak kemiğiyle oynar eklem yapar.
+3. Kemiğin enine büyümesini **periost**, boyuna uzamasını ise **epifiz plağı** sağlar; ikisini sakın karıştırma!
+</Callout>
+
+## Simülasyonla keşfet: Hormonlar ve egzersiz kemik yoğunluğunu nasıl değiştirir?
+
+Aşağıdaki **Kemik Yeniden Şekillenmesi** simülasyonunda hormon dengesi ve D vitamini/egzersiz sürgüleriyle 3 adımlı deneyi gerçekleştir:
+
+1. **Homeostaziyi gözle:** **⚖️ Homeostazi** düğmesine tıkla. Osteoblast ve osteoklast aktivitesinin eşit ($50\text{–}50$) olduğunu, kemik yoğunluğunun (BMD) %100'de ve kan $\text{Ca}^{2+}$ düzeyinin $9{,}5\ \text{mg/dL}$'de sabit kaldığını gör.
+2. **Yüksek PTH ve düşük D vitamini senaryosunu dene:** **⚠️ Osteoporoz Riski** düğmesine bas. Osteoklastların hızla arttığını, süngerimsi kemik gözeneklerinin büyüdüğünü, BMD'nin %75'in altına düştüğünü ve kan $\text{Ca}^{2+}$ düzeyinin yükseldiğini incele.
+3. **Egzersiz + Kalsitonin etkisini test et:** **🟦 Kalsitonin + Egzersiz** düğmesine bas. Mekanik yüklenmenin ve D vitamininin osteoblastları güçlendirerek $\text{Ca}^{2+}$ akışını kandan kemiğe çevirdiğini doğrula.
+
+<BoneRemodelSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kemik, üzerine binen mekanik yüke uyum sağlar (**Wolff Yasası**). Düzenli ağırlık ve direnç egzersizi osteositler aracılığıyla osteoblastlara "burayı güçlendir!" sinyali gönderir; uzun süreli hareketsizlik veya uzayda yerçekimsiz ortam ise osteoklastları öne geçirip hızla kemik erimesine yol açar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: RANKL / RANK / OPG Sinyal Yolu">
+Parathormon doğrudan osteoklastlara değil, önce **osteoblastlara** bağlanır! PTH uyarısı alan osteoblastlar yüzeylerinde **RANKL** proteini üretir; RANKL, osteoklast öncüllerindeki **RANK** reseptörüne bağlanarak olgun osteoklast oluşumunu tetikler. Östrojen ise osteoblastlardan **osteoprotegerin (OPG)** adlı bir "tuzak reseptör" salgılattırıp RANKL'yi bloke eder. Menopoz sonrası östrojenin düşmesiyle OPG azalır, RANKL serbest kalır ve osteoporoz hızlanır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Uzun kemik yapılarının görev eşleştirmesi">
+Büyüme çağındaki 14 yaşındaki bir öğrencinin uyluk kemiği (femur) kırılmış, ancak birkaç hafta içinde kaynamıştır. Aynı öğrencinin boyu sonraki 2 yılda $12\ \text{cm}$ uzamıştır.
+a) Kırığın onarılmasında ve kemiğin kalınlaşmasında başrol oynayan yapı nedir?
+b) Boyun $12\ \text{cm}$ uzamasını sağlayan kıkırdak yapı hangisidir?
+
+<Fragment slot="cozum">
+**a) Kırık onarımı ve enine büyüme:**
+Kemiğin dışını saran **periost (kemik zarı)**, zengin kan damarları ve aktif **osteoblast** hücreleri içerir. Kırık bölgesinde yeni kemik dokusu (kallus) örerek onarımı gerçekleştirir ve kemiği enine kalınlaştırır.
+
+**b) Boyca uzama:**
+Uzun kemiklerin baş (epifiz) ile gövde (diyafiz) bölgeleri arasında bulunan hiyalin kıkırdak yapılı **epifiz plağı** (büyüme plağı), sürekli yeni kıkırdak üretip bunu kemiğe dönüştürerek kemiğin boyca uzamasını sağlar.
+
+**Kontrol:** Periost = enine büyüme ve onarım; Epifiz plağı = boyuna uzama. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Kalsiyum homeostazisi ve kemik mineral dengesi">
+Sağlıklı bir yetişkinin iskeletinde toplam $1200\ \text{g}$ kalsiyum depolanmıştır. Bir yıl boyunca osteoklastlar kemikten kana günde ortalama $0{,}5\ \text{g}$ kalsiyum salarken, uzun süreli D vitamini eksikliği ve yüksek PTH nedeniyle osteoblastlar kemiğe günde yalnızca $0{,}4\ \text{g}$ kalsiyum depolayabilmektedir. 1 yıl (365 gün) sonunda iskeletteki net kalsiyum değişimi kaç gram olur ve bu durum hangi hastalığa zemin hazırlar?
+
+<Fragment slot="cozum">
+**1. Adım — Günlük net kalsiyum dengesini hesapla:**
+$$
+\Delta \text{Ca}_{\text{günlük}} = \text{Yapım} - \text{Yıkım} = 0{,}4 - 0{,}5 = -0{,}1\ \text{g/gün}
+$$
+
+**2. Adım — 365 günlük toplam değişimi bul:**
+$$
+\Delta \text{Ca}_{\text{yıllık}} = (-0{,}1\ \text{g/gün}) \times 365\ \text{gün} = -36{,}5\ \text{g}
+$$
+
+**3. Adım — Yorumla:**
+İskelet bir yılda $36{,}5\ \text{g}$ (yaklaşık %3) kalsiyum kaybetmiştir. Bu negatif denge yıllarca sürerse kemik gözenekliliği artar ve **osteoporoz (kemik erimesi)** gelişir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki kemik ve eklem yapılarından hangisi yalnızca uzun kemiklerde bulunur ve kısa ya da yassı kemiklerde görülmez?"
+  options={[
+    "Süngerimsi kemik dokusu ve kırmızı kemik iliği",
+    "Sıkı kemik dokusundaki Havers ve Volkmann kanalları",
+    "Periost (kemik zarı)",
+    "Gövde içindeki sarı kemik iliği kanalı"
+  ]}
+  answer={3}
+  explanation="Periost, sıkı kemik (Havers/Volkmann kanalları) ve süngerimsi kemik içindeki kırmızı kemik iliği tüm kemik tiplerinde bulunur. Sarı kemik iliği (ilik kanalı) ise yalnızca uzun kemiklerin gövde kısmında yer alır."
+/>
+
+<NumericQuestion
+  question="Yetişkin bir insanın iskeletinde toplam kaç adet kemik bulunur?"
+  answer={206}
+  tolerance={0}
+  unit="kemik"
+  hint="Yenidoğanda yaklaşık 270–300 olan kemik sayısı, büyüme sırasında bazı kemiklerin kaynaşmasıyla 200'ün biraz üzerindeki standart sayıya düşer."
+  explanation="Yetişkin insan iskeleti, baş, gövde ve üyeler iskeleti olmak üzere toplam 206 kemikten oluşur."
+/>
+
+<NumericQuestion
+  question="Sağlıklı bir bireyde $1000\ \text{g}$ kuru kemik dokusunun kütlesinin yaklaşık %70'i inorganik mineral tuzlarından (ağırlıklı olarak hidroksiapatit) oluşur. Buna göre bu kemikte kaç gram organik madde (kollajen vb.) bulunur?"
+  answer={300}
+  tolerance={5}
+  unit="g"
+  hint="İnorganik oran %70 ise organik oran %30'dur; $1000 \times 0{,}30$ işlemini yap."
+  explanation="Kuru kemik kütlesinin yaklaşık %30'u organik kollajen liflerinden oluşur: $1000 \times 0{,}30 = 300\ \text{g}$."
+/>
+
+## Özet
+
+- İskelet sistemi destek, koruma, hareket, mineral ($\text{Ca}^{2+}$, $\text{PO}_4^{3-}$) depolama ve **kırmızı kemik iliğinde** kan hücresi üretimi görevlerini üstlenir.
+- Kemik dokusu **osteoblast** (yapım), **osteosit** (olgun hücre) ve **osteoklast** (yıkım) hücreleriyle sürekli yenilenir; **PTH** yıkımı artırıp kan $\text{Ca}^{2+}$'sını yükseltirken, **kalsitonin** yapımı destekleyip kan $\text{Ca}^{2+}$'sını düşürür.
+- **Periost** enine büyümeyi ve kırık onarımını, **epifiz plağı** boyuna uzamayı sağlar; **sarı kemik iliği** yalnızca uzun kemiklerde bulunur.
+- **Kıkırdak dokusu** kan damarı içermez ve difüzyonla beslenir; eklemler hareket açıklığına göre **oynar** (sinoviyal sıvılı), **yarı oynar** ve **oynamaz** olarak sınıflandırılır.

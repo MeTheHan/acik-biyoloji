@@ -1,0 +1,163 @@
+---
+title: "Rekombinant DNA Teknolojisi, Plazmitler ve Gen Klonlama"
+description: "Restriksiyon enzimlerinin moleküler makas gibi nasıl kestiğini, DNA ligazla rekombinant insülin plazmidi oluşturulmasını, bakteriye transformasyonu ve antibiyotikli seçilimi öğren."
+unit: biyoteknoloji-ve-genetik-muhendisligi
+order: 2
+duration: 16
+level: Orta
+objectives:
+  - "Restriksiyon endonükleazlarının palindromik DNA dizilerini tanıyıp yapışkan uç oluşturma mekanizmasını açıklamak"
+  - "İnsan insülin geninin bakteri plazmidine DNA ligaz ile eklenerek rekombinant DNA oluşturulmasını adım adım göstermek"
+  - "Transformasyon sonrasında antibiyotik direnç genleri (AmpR) kullanılarak rekombinant bakteri kolonilerinin nasıl seçildiğini yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PlasmidCloningSim from '../../../components/sims/PlasmidCloningSim.astro';
+
+## Bakteriler nasıl olur da insan insülini üreten birer fabrikaya dönüşür?
+
+1980'lerden önce Tip 1 diyabet hastaları, hayatta kalabilmek için domuz veya sığır pankreasından saflaştırılan hayvansal insülin kullanmak zorundaydı. Bu yöntem hem çok pahalıydı hem de insan bağışıklık sisteminde alerjik tepkilere yol açabiliyordu. Bugün ise dünya genelindeki milyonlarca diyabet hastasının kullandığı **insan insülini**, büyük biyoreaktör tanklarında yetiştirilen zararsız *Escherichia coli* bakterileri tarafından üretiliyor!
+
+Peki bir bakteri, kendi genomunda hiç bulunmayan bir insan hormonunu nasıl sentezleyebiliyor? Bunun arkasındaki iki temel mucize vardır: Birincisi, **genetik kodun evrenselliği** — yani insan hücresindeki `AUG`, `GGA` gibi kodonlar bakteri ribozomunda da tamamen aynı amino asitleri kodlar. İkincisi ise iki farklı canlıdan alınan DNA parçalarını birleştirmemizi sağlayan **rekombinant DNA teknolojisi**dir.
+
+### Moleküler Makaslar ve Moleküler Yapıştırıcı
+
+Bir insan genini bakteri hücresine taşıyabilmek için önce bir **taşıyıcıya (vektöre)** ihtiyacımız vardır. Biyoteknolojide en yaygın vektör, bakterilerde ana kromozomdan bağımsız olarak bulunan küçük, halkasal DNA molekülleri olan **plazmitlerdir**. İyi bir klonlama plazmidi üç kritik bölge taşır: kendi kendine eşlenmesini sağlayan **replikasyon orijini (Ori)**, genin yerleştirileceği **restriksiyon kesim bölgesi** ve seçilim için **antibiyotik direnç geni** (örneğin ampisilin direnci sağlayan **$Amp^R$**).
+
+Geni plazmide yerleştirmek için doğanın iki harika enziminden yararlanırız:
+
+| Biyoteknoloji Aracı | Biyolojik Kaynağı | Kimyasal Görevi | Klonlamadaki Kritik Rolü |
+| :--- | :--- | :--- | :--- |
+| **Restriksiyon Enzimi (Endonükleaz)** | Bakteriler (bakteriyofajlara karşı savunma) | Belirli **palindromik** DNA dizilerini tanıyıp fosfodiester bağlarını keser | Hem hedef geni hem plazmidi keserek eşleşen **yapışkan uçlar** oluşturur |
+| **DNA Ligaz** | Bakteri veya T4 fajı | Yan yana gelen nükleotitlerin $3'\text{-OH}$ ve $5'\text{-PO}_4$ uçlarını birleştirir | Şeker-fosfat omurgasında **fosfodiester bağı** kurarak rekombinant DNA'yı mühürler |
+| **Plazmit Vektörü** | Bakteriyel ekstra-kromozomal DNA | Hedef geni konak hücreye taşır ve *Ori* sayesinde bağımsız çoğaltır | Üzerindeki **$Amp^R$** gibi seçici işaret genleriyle transforme bakteriyi ayırt ettirir |
+| **Konak Bakteri (*E. coli*)** | Bağırsak florası bakterisi | Rekombinant plazmidi hızla bölünerek klonlar ve proteini sentezler | Her $20\ \text{dakikada}$ bir bölünerek yüksek verimli protein fabrikasına dönüşür |
+
+Restriksiyon enzimlerinin en ilginç özelliği, **palindromik dizileri** (düzden ve tersten $5' \to 3'$ okunduğunda aynı olan dizileri) tanımasıdır. Örneğin *E. coli*'den izole edilen meşhur **EcoRI** enzimi, `5'-GAATTC-3'` dizisini G ile A arasından basamaklı olarak keser:
+
+<Callout type="formul" title="EcoRI Palindromik Kesimi ve Yapışkan Uçlar">
+$$
+\begin{aligned}
+5'\text{-G} &\downarrow \text{AATTC-3'} \\
+3'\text{-CTTAA} &\uparrow \text{G-5'}
+\end{aligned}
+\quad \xrightarrow{\text{EcoRI}} \quad
+\begin{aligned}
+5'\text{-G} \\
+3'\text{-CTTAA}
+\end{aligned}
+\;+\;
+\begin{aligned}
+\text{AATTC-3'} \\
+\text{G-5'}
+\end{aligned}
+$$
+**Altın kural:** Hedef insan geni ile bakteri plazmidi **kesinlikle aynı restriksiyon enzimiyle** kesilmelidir! Böylece her ikisinde de birbirini tamamlayan tek zincirli **yapışkan uçlar** (`AATT` ve `TTAA`) oluşur. Önce bu uçlar kendiliğinden hidrojen bağlarıyla tutunur, ardından **DNA ligaz** fosfodiester bağlarını kapatarak kalıcı **rekombinant plazmidi** oluşturur.
+</Callout>
+
+### Transformasyon ve Antibiyotikli Seçilim
+
+Rekombinant plazmitleri hazırladıktan sonra onları *E. coli* bakterilerinin içine sokmamız gerekir. Bu işleme **transformasyon** denir. Bakteriler önce buz gibi $\text{CaCl}_2$ çözeltisinde bekletilir, ardından kısa bir **$42\ ^\circ\text{C}$ ısı şoku** uygulanır. Bu şok, bakteri zarında geçici gözenekler açarak plazmitlerin içeri geçmesini sağlar.
+
+Ancak transformasyon verimi düşüktür: Ortamdaki bakterilerin çoğu plazmidi hiç alamaz! Plazmidi başarıyla almış olan birkaç bakteriyi milyonlarca plazmitsiz bakterinin arasından tek tek ayıklayabilir misin? Elbette hayır — bunun yerine **antibiyotikli seçilim** kullanırsın. Bakterileri içinde **ampisilin** bulunan bir agar petri kabına ekersin. Plazmitsiz bakteriler ampisiline dayanamayıp ölürken, rekombinant plazmidin üzerindeki **$Amp^R$ direnç genini** taşıyan bakteriler hayatta kalır ve her biri saf birer insülin üreten **koloniye** dönüşür!
+
+<Callout type="dikkat" title="Ökaryot genini bakteriye doğrudan aktarırsan ne olur? (İntron Tuzağı!)">
+İnsan insülin geni (ökaryotik bir gen) kodlamayan **intron** bölgeleri içerir; ancak bakterilerde intronları kesip atan **splicing (RNA kırpma)** mekanizması yoktur! Eğer bakteriye doğrudan genomik insan DNA'sını aktarırsan bozuk ve işlevsiz bir protein üretilir. Bu yüzden biyoteknolojide insan hücresinden olgunlaşmış **mRNA** alınır, **ters transkriptaz** enzimiyle intronsuz **cDNA (tamamlayıcı DNA)** sentezlenir ve plazmide bu cDNA yerleştirilir!
+</Callout>
+
+## Simülasyonla keşfet: 4 adımda rekombinant insülin plazmidi klonlama
+
+Aşağıdaki interaktif simülasyonda insan insülin geninin bakteriye aktarılma sürecini adım adım yönet:
+
+1. **Kesim ve yapıştırmayı izle:** **1. Restriksiyon Kesimi** ve **2. DNA Ligaz** butonlarına sırayla tıkla; EcoRI'nın yapışkan uçları açtığını ve DNA ligazın iki uçta fosfodiester bağlarını mühürleyerek rekombinant plazmidi kurduğunu gör.
+2. **Transformasyonu gözlemle:** **3. Transformasyon** aşamasına geç; ısı şokuyla yalnızca bazı *E. coli* hücrelerinin plazmidi alabildiğini, diğerlerinin plazmitsiz kaldığını not et.
+3. **Antibiyotik seçilimini test et:** **4. Antibiyotik Seçilimi** adımında **Ampisilin: AÇIK / KAPALI** butonuna basarak iki petri kabını kıyasla; ampisilin kapalıyken plazmitsiz bakterilerin ortamı nasıl istila ettiğini gör.
+
+<PlasmidCloningSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Ampisilin direnç geni ($Amp^R$) bakteriyi hastalığa karşı korumak için değil, laboratuvarda **seçici işaretçi (selectable marker)** olarak kullanılır. Ampisilin eklendiğinde yalnızca vektörü alan hücreler yaşar; böylece milyarlarca hücre içinden hedef klonlar kendiliğinden ayrıştırılır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Mavi-Beyaz Seçilim (lacZα Komplementasyonu)">
+Ampisilin yalnızca plazmidi alan bakterileri seçer; ancak bazen plazmit içine insan geni girmeden kendi kendine tekrar kapanabilir. Boş plazmit taşıyan bakterileri gerçek rekombinantlardan ayırmak için **mavi-beyaz tarama** yapılır: Kesim bölgesi *lacZ* geninin tam ortasındadır. Yabancı gen araya girdiğinde *lacZ* bozulur, X-gal maddesi parçalanamaz ve **beyaz koloniler** oluşur; boş plazmit taşıyanlar ise sağlam *lacZ* yüzünden **mavi koloni** verir!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Palindromik restriksiyon kesim dizisini tanıma">
+Aşağıdaki çift zincirli DNA parçalarından **hangisi** bir restriksiyon enzimi için **palindromik** kesim dizisidir?
+- **A)** `5'-AAGGTT-3'` / `3'-TTCCAA-5'`
+- **B)** `5'-AAGCTT-3'` / `3'-TTCGAA-5'`
+
+<Fragment slot="cozum">
+**1. Adım — Palindrom kuralını hatırla:**
+Bir DNA dizisinin palindromik olması için üst zincirin $5' \to 3'$ okunuşu ile alt zincirin $5' \to 3'$ okunuşu **birebir aynı** olmalıdır.
+
+**2. Adım — Seçenekleri $5' \to 3'$ yönünde oku:**
+- **A seçeneği:** Üst zincir `5'-AAGGTT-3'`, alt zincir sağdan sola `5'-AACCTT-3'`. Eşit değil! ✕
+- **B seçeneği:** Üst zincir `5'-AAGCTT-3'`, alt zincir sağdan sola `5'-AAGCTT-3'`. **Birebir aynı!** ✓
+
+**3. Adım — Sonuç:**
+**B seçeneği (`5'-AAGCTT-3'`)** palindromik dizidir (bu dizi, ünlü **HindIII** restriksiyon enziminin tanıma bölgesidir).
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Doğrusal ve halkasal DNA'nın kesim parça sayısı">
+Üzerinde **3 adet** EcoRI kesim bölgesi bulunan **(i) doğrusal (lineer)** bir insan DNA molekülü ile yine üzerinde **3 adet** EcoRI kesim bölgesi bulunan **(ii) halkasal (sirküler)** bir bakteri plazmidi, EcoRI enzimiyle tamamen kesiliyor. Her ikisinden kaçar adet DNA parçası oluşur?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler her iki durumda da "$3$ kesim varsa $4$ parça oluşur" diyerek halkasal plazmidin geometrisini unutur!
+
+**1. Adım — Doğrusal DNA (ip gibi düşün):**
+Bir ipi $k$ yerden kesersen $k + 1$ parça elde edersin.
+$$
+\text{Parça sayısı (doğrusal)} = k + 1 = 3 + 1 = 4\ \text{parça}
+$$
+
+**2. Adım — Halkasal plazmit (bilezik gibi düşün):**
+Kapalı bir halkada ilk kesim sadece halkayı açar ($1$ parça), sonraki her kesim parçayı bir artırır; yani $k$ kesim tam $k$ parça verir!
+$$
+\text{Parça sayısı (halkasal)} = k = 3\ \text{parça}
+$$
+
+**Kontrol:** Tek bir kesim ($k=1$) yapıldığında doğrusal DNA $2$ parçaya ayrılırken halkasal plazmit sadece açılıp $1$ doğrusal parça olur. Dolayısıyla $k=3$ için doğrusal $4$, halkasal $3$ parça verir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Rekombinant DNA oluşturulurken hedef ökaryotik gen ile bakteri plazmidinin AYNI restriksiyon enzimiyle kesilmesinin temel nedeni nedir?"
+  options={[
+    "Bakterinin antibiyotiğe karşı direnç kazanmasını doğrudan sağlamak",
+    "Her iki DNA molekülünde birbirini tamamlayan uyumlu yapışkan uçlar oluşturmak",
+    "Ökaryotik gendeki intronların bakteri içinde kendiliğinden silinmesini sağlamak",
+    "Plazmidin replikasyon orijinini (Ori) devre dışı bırakmak"
+  ]}
+  answer={1}
+  explanation="Aynı restriksiyon enzimi aynı palindromik diziyi kestiği için hem hedef gende hem plazmitte birbirini tamamlayan (komplementer) yapışkan uçlar oluşur; bu uçlar hidrojen bağlarıyla eşleşip DNA ligazla birleştirilebilir."
+/>
+
+<NumericQuestion
+  question="Üzerinde $4$ adet farklı konumda EcoRI kesim bölgesi bulunan **halkasal** bir bakteri plazmidi, EcoRI enzimiyle tamamen kesildiğinde kaç adet DNA parçası oluşur?"
+  answer={4}
+  tolerance={0.1}
+  unit="parça"
+  hint="Halkasal bir DNA molekülünde $k$ kesim noktası tam olarak $k$ adet parça oluşturur."
+  explanation="Halkasal DNA'da ilk kesim halkayı doğrusal hâle getirir; toplam $k$ kesim yapıldığında $k$ parça elde edilir. Yani $4$ kesim bölgesinden tam $4$ parça çıkar."
+/>
+
+<NumericQuestion
+  question="Aynı şekilde üzerinde $4$ adet EcoRI kesim bölgesi bulunan **doğrusal** bir DNA molekülü EcoRI ile tamamen kesildiğinde kaç adet DNA parçası oluşur?"
+  answer={5}
+  tolerance={0.1}
+  unit="parça"
+  hint="Doğrusal bir DNA molekülünde $k$ kesim noktası $k + 1$ adet parça oluşturur."
+  explanation="Doğrusal bir DNA zinciri $4$ ayrı noktadan kesildiğinde $4 + 1 = 5$ adet doğrusal DNA parçası elde edilir."
+/>
+
+## Özet
+
+- **Restriksiyon enzimleri**, palindromik DNA dizilerini keserek tamamlayıcı **yapışkan uçlar** oluşturur; **DNA ligaz** ise şeker-fosfat omurgasında fosfodiester bağları kurarak **rekombinant plazmidi** mühürler.
+- Ökaryotik genlerin bakteride doğru ifade edilebilmesi için intron içermeyen **cDNA** (mRNA'dan ters transkriptazla üretilen) kullanılır.
+- **Transformasyon** ile bakteriye aktarılan plazmitler üzerindeki **$Amp^R$** gibi antibiyotik direnç genleri, antibiyotikli besiyerinde yalnızca rekombinant kolonilerin hayatta kalmasını (**seçilim**) sağlar.

@@ -1,0 +1,468 @@
+---
+// Oksin Dağılımı, Fototropizma ve Darwin Koleoptil Deneyleri Simülasyonu
+---
+
+<ab-photo class="widget">
+  <div class="widget-header">🌱 Simülasyon: Oksin (IAA), Fototropizma ve Darwin Koleoptil Deneyleri</div>
+  <div class="widget-body">
+    <canvas aria-label="Işık yönüne ve uç işlemine göre oksin dağılımı ve koleoptil bükülmesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Işık Süresi <output data-for="hours" data-unit="saat"></output></label>
+        <input type="range" name="hours" min="0" max="12" step="0.5" value="8" />
+      </div>
+      <div class="control">
+        <label>Işık Yönü</label>
+        <div class="btn-row" role="group" aria-label="Işık yönü">
+          <button type="button" class="btn-secondary active" data-dir="left">☀️ Sol</button>
+          <button type="button" class="btn-secondary" data-dir="top">☀️ Tepe</button>
+          <button type="button" class="btn-secondary" data-dir="right">☀️ Sağ</button>
+        </div>
+      </div>
+      <div class="control">
+        <label>Darwin / Boysen-Jensen Deney Koşulu</label>
+        <div class="btn-row" role="group" aria-label="Deney koşulu">
+          <button type="button" class="btn-secondary active" data-exp="normal">Normal Uç</button>
+          <button type="button" class="btn-secondary" data-exp="cap">Kapalı Uç</button>
+          <button type="button" class="btn-secondary" data-exp="mica">Mika Engel</button>
+        </div>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Bükülme Açısı: <b data-r="angle">0°</b></span>
+      <span class="readout">Oksin (Sol / Sağ): <b data-r="auxin">%50 / %50</b></span>
+      <span class="readout">Tepki: <b data-r="status">Pozitif Fototropizma</b></span>
+    </div>
+    <p class="sim-note">Işık tek yönden geldiğinde koleoptil ucundaki <b>oksin (IAA)</b> hormonu <b>gölge tarafa</b> göç eder. Gölge taraftaki hücreler asit-büyüme hipoteziyle daha hızlı uzadığı için gövde <b>ışığa doğru bükülür</b>.</p>
+  </div>
+</ab-photo>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbPhoto extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const hoursIn = bindRange(this, 'hours', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.52);
+
+      let lightDir: 'left' | 'top' | 'right' = 'left';
+      let expMode: 'normal' | 'cap' | 'mica' = 'normal';
+      let animT = 0;
+      let rafId = 0;
+
+      const dirBtns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-dir]'));
+      const expBtns = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-exp]'));
+
+      dirBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          lightDir = btn.dataset.dir as 'left' | 'top' | 'right';
+          dirBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          draw();
+        });
+      });
+
+      expBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          expMode = btn.dataset.exp as 'normal' | 'cap' | 'mica';
+          expBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          draw();
+        });
+      });
+
+      const computeState = () => {
+        const hrs = hoursIn();
+        const progress = hrs / 12;
+
+        // Determine auxin % on left and right side, and bend angle (deg, negative = left, positive = right)
+        let leftPct = 50;
+        let rightPct = 50;
+        let bendDeg = 0;
+        let status = 'Dik Büyüme (Eşit Oksin)';
+
+        if (expMode === 'cap') {
+          // Opaque cap prevents tip from sensing unilateral light -> uniform downward auxin
+          leftPct = 50;
+          rightPct = 50;
+          bendDeg = 0;
+          status = 'Bükülme Yok (Uç Işığı Algılayamıyor)';
+        } else if (lightDir === 'top') {
+          leftPct = 50;
+          rightPct = 50;
+          bendDeg = 0;
+          status = 'Dik Büyüme (Tepe Işığı — Eşit Dağılım)';
+        } else if (expMode === 'mica') {
+          // Impermeable mica sheet inserted on shaded side blocks auxin transport downward!
+          // Shaded side is opposite to lightDir.
+          if (lightDir === 'left') {
+            // Light from left -> shaded side is right; mica blocks right side
+            leftPct = 35;
+            rightPct = 10; // blocked below mica
+            bendDeg = 0;
+            status = 'Bükülme Engellendi (Mika Gölge Tarafı Tıkadı)';
+          } else {
+            leftPct = 10;
+            rightPct = 35;
+            bendDeg = 0;
+            status = 'Bükülme Engellendi (Mika Gölge Tarafı Tıkadı)';
+          }
+        } else {
+          // Normal tip with unilateral light
+          if (lightDir === 'left') {
+            leftPct = Math.round(50 - 20 * progress);
+            rightPct = Math.round(50 + 20 * progress);
+            bendDeg = -46 * progress;
+            status = hrs > 0.5 ? 'Sola Doğru Pozitif Fototropizma' : 'Başlangıç (Henüz Bükülme Yok)';
+          } else {
+            leftPct = Math.round(50 + 20 * progress);
+            rightPct = Math.round(50 - 20 * progress);
+            bendDeg = 46 * progress;
+            status = hrs > 0.5 ? 'Sağa Doğru Pozitif Fototropizma' : 'Başlangıç (Henüz Bükülme Yok)';
+          }
+        }
+
+        return { hrs, progress, leftPct, rightPct, bendDeg, status };
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const st = computeState();
+        const pad = 14;
+        const splitX = W * 0.62;
+
+        // Left chamber: Coleoptile & light source
+        const boxW = splitX - pad * 1.5;
+        const boxH = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, boxW, boxH);
+        ctx.strokeRect(pad, pad, boxW, boxH);
+
+        // Title
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('YULAF KOLEOPTİLİ & OKSİN AKIŞI', pad + 10, pad + 8);
+
+        // Draw Sun & Light rays
+        const sunX = lightDir === 'left' ? pad + 38 : lightDir === 'right' ? pad + boxW - 38 : pad + boxW / 2;
+        const sunY = lightDir === 'top' ? pad + 38 : pad + 56;
+
+        // Sun glow
+        const grad = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 26);
+        grad.addColorStop(0, '#ffd43b');
+        grad.addColorStop(0.55, 'rgba(255, 212, 59, 0.45)');
+        grad.addColorStop(1, 'rgba(255, 212, 59, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fcc419';
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Animated light rays toward shoot
+        const baseX = pad + boxW / 2;
+        const baseY = pad + boxH - 36;
+        const shootH = Math.min(boxH * 0.56, 150) * (0.82 + 0.18 * st.progress);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(250, 176, 5, 0.55)';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([6, 5]);
+        ctx.lineDashOffset = -animT * 28;
+        for (let i = -1; i <= 1; i++) {
+          ctx.beginPath();
+          if (lightDir === 'left') {
+            ctx.moveTo(sunX + 16, sunY + i * 16);
+            ctx.lineTo(baseX - 24, baseY - shootH * 0.65 + i * 24);
+          } else if (lightDir === 'right') {
+            ctx.moveTo(sunX - 16, sunY + i * 16);
+            ctx.lineTo(baseX + 24, baseY - shootH * 0.65 + i * 24);
+          } else {
+            ctx.moveTo(sunX + i * 22, sunY + 16);
+            ctx.lineTo(baseX + i * 20, baseY - shootH - 8);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Soil pot at bottom
+        ctx.fillStyle = '#8d5524';
+        ctx.beginPath();
+        ctx.moveTo(baseX - 42, baseY);
+        ctx.lineTo(baseX + 42, baseY);
+        ctx.lineTo(baseX + 34, baseY + 26);
+        ctx.lineTo(baseX - 34, baseY + 26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#5c3a21';
+        ctx.fillRect(baseX - 44, baseY - 4, 88, 7);
+
+        // Compute spine points of coleoptile using quadratic curve controlled by bendDeg
+        const bendRad = (st.bendDeg * Math.PI) / 180;
+        const tipX = baseX + Math.sin(bendRad) * shootH * 0.92;
+        const tipY = baseY - Math.cos(bendRad) * shootH;
+        const ctrlX = baseX + Math.sin(bendRad * 0.35) * shootH * 0.45;
+        const ctrlY = baseY - shootH * 0.52;
+
+        const ptAt = (u: number) => {
+          const inv = 1 - u;
+          const x = inv * inv * baseX + 2 * inv * u * ctrlX + u * u * tipX;
+          const y = inv * inv * baseY + 2 * inv * u * ctrlY + u * u * tipY;
+          const dx = 2 * inv * (ctrlX - baseX) + 2 * u * (tipX - ctrlX);
+          const dy = 2 * inv * (ctrlY - baseY) + 2 * u * (tipY - ctrlY);
+          const len = Math.hypot(dx, dy) || 1;
+          // Normal vector pointing right of upward direction
+          const nx = -dy / len;
+          const ny = dx / len;
+          return { x, y, nx, ny, dx: dx / len, dy: dy / len };
+        };
+
+        // Draw coleoptile body (left wall and right wall)
+        const halfW = 14;
+        const steps = 20;
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const p = ptAt(u);
+          const w = halfW * (1 - 0.18 * u);
+          const x = p.x - p.nx * w;
+          const y = p.y - p.ny * w;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        // Rounded dome at tip
+        const tipP = ptAt(1);
+        const tipW = halfW * 0.82;
+        ctx.quadraticCurveTo(
+          tipP.x + tipP.dx * 16,
+          tipP.y + tipP.dy * 16,
+          tipP.x + tipP.nx * tipW,
+          tipP.y + tipP.ny * tipW,
+        );
+        for (let i = steps; i >= 0; i--) {
+          const u = i / steps;
+          const p = ptAt(u);
+          const w = halfW * (1 - 0.18 * u);
+          ctx.lineTo(p.x + p.nx * w, p.y + p.ny * w);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#51cf66';
+        ctx.fill();
+        ctx.strokeStyle = '#2b8a3e';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Centerline dashed divider inside shoot
+        ctx.save();
+        ctx.strokeStyle = 'rgba(43, 138, 62, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const p = ptAt(i / steps);
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw Auxin (IAA) glowing particles flowing downward from tip
+        const totalDots = 16;
+        const leftDots = Math.round((st.leftPct / (st.leftPct + st.rightPct || 1)) * totalDots);
+        const drawAuxinDot = (u: number, sideSign: number) => {
+          // If mica is on this side and u < 0.72, don't pass below mica!
+          const micaSide = lightDir === 'left' ? 1 : lightDir === 'right' ? -1 : 0;
+          if (expMode === 'mica' && sideSign === micaSide && u < 0.72) return;
+          const p = ptAt(u);
+          const w = halfW * (1 - 0.18 * u) * 0.52;
+          const x = p.x + p.nx * w * sideSign;
+          const y = p.y + p.ny * w * sideSign;
+          ctx.fillStyle = '#ff922b';
+          ctx.beginPath();
+          ctx.arc(x, y, 3.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        };
+
+        for (let i = 0; i < totalDots; i++) {
+          const isLeft = i < leftDots;
+          const sideSign = isLeft ? -1 : 1;
+          const phase = ((i * 0.23 + animT * 0.28) % 1);
+          const u = 0.94 - phase * 0.84; // flows from tip (0.94) down to base (0.10)
+          drawAuxinDot(u, sideSign);
+        }
+
+        // Experiment overlay: Opaque Cap
+        if (expMode === 'cap') {
+          const p0 = ptAt(0.76);
+          const p1 = ptAt(1.0);
+          ctx.save();
+          ctx.fillStyle = '#212529';
+          ctx.strokeStyle = '#adb5bd';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(p0.x - p0.nx * (halfW + 3), p0.y - p0.ny * (halfW + 3));
+          ctx.lineTo(p1.x - p1.nx * (tipW + 2), p1.y - p1.ny * (tipW + 2));
+          ctx.quadraticCurveTo(
+            p1.x + p1.dx * 22,
+            p1.y + p1.dy * 22,
+            p1.x + p1.nx * (tipW + 2),
+            p1.y + p1.ny * (tipW + 2),
+          );
+          ctx.lineTo(p0.x + p0.nx * (halfW + 3), p0.y + p0.ny * (halfW + 3));
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#f8f9fa';
+          ctx.font = 'bold 9px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('KILIF', p1.x, p1.y + 4);
+          ctx.restore();
+        }
+
+        // Experiment overlay: Mica sheet on shaded side
+        if (expMode === 'mica' && lightDir !== 'top') {
+          const micaSide = lightDir === 'left' ? 1 : -1;
+          const pm = ptAt(0.72);
+          ctx.save();
+          ctx.strokeStyle = '#e03131';
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(pm.x, pm.y);
+          ctx.lineTo(pm.x + pm.nx * (halfW + 14) * micaSide, pm.y + pm.ny * (halfW + 14) * micaSide);
+          ctx.stroke();
+          ctx.fillStyle = '#e03131';
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = micaSide > 0 ? 'left' : 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(
+            'Mika Engel',
+            pm.x + pm.nx * (halfW + 18) * micaSide,
+            pm.y + pm.ny * (halfW + 18) * micaSide,
+          );
+          ctx.restore();
+        }
+
+        // Right panel: Auxin % bars & Cell elongation comparison
+        const rx = splitX + 4;
+        const ry = pad;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Oksin & Hücre Uzaması', rx + rw / 2, ry + 8);
+
+        // Two vertical auxin bars (Sol vs Sağ)
+        const barAreaTop = ry + 34;
+        const barMaxH = Math.min(92, rh * 0.36);
+        const barW = Math.min(44, rw * 0.24);
+        const leftBarX = rx + rw * 0.28 - barW / 2;
+        const rightBarX = rx + rw * 0.72 - barW / 2;
+
+        const drawBar = (x: number, pct: number, label: string, highlight: boolean) => {
+          // Track
+          ctx.fillStyle = c.border;
+          ctx.fillRect(x, barAreaTop, barW, barMaxH);
+          // Fill
+          const fh = (pct / 100) * barMaxH;
+          ctx.fillStyle = highlight ? '#fd7e14' : '#ffa94d';
+          ctx.fillRect(x, barAreaTop + barMaxH - fh, barW, fh);
+          // Value
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`%${pct}`, x + barW / 2, barAreaTop + barMaxH - fh - 3);
+          // Label
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px system-ui';
+          ctx.textBaseline = 'top';
+          ctx.fillText(label, x + barW / 2, barAreaTop + barMaxH + 5);
+        };
+
+        drawBar(leftBarX, st.leftPct, 'Sol Taraf', st.leftPct > st.rightPct);
+        drawBar(rightBarX, st.rightPct, 'Sağ Taraf', st.rightPct > st.leftPct);
+
+        // Cell elongation visual box at bottom of right panel
+        const cellTop = barAreaTop + barMaxH + 28;
+        const cellAvailH = ry + rh - cellTop - 12;
+        if (cellAvailH > 46) {
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText('Hücre Boyu Karşılaştırması', rx + rw / 2, cellTop);
+
+          const cStartY = cellTop + 16;
+          const baseCellH = Math.min(20, cellAvailH * 0.26);
+          const leftH = baseCellH * (0.7 + (st.leftPct / 100) * 0.9);
+          const rightH = baseCellH * (0.7 + (st.rightPct / 100) * 0.9);
+
+          for (let k = 0; k < 2; k++) {
+            // Left column cells
+            ctx.fillStyle = 'rgba(81, 207, 102, 0.35)';
+            ctx.strokeStyle = '#2b8a3e';
+            ctx.lineWidth = 1.4;
+            ctx.fillRect(leftBarX + 4, cStartY + k * (leftH + 3), barW - 8, leftH);
+            ctx.strokeRect(leftBarX + 4, cStartY + k * (leftH + 3), barW - 8, leftH);
+
+            // Right column cells
+            ctx.fillRect(rightBarX + 4, cStartY + k * (rightH + 3), barW - 8, rightH);
+            ctx.strokeRect(rightBarX + 4, cStartY + k * (rightH + 3), barW - 8, rightH);
+          }
+        }
+
+        // Update readouts
+        const absAngle = Math.abs(st.bendDeg);
+        const dirText = st.bendDeg < -1 ? ' (Sola)' : st.bendDeg > 1 ? ' (Sağa)' : '';
+        out('angle').textContent = `${fmt(absAngle, 1)}°${dirText}`;
+        out('auxin').textContent = `%${st.leftPct} / %${st.rightPct}`;
+        out('status').textContent = st.status;
+      };
+
+      const tick = () => {
+        animT += 0.025;
+        draw();
+        rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      rafId = requestAnimationFrame(tick);
+      this.addEventListener('disconnected', () => cancelAnimationFrame(rafId));
+    }
+  }
+  if (!customElements.get('ab-photo')) customElements.define('ab-photo', AbPhoto);
+</script>
+
+<style>
+  ab-photo { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active {
+    background: var(--primary, #2b8a3e);
+    color: #fff;
+    border-color: var(--primary, #2b8a3e);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

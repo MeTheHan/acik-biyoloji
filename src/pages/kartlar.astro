@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { units } from '../data/units';
+
+const cards = [
+  { u: 'yasamin-temelleri-ve-biyomolekuller', f: 'Buz neden sıvı sudan hafiftir ve su yüzeyinde yüzer?', b: 'Donarken hidrojen bağları geniş boşluklu altıgen kristal kafes kurar; hacim büyür, yoğunluk düşer (su en yoğun +4 °C’tadır)!' },
+  { u: 'yasamin-temelleri-ve-biyomolekuller', f: 'Dehidrasyon sentezi ile hidroliz arasındaki temel fark nedir?', b: 'Dehidrasyon monomerleri bağlarken SU ÇIKARIR (ATP harcanır); hidroliz polimeri SU İLE PARÇALAR (ATP harcanmaz)!' },
+  { u: 'yasamin-temelleri-ve-biyomolekuller', f: '0 °C’de enzim aktivitesi durduğunda enzim bozulur mu?', b: 'HAYIR! Soğukta enzim denatüre olmaz, sadece kinetik enerji düşer; ısınınca tekrar çalışır. Aşırı ısı (70+ °C) ise kalıcı bozar!' },
+  { u: 'hucre-yapisi-ve-organeller', f: 'Prokaryot ve ökaryot hücrelerde ortak olan tek organel hangisidir?', b: 'RİBOZOM (zarsız)! Prokaryotlarda 70S, ökaryot sitoplazmasında 80S büyüklüğündedir.' },
+  { u: 'hucre-yapisi-ve-organeller', f: 'Mitokondri ve kloroplastın kendi DNA’sına sahip olmasının evrimsel açıklaması nedir?', b: 'ENDOSİMBİYOZ TEORİSİ! Milyarlarca yıl önce ökaryot ata hücre içine alınan serbest bakterilerdir.' },
+  { u: 'hucre-yapisi-ve-organeller', f: 'Hücre dışına salgılanacak bir protein hangi organel rotasını izler?', b: 'Granüllü ER → Taşıma Keseciği → Golgi Aygıtı → Salgı Keseciği → Ekzositoz!' },
+  { u: 'hucre-zari-ve-madde-tasinimi', f: 'Hipotonik ortama konulan alyuvar ve bitki hücresinde neden farklı sonuç görülür?', b: 'Alyuvar duvarı olmadığı için şişip patlar (HEMOLİZ); bitki hücresinde selüloz çeper patlamayı önler ve TURGOR sağlanır!' },
+  { u: 'hucre-zari-ve-madde-tasinimi', f: 'Kolaylaştırılmış difüzyon ile aktif taşıma arasındaki temel fark nedir?', b: 'İkisi de taşıyıcı protein kullanır ama kolaylaştırılmış difüzyon çoktan aza (ATP YOK), aktif taşıma azdan çoka (ATP VAR)!' },
+  { u: 'hucre-zari-ve-madde-tasinimi', f: 'Na⁺/K⁺ pompası her 1 ATP ile kaç iyonu hangi yöne taşır?', b: '3 Na⁺ DIŞARI, 2 K⁺ İÇERİ! Böylece hücre içi dışarıya göre negatif polarize kalır.' },
+  { u: 'hucresel-solunum-ve-fermantasyon', f: 'Glikoliz hücrenin neresinde gerçekleşir ve oksijen gerektirir mi?', b: 'SİTOPLAZMADA ve OKSİJENSİZ! Tüm canlılarda ortak ilk basamaktır (net 2 ATP + 2 NADH + 2 Pirüvat).' },
+  { u: 'hucresel-solunum-ve-fermantasyon', f: 'Oksijenli solunumda en çok ATP hangi evrede ve hangi mekanizmayla üretilir?', b: 'ETS ve OKSİDATİF FOSFORİLASYON (kemiozmoz)! H⁺ proton gradyanı ATP sentaz türbinini döndürerek ~26–28 ATP üretir.' },
+  { u: 'hucresel-solunum-ve-fermantasyon', f: 'Fermantasyonda neden laktik asit veya etil alkol üretilir?', b: 'Glikolizde oluşan NADH’ı tekrar NAD⁺’a yükseltgemek için! NAD⁺ yenilenmezse glikoliz durur.' },
+  { u: 'fotosentez-ve-kemosentez', f: 'Fotosentezde atmosfere salınan O₂ gazı CO₂’den mi yoksa H₂O’dan mı gelir?', b: 'SUYUN FOTOLİZİNDEN (H₂O)! CO₂’nin oksijenleri glikoza ve metabolik suya gider.' },
+  { u: 'fotosentez-ve-kemosentez', f: 'Bitkiler yeşil ışıkta neden en yavaş fotosentez yapar?', b: 'Klorofil mor–mavi ve kırmızı ışığı soğurur; yeşil ışığı soğuramayıp yansıttığı için yaprak yeşil görünür!' },
+  { u: 'fotosentez-ve-kemosentez', f: 'CAM bitkileri (kaktüs) sıcak çölde su kaybını nasıl engeller?', b: 'Stomalarını yalnızca GECE açıp CO₂’yi malik asit olarak depolar, gündüz stomalar kapalıyken Calvin döngüsünü yürütür!' },
+  { u: 'hucre-dongusu-mitoz-ve-mayoz', f: 'Hücre döngüsünde DNA miktarı hangi evrede 2C’den 4C’ye çıkar?', b: 'İnterfazın S (Sentez) evresinde! Kromozom sayısı sabit kalır ama her kromozom 2 kardeş kromatitli olur.' },
+  { u: 'hucre-dongusu-mitoz-ve-mayoz', f: 'Mayoz bölünmede kalıtsal çeşitliliği sağlayan iki temel olay nedir?', b: '1) Profaz I’de KROSSİNG-OVER (parça değişimi), 2) Anafaz I’de homolog kromozomların RASTGELE kutuplara ayrılması!' },
+  { u: 'hucre-dongusu-mitoz-ve-mayoz', f: 'p53 proteinine neden "genomun bekçisi" denir?', b: 'DNA hasarında G₁ kontrol noktasını durdurur; hasar onarılamazsa kanseri önlemek için apoptozu (programlı hücre ölümü) başlatır!' },
+  { u: 'mendel-genetigi-ve-kalitim', f: 'Dihibrit çaprazlamada (AaBb × AaBb) klasik fenotip oranı nedir?', b: '9 : 3 : 3 : 1! (9 her iki baskın, 3 birinci baskın, 3 ikinci baskın, 1 her iki çekinik).' },
+  { u: 'mendel-genetigi-ve-kalitim', f: 'AB kan grubu hangi kalıtım tipinin örneğidir ve neden 0 grubu genel vericidir?', b: 'AB, EŞ BASKINLIKTIR (Iᴬ ve Iᴮ birlikte ifade edilir). 0 grubu alyuvarında A ve B antijeni olmadığı için çökelme yapmaz!' },
+  { u: 'mendel-genetigi-ve-kalitim', f: 'X’e bağlı çekinik hastalıklar (renk körlüğü, hemofili) neden erkeklerde daha sıktır?', b: 'Erkeklerde (XY) tek X kromozomu vardır; anneden gelen tek bir çekinik alel (XʳY) hastalığın ortaya çıkmasına yeter!' },
+  { u: 'dna-replikasyonu-ve-kromozomlar', f: 'Chargaff kurallarına göre çift sarmal DNA’da %G+%C yüksekse ne değişir?', b: 'A=T arasında 2, G≡C arasında 3 hidrojen bağı vardır; %GC arttıkça DNA’nın erime sıcaklığı (Tₘ) ve kararlılığı artar!' },
+  { u: 'dna-replikasyonu-ve-kromozomlar', f: 'DNA replikasyonunda kesintili (lagging) zincirde neden Okazaki parçaları oluşur?', b: 'DNA polimeraz yalnızca 5′→3′ yönünde sentez yapabilir; çatalın açılma yönüne ters kalan zincir parça parça sentezlenip ligazla birleştirilir!' },
+  { u: 'dna-replikasyonu-ve-kromozomlar', f: 'Çerçeve kayması (frameshift) mutasyonu neden nokta değişiminden daha yıkıcıdır?', b: '3’ün katı olmayan (+1 veya −1) baz eklenmesi/silinmesi o noktadan sonraki TÜM üçlü kodon okuma çerçevesini bozar!' },
+  { u: 'gen-ifadesi-ve-protein-sentezi', f: 'Alternatif splicing (kırpılma) nasıl tek bir genden çoklu protein üretir?', b: 'İntronlar çıkarılırken farklı ekzon kombinasyonları birleştirilerek aynı genden farklı dokulara özel protein izoformları sentezlenir!' },
+  { u: 'gen-ifadesi-ve-protein-sentezi', f: 'Evrensel başlangıç kodonu ve 3 dur (stop) kodonu hangileridir?', b: 'Başlangıç: AUG (Metiyonin). Dur kodonları: UAA, UAG, UGA (amino asit kodlamaz, salıverme faktörü bağlar).' },
+  { u: 'gen-ifadesi-ve-protein-sentezi', f: 'E. coli lac operonu ne zaman tam kapasite çalışır?', b: 'GLİKOZ YOK + LAKTOZ VAR iken! Laktoz LacI baskılayıcısını kaldırır, düşük glikoz ise cAMP–CAP aktivatörünü bağlar.' },
+  { u: 'biyoteknoloji-ve-genetik-muhendisligi', f: 'PCR’da sıradan insan DNA polimerazı yerine neden Taq polimeraz kullanılır?', b: 'Denatürasyon basamağı 95 °C’tadır! Sıcak su bakterisi Thermus aquaticus’tan alınan Taq polimeraz 95 °C’ta denatüre olmaz.' },
+  { u: 'biyoteknoloji-ve-genetik-muhendisligi', f: 'Jel elektroforezinde DNA hangi uca gider ve hangi parçalar daha hızlı ilerler?', b: 'Negatif yüklü DNA artı (+) anoda göçer; KÜÇÜK baz çiftli (bp) parçalar jel gözeneklerinden daha hızlı ilerler!' },
+  { u: 'biyoteknoloji-ve-genetik-muhendisligi', f: 'CRISPR-Cas9 sisteminde NHEJ ile HDR onarımı arasındaki fark nedir?', b: 'NHEJ şablonsuz hızlı onarımdır (indel oluşturup geni nakavt eder); HDR ise verilen kalıp DNA ile hassas gen düzeltmesi yapar!' },
+  { u: 'evrim-ve-dogal-secilim', f: 'Hardy–Weinberg dengesinin bozulmaması için gereken 5 koşul nedir?', b: '1) Çok büyük popülasyon, 2) Rastgele eşleşme, 3) Mutasyon yok, 4) Gen göçü yok, 5) Doğal seçilim yok!' },
+  { u: 'evrim-ve-dogal-secilim', f: 'Allopatrik türleşme ile simpatrik türleşme arasındaki fark nedir?', b: 'Allopatrik türleşmede COĞRAFİ BARİYER gen akışını keser; simpatrik türleşme aynı yaşam alanında (ör. poliploidi) gerçekleşir!' },
+  { u: 'evrim-ve-dogal-secilim', f: 'Homolog organ ile analog organ arasındaki temel fark nedir?', b: 'Homolog organlar ORTAK ATA kökenlidir (insan kolu & yarasa kanadı); analog organlar farklı kökenden yakınsak evrimle benzer işlev görür (kuş & böcek kanadı)!' },
+  { u: 'mikroorganizmalar-ve-virusler', f: 'Antibiyotikler neden virüslere karşı tamamen etkisizdir?', b: 'Antibiyotikler bakterilerin peptidoglikan hücre duvarını veya 70S ribozomlarını hedefler; virüslerde bunların hiçbiri yoktur!' },
+  { u: 'mikroorganizmalar-ve-virusler', f: 'Litik döngü ile lizojenik döngü arasındaki fark nedir?', b: 'Litik döngü konak hücreyi hızla parçalayıp (lizis) yeni virüs saçar; lizojenik döngüde viral DNA profaj olarak konak genomuna sessizce entegre olur!' },
+  { u: 'mikroorganizmalar-ve-virusler', f: 'Ekstremofil arkeler kaynar sularda veya aşırı tuzda nasıl hayatta kalır?', b: 'Peptidoglikansız hücre duvarları, ısıya dayanıklı eter bağlı zar lipitleri ve ekstrem koşullarda denatüre olmayan enzimleri sayesinde!' },
+  { u: 'protista-mantarlar-ve-hayvanlar', f: 'Tatlı su protisti Paramesyum ozmozla patlamaktan nasıl korunur?', b: 'KONTRAKTİL KOFUL sayesinde! İçeri giren fazla suyu ATP harcayarak sürekli dışarı pompalar.' },
+  { u: 'protista-mantarlar-ve-hayvanlar', f: 'Mantarların bitki olmadığının en net 3 kanıtı nedir?', b: '1) Klorofilsiz heterotrofturlar, 2) Duvarları selüloz değil KİTİN yapılıdır, 3) Depo şekerleri nişasta değil GLİKOJENDİR!' },
+  { u: 'protista-mantarlar-ve-hayvanlar', f: 'Balık, kurbağa ve memeli kalpleri kaç odacıklıdır?', b: 'Balık: 2 odacık (tek dolaşım), Kurbağa/Amfibi: 3 odacık (kısmi karışma), Kuş & Memeli: 4 odacık (tam ayrılmış temiz–kirli kan)!' },
+  { u: 'bitki-yapisi-ve-tasima', f: 'Ksilem ile floem arasındaki temel taşınım farkı nedir?', b: 'Ksilem ölü borularla su ve minerali TEK YÖNLÜ yukarı taşır (ATP yok); floem canlı borularla şekeri ÇİFT YÖNLÜ kaynaktan havuza taşır (yüklemede ATP var)!' },
+  { u: 'bitki-yapisi-ve-tasima', f: 'Gündüz stomaların açılmasını sağlayan ozmotik mekanizma nedir?', b: 'Bekçi hücrelerine aktif K⁺ girişi → su ozmozla içeri girer → turgor basıncı artar → stoma açılır!' },
+  { u: 'bitki-yapisi-ve-tasima', f: 'Münch basınç–akış hipotezine göre floemdeki şeker akışını ne iter?', b: 'Kaynakta (yaprak) sükroz yüklenmesiyle oluşan YÜKSEK TURGOR BASINCI ile havuzdaki (kök/meyve) düşük basınç farkı!' },
+  { u: 'bitki-hormonlari-ve-ureme', f: 'Oksin hormonu gövdenin ışığa yönelmesini (fototropizma) nasıl sağlar?', b: 'Işıktan kaçıp GÖLGE TARAFTA birikir; gölge taraf hücreleri daha fazla uzadığı için gövde ışığa doğru bükülür!' },
+  { u: 'bitki-hormonlari-ve-ureme', f: 'Kapalı tohumlularda çifte döllenmenin iki ürünü ve ploidileri nedir?', b: '1) Sperm (n) + Yumurta (n) = ZİGOT (2n); 2) Sperm (n) + 2 Polar Çekirdek (2n) = ENDOSPERM (3n)!' },
+  { u: 'bitki-hormonlari-ve-ureme', f: 'Kısa gün bitkilerinin çiçeklenmesini gündüz mü yoksa gece mi kontrol eder?', b: 'KESİNTİSİZ GECE UZUNLUĞU! Uzun gecenin ortasında verilen kısa bir kırmızı ışık flaşı geceyi böler ve çiçeklenmeyi engeller.' },
+  { u: 'sinir-sistemi-ve-duyu-organlari', f: 'Aksiyon potansiyelinde depolarizasyon ve repolarizasyonu hangi iyonlar yapar?', b: 'Depolarizasyon (−70 → +40 mV): Na⁺ İÇERİ girer. Repolarizasyon (+40 → −70 mV): K⁺ DIŞARI çıkar!' },
+  { u: 'sinir-sistemi-ve-duyu-organlari', f: 'Nöronda "Ya Hep Ya Hiç" yasası ne anlama gelir?', b: 'Eşik değer (−55 mV) altındaki uyarılar hiç impuls oluşturmaz; eşik ve üstündeki tüm uyarılar AYNI genlikte aksiyon potansiyeli doğurur!' },
+  { u: 'sinir-sistemi-ve-duyu-organlari', f: 'Miyop ve hipermetrop göz kusurları hangi merceklerle düzeltilir?', b: 'Miyop (görüntü retina önünde): KALIN kenarlı (ıraksak) mercek. Hipermetrop (görüntü retina arkasında): İNCE kenarlı (yakınsak) mercek!' },
+  { u: 'endokrin-sistem-ve-homeostazi', f: 'İnsülin ve glukagon kan şekerini nasıl dengeler?', b: 'Yüksek şekerde İNSÜLİN glikozu hücreye/glikojene sokar (düşürür); açlıkta GLUKAGON karaciğer glikojenini kana verir (yükseltir)!' },
+  { u: 'endokrin-sistem-ve-homeostazi', f: 'İyot eksikliği neden basit guatr (tiroit büyümesi) yapar?', b: 'İyot yoksa tiroksin üretilemez → hipofiz üzerindeki negatif geri bildirim kalkar → aşırı TSH salgısı tiroidi sürekli büyütür!' },
+  { u: 'endokrin-sistem-ve-homeostazi', f: 'Tip 1 diyabet ile Tip 2 diyabet arasındaki temel fark nedir?', b: 'Tip 1’de pankreas beta hücreleri tahrip olduğu için İNSÜLİN YOKTUR; Tip 2’de insülin vardır ama hücre reseptörlerinde İNSÜLİN DİRENCİ gelişir!' },
+  { u: 'destek-hareket-ve-kas-fizyolojisi', f: 'Çizgili kas kasılırken sarkomerde boyu ASLA DEĞİŞMEYEN yapılar nelerdir?', b: 'A BANDI, aktin boyu, miyozin boyu ve toplam kas hacmi SABİT kalır! Z çizgileri yaklaşır, I ve H bantları daralır.' },
+  { u: 'destek-hareket-ve-kas-fizyolojisi', f: 'Kas gevşerken de neden ATP harcanır (rigor mortis nedir)?', b: 'Miyozin başlarının aktinden ayrılması ve Ca²⁺’un sarkoplazmik retikuluma geri pompalanması için ATP şarttır; ölümde ATP bitince kaslar kilitlenir!' },
+  { u: 'destek-hareket-ve-kas-fizyolojisi', f: 'Osteoblast ile osteoklast kemik hücrelerinin görevi nedir?', b: 'OsteoBlast = kemik YAPAR (kalsitonin destekler); OsteoKlast = kemik YIKAR ve kana Ca²⁺ verir (parathormon uyarır)!' },
+  { u: 'sindirim-sistemi-ve-beslenme', f: 'Karbonhidrat, protein ve yağların kimyasal sindirimi ilk nerede başlar?', b: 'Karbonhidrat: AĞIZ (amilaz, pH 7). Protein: MİDE (pepsin, pH 2). Yağ: İNCE BAĞIRSAK (lipaz + safra, pH 8)!' },
+  { u: 'sindirim-sistemi-ve-beslenme', f: 'Safra sıvısında sindirim enzimi var mıdır ve safrayı hangi organ üretir?', b: 'Enzim YOKTUR! Karaciğer üretir (kese depolar); yağları mekanik olarak küçük damlacıklara (emülsifikasyon) bölüp lipaz yüzeyini artırır.' },
+  { u: 'sindirim-sistemi-ve-beslenme', f: 'İnce bağırsaktan emilen glikoz ve yağlar hangi damar yollarını izler?', b: 'Glikoz & amino asitler → KAN KILCALI → kapı toplardamarı → karaciğer. Yağlar (şilomikron) → LENF KILCALI → göğüs kanalı!' },
+  { u: 'dolasim-ve-bagisiklik-sistemi', f: 'Kalp debisi (CO) nasıl hesaplanır ve ortalama dinlenim değeri nedir?', b: 'CO = Nabız (HR) × Atım Hacmi (SV). Ortalama: 72 atım/dk × 70 mL ≈ 5 L/dk!' },
+  { u: 'dolasim-ve-bagisiklik-sistemi', f: 'Bohr etkisi çalışan kaslara nasıl ekstra oksijen sağlar?', b: 'Aktif kasta artan CO₂ ve düşen pH, hemoglobin O₂ ayrışma eğrisini SAĞA kaydırarak hemoglobinin O₂’yi kolayca bırakmasını sağlar!' },
+  { u: 'dolasim-ve-bagisiklik-sistemi', f: 'Aşı ile serum arasındaki temel fark nedir?', b: 'AŞI antijen verip bellek hücreleriyle uzun süreli AKTİF bağışıklık kurar; SERUM hazır antikor verip kısa süreli PASİF tedavi sağlar!' },
+  { u: 'solunum-ve-bosaltim-sistemi', f: 'Soluk alırken diyafram nasıl hareket eder ve akciğer içi basınç nasıl değişir?', b: 'Diyafram KASILIP DÜZLEŞİR → göğüs hacmi artar → Boyle yasasıyla iç basınç düşer ve hava içeri dolar!' },
+  { u: 'solunum-ve-bosaltim-sistemi', f: 'Sağlıklı insanda nefron proksimal tüpünde glikozun yüzde kaçı geri emilir?', b: '%100’ü! Sağlıklı bireyin idrarında kesinlikle glikoz bulunmaz (görülmesi diyabet belirtisidir).' },
+  { u: 'solunum-ve-bosaltim-sistemi', f: 'Susuz kaldığımızda ADH hormonu böbrekte ne yapar?', b: 'Toplama kanalında akuaporin su kanallarını açarak suyun geri emilimini artırır; az ve koyu (hipertonik) idrar oluşur!' },
+  { u: 'ureme-ve-embriyonik-gelisim', f: 'Menstrual döngünün 14. gününde yumurtlamayı (ovülasyon) hangi hormon zirvesi tetikler?', b: 'LH (Luteinize Edici Hormon) ZİRVESİ! Ardından kalan folikül progesteron salgılayan korpus luteuma dönüşür.' },
+  { u: 'ureme-ve-embriyonik-gelisim', f: 'Ektoderm, Mezoderm ve Endoderm germ tabakalarından hangi ana sistemler gelişir?', b: 'Ektoderm: Sinir sistemi & deri. Mezoderm: Kas, kemik, kalp, böbrek. Endoderm: Sindirim & solunum iç epitel yüzeyi!' },
+  { u: 'ureme-ve-embriyonik-gelisim', f: 'Totipotent ile Pluripotent kök hücre arasındaki fark nedir?', b: 'Totipotent (zigot) plasenta dâhil eksiksiz organizma kurabilir; Pluripotent (embriyonik kök hücre) plasenta hariç tüm vücut dokularına dönüşebilir!' },
+  { u: 'populasyon-ve-komunite-ekolojisi', f: 'Lojistik (S tipi) büyüyen bir popülasyon en hızlı hangi nüfusta büyür?', b: 'Taşıma kapasitesinin tam yarısında (N = K/2)! N = K olduğunda büyüme hızı sıfırlanır.' },
+  { u: 'populasyon-ve-komunite-ekolojisi', f: 'Gause’un rekabetçi dışlama ilkesi ne söyler?', b: 'Aynı sınırlı ekolojik nişi paylaşan iki tür süresiz birlikte yaşayamaz; biri elenir ya da kaynak bölüşümü (niş farklılaşması) gelişir!' },
+  { u: 'populasyon-ve-komunite-ekolojisi', f: 'Birincil süksesyon ile ikincil süksesyonu ayıran temel fark nedir?', b: 'Birincil süksesyonda TOPRAK YOKTUR (çıplak kaya, likenle başlar); ikincil süksesyonda yangın sonrası toprak hâlâ mevcuttur ve çok daha hızlıdır!' },
+  { u: 'ekosistem-ekolojisi-ve-biyocesitlilik', f: 'Besin piramidinde yukarı çıkıldıkça enerji ve zehirli madde (DDT) nasıl değişir?', b: 'Enerji her basamakta %10’a düşer (%90 ısı kaybı); buna karşın zehirli maddeler BİYOLOJİK BİRİKİMLE üst avcılarda katlanarak artar!' },
+  { u: 'ekosistem-ekolojisi-ve-biyocesitlilik', f: 'Azot fiksasyonu ile denitrifikasyon arasındaki yön farkı nedir?', b: 'Fiksasyon atmosferdeki N₂’yi toprağa (NH₄⁺) bağlar; denitrifikasyon topraktaki nitratı (NO₃⁻) tekrar atmosfere N₂ gazı olarak geri verir!' },
+  { u: 'ekosistem-ekolojisi-ve-biyocesitlilik', f: 'Kilit taşı tür (ör. deniz samuru veya kurt) ekosistemden çıkarılırsa ne olur?', b: 'Av popülasyonu kontrolsüz patlar, üreticiler tükenir ve tüm ekosistem zincirleme çöker (TROFİK ŞELALE)!' },
+  { u: 'norobilim-ve-sistem-biyolojisi', f: 'Öğrenme ve belleğin sinaptik temeli olan LTP (Uzun Dönemli Güçlenme) nasıl çalışır?', b: 'Tekrarlı eşzamanlı ateşleme NMDA kanallarından Ca²⁺ sokar, postsinaptik zara daha fazla AMPA reseptörü eklenip bağlantı güçlenir!' },
+  { u: 'norobilim-ve-sistem-biyolojisi', f: 'Gece yatmadan önce telefonun mavi ekran ışığına bakmak uykuyu neden bozar?', b: 'Mavi ışık retina üzerinden hipotalamustaki SCN biyolojik saatine "gündüz" sinyali gönderir ve uyku hormonu MELATONİNİ baskılar!' },
+  { u: 'norobilim-ve-sistem-biyolojisi', f: 'Genomik, Transkriptomik, Proteomik ve Metabolomik sırasıyla neleri inceler?', b: 'Genomik = Tüm DNA, Transkriptomik = Tüm mRNA, Proteomik = Tüm Proteinler, Metabolomik = Tüm Küçük Metabolitler!' },
+];
+---
+
+<BaseLayout title="Biyoloji Bilgi Kartları (Flashcards)" description="3D çevirmeli biyoloji kavram ve mekanizma kartlarıyla hızlı sınav tekrarı.">
+  <div class="container fc-wrap" data-cards={JSON.stringify(cards)}>
+    <h1>🃏 3D Biyoloji Bilgi Kartları</h1>
+    <p class="lead">Sınav öncesi hızlı tekrar! Karta tıkla (veya <kbd>Boşluk</kbd> tuşuna bas) cevabı gör; unuttuklarını <strong>Tekrar sor</strong> ile deste sonuna gönder.</p>
+
+    <div class="filters">
+      <button class="chip active" data-u="all">Tümü ({cards.length})</button>
+      {units.map((u) => <button class="chip" data-u={u.slug}>{u.icon} {u.title}</button>)}
+    </div>
+
+    <div class="fc-status">
+      <span id="fc-pos">Kart 1 / {cards.length}</span>
+      <span id="fc-known">Öğrenilen: 0</span>
+    </div>
+
+    <div class="scene" id="fc-scene" tabindex="0" role="button" aria-label="Kartı çevirmek için tıkla">
+      <div class="fc-card" id="fc-card">
+        <div class="face front card">
+          <span class="badge" id="fc-unit-f">Ünite</span>
+          <p id="fc-front"></p>
+          <small class="hint">👆 Cevabı görmek için tıkla veya Boşluk’a bas</small>
+        </div>
+        <div class="face back card">
+          <span class="badge">Cevap</span>
+          <p id="fc-back"></p>
+          <small class="hint">Biliyorsan sağdaki düğmeye, tekrar etmek istiyorsan soldakine bas</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-actions">
+      <button class="btn btn-outline" id="btn-again">↺ Tekrar sor</button>
+      <button class="btn btn-ghost" id="btn-flip">🔄 Çevir</button>
+      <button class="btn" id="btn-know">✓ Biliyorum!</button>
+    </div>
+
+    <div id="fc-done" class="card done-box" hidden>
+      <h2>🎉 Harika! Bu destedeki tüm kartları tamamladın!</h2>
+      <button class="btn" id="btn-restart">🔄 Desteyi karıştırıp yeniden başla</button>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  type Card = { u: string; f: string; b: string };
+  const wrap = document.querySelector<HTMLElement>('.fc-wrap')!;
+  const allCards: Card[] = JSON.parse(wrap.dataset.cards || '[]');
+  const cardEl = document.getElementById('fc-card')!;
+  const sceneEl = document.getElementById('fc-scene')!;
+  const doneBox = document.getElementById('fc-done')!;
+
+  let queue: Card[] = [];
+  let known = 0;
+  let total = 0;
+  let filter = 'all';
+
+  const shuffle = <T,>(a: T[]) => {
+    const r = [...a];
+    for (let i = r.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [r[i], r[j]] = [r[j], r[i]];
+    }
+    return r;
+  };
+
+  const render = () => {
+    cardEl.classList.remove('flipped');
+    document.getElementById('fc-known')!.textContent = `Öğrenilen: ${known} / ${total}`;
+    if (!queue.length) {
+      sceneEl.hidden = true;
+      (document.querySelector('.fc-actions') as HTMLElement).hidden = true;
+      doneBox.hidden = false;
+      document.getElementById('fc-pos')!.textContent = 'Tamamlandı!';
+      return;
+    }
+    sceneEl.hidden = false;
+    (document.querySelector('.fc-actions') as HTMLElement).hidden = false;
+    doneBox.hidden = true;
+    const cur = queue[0];
+    document.getElementById('fc-pos')!.textContent = `Kalan: ${queue.length} kart`;
+    document.getElementById('fc-unit-f')!.textContent = cur.u;
+    document.getElementById('fc-front')!.textContent = cur.f;
+    document.getElementById('fc-back')!.textContent = cur.b;
+  };
+
+  const loadDeck = (u: string) => {
+    filter = u;
+    const list = u === 'all' ? allCards : allCards.filter((c) => c.u === u);
+    queue = shuffle(list);
+    known = 0;
+    total = queue.length;
+    render();
+  };
+
+  const flip = () => cardEl.classList.toggle('flipped');
+  sceneEl.addEventListener('click', flip);
+  document.getElementById('btn-flip')!.addEventListener('click', flip);
+  document.getElementById('btn-know')!.addEventListener('click', () => {
+    if (!queue.length) return;
+    queue.shift();
+    known++;
+    render();
+  });
+  document.getElementById('btn-again')!.addEventListener('click', () => {
+    if (!queue.length) return;
+    const c = queue.shift()!;
+    queue.push(c);
+    render();
+  });
+  document.getElementById('btn-restart')!.addEventListener('click', () => loadDeck(filter));
+
+  document.querySelectorAll<HTMLButtonElement>('.chip').forEach((ch) =>
+    ch.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach((x) => x.classList.remove('active'));
+      ch.classList.add('active');
+      loadDeck(ch.dataset.u!);
+    }),
+  );
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); flip(); }
+    if (e.key === 'ArrowRight') document.getElementById('btn-know')!.click();
+    if (e.key === 'ArrowLeft') document.getElementById('btn-again')!.click();
+  });
+
+  loadDeck('all');
+</script>
+
+<style>
+  .fc-wrap { max-width: 780px; }
+  h1 { margin-top: 1.2em; }
+  .lead { color: var(--text-muted); }
+  kbd { font-size: 0.78rem; padding: 0.12em 0.45em; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.2rem 0; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    padding: 0.4em 0.8em; border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .fc-status { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.7rem; }
+
+  .scene { perspective: 1000px; cursor: pointer; outline: none; }
+  .fc-card {
+    position: relative;
+    min-height: 250px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .fc-card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem 1.6rem;
+  }
+  .face p { font-size: 1.28rem; font-weight: 700; margin: 0.8em 0; max-width: 580px; }
+  .back { transform: rotateY(180deg); background: linear-gradient(135deg, var(--primary-soft), var(--surface)); border-color: var(--primary); }
+  .hint { color: var(--text-muted); font-size: 0.82rem; }
+  .fc-actions { display: flex; justify-content: center; gap: 0.7rem; margin-top: 1.2rem; flex-wrap: wrap; }
+  .done-box { text-align: center; padding: 2rem; }
+  .done-box h2 { margin-top: 0; }
+</style>

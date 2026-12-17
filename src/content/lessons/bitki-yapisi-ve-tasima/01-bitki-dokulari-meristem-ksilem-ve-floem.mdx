@@ -1,0 +1,147 @@
+---
+title: "Bitki Dokuları: Meristem, Ksilem ve Floem"
+description: "Bitkilerde yaşam boyu büyümeyi sağlayan meristem doku, temel doku (parankima, kollenkima, sklerankima), örtü doku, ksilem ile floemin yapısı ve tek-çift çenekli gövdelerde kambiyumla enine kalınlaşma."
+unit: bitki-yapisi-ve-tasima
+order: 1
+duration: 17
+level: Temel
+objectives:
+  - "Bitkilerdeki meristem, temel, örtü ve iletim dokularının yapı ve görevlerini ayırt etmek"
+  - "Ksilem (odun boruları) ile floemin (soymuk boruları) hücre canlılığı, taşıdığı madde ve taşıma yönü açısından farklarını karşılaştırmak"
+  - "Tek çenekli ve çift çenekli bitki gövdelerinde iletim demeti dizilimini ve kambiyumun yıllık yaş halkalarını nasıl oluşturduğunu açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PlantStemSim from '../../../components/sims/PlantStemSim.astro';
+
+## Bir çınar ağacı nasıl 500 yıl boyunca hiç durmadan büyüyebilir?
+
+İnsanlar ve çoğu hayvan ergenlikten sonra boyca büyümeyi durdurur; oysa bahçedeki bir çınar ağacı yüzlerce yıl boyunca her ilkbahar yeni sürgünler verir, gövdesini kalınlaştırır ve gökyüzüne uzanmaya devam eder. Bitkilerin bu "sınırsız büyüme" sırrı, hayvanlardaki kök hücrelere benzeyen ama yaşam boyu aktif kalan **meristem (bölünür) dokularında** saklıdır.
+
+Bitki vücudunu oluşturan tüm özelleşmiş yapılar dört büyük doku sisteminde toplanır:
+
+1. **Meristem (Bölünür) Doku:** İnce çeperli, bol sitoplazmalı, büyük çekirdekli, kofulları küçük ve **sürekli mitoz geçiren** canlı hücrelerden oluşur.
+   - **Uç (Apikal) Meristem:** Kök ve gövde uçlarında bulunur; bitkinin **boyca uzamasını (primer büyüme)** sağlar.
+   - **Yanal (Lateral) Meristem (Kambiyum ve Mantar Kambiyumu):** Çift çenekli odunsu bitkilerde ve açık tohumlularda bulunur; bitkinin **enine kalınlaşmasını (sekonder büyüme)** sağlar.
+2. **Temel Doku:** Bitkinin gövde, kök ve yapraklarının içini dolduran üç alt dokudan oluşur:
+   - **Parankima:** Canlı, ince çeperli çok yönlü hücrelerdir. Yaprakta fotosentez yapan *özümleme parankiması*, patates ve kökte nişasta depolayan *depo parankiması*, su bitkilerinde gaz depolayan *havalandırma parankiması* ve *iletim parankiması* gibi çeşitleri vardır.
+   - **Kollenkima (Pek Doku):** Canlı hücrelerdir; çeperlerinin köşelerinde veya kenarlarında **selüloz ve pektin** birikimi olduğu için genç gövdelere ve yaprak saplarına **esnek destek** sağlar (kereviz sapını büktüğünde kırılmadan esnemesini sağlayan doku!).
+   - **Sklerankima (Sert Doku):** Olgunlaştığında **ölü** hücrelerdir; çeperlerinde bol **lignin (odun özü)** birikmiştir. Lifler (keten, kenevir) ve taş hücreleri (armut çekirdeği, ceviz kabuğu) bitkiye sert mekanik dayanıklılık verir.
+3. **Örtü Doku:** Bitkiyi dış etkenlerden ve su kaybından korur. Genç ve otsu kısımlarda kloroplastsız tek sıralı **epidermis** (üzerinde mumsu *kütikula*, gaz alışverişi yapan *stoma* ve emici *tüyler* bulunur) yer alır. Odunsu gövdeler kalınlaştıkça epidermis parçalanır ve yerini mantar kambiyumunun ürettiği, süberin birikimli ölü **periderm (mantar doku)** ile gaz alışverişi sağlayan **lentiseller (kovucuklar)** alır.
+4. **İletim Doku (Ksilem ve Floem):** Bitkinin dolaşım sistemidir! Köklerden yapraklara su ve mineral taşıyan **ksilem (odun boruları)** ile yapraklardan tüm organlara organik besin taşıyan **floem (soymuk boruları)** bir araya gelerek **iletim demetlerini** oluşturur.
+
+### Ksilem (Odun Boruları) vs. Floem (Soymuk Boruları)
+
+Sınavlarda en çok karşılaştırılan iki doku ksilem ve floemdir. Aşağıdaki tabloyu dikkatlice incele:
+
+| Özellik | Ksilem (Odun Boruları) | Floem (Soymuk Boruları) |
+| :--- | :--- | :--- |
+| **Olgun Hücre Durumu** | **Ölü** (sitoplazma ve çekirdek erimiş) | **Canlı** (kalburlu boru çekirdeksiz, arkadaş hücresi çekirdekli) |
+| **Hücre Çeperi** | Kalın, **lignin** birikimli (uç çeperler tamamen erimiş) | İnce selüloz çeper (uç çeperler delikli *kalbur plağı*) |
+| **Taşınan Maddeler** | **Su ve çözünmüş inorganik mineraller** | **Organik besinler** (başlıca sükroz, amino asit, hormon) |
+| **Taşıma Yönü** | **Tek yönlü** (kökten yapraklara doğru yukarı) | **Çift yönlü** (kaynaktan havuza: aşağı veya yukarı) |
+| **Taşıma Hızı ve Enerji** | **Hızlı**; pasif fiziksel kuvvetlerle (ATP harcanmaz) | **Daha yavaş**; yükleme/boşaltmada **ATP harcanır** |
+| **Temel Hücre Tipleri** | Trake ve trakeitler | Kalburlu boru hücreleri ve **arkadaş hücreleri** |
+
+### Tek Çenekli ve Çift Çenekli Gövdelerde Kambiyum Farkı
+
+Çiçekli bitkiler (kapalı tohumlular) **tek çenekli (monokotil — mısır, buğday, palmiye)** ve **çift çenekli (dikotil — fasulye, meşe, çınar)** olarak ikiye ayrılır. Çift çenekli gövdelerde iletim demetleri düzenli bir **halka** biçiminde dizilmiştir ve ksilem ile floem arasında **damar kambiyumu** bulunur. Kambiyum her yıl ilkbaharda (geniş, açık renkli odun boruları) ve sonbaharda (dar, koyu renkli odun boruları) içe doğru **sekonder ksilem**, dışa doğru **sekonder floem** üretir. Böylece gövde enine kalınlaşır ve kesitte ağacın yaşını gösteren **yıllık yaş halkaları** oluşur! Tek çenekli gövdelerde ise iletim demetleri temel doku içinde **dağınıktır**, kambiyum **yoktur** ve bu nedenle enine kalınlaşma (yaş halkası) görülmez.
+
+<Callout type="formul" title="Damar Kambiyumu Yön Kuralı ve Yıllık Halka Sayımı">
+Damar kambiyumu gövde enine kesitinde ksilem ile floem arasında yer alır ve iki yönlü bölünür:
+$$
+\text{İçe doğru} \longrightarrow \text{Sekonder Ksilem (Odun)} \qquad | \qquad \text{Dışa doğru} \longrightarrow \text{Sekonder Floem (Soymuk)}
+$$
+Her büyüme yılı $1$ açık (ilkbahar) + $1$ koyu (sonbahar) odun bandı = **$1$ yıllık halka** oluşturur. Dolayısıyla gövdedeki toplam yıllık halka sayısı ($N_{\text{halka}}$), ağacın yaşına eşittir; geniş halkalar **bol yağışlı**, dar halkalar ise **kurak** yılları gösterir!
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda iki büyük tuzak: Stoma vs. Lentisel ve Arkadaş Hücreleri">
+Birincisi, **stoma** epidermiste bulunur, **canlıdır**, kloroplast taşır ve açılıp kapanabilir; **lentisel** ise peridermde (ağaç kabuğunda) bulunur, **ölüdür**, kloroplastsızdır ve **sürekli açıktır**! İkincisi, floemdeki olgun **kalburlu boru hücrelerinin çekirdeği ve ribozomu yoktur**; buna rağmen canlı kalmalarını ve sükroz yüklemesini hemen yanlarına plazmodezmalarla bağlı olan **arkadaş hücreleri** yönetir.
+</Callout>
+
+## Simülasyonla keşfet: Tek çenekli ve çift çenekli gövde nasıl kalınlaşır?
+
+Aşağıdaki etkileşimli gövde kesiti laboratuvarında bitki tipini ve yaş sürgüsünü değiştirerek 3 adımlı deneyi uygula:
+
+1. **Çift çenekli büyümeyi izle:** **🌳 Çift Çenekli (Kambiyumlu)** modunda yaş sürgüsünü `1 yıl`'dan `8 yıl`'a doğru yavaşça kaydır. Damar kambiyumunun içe doğru yeni **ksilem (odun) halkaları** ekledikçe gövde çapının nasıl büyüdüğünü gözle.
+2. **Tek çenekliyle karşılaştır:** **🌽 Tek Çenekli (Kambiyumsuz)** düğmesine tıkla. İletim demetlerinin (kırmızı ksilem + yeşil floem) tüm gövde kesitine nasıl **dağınık** yerleştiğini incele.
+3. **Yaşı artırıp test et:** Tek çenekli moddayken yaş sürgüsünü `1`'den `8`'e çek. Kambiyum olmadığı için gövde çapının sabit kaldığını ve hiçbir yıllık halka oluşmadığını doğrula.
+
+<PlantStemSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Ağaç gövdesinin kütlesinin büyük çoğunluğu yıllar boyunca biriken **sekonder ksilemden (odundan)** oluşur. Floem ise kambiyumun dışında kaldığı için gövde genişledikçe ezilip yenilenir; bu nedenle bir ağacın kabuğunu çepeçevre soyarsan (halkalama) floem kesilir, köklere şeker gidemez ve ağaç kısa sürede ölür!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Dendrokronoloji ve Öz Odun vs. Diri Odun">
+Yaşlı bir ağaç kütüğünün enine kesitinde merkeze yakın koyu renkli bölgeye **öz odun (heartwood)**, kambiyuma yakın açık renkli dış ksilem tabakasına ise **diri odun (sapwood)** denir. Öz odun boruları reçine ve tanenlerle tıkanmıştır; artık su taşımaz, yalnızca gövdeye mekanik destek sağlar. Aktif su iletimi yalnızca dış halkalardaki diri odunda gerçekleşir. Bilim insanları yıllık halkaların genişliğini ve izotop oranlarını inceleyerek geçmiş yüzyılların iklimini okur; bu bilim dalına **dendrokronoloji** denir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Bir ağaç gövdesinin dıştan içe doku sıralaması">
+$10$ yaşında odunsu bir çift çenekli ağacın gövdesinden enine kesit alınıyor. Bu kesitte **en dıştan merkeze (öze)** doğru karşılaşılan temel doku katmanlarını sırayla yaz.
+
+<Fragment slot="cozum">
+**1. Adım — En dış koruyucu katman:**
+$10$ yaşındaki odunsu gövdede epidermis parçalanmış, yerini **Periderm (mantar doku / kabuk)** almıştır.
+
+**2. Adım — Kambiyumun dışı ve içi:**
+Kambiyum dışa doğru floem, içe doğru ksilem üretir. Dolayısıyla peridermden içeri girerken sırasıyla **Korteks → Sekonder Floem → Damar Kambiyumu → Sekonder Ksilem (odun halkaları)** ile karşılaşırız.
+
+**3. Adım — En iç merkez:**
+Merkezde temel dokudan oluşan **Öz (parankima)** bölgesi yer alır.
+
+**Sonuç (Dıştan içe):** Periderm → Korteks → Floem → Kambiyum → Ksilem → Öz. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Gövdeden halka biçiminde kabuk soyulması">
+Bir elma ağacının gövdesinin tabanına yakın bir yerden, yalnızca **periderm ve floemi** içine alacak derinlikte (ksileme dokunmadan) çepeçevre bir kabuk şeridi soyuluyor. İlk birkaç hafta yaprakların yeşil ve dik kalmasına karşın birkaç ay sonra tüm ağacın ölmesinin nedeni nedir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Ksilem içte kaldığı için zarar görmemiştir; bu yüzden köklerden yapraklara su ve mineral taşınımı ilk haftalarda kesintisiz sürer ve yapraklar hemen solmaz!
+
+**Peki ağaç neden ölür?**
+1. Kabukla birlikte **floem (soymuk boruları)** tamamen kesildiği için yapraklarda fotosentezle üretilen organik besinler (sükroz) **köklere inemez**.
+2. Kök hücreleri fotosentez yapamadığından depoladıkları nişasta tükenince açlıktan ölür.
+3. Kökler ölünce su ve mineral emilimi durur; bunun ardından yapraklar da susuz kalarak kurur ve ağaç ölür. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Ksilem ve floem dokuları karşılaştırıldığında aşağıdaki ifadelerden hangisi her ikisi için de doğrudur?"
+  options={[
+    "Olgunlaştıklarında her ikisinin de iletim boruları tamamen ölü hücrelerden oluşur",
+    "Her ikisi de çift çenekli odunsu gövdelerde damar kambiyumu tarafından yenilenebilir",
+    "Her ikisi de maddeleri yalnızca kökten yapraklara doğru tek yönlü taşır",
+    "Her ikisinde de madde taşınması sırasında doğrudan hücre içi ATP harcanır"
+  ]}
+  answer={1}
+  explanation="Çift çenekli odunsu gövdelerde damar kambiyumu içe doğru sekonder ksilem, dışa doğru sekonder floem üretir. Ksilem ölü ve tek yönlü pasif taşıma yaparken, floem canlı hücrelerden oluşur ve çift yönlü taşıma yapar."
+/>
+
+<NumericQuestion
+  question="Bir odunsu çift çenekli ağacın gövde kesitinde $14$ adet açık renkli ilkbahar odunu bandı ve $14$ adet koyu renkli sonbahar odunu bandı sayılıyor. Bu ağacın yaşı kaçtır?"
+  answer={14}
+  tolerance={0.05}
+  unit="yıl"
+  hint="Her $1$ ilkbahar bandı + $1$ sonbahar bandı birlikte $1$ yıllık büyüme halkası oluşturur."
+  explanation="$14$ ilkbahar + $14$ sonbahar bandı toplam $14$ yıllık halka demektir; ağaç $14$ yaşındadır."
+/>
+
+<NumericQuestion
+  question="Bir bitki gövdesindeki damar kambiyumu her büyüme mevsiminde ortalama $0{,}4\ \text{cm}$ yarıçap artışı (çapta $0{,}8\ \text{cm}$ artış) sağlamaktadır. $1$. yılının sonunda çapı $1{,}2\ \text{cm}$ olan bu gövde, $6$. yılının sonunda (toplam $5$ büyüme mevsimi sonra) kaç $\text{cm}$ çapa ulaşır?"
+  answer={5.2}
+  tolerance={0.1}
+  unit="cm"
+  hint="Başlangıç çapına ($1{,}2\ \text{cm}$) $5$ yıllık çap artışını ($5 \times 0{,}8$) ekle."
+  explanation="$1{,}2 + 5 \times 0{,}8 = 1{,}2 + 4{,}0 = 5{,}2\ \text{cm}$ çapa ulaşır."
+/>
+
+## Özet
+
+- Bitki dokuları **meristem** (boyca ve enine büyüme), **temel** (parankima, kollenkima, sklerankima), **örtü** (epidermis, periderm) ve **iletim** (ksilem, floem) olmak üzere dört ana grupta toplanır.
+- **Ksilem**, ligninli ölü borularla su ve mineralleri kökten yaprağa **tek yönlü** ve hızlı taşır; **floem** ise canlı kalburlu borular ve arkadaş hücreleriyle organik besinleri **çift yönlü** taşır.
+- **Çift çenekli** odunsu gövdelerde iletim demetleri düzenli halka hâlindedir ve **damar kambiyumu** her yıl yıllık yaş halkaları oluşturur; **tek çeneklilerde** demetler dağınıktır ve kambiyum yoktur.

@@ -1,0 +1,267 @@
+---
+// Omurgalılarda Kalp Evrimi: 2, 3 ve 4 Odacıklı Dolaşım Karşılaştırması
+---
+
+<ab-aheart class="widget">
+  <div class="widget-header">❤️ Simülasyon: Omurgalı Kalp Evrimi (Balık, Kurbağa, Memeli & Kuş)</div>
+  <div class="widget-body">
+    <canvas aria-label="Balık 2 odacıklı, kurbağa 3 odacıklı ve memeli 4 odacıklı kalp dolaşım animasyonu"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-mode="fish">🐟 Balık: 2 Odacık</button>
+        <button type="button" class="btn-secondary" data-mode="frog">🐸 Kurbağa: 3 Odacık</button>
+        <button type="button" class="btn-secondary active" data-mode="mammal">🦅 Memeli & Kuş: 4 Odacık</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Dolaşım Tipi: <b data-r="circ">Çift (Tam Ayrılmış)</b></span>
+      <span class="readout">Vücuda Giden Kan: <b data-r="oxy">%100 Temiz (O₂ Zengin)</b></span>
+      <span class="readout">Metabolizma & Isı: <b data-r="meta">Yüksek (Endotermik)</b></span>
+    </div>
+    <p class="sim-note">Kırmızı <b>oksijence zengin</b>, mavi <b>oksijence fakir</b>, mor ise <b>karışık</b> kanı gösterir. Tam 4 odacıklı ayrım, sıcakkanlı (endotermik) yüksek metabolizmayı mümkün kılar.</p>
+  </div>
+</ab-aheart>
+
+<script>
+  import { fitCanvas, themeColors } from '../../scripts/canvas';
+
+  class AbAheart extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+      let mode: 'fish' | 'frog' | 'mammal' = 'mammal';
+      let t = 0;
+
+      const btns = this.querySelectorAll<HTMLButtonElement>('[data-mode]');
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode as 'fish' | 'frog' | 'mammal';
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const drawDotOnPath = (
+        ctx: CanvasRenderingContext2D,
+        pts: [number, number][],
+        prog: number,
+        color: string,
+      ) => {
+        const segs = pts.length - 1;
+        const p = (prog % 1) * segs;
+        const i = Math.floor(p);
+        const f = p - i;
+        const [x1, y1] = pts[i];
+        const [x2, y2] = pts[Math.min(segs, i + 1)];
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      const drawBox = (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        fill: string,
+        stroke: string,
+        label: string,
+        textColor: string,
+      ) => {
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 2;
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = textColor;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, x + w / 2, y + h / 2);
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(10, 10, W - 20, H - 20);
+        ctx.strokeRect(10, 10, W - 20, H - 20);
+
+        const cx = W * 0.4;
+        const cy = H * 0.52;
+        const beat = 1 + Math.sin(t * 5) * 0.04;
+
+        // Top organ: Gills or Lungs
+        drawBox(ctx, cx - 58, 22, 116, 28, 'rgba(51, 154, 240, 0.14)', c.border, mode === 'fish' ? 'Solungaç Kılcalları' : 'Akciğer Kılcalları', c.text);
+        // Bottom organ: Systemic capillaries
+        drawBox(ctx, cx - 64, H - 50, 128, 28, 'rgba(224, 49, 49, 0.12)', c.border, 'Vücut Kılcalları', c.text);
+
+        const RED = '#e03131';
+        const BLUE = '#1971c2';
+        const PURPLE = '#9c36b5';
+
+        if (mode === 'fish') {
+          // Single circuit: Heart (1A + 1V, all blue) -> Gills -> Body -> Heart
+          const path1: [number, number][] = [[cx, cy - 30], [cx, 50]];
+          const path2: [number, number][] = [[cx + 58, 36], [cx + 125, 36], [cx + 125, H - 36], [cx + 64, H - 36]];
+          const path3: [number, number][] = [[cx - 64, H - 36], [cx - 125, H - 36], [cx - 125, cy + 16], [cx - 32, cy + 16]];
+
+          const strokeP = (pts: [number, number][], col: string) => {
+            ctx.strokeStyle = col; ctx.lineWidth = 3;
+            ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+          };
+          strokeP(path1, BLUE);
+          strokeP(path2, RED);
+          strokeP(path3, BLUE);
+
+          for (let k = 0; k < 3; k++) {
+            drawDotOnPath(ctx, path1, t * 0.55 + k / 3, BLUE);
+            drawDotOnPath(ctx, path2, t * 0.35 + k / 3, RED);
+            drawDotOnPath(ctx, path3, t * 0.35 + k / 3, BLUE);
+          }
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(beat, beat);
+          drawBox(ctx, -32, -30, 64, 28, 'rgba(25, 113, 194, 0.25)', BLUE, 'Karıncık', c.text);
+          drawBox(ctx, -32, 2, 64, 28, 'rgba(25, 113, 194, 0.2)', BLUE, 'Kulakçık', c.text);
+          ctx.restore();
+
+          out('circ').textContent = 'Tek Dolaşım (Düşük Basınç)';
+          out('oxy').textContent = 'Kalpte Daima Kirli Kan';
+          out('meta').textContent = 'Düşük (Ektotermik)';
+        } else if (mode === 'frog') {
+          // 3 chambers: Left A (red), Right A (blue), Single V (purple mixed)
+          const pRightOut: [number, number][] = [[cx - 18, cy + 28], [cx - 120, cy + 28], [cx - 120, 36], [cx - 58, 36]];
+          const pLungIn: [number, number][] = [[cx + 58, 36], [cx + 100, 36], [cx + 100, cy - 16], [cx + 42, cy - 16]];
+          const pBodyOut: [number, number][] = [[cx + 16, cy + 32], [cx + 125, cy + 32], [cx + 125, H - 36], [cx + 64, H - 36]];
+          const pBodyIn: [number, number][] = [[cx - 64, H - 36], [cx - 125, H - 36], [cx - 125, cy - 16], [cx - 42, cy - 16]];
+
+          const strokeP = (pts: [number, number][], col: string) => {
+            ctx.strokeStyle = col; ctx.lineWidth = 2.8;
+            ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+          };
+          strokeP(pRightOut, PURPLE);
+          strokeP(pLungIn, RED);
+          strokeP(pBodyOut, PURPLE);
+          strokeP(pBodyIn, BLUE);
+
+          for (let k = 0; k < 2; k++) {
+            drawDotOnPath(ctx, pRightOut, t * 0.45 + k / 2, PURPLE);
+            drawDotOnPath(ctx, pLungIn, t * 0.45 + k / 2, RED);
+            drawDotOnPath(ctx, pBodyOut, t * 0.45 + k / 2, PURPLE);
+            drawDotOnPath(ctx, pBodyIn, t * 0.45 + k / 2, BLUE);
+          }
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(beat, beat);
+          drawBox(ctx, -42, -30, 40, 28, 'rgba(25, 113, 194, 0.25)', BLUE, 'Sağ K.', c.text);
+          drawBox(ctx, 2, -30, 40, 28, 'rgba(224, 49, 49, 0.25)', RED, 'Sol K.', c.text);
+          drawBox(ctx, -42, 2, 84, 30, 'rgba(156, 54, 181, 0.28)', PURPLE, 'Tek Karıncık (Karışık)', c.text);
+          ctx.restore();
+
+          out('circ').textContent = 'Çift Dolaşım (Kısmi Karışım)';
+          out('oxy').textContent = 'Karışık Kan (%65 O₂)';
+          out('meta').textContent = 'Orta (Ektotermik)';
+        } else {
+          // 4 chambers: Full separation
+          const pPulmOut: [number, number][] = [[cx - 22, cy + 32], [cx - 115, cy + 32], [cx - 115, 36], [cx - 58, 36]];
+          const pPulmIn: [number, number][] = [[cx + 58, 36], [cx + 100, 36], [cx + 100, cy - 16], [cx + 42, cy - 16]];
+          const pSysOut: [number, number][] = [[cx + 22, cy + 32], [cx + 125, cy + 32], [cx + 125, H - 36], [cx + 64, H - 36]];
+          const pSysIn: [number, number][] = [[cx - 64, H - 36], [cx - 132, H - 36], [cx - 132, cy - 16], [cx - 42, cy - 16]];
+
+          const strokeP = (pts: [number, number][], col: string) => {
+            ctx.strokeStyle = col; ctx.lineWidth = 2.8;
+            ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+          };
+          strokeP(pPulmOut, BLUE);
+          strokeP(pPulmIn, RED);
+          strokeP(pSysOut, RED);
+          strokeP(pSysIn, BLUE);
+
+          for (let k = 0; k < 2; k++) {
+            drawDotOnPath(ctx, pPulmOut, t * 0.55 + k / 2, BLUE);
+            drawDotOnPath(ctx, pPulmIn, t * 0.55 + k / 2, RED);
+            drawDotOnPath(ctx, pSysOut, t * 0.55 + k / 2, RED);
+            drawDotOnPath(ctx, pSysIn, t * 0.55 + k / 2, BLUE);
+          }
+
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(beat, beat);
+          drawBox(ctx, -42, -30, 40, 28, 'rgba(25, 113, 194, 0.25)', BLUE, 'Sağ K.', c.text);
+          drawBox(ctx, 2, -30, 40, 28, 'rgba(224, 49, 49, 0.25)', RED, 'Sol K.', c.text);
+          drawBox(ctx, -42, 2, 40, 30, 'rgba(25, 113, 194, 0.3)', BLUE, 'Sağ Kar.', c.text);
+          drawBox(ctx, 2, 2, 40, 30, 'rgba(224, 49, 49, 0.3)', RED, 'Sol Kar.', c.text);
+          ctx.restore();
+
+          out('circ').textContent = 'Çift (Tam Ayrılmış)';
+          out('oxy').textContent = '%100 Temiz (O₂ Zengin)';
+          out('meta').textContent = 'Yüksek (Endotermik)';
+        }
+
+        // Right metabolic rate gauge
+        const gx = W * 0.75;
+        const gy = 26;
+        const gw = W - gx - 22;
+        const gh = H - 52;
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(gx, gy, gw, gh);
+        ctx.strokeRect(gx, gy, gw, gh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Metabolik Hız', gx + gw / 2, gy + 18);
+
+        const metaVal = mode === 'fish' ? 0.28 : mode === 'frog' ? 0.52 : 0.96;
+        const barH = gh - 68;
+        const bx = gx + gw / 2 - 16;
+        const by = gy + 36;
+        ctx.fillStyle = c.border;
+        ctx.fillRect(bx, by, 32, barH);
+        const fillH = barH * metaVal;
+        ctx.fillStyle = mode === 'mammal' ? '#e03131' : mode === 'frog' ? '#9c36b5' : '#1971c2';
+        ctx.fillRect(bx, by + barH - fillH, 32, fillH);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10px system-ui';
+        ctx.fillText(mode === 'mammal' ? 'Sıcakkanlı' : 'Soğukkanlı', gx + gw / 2, gy + gh - 14);
+      };
+
+      const tick = () => {
+        t += 0.025;
+        draw();
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+  if (!customElements.get('ab-aheart')) customElements.define('ab-aheart', AbAheart);
+</script>
+
+<style>
+  ab-aheart { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

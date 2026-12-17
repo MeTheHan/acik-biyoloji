@@ -1,0 +1,146 @@
+---
+title: "Gen Düzenlenmesi: lac Operonu ve Epigenetik Kontrol"
+description: "Bakterilerde E. coli lac operonunun negatif (baskılayıcı) ve pozitif (CAP-cAMP) kontrolünü, ökaryotlarda epigenetik düzenlemeyi (histon asetilasyonu, DNA metilasyonu) ve miRNA'yı keşfet."
+unit: gen-ifadesi-ve-protein-sentezi
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Prokaryotlarda operon kavramını ve E. coli lac operonunun dört glikoz-laktoz koşulundaki transkripsiyon tepkisini analiz etmek"
+  - "Negatif kontrol (LacI baskılayıcı protein ve allolaktoz indükleyicisi) ile pozitif kontrol (cAMP-CAP kompleksi) arasındaki farkı açıklamak"
+  - "Ökaryotlarda DNA metilasyonu, histon asetilasyonu, transkripsiyon faktörleri ve miRNA yoluyla çok katmanlı gen ifadesi düzenlemesini yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import LacOperonSim from '../../../components/sims/LacOperonSim.astro';
+
+## Beyin nöronun ile karaciğer hücren aynı DNA'ya sahipken neden tamamen farklıdır?
+
+Vücudundaki neredeyse tüm hücreler — gözündeki retina hücresi, pankreasındaki insülin üreten beta hücresi ve derindeki keratin hücresi — zigottan mitozla çoğaldığı için **bire bir aynı DNA'yı** taşır. Yine de bir nöron insülin üretmez, bir kas hücresi de sindirim enzimi salgılamaz. Farklılığın sırrı DNA'nın içeriğinde değil, **hangi genlerin açık, hangilerinin kapalı** olduğunda — yani **gen ifadesinin düzenlenmesinde** yatar!
+
+Aynı mantık tek hücreli bakteriler için de hayati önem taşır. Bağırsağında yaşayan *Escherichia coli* bakterisi, ortamda hiç süt şekeri (**laktoz**) yokken laktozu parçalayan enzimleri üretseydi muazzam miktarda ATP ve amino asit israf etmiş olurdu. 1961'de **François Jacob** ve **Jacques Monod**, bakterilerin bu tasarrufu **operon** adı verilen dahiyane anahtarlarla yaptığını keşfederek Nobel Ödülü'nü kazandı.
+
+### *E. coli* `lac` Operonu: İki Anahtarlı Akıllı Devre
+
+Bir **operon**, aynı metabolik yolda çalışan yapısal genlerin tek bir **promotör (P)** ve tek bir **operatör (O)** kontrolünde bir araya toplanmasıdır. **`lac` operonu**, laktozu hücreye alan ve parçalayan üç geni (`lacZ`: $\beta$-galaktozidaz, `lacY`: permeaz, `lacA`: transasetilaz) tek bir mRNA hâlinde kontrol eder. Üstelik bu operon iki farklı sinyal sistemini aynı anda dinler:
+
+1. **Negatif Kontrol (Baskılayıcı — Fren Pedalı):** `lacI` geni sürekli olarak aktif bir **baskılayıcı protein (LacI)** üretir. Ortamda **laktoz yoksa** baskılayıcı operatöre (`O`) kilitlenir ve RNA polimerazın yolunu fiziksel olarak keser. Ortama **laktoz geldiğinde**, bir laktoz izomeri olan **allolaktoz** baskılayıcıya bağlanıp şeklini bozar; baskılayıcı operatörden kopar ve fren kalkar!
+2. **Pozitif Kontrol (CAP–cAMP — Gaz Pedalı):** *E. coli*'nin en sevdiği şeker glikozdur. Ortamda **glikoz varken** hücre içi **cAMP** düzeyi düşüktür; bu nedenle **CAP** aktivatör proteini DNA'ya bağlanamaz ve RNA polimeraz promotöre çok zayıf tutunur. **Glikoz tükendiğinde** cAMP hızla yükselir, **CAP–cAMP** kompleksi promotörün hemen önüne bağlanır ve RNA polimerazı mıknatıs gibi çekerek transkripsiyonu maksimum hıza çıkarır!
+
+| Ortam Koşulu | Baskılayıcı (LacI) | CAP–cAMP Kompleksi | `lac` Operonu Transkripsiyonu |
+| :--- | :--- | :--- | :--- |
+| **Glikoz VAR, Laktoz YOK** | Operatöre **bağlı** (Fren basılı) | İnaktif (cAMP düşük) | **KAPALI (%0)** |
+| **Glikoz VAR, Laktoz VAR** | Operatörden **ayrık** (Fren kalktı) | İnaktif (cAMP düşük) | **ÇOK DÜŞÜK** (Bazal ifade) |
+| **Glikoz YOK, Laktoz YOK** | Operatöre **bağlı** (Fren basılı) | Aktif (cAMP yüksek) | **KAPALI (%0)** |
+| **Glikoz YOK, Laktoz VAR** | Operatörden **ayrık** (Fren kalktı) | Aktif (cAMP yüksek — Gaz!) | **MAKSİMUM (%100)** |
+
+### Ökaryotlarda Çok Katmanlı Kontrol ve Epigenetik
+
+Ökaryotlarda operon bulunmaz; her genin kendi promotörü, uzaktaki **artırıcı (*enhancer*)** dizileri ve dokuya özgü **transkripsiyon faktörleri** vardır. Bunun da üzerinde, **DNA dizisini hiç değiştirmeden** gen aktivitesini açıp kapatan ve hücre bölünmesiyle aktarılabilen **epigenetik düzenleme** mekanizmaları çalışır:
+- **Histon Asetilasyonu:** Histon kuyruklarına asetil grupları eklendiğinde pozitif yük azalır, DNA ile histon arasındaki çekim gevşer (**ökromatin**) ve **transkripsiyon artar**.
+- **DNA Metilasyonu:** DNA'daki sitozin bazlarına (özellikle CpG adalarına) metil ($-\text{CH}_3$) grupları eklendiğinde kromatin sıkılaşır (**heterokromatin**) ve **gen susturulur** (örneğin dişilerde iki X kromozomundan birinin **Barr cisimciği** hâline gelerek inaktive edilmesi!).
+- **Transkripsiyon Sonrası Kontrol (miRNA / RNAi):** Küçük **mikroRNA (miRNA)** molekülleri, olgun mRNA'lara tamamlayıcı olarak bağlanıp ribozomun okumasını durdurur veya mRNA'nın parçalanmasını tetikler.
+
+<Callout type="formul" title="`lac` Operonu Mantık Kuralı (VE Kapısı)">
+`lac` operonunun **yüksek hızda** çalışması için iki koşulun aynı anda sağlanması gerekir:
+$$
+\text{Maksimum İfade} \iff (\text{Laktoz VAR}) \;\text{ VE }\; (\text{Glikoz YOK})
+$$
+- **Fren kuralı:** Laktoz yoksa glikozun durumu ne olursa olsun transkripsiyon **sıfırdır** (baskılayıcı operatörü kilitler).
+- **Gaz kuralı:** Laktoz varken glikoz da mevcutsa fren kalkar ama gaz yoktur (cAMP düşük); bu yüzden sentez **çok düşük** kalır.
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en çok karıştırılan iki kavram!">
+Birincisi, **epigenetik değişiklikler bir mutasyon değildir!** DNA baz dizisi (A, T, G, C sırası) hiç değişmez; yalnızca histon paketlenmesi ve metil işaretleri değişir ve bu işaretler geri döndürülebilir. İkincisi, `lac` operonunda **glikozun yüksek olması cAMP'yi düşürür**, artırmaz! Glikoz azaldıkça (hücre aç kaldıkça) cAMP yükselir ve CAP'ı aktive eder.
+</Callout>
+
+## Simülasyonla keşfet: *E. coli* `lac` operonu çift kontrol laboratuvarı
+
+Aşağıdaki interaktif operon devresinde **Glikoz** ve **Laktoz** butonlarını değiştirerek 4 koşulu 3 adımda test et:
+
+1. **Fren etkisini gör (Glikoz YOK + Laktoz YOK):** Glikozu **YOK**, Laktozu **YOK** yap. Yukarıda **CAP+cAMP** aktifleştiği hâlde kırmızı **Baskılayıcı (KİLİTLİ)** proteinin operatörde yolu kestiğini ve RNA polimerazın ilerleyemediğini doğrula.
+2. **Gazsız düşük ifadeyi izle (Glikoz VAR + Laktoz VAR):** Her ikisini de **VAR** yap. Allolaktoz baskılayıcıyı operatörden söker ama CAP inaktif olduğundan RNA polimerazın çok yavaş ilerlediğini gözlemle.
+3. **Maksimum ifadeyi yakala (Glikoz YOK + Laktoz VAR):** Glikozu **YOK**, Laktozu **VAR** yap. Hem baskılayıcının kalktığını hem de **CAP+cAMP** kompleksinin RNA polimerazı tam hızla `lacZ–lacY–lacA` boyunca sürerek bol mRNA ürettiğini izle!
+
+<LacOperonSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+`lac` operonu doğanın en temiz **biyolojik lojik kapılarından** biridir: "Yalnızca tercih ettiğim ucuz yakıt (glikoz) bittiğinde **ve** alternatif yakıt (laktoz) mevcut olduğunda laktoz fabrikasını tam kapasite aç!" Bu sayede bakteri hiçbir koşulda boşuna enerji harcamaz.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: `trp` Operonu ve Baskılanabilir Sistemler">
+`lac` operonu **indüklenebilir** bir katabolik operondur (varsayılan olarak kapalıdır, substrat olan laktoz gelince açılır). Buna karşılık *E. coli*'nin triptofan sentezleyen **`trp` operonu** **baskılanabilir (repressible)** bir anabolik operondur: varsayılan olarak **açıktır**; ortamda bol triptofan biriktiğinde triptofan **korepresör** olarak baskılayıcıya bağlanır ve operonu kapatarak gereksiz amino asit üretimini durdurur.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): İki farklı besi yerinde `lac` operonu tahmini">
+Bir araştırmacı *E. coli* bakterilerini iki ayrı tüpte büyütüyor:
+- **Tüp A:** Hem yüksek glikoz hem yüksek laktoz içeriyor.
+- **Tüp B:** Hiç glikoz içermiyor, yalnızca yüksek laktoz içeriyor.
+
+Hangi tüpte $\beta$-galaktozidaz (`lacZ`) enzimi **çok daha yüksek** miktarda üretilir? Sebebini cAMP ve CAP üzerinden açıkla.
+
+<Fragment slot="cozum">
+**1. Adım — Tüp A (Glikoz VAR, Laktoz VAR):**
+Laktoz bulunduğu için baskılayıcı (LacI) operatörden ayrılır. Ancak glikoz bol olduğu için hücre içi **cAMP düzeyi düşüktür**, CAP bağlanamaz ve transkripsiyon **çok düşük (bazal)** düzeyde kalır.
+
+**2. Adım — Tüp B (Glikoz YOK, Laktoz VAR):**
+Laktoz baskılayıcıyı uzaklaştırır **ve** glikoz olmadığı için **cAMP yükselir**. Aktif **CAP–cAMP** kompleksi RNA polimerazı hızla promotöre bağlar; `lacZ` enzimi **maksimum düzeyde** üretilir.
+
+**Sonuç:** **Tüp B**'de $\beta$-galaktozidaz üretimi kat kat daha yüksektir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Operatör mutasyonu ($O^c$) ve konstitütif ifade">
+Bir *E. coli* suşunda `lac` operonunun **operatör (O)** bölgesinde mutasyon meydana gelmiş ve baskılayıcı protein (LacI) artık operatöre **hiç bağlanamaz** hâle gelmiştir. Bu mutant bakteri, **Glikoz YOK + Laktoz YOK** ortamına konulduğunda `lac` genlerinin ifade düzeyi ne olur?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Normal bakteride "Laktoz YOK" görünce hemen "KAPALI (%0)" demek isteriz! Ancak burada **operatör bozulmuş** — yani fren pedalı kopmuş!
+
+**1. Adım — Baskılayıcı durumunu kontrol et:**
+LacI proteini üretilse bile mutant operatöre bağlanamadığı için yol tamamen **açıktır**.
+
+**2. Adım — CAP–cAMP durumunu kontrol et:**
+Ortamda **glikoz olmadığı** için hücre içi cAMP yüksektir ve **CAP–cAMP aktiftir** (gaz pedalı sonuna kadar basılı!).
+
+**Sonuç:** Ortamda hiç laktoz olmamasına rağmen mutant bakteri `lac` genlerini **maksimum düzeyde (sürekli / konstitütif)** ifade eder! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Ökaryot hücrelerde gen ifadesinin epigenetik düzenlenmesiyle ilgili aşağıdakilerden hangisi DOĞRUDUR?"
+  options={[
+    "DNA metilasyonu genellikle kromatini gevşeterek ilgili genin transkripsiyonunu hızlandırır.",
+    "Histon asetilasyonu histonların DNA'yı daha sıkı sarmasına yol açarak geni tamamen kapatır.",
+    "Epigenetik işaretler DNA baz dizisini değiştirmeden genlerin erişilebilirliğini ve ifade düzeyini düzenler.",
+    "Epigenetik düzenleme yalnızca bakterilerdeki operon sistemlerinde görülür."
+  ]}
+  answer={2}
+  explanation="Epigenetik düzenleme DNA dizisini değiştirmeden gen aktivitesini kontrol eder. Histon asetilasyonu kromatini gevşetip transkripsiyonu artırırken, DNA metilasyonu genellikle geni susturur."
+/>
+
+<NumericQuestion
+  question="*E. coli* `lac` operonunda Glikoz (VAR/YOK) ve Laktoz (VAR/YOK) durumlarının oluşturduğu $4$ farklı ortam kombinasyonundan kaç tanesinde operon **MAKSİMUM** hızda transkripsiyon yapar?"
+  answer={1}
+  tolerance={0.1}
+  unit="kombinasyon"
+  hint="Maksimum ifade için hem frenin kalkması (Laktoz VAR) hem de gazın basılması (Glikoz YOK) gerekir."
+  explanation="Dört kombinasyondan yalnızca 1 tanesinde (Glikoz YOK + Laktoz VAR) hem baskılayıcı ayrılır hem de CAP–cAMP aktifleşerek maksimum transkripsiyon sağlanır."
+/>
+
+<NumericQuestion
+  question="İnsan embriyosunda dişi (XX) bireyin somatik hücrelerindeki $2$ adet X kromozomundan kaç tanesi epigenetik metilasyon ve sıkı paketleme ile Barr cisimciği hâline getirilerek inaktive edilir?"
+  answer={1}
+  tolerance={0.1}
+  unit="X kromozomu"
+  hint="Dozaj telafisi için dişi hücrelerde de erkeklerdeki (XY) gibi tek bir aktif X kromozomu bırakılır."
+  explanation="Dişi (XX) memeli hücrelerinde her hücrede rastgele seçilen 1 adet X kromozomu epigenetik olarak susturularak Barr cisimciğine dönüştürülür; böylece 1 aktif X kromozomu kalır."
+/>
+
+## Özet
+
+- ***E. coli* `lac` operonu**, negatif kontrol (**LacI baskılayıcı** — laktoz yokken kapatır) ve pozitif kontrol (**CAP–cAMP** — glikoz yokken hızlandırır) ile çalışır; maksimum ifade yalnızca **Glikoz YOK + Laktoz VAR** koşulunda gerçekleşir.
+- Ökaryotlarda gen ifadesi **epigenetik işaretlerle** (**histon asetilasyonu** geni açar, **DNA metilasyonu** geni susturur), dokuya özgü transkripsiyon faktörleriyle ve **miRNA** gibi transkripsiyon sonrası mekanizmalarla çok katmanlı olarak düzenlenir.
+- Bu dersle birlikte DNA'nın yapısından replikasyonuna, transkripsiyondan translasyona ve gen düzenlenmesine uzanan moleküler biyoloji yolculuğunun çekirdeğini tamamladın!

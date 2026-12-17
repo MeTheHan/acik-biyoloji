@@ -1,0 +1,160 @@
+---
+title: "Hipofiz, Tiroit, Paratiroit ve Stres Hormonları"
+description: "Hipofiz ön ve arka lob hormonları, tiroit-paratiroit kalsiyum dengesi (kalsitonin ve parathormon), böbrek üstü bezi korteks-medulla hormonları ve adrenalinle Savaş ya da Kaç tepkisi."
+unit: endokrin-sistem-ve-homeostazi
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Hipofizin ön ve arka lobundan salgılanan başlıca hormonları (STH, TSH, ACTH, FSH, LH, ADH, oksitosin) görevleriyle eşleştirmek"
+  - "Kalsitonin ve parathormonun kandaki kalsiyum (Ca²⁺) düzeyini antagonist (zıt) olarak nasıl dengelediğini açıklamak"
+  - "Böbrek üstü bezinin kabuk (kortizol, aldosteron) ve öz (adrenalin, noradrenalin) hormonlarının akut ve kronik stresteki rollerini kavramak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import StressResponseSim from '../../../components/sims/StressResponseSim.astro';
+
+## Karanlık sokakta aniden bir köpek havladığında vücudunda neler değişir?
+
+Akşam eve yürürken köşeden aniden iri bir köpek çıkıp havladığında saniyeler içinde kalbin göğsünden fırlayacak gibi atmaya başlar, göz bebeklerin büyür, nefesin hızlanır ve bacak kasların koşmaya hazır hâle gelir. Bu olağanüstü dönüşümü tek başına bir düğmeye basar gibi başlatan şey, **sempatik sinir sistemi** ile **endokrin sistemin** ortak orkestrasıdır. Bu orkestranın şefi beynin tabanındaki nohut büyüklüğündeki **hipofiz bezi**, acil durum turbo motoru ise **böbrek üstü bezleridir**.
+
+### Orkestra Şefi: Hipofiz Bezi (Ön ve Arka Lop)
+
+Hipotalamusa bir sapla bağlı olan hipofiz bezi iki ana loptan oluşur:
+
+1. **Ön Hipofiz Lobu** (kendi hormonlarını sentezler):
+   - **STH (Büyüme Hormonu / Somatotropin):** Kemik ve kaslarda protein sentezini ve büyümeyi uyarır. Çocuklukta eksikliği **cücelik**, fazlalığı **devlik**; yetişkinlikte fazlalığı ise el, ayak ve çene kemiklerinin orantısız büyümesi olan **akromegaliye** yol açar.
+   - **TSH:** Tiroit bezini uyararak tiroksin salgılatır.
+   - **ACTH:** Böbrek üstü bezinin **kabuk (korteks)** bölgesini uyararak kortizol salgılatır.
+   - **FSH ve LH (Gonadotropinler):** Yumurtalık ve testisleri uyararak gamet üretimini ve eşey hormonlarını düzenler.
+   - **Prolaktin (LTH):** Süt bezlerinin gelişimini ve süt üretimini sağlar.
+2. **Arka Hipofiz Lobu** (hormon **sentezlemez**, hipotalamusun ürettiği 2 hormonu depolar ve kana verir!):
+   - **ADH (Antidiüretik Hormon / Vazopressin):** Böbrek nefronlarında **suyun geri emilimini** artırır. Eksikliğinde kişi çok sık ve seyreltik idrara çıkar (**şekersiz şeker hastalığı / diabetes insipidus**).
+   - **Oksitosin:** Doğumda rahim kaslarının kasılmasını ve emzirme sırasında sütün kanallardan akmasını sağlar.
+
+### Kalsiyum Dengesi: Kalsitonin ve Parathormon (Antagonist Çift)
+
+Kandaki kalsiyum ($\text{Ca}^{2+}$) düzeyi sinir iletisi, kas kasılması ve kan pıhtılaşması için hayati önem taşır. Bu dengeyi birbirine **zıt (antagonist)** çalışan iki hormon korur:
+- **Kalsitonin (Tiroit bezinden):** Kan $\text{Ca}^{2+}$ düzeyi **yükseldiğinde** salgılanır; kalsiyumun **kandan kemiklere** geçmesini sağlar ve böbreklerden geri emilimini azaltır.
+- **Parathormon / PTH (Paratiroit bezinden):** Kan $\text{Ca}^{2+}$ düzeyi **düştüğünde** salgılanır; **kemiklerden kana** kalsiyum geçişini artırır, böbreklerden geri emilimi ve D vitamini aracılığıyla bağırsaklardan kalsiyum emilimini yükseltir. Eksikliğinde kaslarda ağrılı kasılmalar (**tetani**) görülür.
+
+### Böbrek Üstü Bezleri (Adrenal Bezler) ve Stres Yanıtı
+
+Her iki böbreğin tepesinde şapka gibi duran böbrek üstü bezleri, birbirinden tamamen farklı çalışan iki katmandan oluşur:
+
+| Bölge | Hormonlar | Uyaran | Temel Fizyolojik Görev |
+| :--- | :--- | :--- | :--- |
+| **Kabuk (Korteks)** | **Kortizol** | Ön Hipofiz (ACTH) | **Uzun süreli (kronik) stres:** Protein ve yağları glikoza çevirerek kan şekerini artırır; bağışıklığı ve iltihabı baskılar |
+| **Kabuk (Korteks)** | **Aldosteron** | Kan basıncı / $\text{K}^+$ | Böbreklerden **$\text{Na}^+$ ve suyun geri emilimini**, **$\text{K}^+$ atılımını** artırır; eksikliğinde **Addison (tunç) hastalığı** |
+| **Öz (Medulla)** | **Adrenalin (Epinefrin) ve Noradrenalin** | Doğrudan Sempatik Sinirler | **Kısa süreli (akut) stres ("Savaş ya da Kaç"):** Kalbi hızlandırır, bronşları ve göz bebeklerini genişletir, glikojeni glikoza yıkar, sindirimi yavaşlatır |
+
+Dikkat et: **Adrenalin** ve **sempatik sinirler** vücudu acil tehlikeye hazırlarken, tehlike geçince devreye giren **parasempatik sinirler** (asetilkolin aracılığıyla) kalbi yavaşlatır, göz bebeklerini daraltır ve sindirim sistemini yeniden tam kapasite çalıştırır (**"Dinlen ve Sindir"**).
+
+<Callout type="formul" title="Kalsiyum Dengesi ve Stres Eksenleri">
+$$
+\text{Kan }\text{Ca}^{2+}\uparrow \implies \text{Tiroit (Kalsitonin)} \implies \text{Ca}^{2+}\text{: Kandan Kemiğe}
+$$
+$$
+\text{Kan }\text{Ca}^{2+}\downarrow \implies \text{Paratiroit (PTH)} \implies \text{Ca}^{2+}\text{: Kemikten Kana}
+$$
+$$
+\text{Akut Stres: Sempatik Sinir} \to \text{Adrenal Öz (Adrenalin)} \qquad \text{Kronik Stres: Hipofiz (ACTH)} \to \text{Adrenal Kabuk (Kortizol)}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavda en çok karıştırılan 3 endokrin ayrıntı">
+1. **Arka hipofiz hormon üretmez!** ADH ve oksitosin **hipotalamusun** sinir hücrelerinde sentezlenir, aksonlarla arka hipofize taşınıp oradan kana salgılanır.
+2. **Adrenalin salgısı ACTH ile değil, doğrudan sempatik sinirlerle tetiklenir!** ACTH yalnızca böbrek üstü bezinin **kabuk (korteks)** bölgesini uyarır; öz (medulla) bölgesi çok hızlı yanıt verebilmek için doğrudan sinirsel kontrol altındadır.
+3. **Kortizol ve adrenalin kan şekerini farklı yollardan yükseltir:** Adrenalin karaciğerdeki hazır **glikojeni** hızla glikoza yıkar; kortizol ise uzun süreli açlık/streste **protein ve yağlardan** yeni glikoz (glukoneogenez) ürettirir!
+</Callout>
+
+## Simülasyonla keşfet: "Dinlen ve Sindir" ile "Savaş ya da Kaç" arasındaki geçiş
+
+Aşağıdaki otonom stres tepki panelinde 3 adımlı deneyi uygula:
+
+1. **Parasempatik dinlenme hâli:** **😌 Dinlen ve Sindir (%10)** düğmesine tıkla. Kalbin sakin attığını ($\approx 72\ \text{atım/dk}$), göz bebeğinin daraldığını ve **sindirim aktivitesinin %87** ile en yüksek seviyede olduğunu gözlemle.
+2. **Adrenalin patlaması:** **🦁 Savaş ya da Kaç (%95)** düğmesine bas. Kalbin aniden nasıl hızlandığını ($\approx 160\ \text{atım/dk}$), göz bebeğinin daha fazla ışık almak için nasıl büyüdüğünü, kan glikozunun yükseldiğini ve sindirimin **%19'a** kadar baskılandığını gör!
+3. **Kademeli geçişi izle:** Sürgüyü %0'dan %100'e yavaşça kaydırarak sempatik ve parasempatik sistemlerin organlar üzerindeki zıt (antagonist) dengesini incele.
+
+<StressResponseSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Tehlike anında sindirim sisteminin yavaşlaması bir "hata" değil, akıllı bir enerji tasarrufudur! Adrenalin mide ve bağırsak damarlarını daraltıp kan akışını kalp, beyin ve iskelet kaslarına yönlendirir; bu yüzden yoğun stres altındayken ağzımız kurur ve iştahımız kesilir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: HPA Ekseni ve Kronik Stresin Bağışıklığa Etkisi">
+Uzun süreli psikolojik veya fizyolojik streste **Hipotalamus–Hipofiz–Adrenal (HPA) ekseni** ($\text{CRH} \to \text{ACTH} \to \text{Kortizol}$) sürekli aktif kalır. Kısa vadede kortizol dokulardaki aşırı iltihabı önleyerek yararlıdır (tıpta alerji ve otoimmün hastalıklarda kortizon ilaçları bu yüzden kullanılır); ancak kronik olarak yüksek kalan kortizol T-lenfosit üretimini baskılar, hipokampusta nöronal bağlantıları zayıflatır ve insülin direncini tetikler.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): ADH eksikliği ve günlük su kaybı">
+Sağlıklı bir bireyde böbrekler günde ortalama $1{,}5\ \text{L}$ idrar üretir. Arka hipofizden salgılanan **ADH** hormonunun ciddi eksikliğinde (şekersiz şeker hastalığı) nefronlarda su geri emilimi bozulur ve günlük idrar hacmi $12\ \text{L}$'ye çıkabilir. Bu hastanın kanının ozmotik basıncı nasıl değişir ve günde en az kaç litre ekstra su içmesi gerekir?
+
+<Fragment slot="cozum">
+**1. Adım — Ekstra su kaybını hesapla:**
+$$
+\Delta V = 12\ \text{L} - 1{,}5\ \text{L} = 10{,}5\ \text{L}
+$$
+
+**2. Adım — Kan ozmotik basıncını yorumla:**
+Vücuttan aşırı su atıldığı için kan yoğunlaşır; yani **kanın ozmotik basıncı artar**. Bu artış hipotalamustaki susama merkezini sürekli uyarır.
+
+**Kontrol:** Şekersiz şeker hastalığında idrarda **glikoz bulunmaz**; aşırı idrara çıkmanın nedeni insülin eksikliği değil, **ADH eksikliğidir**! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Kalsitonin ve parathormon dengesi">
+Kandaki kalsiyum ($\text{Ca}^{2+}$) derişimi normalin altına düşen bir bireyde homeostazinin yeniden sağlanması için:
+I. Paratiroit bezinden parathormon salgısının artması
+II. Kemik dokudan kana $\text{Ca}^{2+}$ geçişinin hızlanması
+III. Tiroit bezinden kalsitonin salgısının artması
+olaylarından hangileri gerçekleşir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** İki hormon zıt (antagonist) çalıştığı için kan kalsiyumu düştüğünde ikisi aynı anda artmaz!
+
+- **I. İfade (Doğru):** Düşük kan $\text{Ca}^{2+}$ seviyesi paratiroit bezini uyarır ve **parathormon** artar.
+- **II. İfade (Doğru):** Parathormon kemik yıkıcı hücreleri uyararak kemikten kana $\text{Ca}^{2+}$ geçirir.
+- **III. İfade (Yanlış):** Kalsitonin kan kalsiyumunu düşüren hormondur; bu durumda kalsitonin artmaz, tam tersine **azalır**.
+
+**Sonuç:** Yalnızca **I ve II** gerçekleşir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki hormon çiftlerinden hangisi birbirine zıt (antagonist) etki göstererek kandaki kalsiyum (Ca²⁺) dengesini sağlar?"
+  options={[
+    "Adrenalin – Noradrenalin",
+    "Kalsitonin – Parathormon",
+    "TSH – Tiroksin",
+    "STH – Prolaktin"
+  ]}
+  answer={1}
+  explanation="Kalsitonin (tiroit) kan kalsiyumunu kemiklere geçirerek düşürür; parathormon (paratiroit) ise kemiklerden kana kalsiyum geçirerek yükseltir. Bu iki hormon antagonist çalışır."
+/>
+
+<NumericQuestion
+  question="Sempatik uyarıyla stres düzeyi arttığında bir bireyin kalp atış hızı dinlenme hâlindeki $65\ \text{atım/dk}$ değerinden $130\ \text{atım/dk}$ değerine çıkıyor. Kalp atış hızı yüzde kaç artmıştır?"
+  answer={100}
+  tolerance={1}
+  unit="%"
+  hint="Artış yüzdesi: $\frac{130 - 65}{65} \times 100$ formülünü uygula."
+  explanation="Kalp atış hızı $65$'ten $130$'a çıkarak tam $2$ katına ulaşmış, yani $\%100$ artmıştır."
+/>
+
+<NumericQuestion
+  question="Hipofiz bezinin **arka lobundan** kana salgılanan (aslında hipotalamusta üretilip burada depolanan) hormon sayısı kaçtır?"
+  answer={2}
+  tolerance={0.05}
+  unit="hormon"
+  hint="Arka hipofizden salgılanan su dengesi hormonu (ADH) ve doğum/emzirme hormonunu (oksitosin) say."
+  explanation="Arka hipofiz lobu yalnızca 2 hormon (ADH ve oksitosin) depolar ve kana salgılar."
+/>
+
+## Özet
+
+- **Ön hipofiz** STH, TSH, ACTH, FSH, LH ve prolaktin salgılar; **arka hipofiz** ise hipotalamusta üretilen **ADH** ve **oksitosini** depolar.
+- **Kalsitonin** (tiroit) ve **parathormon** (paratiroit) antagonist çalışarak kan $\text{Ca}^{2+}$ dengesini korur.
+- **Adrenal kabuk** kronik streste **kortizol** ve mineral dengesinde **aldosteron** salgılarken; **adrenal öz** akut tehlikede sempatik sinirlerle uyarılıp **adrenalin** salgılayarak "Savaş ya da Kaç" tepkisini başlatır.

@@ -1,0 +1,154 @@
+---
+title: "Böbrek Nefronu: Süzülme, Geri Emilim ve Salgılama"
+description: "Böbreğin işlevsel birimi olan nefronun anatomisi, glomerulustan pasif süzülme, proksimal tüp ve Henle kulpunda seçici geri emilim, distal tüpte aktif salgılama ve sağlıklı idrar bileşimi."
+unit: solunum-ve-bosaltim-sistemi
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Bir nefronun glomerulus, Bowman kapsülü, proksimal tüp, Henle kulpu, distal tüp ve toplama kanalından oluşan yapısını sıralamak"
+  - "Süzülme, geri emilim ve salgılama olaylarını enerji (ATP) gereksinimi ve yönleri bakımından karşılaştırmak"
+  - "Glikozun %100, suyun %99 ve ürenin %50 oranında geri emilmesinin böbrek kan damarlarındaki madde derişimlerine etkisini yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import NephronSim from '../../../components/sims/NephronSim.astro';
+
+## Her gün 180 litre kan süzülüyorsa neden yalnızca 1,5 litre idrar çıkarıyoruz?
+
+İki yumruğun büyüklüğündeki böbreklerin, sessiz çalışan olağanüstü birer biyokimyasal arıtma tesisidir. Her bir böbrekte yaklaşık **1 milyon** mikroskobik süzme birimi — yani **nefron** — bulunur. Bu iki milyon nefron her gün kan plazmandan yaklaşık **$180\ \text{litre}$** sıvıyı süzüntü hâlinde nefron kanallarına geçirir! Eğer bu sıvının tamamı doğrudan idrar olarak atılsaydı, vücudundaki tüm kan suyunu yarım saatten kısa sürede kaybedip hayatını yitirirdin.
+
+Peki böbrek bu sorunu nasıl çözer? "Önce küçük olan her şeyi genişçe süz, sonra vücudun ihtiyaç duyduğu tüm yararlı maddeleri tek tek geri topla, geride kalan atıkları da kanalın içine aktif olarak pompalayıp at!" stratejisiyle. İşte idrar oluşumunu sağlayan üç temel aşama buradan doğar: **süzülme (filtrasyon)**, **geri emilim (reabsorpsiyon)** ve **salgılama (sekresyon)**.
+
+### 1. Süzülme (Filtrasyon): Yüksek Basınçlı Pasif Elek
+
+Her nefronun başlangıcında, iki atardamar (*getirici* ve *götürücü arteriyol*) arasında sıkışmış bir kılcal damar yumağı olan **glomerulus** ve onu fincan gibi saran **Bowman kapsülü** yer alır (ikisine birlikte *Malpighi cisimciği* denir). Getirici atardamarın çapı götürücü atardamardan daha geniş olduğu için glomerulus içindeki kan basıncı vücuttaki diğer kılcalların yaklaşık iki katıdır ($\approx 60\text{–}70\ \text{mmHg}$).
+
+Bu yüksek kan basıncı sayesinde kan plazmasındaki küçük moleküller — **su, glikoz, amino asitler, vitaminler, $\text{Na}^+$, $\text{K}^+$, $\text{Cl}^-$, $\text{HCO}_3^-$, üre, ürik asit ve kreatinin** — glomerulustan Bowman kapsülüne doğru süzülür. Buna karşın **büyük kan proteinleri (albümin, fibrinojen)**, yağ molekülleri ve **kan hücreleri (alyuvar, akyuvar, trombosit)** normal koşullarda Bowman kapsülüne **geçemez**. Süzülme tamamen fiziksel basınç farkıyla gerçekleştiği için **ATP harcanmaz** (pasiftir).
+
+### 2. Geri Emilim (Reabsorpsiyon): Yararlı Olanı Kurtarmak
+
+Bowman kapsülündeki süzüntü nefron kanallarında ilerlerken, etrafı yoğun kılcal damar ağıyla sarılıdır. Vücut için değerli maddeler kanaldan tekrar kana alınır; bu süreçte hem **ozmoz ve difüzyon** (pasif) hem de **aktif taşıma** (ATP harcanarak) kullanılır:
+
+- **Proksimal Tüp:** Geri emilimin büyük bölümü burada yapılır. Sağlıklı bir insanda **glikoz ve amino asitlerin %100'ü**, vitaminlerin tamamı, suyun ve $\text{NaCl}$'ün yaklaşık **%65'i** burada geri emilir. Proksimal tüp hücreleri yoğun aktif taşıma yaptıkları için çok sayıda **mitokondri** ve yüzey alanını artıran **mikrovillus** içerir.
+- **Henle Kulpu:** Böbreğin öz (*medulla*) bölgesine uzanan U biçimli kanaldır. **İnen kol suya geçirgendir** ama tuza geçirgen değildir; bu yüzden su ozmozla dışarı çıkar ve süzüntü yoğunlaşır. **Çıkan kol ise suya tamamen geçirimsizdir**; burada $\text{Na}^+$ ve $\text{Cl}^-$ aktif taşımayla dışarı pompalanır. Bu zıt akım mekanizması böbrek özünde yüksek ozmotik basınç oluşturur.
+- **Distal Tüp ve İdrar Toplama Kanalı:** Suyun ve minerallerin ince ayarı hormonların (**ADH** ve **Aldosteron**) denetiminde burada tamamlanır. Sonuçta süzülen **suyun %99'u**, **sodyumun %99,5'i**, **glikozun %100'ü** geri emilir; buna karşılık **ürenin yaklaşık %50'si** geri emilir, kalan %50'si idrarla atılır. **Kreatinin** ise neredeyse hiç geri emilmez (%100'ü atılır).
+
+### 3. Salgılama (Sekresyon): Son Temizlik
+
+Süzülme sırasında glomerulustan yeterince geçemeyen bazı atıklar — örneğin **penisilin gibi ilaçlar, gıda boyaları, amonyak ($\text{NH}_3$), hidrojen iyonları ($\text{H}^+$) ve fazla potasyum ($\text{K}^+$)** — kılcal damarlardan doğrudan nefron kanallarına (özellikle proksimal ve distal tüpe) **aktif taşıma (ATP harcanarak)** ile aktarılır. Salgılama, kan pH'ının dengelenmesinde de hayati rol oynar.
+
+| İdrar Oluşum Aşaması | Gerçekleştiği Yer | Taşıma Yönü | ATP Harcanır mı? | Temel İşlevi |
+| :--- | :--- | :--- | :--- | :--- |
+| **Süzülme (Filtrasyon)** | Glomerulus $\to$ Bowman kapsülü | Kandan nefron kanalına | **Hayır** (Kan basıncıyla pasif) | Küçük molekülleri plazmadan ayırmak |
+| **Geri Emilim** | Proksimal, Henle, Distal, Toplama | Nefron kanalından kana | **Evet** (Aktif taşıma + pasif difüzyon/ozmoz) | Glikoz (%100), su (%99) ve tuzu kurtarmak |
+| **Salgılama (Sekresyon)** | Proksimal ve Distal tüp | Kandan nefron kanalına | **Evet** (Aktif taşıma) | İlaçlar, $\text{H}^+$, $\text{K}^+$ ve $\text{NH}_3$'ü atmak |
+
+<Callout type="formul" title="Net Süzülme Basıncı ve İdrar Hacmi İlişkisi">
+Glomerulusta süzülmeyi sağlayan net basınç ($P_{\text{net}}$), glomerulus kan basıncından ($P_{\text{kan}}$) kan proteinlerinin ozmotik basıncı ($\Pi_{\text{kan}}$) ile Bowman kapsülü hidrostatik basıncının ($P_{\text{Bowman}}$) çıkarılmasıyla bulunur:
+$$
+P_{\text{net}} = P_{\text{kan}} - (\Pi_{\text{kan}} + P_{\text{Bowman}}) \approx 60 - (32 + 18) = +10\ \text{mmHg}
+$$
+Günlük idrar hacmi:
+$$
+V_{\text{idrar}} = V_{\text{süzülme}} - V_{\text{geri emilim}} \approx 180\ \text{L} - 178{,}5\ \text{L} = 1{,}5\ \text{L/gün}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en çok sorulan tuzak: Eşit mi, azalır mı?">
+Birçok öğrenci "üre atık olduğuna göre hiç geri emilmez" diye düşünür — **yanlış!** Ürenin yaklaşık **%50'si** pasif difüzyonla kana geri emilir. Ayrıca böbrek atardamarı ile böbrek toplardamarı karşılaştırıldığında: böbrek toplardamarında **üre derişimi azalır**, **$\text{O}_2$ azalır**, **$\text{CO}_2$ artar**; ancak alyuvar sayısı ve plazma proteini miktarı değişmez! Sağlıklı bir insanın idrarında **glikoz, amino asit ve kan proteini kesinlikle bulunmaz** (idrarda glikoz çıkması şeker hastalığı / eşik değer aşımı belirtisidir).
+</Callout>
+
+## Simülasyonla keşfet: Süzüntü nefron boyunca nasıl değişir?
+
+Aşağıdaki nefron simülasyonunda 5 istasyon arasında adım adım ilerleyerek 3 adımlı deneyi uygula:
+
+1. **Başlangıç süzüntüsünü incele:** **1. Glomerulus** düğmesine bas. Glikoz, su, $\text{Na}^+$ ve ürenin tamamının (%100) Bowman kapsülüne geçtiğini doğrula.
+2. **Proksimal tüp ve Henle kulpunu karşılaştır:** **2. Proksimal Tüp** düğmesine tıkla; glikoz çubuğunun anında **%0'a** indiğini (tamamının kana geri emildiğini) gör. Ardından **3. Henle Kulpu**'na geçerek su ve $\text{Na}^+$ oranlarının daha da düştüğünü izle.
+3. **Nihai idrarı gözle:** **5. Toplama Kanalı** düğmesine tıkla. Süzülen suyun yalnızca **%1'inin** (toplam %99 geri emilim), sodyumun **%0,5'inin**, ürenin ise **%50'sinin** idrarla dışarı atıldığını doğrula.
+
+<NephronSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Glikoz daha proksimal tüpün sonunda sıfırlanırken, suyun geri emilimi toplama kanalının en sonuna kadar devam eder. Bunun nedeni suyun yalnızca proksimal tüpte zorunlu olarak değil, distal tüp ve toplama kanalında vücudun su durumuna göre **hormonal (isteğe bağlı)** biçimde ince ayarlanabilmesidir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Glomerüler Filtrasyon Hızı (GFR) ve Klirens">
+Klinik nefrolojide böbrek fonksiyonları **Glomerüler Filtrasyon Hızı (GFR)** ile ölçülür (sağlıklı genç erişkinde $\approx 125\ \text{mL/dk} \approx 180\ \text{L/gün}$). Kas metabolizması ürünü olan **kreatinin** glomerulustan serbestçe süzülür ve neredeyse hiç geri emilmediği için, kandaki ve idrardaki kreatinin oranından ($C = \frac{U \cdot V}{P}$) hastanın GFR değeri pratik olarak hesaplanır. Ayrıca Henle kulpundaki **ters akım çoğaltıcı (countercurrent multiplier)** sistemi, çöl memelilerinin (örneğin kanguru faresinin) çok uzun Henle kulpları sayesinde kandan 10 kat daha yoğun idrar üretebilmesini sağlar.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Günlük süzülme ve geri emilim hesabı">
+Bir insanın böbreklerinde dakikada $125\ \text{mL}$ sıvı glomerulustan Bowman kapsülüne süzülmektedir. Bu süzüntünün **%99'u** nefron kanallarından geri emildiğine göre, 1 gün (24 saat) sonunda oluşan idrar hacmi kaç litredir?
+
+<Fragment slot="cozum">
+**1. Adım — 1 günde kaç dakika olduğunu bul:**
+$$
+24\ \text{saat} \times 60\ \text{dk/saat} = 1440\ \text{dk}
+$$
+
+**2. Adım — Günlük toplam süzüntü hacmini hesapla:**
+$$
+V_{\text{süzülme}} = 125\ \text{mL/dk} \times 1440\ \text{dk} = 180\,000\ \text{mL} = 180\ \text{L}
+$$
+
+**3. Adım — İdrara dönüşen %1'lik kısmı bul:**
+%99'u geri emildiğine göre yalnızca $100 - 99 = \%1$'i idrar olur:
+$$
+V_{\text{idrar}} = 180\ \text{L} \times \frac{1}{100} = 1{,}8\ \text{L}
+$$
+
+**Kontrol:** $180\ \text{L}$ süzüntüden $178{,}2\ \text{L}$'si geri emildi, $1{,}8\ \text{L}$ idrar oluştu. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Glomerulus, Bowman kapsülü ve Toplama kanalında madde karşılaştırması">
+Sağlıklı bir insanın nefronunda **I. Glomerulus kılcalı**, **II. Bowman kapsülü** ve **III. İdrar toplama kanalı** bölgelerindeki sıvılardan hangilerinde **glikoz**, hangilerinde **kan proteini (albümin)** bulunur?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Glikoz Bowman kapsülüne geçer ama idrar toplama kanalına ulaşamadan proksimal tüpte %100 geri emilir!
+
+- **Kan proteini (albümin):** Büyük molekül olduğu için glomerulustan Bowman kapsülüne süzülemez. Dolayısıyla **yalnızca I (Glomerulus kılcalı)** içinde bulunur.
+- **Glikoz:** Küçük moleküldür; **I (Glomerulus)** içinde vardır, **II (Bowman kapsülü)** içine süzülür; ancak proksimal tüpte tamamı geri emildiği için **III (Toplama kanalı)** içinde **bulunmaz** (sağlıklı bireyde).
+
+**Sonuç:** Albümin yalnızca **I**'de; glikoz **I ve II**'de bulunur, **III**'te bulunmaz. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Sağlıklı bir bireyin nefronunda gerçekleşen aşağıdaki olaylardan hangisinde ATP enerjisi kesinlikle harcanmaz?"
+  options={[
+    "Proksimal tüpten glikoz ve amino asitlerin tamamının geri emilmesi",
+    "Glomerulus kılcallarından Bowman kapsülüne kan plazmasının süzülmesi",
+    "Distal tüpe penisilin ve hidrojen iyonlarının salgılanması",
+    "Henle kulpunun çıkan kolundan sodyum ve klorür iyonlarının geri emilmesi"
+  ]}
+  answer={1}
+  explanation="Süzülme (filtrasyon), glomerulus kılcallarındaki yüksek kan basıncının etkisiyle gerçekleşen tamamen pasif bir fiziksel olaydır; ATP harcanmaz. Geri emilimin büyük kısmı ve salgılamanın tamamı aktif taşıma (ATP) gerektirir."
+/>
+
+<NumericQuestion
+  question="Bir nefronda glomerulus kan basıncı $65\ \text{mmHg}$, kan proteinlerinin ozmotik basıncı $32\ \text{mmHg}$ ve Bowman kapsülü hidrostatik basıncı $18\ \text{mmHg}$ olarak ölçülüyor. Net süzülme basıncı ($P_{\text{net}}$) kaç $\text{mmHg}$'dir?"
+  answer={15}
+  tolerance={0.1}
+  unit="mmHg"
+  hint="$P_{\text{net}} = P_{\text{kan}} - (\Pi_{\text{kan}} + P_{\text{Bowman}})$ formülünü uygula."
+  explanation="$P_{\text{net}} = 65 - (32 + 18) = 65 - 50 = 15\ \text{mmHg}$ bulunur."
+/>
+
+<NumericQuestion
+  question="Sağlıklı bir insanın glomerulusundan Bowman kapsülüne geçen glikozun yüzde kaçı proksimal tüpten kana geri emilir?"
+  answer={100}
+  tolerance={0.1}
+  unit="%"
+  hint="Sağlıklı bir bireyin idrarında hiç glikoz bulunmaz."
+  explanation="Sağlıklı bir insanda kan glikozu böbrek eşik değerinin altında olduğu sürece süzülen glikozun %100'ü proksimal tüpten geri emilir."
+/>
+
+## Özet
+
+- Böbreğin temel işlevsel birimi olan **nefron**, **süzülme** (pasif, yüksek kan basıncı), **geri emilim** (pasif + aktif) ve **salgılama** (aktif) süreçleriyle kanı temizler ve idrarı oluşturur.
+- Sağlıklı bir insanda **glikoz ve amino asitlerin %100'ü** proksimal tüpte geri emilir; **Henle kulpunun inen kolu suya**, **çıkan kolu ise tuza** geçirgendir.
+- Günlük $\approx 180\ \text{L}$ süzüntüden suyun **%99'u** geri emilir; **ürenin %50'si** idrarla atılır, sağlıklı idrarda kan hücresi, plazma proteini ve glikoz bulunmaz.

@@ -1,0 +1,167 @@
+---
+title: "Nöron Yapısı ve Aksiyon Potansiyeli"
+description: "Sinir hücresinin anatomisi, glia hücreleri, dinlenme zar potansiyeli, sodyum-potasyum pompası, depolarizasyon-repolarizasyon döngüsü, Ya Hep Ya Hiç yasası ve atlamalı ileti."
+unit: sinir-sistemi-ve-duyu-organlari
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - "Bir nöronun dendrit, hücre gövdesi, akson ve miyelin kılıf yapılarını işlevleriyle ilişkilendirmek"
+  - "Dinlenme potansiyelinin (-70 mV) nasıl korunduğunu ve depolarizasyon, repolarizasyon, hiperpolarizasyon evrelerindeki iyon hareketlerini açıklamak"
+  - "Ya Hep Ya Hiç yasasını, impuls hızını etkileyen faktörleri (miyelin kılıf ve akson çapı) ve atlamalı ileti mekanizmasını kavramak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ActionPotentialSim from '../../../components/sims/ActionPotentialSim.astro';
+
+## Parmağın sıcak çay bardağına değdiğinde saniyenin onda birinde ne olur?
+
+Sıcak bir çay bardağına yanlışlıkla dokunduğunda elini düşünmeye bile fırsat bulamadan geri çekersin. Bu göz açıp kapayıncaya kadar gerçekleşen tepkinin arkasında, vücudunun her köşesine örülmüş milyarlarca özelleşmiş hücreden oluşan bir iletişim ağı vardır: **sinir sistemi**. Bu ağın temel işlevsel birimi olan **nöron (sinir hücresi)**, elektrokimyasal sinyalleri — yani **impulsları** — saatte $400\ \text{km}$'yi aşan hızlarla iletebilen biyolojik bir kablodur.
+
+Peki bir nöron yakından nasıl görünür? Her tipik nöron üç ana bölgeden oluşur:
+
+1. **Dendritler:** Hücre gövdesinden çıkan, ağaç dallarını andıran kısa ve çok sayıda uzantılardır. Görevleri çevreden ya da komşu nöronlardan gelen uyarıları alıp **hücre gövdesine** iletmektir.
+2. **Hücre Gövdesi (Soma):** Çekirdeği, mitokondrileri, golgi aygıtını ve bol miktarda granüllü endoplazmik retikulumu (**Nissl cisimcikleri**) barındırır. Metabolik merkezdir. Olgun nöronların çoğunda **sentrozom bulunmadığı** için bölünme yetenekleri yoktur.
+3. **Akson:** Hücre gövdesinden çıkan, genellikle tek ve uzun uzantıdır (bazı motor nöronların aksonları omurilikten ayak parmağına kadar $1\ \text{m}$'yi aşabilir!). İmpulsu hücre gövdesinden alıp başka bir nörona, kas hücresine veya salgı bezine taşır.
+
+Nöronlar bu zorlu görevde yalnız değildir; onları besleyen, koruyan ve yalıtan yardımcı hücrelere **glia (nöroglia)** denir. Örneğin çevresel sinir sistemindeki **Schwann hücreleri** ve merkezi sinir sistemindeki **oligodendrositler**, aksonların etrafını yağca zengin **miyelin kılıf** ile sararak elektriksel yalıtım sağlar. Miyelin kılıf kesintisiz değildir; iki miyelin boğumu arasında akson zarının açıkta kaldığı boşluklara **Ranvier boğumu** adı verilir.
+
+### Nöron Çeşitleri ve İmpulsun Yönü
+
+Vücutta üç temel görev paylaşımı yapan nöron tipi bulunur:
+
+| Nöron Türü | Görevi | İmpuls Yönü | Hasar Görürse Ne Olur? |
+| :--- | :--- | :--- | :--- |
+| **Duyu Nöronu (Getirici)** | Reseptörlerden aldığı uyarıyı merkeze taşır | Reseptör → MSS (Beyin/Omurilik) | Uyarı hissedilmez (lokal anestezi etkisi), ama kaslar istemli oynatılabilir |
+| **Ara Nöron (İnternöron)** | Uyarıyı değerlendirir ve yanıt oluşturur | Merkezi Sinir Sistemi içinde | Değerlendirme yapılamaz (felç); his ve tepki kaybolur |
+| **Motor Nöron (Götürücü)** | Merkezden gelen emri tepki organına (efektör) taşır | MSS → Kas veya Salgı Bezi | Uyarı hissedilir (ağrı duyulur) ama organ hareket ettirilemez (botoks etkisi) |
+
+### Dinlenme Potansiyeli ve Aksiyon Potansiyelinin Dört Evresi
+
+Bir nöron uyarılmadığında bile zarının içi ile dışı arasında elektrik potansiyeli farkı vardır; buna **dinlenme zar potansiyeli (polarizasyon)** denir ve değeri yaklaşık $-70\ \text{mV}$'tur (içerisi dışarıya göre negatif). Bu farkı iki temel mekanizma korur: hücre dışında $\text{Na}^+$ iyonlarının, içinde ise $\text{K}^+$ iyonlarının ve negatif yüklü proteinlerin fazla olması. Ayrıca zar üzerindeki **$\text{Na}^+/\text{K}^+$ ATPaz pompası**, her döngüde **ATP harcayarak** $3\ \text{Na}^+$ iyonunu dışarı atarken $2\ \text{K}^+$ iyonunu içeri alır.
+
+Nörona **eşik değer** olan $-55\ \text{mV}$'u aşan bir uyarı geldiğinde, akson boyunca zincirleme bir elektrik dalgası — **aksiyon potansiyeli** — ateşlenir:
+
+1. **Polarizasyon (Dinlenme — $-70\ \text{mV}$):** Voltaj kapılı $\text{Na}^+$ ve $\text{K}^+$ kanalları kapalıdır. Dışarısı pozitif, içerisi negatiftir.
+2. **Depolarizasyon ($-55\ \text{mV} \to +40\ \text{mV}$):** Uyarı eşik değeri aştığında voltaj kapılı **$\text{Na}^+$ kanalları** hızla açılır. Sodyum iyonları derişim farkıyla pasif olarak (kolaylaştırılmış difüzyonla) hücre **içine** akar; hücre içi hızla pozitifleşir ($+40\ \text{mV}$).
+3. **Repolarizasyon ($+40\ \text{mV} \to -70\ \text{mV}$):** Zirvede $\text{Na}^+$ kanalları kapanırken voltaj kapılı **$\text{K}^+$ kanalları** açılır. Potasyum iyonları hızla hücre **dışına** çıkar; zar potansiyeli yeniden negatifleşir.
+4. **Hiperpolarizasyon ($-80\ \text{mV}$) ve Toparlanma:** $\text{K}^+$ kanalları biraz geç kapandığı için potansiyel kısa süreliğine $-70\ \text{mV}$'un altına (yaklaşık $-80\ \text{mV}$) iner. Ardından $\text{Na}^+/\text{K}^+$ pompası iyon dengesini eski hâline getirir.
+
+### Ya Hep Ya Hiç Yasası ve İmpuls Hızı
+
+Tek bir sinir telinde (nöron) uyarı şiddeti eşik değerin altındaysa hiç aksiyon potansiyeli oluşmaz; eşik değerde veya üzerinde ise nöron her zaman **aynı genlikte ($+40\ \text{mV}$)** maksimum tepki verir. Buna **Ya Hep Ya Hiç Yasası** denir. Peki ılık su ile kaynar su arasındaki farkı beynimiz nasıl anlar? Uyarı şiddeti arttıkça tek bir impulsun hızı ya da şiddeti **değişmez**; bunun yerine birim zamanda oluşan **impuls sayısı (frekansı)** ve uyarılan **nöron sayısı** artar!
+
+İmpulsun iletim hızı ise nöronun yapısal özelliklerine bağlıdır:
+- **Miyelin kılıf varlığı:** Miyelinli aksonlarda depolarizasyon yalnızca **Ranvier boğumlarında** gerçekleşir; impuls bir boğumdan diğerine sıçrayarak ilerler (**atlamalı ileti**). Bu sayede hız miyelinsiz aksonlardaki $\approx 2\ \text{m/s}$ değerinden $\approx 120\ \text{m/s}$'ye fırlar!
+- **Akson çapı:** Akson çapı arttıkça iç elektriksel direnç düşer ve impuls iletim hızı artar.
+
+<Callout type="formul" title="İmpuls Süresi, Hızı ve Sodyum-Potasyum Pompası">
+$$
+\text{Depolarizasyon: } \text{Na}^+ \text{ içeri (pasif)} \qquad \text{Repolarizasyon: } \text{K}^+ \text{ dışarı (pasif)}
+$$
+$$
+\text{Na}^+/\text{K}^+\text{ Pompası: } 3\,\text{Na}^+_{\text{dışarı}} + 2\,\text{K}^+_{\text{içeri}} \quad (\text{1 ATP harcanır})
+$$
+$$
+t = \frac{x}{v} \qquad \left(v_{\text{miyelinli}} \approx 120\ \text{m/s},\quad v_{\text{miyelinsiz}} \approx 2\ \text{m/s}\right)
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en sık yapılan 3 hata!">
+1. **Uyarı şiddeti artarsa impuls hızı artmaz!** İmpuls hızı yalnızca miyelin kılıfa, akson çapına ve sıcaklığa bağlıdır; uyarı şiddetinin artması yalnızca **impuls sayısını (frekansını)** artırır.
+2. **Depolarizasyon ve repolarizasyonda ATP harcanmaz!** İyonlar kanallardan derişim eğimi yönünde pasif olarak geçer. ATP, dinlenme hâlini ve iyon dengesini yeniden kuran $\text{Na}^+/\text{K}^+$ pompasında (aktif taşıma) harcanır.
+3. **Ya Hep Ya Hiç yasası tek bir nöron için geçerlidir.** Çok sayıda farklı eşik değerli nörondan oluşan bir **sinir kordonunda (sinir demetinde)** uyarı şiddeti arttıkça daha fazla nöron uyarılır ve tepki merdiven gibi basamaklı artar!
+</Callout>
+
+## Simülasyonla keşfet: Eşik değeri aşmak ve atlamalı ileti
+
+Aşağıdaki aksiyon potansiyeli simülasyonunda 3 adımlı deneyi uygula:
+
+1. **Eşik altı deneyi (Ya Hiç):** Uyarı şiddetini **%30**'a çek ve **⚡ Uyarı Ver** düğmesine bas. Zar potansiyelinin $-55\ \text{mV}$ eşiğine ulaşamadığını, grafikte yalnızca küçük bir sapma oluşup aksiyon potansiyelinin ateşlenmediğini gör.
+2. **Ya Hep Ya Hiç yasasını doğrula:** Uyarı şiddetini önce **%50**'ye, sonra **%100**'e çıkarıp her ikisinde de **⚡ Uyarı Ver** düğmesine tıkla. Her iki durumda da zirvenin tam olarak **$+40\ \text{mV}$** olduğunu gözlemle!
+3. **Miyelin farkını karşılaştır:** **🧬 Miyelinli Akson** ve **〰️ Miyelinsiz Akson** modları arasında geçiş yaparak uyarı ver. Alttaki aksonda impulsun Ranvier boğumlarından sıçrayarak nasıl $60$ kat hızlı ilerlediğini izle.
+
+<ActionPotentialSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Hiperpolarizasyon sırasında zar potansiyeli $-80\ \text{mV}$'a düştüğünde nöron kısa bir **refrakter dönem (dinlenme aralığı)** yaşar. Bu kritik aralık, aksiyon potansiyelinin geldiği yöne doğru geriye sekmesini engeller ve impulsun akson boyunca **tek yönlü** ilerlemesini garanti eder.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Nernst ve Goldman-Hodgkin-Katz Denklemi">
+Bir zarın yalnızca tek bir iyona geçirgen olduğu ideal durumda denge potansiyeli **Nernst denklemiyle** hesaplanır ($37\ ^\circ\text{C}$'ta $E_{\text{K}} \approx -90\ \text{mV}$, $E_{\text{Na}} \approx +60\ \text{mV}$). Gerçek bir nöron zarı dinlenme hâlinde $\text{K}^+$ iyonuna $\text{Na}^+$ iyonundan yaklaşık $25$–$40$ kat daha geçirgendir; bu nedenle **Goldman-Hodgkin-Katz (GHK)** denklemine göre dinlenme potansiyeli ($-70\ \text{mV}$), $E_{\text{Na}}$'dan çok $E_{\text{K}}$'ya yakındır. Depolarizasyonda $\text{Na}^+$ geçirgenliği yüzlerce kat artınca zar potansiyeli hızla $E_{\text{Na}}$ yönüne fırlar!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Miyelinli ve miyelinsiz aksonda iletim süresi">
+Omurilikten ayak kasına uzanan $1{,}2\ \text{m}$ uzunluğundaki bir motor nöronun aksiyon potansiyeli iletim hızı miyelinli olduğunda $120\ \text{m/s}$, miyelinsiz bir ağrı lifinde ise $2\ \text{m/s}$'dir. İmpulsun her iki aksonda $1{,}2\ \text{m}$ yolu katetme süreleri kaç milisaniyedir ($\text{ms}$)?
+
+<Fragment slot="cozum">
+**1. Adım — Miyelinli aksonda süre:**
+$$
+t_{\text{miyelinli}} = \frac{x}{v} = \frac{1{,}2\ \text{m}}{120\ \text{m/s}} = 0{,}01\ \text{s} = 10\ \text{ms}
+$$
+
+**2. Adım — Miyelinsiz aksonda süre:**
+$$
+t_{\text{miyelinsiz}} = \frac{x}{v} = \frac{1{,}2\ \text{m}}{2\ \text{m/s}} = 0{,}6\ \text{s} = 600\ \text{ms}
+$$
+
+**Kontrol:** Ayağını çarptığında önce keskin teması ($10\ \text{ms}$ — miyelinli lif), yaklaşık yarım saniye sonra ise zonklayan sızıyı ($600\ \text{ms}$ — miyelinsiz lif) hissetmenin biyolojik nedeni tam olarak bu $60$ katlık hız farkıdır! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): İmpuls iletiminde değişen ve değişmeyenler">
+Tek bir miyelinli nörona önce eşik değerde ($E$), ardından eşik değerin üç katı şiddette ($3E$) uyarı veriliyor. Bu iki durumda:
+I. İmpulsun iletim hızı
+II. Aksiyon potansiyelinin genliği ($+40\ \text{mV}$)
+III. Birim zamanda üretilen impuls sayısı (frekans)
+niceliklerinden hangileri **değişir**?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Çoğu öğrenci "uyarı $3$ kat arttıysa impuls da $3$ kat hızlı gider" yanılgısına düşer.
+
+- **I. İmpuls hızı (Değişmez):** Hız yalnızca nöronun yapısına (miyelin kılıf, akson çapı) bağlıdır.
+- **II. Aksiyon potansiyeli genliği (Değişmez):** Ya Hep Ya Hiç yasasına göre eşik aşıldığı sürece tepki her zaman $+40\ \text{mV}$'tur.
+- **III. İmpuls frekansı (Artar):** Şiddetli uyarı nöronu daha sık ateşler; beyin uyarının şiddetini bu frekans artışından anlar.
+
+**Sonuç:** Yalnızca **III** değişir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir nöronun aksiyon potansiyeli sırasında zar potansiyelinin -55 mV'tan +40 mV'a hızla yükselmesine (depolarizasyon) doğrudan neden olan olay aşağıdakilerden hangisidir?"
+  options={[
+    "Voltaj kapılı potasyum (K⁺) kanallarının açılıp K⁺ iyonlarının hücre dışına çıkması",
+    "Voltaj kapılı sodyum (Na⁺) kanallarının açılıp Na⁺ iyonlarının hücre içine girmesi",
+    "Na⁺/K⁺ pompasının ATP harcayarak Na⁺ iyonlarını hücre içine pompalaması",
+    "Miyelin kılıfın Ranvier boğumlarını tamamen kapatması"
+  ]}
+  answer={1}
+  explanation="Eşik değer (-55 mV) aşıldığında voltaj kapılı Na⁺ kanalları açılır ve hücre dışında yüksek derişimde bulunan Na⁺ iyonları pasif difüzyonla hücre içine akarak zar içini pozitif (+40 mV) yapar."
+/>
+
+<NumericQuestion
+  question="Dinlenme zar potansiyeli $-70\ \text{mV}$ olan bir nöronda aksiyon potansiyeli zirvede $+40\ \text{mV}$ değerine ulaşıyorsa, zar potansiyelindeki toplam voltaj değişimi kaç $\text{mV}$'tur?"
+  answer={110}
+  tolerance={1}
+  unit="mV"
+  hint="$\Delta V = V_{\text{zirve}} - V_{\text{dinlenme}} = (+40) - (-70)$ işlemini yap."
+  explanation="Depolarizasyon sırasında potansiyel $-70\ \text{mV}$'tan $+40\ \text{mV}$'a çıkar: $+40 - (-70) = 110\ \text{mV}$ toplam değişim gerçekleşir."
+/>
+
+<NumericQuestion
+  question="$\text{Na}^+/\text{K}^+$ pompası $10$ molekül ATP harcadığında hücre dışına toplam kaç adet $\text{Na}^+$ iyonu pompalar?"
+  answer={30}
+  tolerance={0.1}
+  unit="iyon"
+  hint="Pompa her 1 ATP için 3 Na⁺ iyonunu dışarı, 2 K⁺ iyonunu içeri taşır."
+  explanation="Her 1 ATP tüketiminde $3\ \text{Na}^+$ dışarı atıldığına göre, $10\ \text{ATP}$ ile $10 \times 3 = 30\ \text{Na}^+$ iyonu hücre dışına taşınır."
+/>
+
+## Özet
+
+- Nöronlar **dendrit** (alıcı), **hücre gövdesi** (metabolik merkez) ve **akson** (iletici) bölümlerinden oluşur; **Schwann hücreleri** ve **oligodendrositler** miyelin kılıf üreterek yalıtım sağlar.
+- Dinlenme potansiyeli ($-70\ \text{mV}$) $\text{Na}^+/\text{K}^+$ pompasıyla korunur; eşik değer ($-55\ \text{mV}$) aşılınca **$\text{Na}^+$ girişi (depolarizasyon)** ve ardından **$\text{K}^+$ çıkışı (repolarizasyon)** gerçekleşir.
+- **Ya Hep Ya Hiç Yasası** gereği tek nöronda uyarı şiddeti impuls hızını değil, yalnızca **impuls frekansını** artırır; iletim hızı **miyelin kılıf (atlamalı ileti)** ve **akson çapıyla** artar.

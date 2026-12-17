@@ -1,0 +1,164 @@
+---
+title: "Yarı Korunumlu DNA Replikasyonu ve Okazaki Parçaları"
+description: "Meselson-Stahl deneyinin yarı korunumlu eşlenmeyi nasıl kanıtladığını, replikasyon çatalındaki enzim takımını, kesintisiz ve kesintili (Okazaki) zincir sentezini keşfet."
+unit: dna-replikasyonu-ve-kromozomlar
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Meselson-Stahl ağır azot (¹⁵N/¹⁴N) deneyinin sonuçlarını yorumlayarak yarı korunumlu replikasyonu korunumlu ve parçalı modellerden ayırt etmek"
+  - "Helikaz, topoizomeraz, primaz, DNA polimeraz III, DNA polimeraz I ve DNA ligaz enzimlerinin replikasyon çatalındaki görevlerini sıralamak"
+  - "DNA polimerazın yalnızca 5'→3' yönünde sentez yapabilmesi nedeniyle kesintisiz (leading) ve kesintili (lagging / Okazaki) zincir farkını açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ReplicationForkSim from '../../../components/sims/ReplicationForkSim.astro';
+
+## Bir hücre bölünmeden önce 3 milyar harfi neredeyse sıfır hatayla nasıl kopyalar?
+
+Vücudundaki bir deri hücresi ya da embriyodaki bir kök hücre bölünmeye hazırlanırken, hücre döngüsünün **S (sentez) evresinde** tüm DNA'sını eksiksiz biçimde iki katına çıkarmak zorundadır. Watson ve Crick çift sarmal modelini yayımladıklarında, her bir ipliğin karşı iplik için doğal bir kalıp (şablon) görevi görebileceğini fark etmişlerdi. Ancak 1950'lerde bilim insanlarının önünde üç olası model vardı:
+
+1. **Korunumlu model:** Eski çift sarmal hiç bozulmadan kalır, tamamen yeni iki iplikten ikinci bir DNA sentezlenir.
+2. **Yarı korunumlu (semikonservatif) model:** Eski iki iplik ayrılır; her biri yeni bir tamamlayıcı iplik sentezler, böylece oluşan her DNA **bir eski + bir yeni** iplik taşır.
+3. **Parçalı (dispersif) model:** Eski ve yeni DNA parçaları her iki ipliğe rastgele dağılır.
+
+### Biyolojinin "En Güzel Deneyi": Meselson ve Stahl (1958)
+
+**Matthew Meselson** ve **Franklin Stahl**, bu üç modeli ayırt etmek için *E. coli* bakterilerini önce ağır azot izotopu ($^{15}\text{N}$) içeren besi yerinde nesillerce yetiştirdi. Böylece başlangıçta ($G_0$) tüm bakterilerin DNA'sı ağır ($^{15}\text{N}/^{15}\text{N}$) hâle geldi ve sezyum klorür ($\text{CsCl}$) yoğunluk santrifüjünde tüpün en dibinde tek bir **ağır bant** oluşturdu.
+
+Ardından bakteriler normal hafif azot ($^{14}\text{N}$) ortamına aktarıldı:
+- **1. bölünme ($G_1$) sonunda:** Ağır bant tamamen kayboldu ve tüpün tam ortasında %100 **melez ($^{15}\text{N}/^{14}\text{N}$)** tek bir bant belirdi. Bu sonuç **korunumlu modeli** anında eledi (çünkü korunumlu modelde %50 ağır + %50 hafif iki bant beklenirdi).
+- **2. bölünme ($G_2$) sonunda:** Tüpte %50 **melez ($^{15}\text{N}/^{14}\text{N}$)** ve %50 **hafif ($^{14}\text{N}/^{14}\text{N}$)** olmak üzere iki eşit bant oluştu. Bu sonuç **parçalı modeli** de eledi ve DNA replikasyonunun **yarı korunumlu** olduğunu kesin olarak kanıtladı!
+
+### Replikasyon Çatalının Enzim Takımı
+
+DNA replikasyonu **replikasyon orijini** denen özel bölgelerde başlar (prokaryotlarda tek orijin, ökaryotlarda binlerce orijin). İki yönde açılan **replikasyon çatalında** kusursuz bir enzim orkestrası görev yapar:
+
+| Enzim / Protein | Replikasyon Çatalındaki Görevi | Kritik Detay |
+| :--- | :--- | :--- |
+| **Helikaz** | Baz çiftleri arasındaki hidrojen bağlarını kırarak çift sarmalı fermuar gibi açar | ATP harcar; açılma noktasında çatalı ilerletir |
+| **Topoizomeraz (Giraz)** | Çatalın önünde biriken aşırı burulma gerginliğini kesip tekrar bağlayarak gevşetir | DNA'nın düğümlenip kopmasını engeller |
+| **Tek İplik Bağlayıcı Proteinler (SSB)** | Açılan tek ipliklere tutunarak yeniden hidrojen bağı kurup kapanmalarını önler | Kalıp bazları DNA polimeraza açık tutar |
+| **RNA Primaz** | Kalıp DNA üzerine kısa ($5\text{–}10$ nükleotitlik) bir **RNA primeri** sentezler | DNA polimeraz sıfırdan başlayamaz; serbest $3'\text{-OH}$ ucuna muhtaçtır |
+| **DNA Polimeraz III** | Primerin $3'\text{-OH}$ ucuna deoksiribonükleotit ekleyerek yeni ipliği **$5' \to 3'$** yönünde uzatır | Hata okuma (*proofreading*) özelliğiyle yanlış bazları geri siler |
+| **DNA Polimeraz I** | RNA primerlerini söker ve oluşan boşlukları DNA nükleotitleriyle doldurur | Özellikle kesintili zincirde çok sayıda primeri temizler |
+| **DNA Ligaz** | Komşu Okazaki parçaları arasındaki son şeker-fosfat (**fosfodiester**) boşluğunu kapatır | İki parçayı kesintisiz tek bir DNA ipliğine dönüştürür |
+
+### Neden Bir Zincir Kesintisiz, Diğeri Parçalı (Okazaki) Sentezlenir?
+
+DNA polimerazın değişmez bir kimyasal kuralı vardır: Yeni nükleotidi yalnızca büyüyen zincirin serbest **$3'\text{-OH}$** ucuna ekleyebilir. Yani yeni DNA sentezi **her iki iplikte de daima $5' \to 3'$ yönünde** (kalıp ipliği $3' \to 5'$ okuyarak) ilerler.
+
+İki kalıp iplik antiparalel olduğu için çatal açıldıkça ilginç bir asimetri doğar:
+- **Kesintisiz (Leading) Zincir:** Kalıbı çatal yönünde $3' \to 5'$ uzanır. Tek bir RNA primeri yeterlidir; DNA Polimeraz III çatalı aralıksız takip ederek $5' \to 3'$ yönünde tek parça hâlinde sentez yapar.
+- **Kesintili (Lagging) Zincir:** Kalıbı çatal yönünde $5' \to 3'$ uzandığı için DNA Polimeraz III çatala doğru sentez yapamaz! Bunun yerine çatal açıldıkça geriye doğru ($5' \to 3'$ yönünde, çataldan uzağa) kısa parçalar sentezler. Japon bilim insanları Reiji ve Tsuneko Okazaki'nin adını taşıyan bu parçalara **Okazaki parçaları** denir. Her Okazaki parçası yeni bir RNA primeriyle başlar; ardından DNA Polimeraz I primerleri DNA'ya çevirir ve **DNA Ligaz** parçaları birbirine kaynaklar.
+
+<Callout type="formul" title="Meselson–Stahl Nesil Formülü ($n \ge 1$)">
+Başlangıçta $1$ adet tamamen ağır ($^{15}\text{N}/^{15}\text{N}$) DNA molekülü, hafif ($^{14}\text{N}$) ortamda **$n$ kez** ($n \ge 1$) bölündüğünde:
+$$
+\text{Toplam DNA} = 2^n, \qquad \text{Melez DNA } (^{15}\text{N}/^{14}\text{N}) = 2, \qquad \text{Hafif DNA } (^{14}\text{N}/^{14}\text{N}) = 2^n - 2
+$$
+- **Melez DNA oranı:** $\dfrac{2}{2^n} = \dfrac{1}{2^{n-1}}$
+- **Ağır ($^{15}\text{N}/^{15}\text{N}$) DNA sayısı:** $n \ge 1$ için daima **$0$**! (Çünkü orijinal iki ağır iplik ilk bölünmede ayrılır ve bir daha asla yan yana gelmez.)
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en çok karıştırılan iki nokta!">
+Birincisi, "Kesintili zincir $3' \to 5'$ yönünde sentezlenir" ifadesi **kesinlikle yanlıştır**! Hem kesintisiz hem de kesintili (Okazaki) zincirde yeni nükleotit eklenmesi **her zaman $5' \to 3'$** yönündedir; fark sadece çatalın açılma yönüne göre *ileri* mi yoksa *geriye* mi sentez yapıldığıdır. İkincisi, ökaryotlarda replikasyonun prokaryotlardan daha hızlı tamamlanması, ökaryot DNA polimerazının daha hızlı olmasından değil, **çok sayıda replikasyon orijininin** aynı anda açılmasından kaynaklanır.
+</Callout>
+
+## Simülasyonla keşfet: Replikasyon çatalı ve Meselson–Stahl bantları
+
+Aşağıdaki çift modlu laboratuvarda önce replikasyon çatalını, sonra Meselson–Stahl santrifüj tüpünü 3 adımda incele:
+
+1. **Çatalı aç ve Okazaki parçalarını say:** **🧬 Replikasyon Çatalı** modunda **Çatal İlerlemesi** sürgüsünü %15'ten %90'a kaydır. Üstteki kesintisiz zincirin tek hamlede sağa uzadığını, alttaki kesintili zincirde ise her yeni açıklıkta kırmızı RNA primeriyle başlayan yeni **Okazaki parçalarının** ve turuncu **Ligaz** noktalarının oluştuğunu gör.
+2. **Meselson–Stahl $G_0 \to G_1$ geçişini izle:** **🧪 Meselson–Stahl** moduna geç ve sırasıyla **G₀** ile **G₁** butonlarına bas. Ağır ($^{15}\text{N}/^{15}\text{N}$) bandın kaybolup yerini %100 **melez** banda bıraktığını doğrula.
+3. **$G_2$ ve $G_3$ oranlarını karşılaştır:** **G₂** (%50 melez, %50 hafif) ve **G₃** (%25 melez, %75 hafif) adımlarına geç; orijinal iki ağır ipliğin hep 2 melez molekül içinde korunduğunu, yeni üretilen tüm DNA'ların hafif olduğunu fark et.
+
+<ReplicationForkSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Meselson–Stahl simülasyonunda nesil sayısı arttıkça ($G_1 \to G_2 \to G_3$) **melez DNA sayısı hiç değişmez** (daima $2$ adet kalır), fakat toplam DNA katlanarak arttığı için melez bandın yüzdesi her nesilde yarıya düşer (%100 $\to$ %50 $\to$ %25 $\to$ %12,5).
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Trombon Modeli ve Kayan Kelepçe (PCNA)">
+Hücrede kesintisiz ve kesintili zinciri sentezleyen iki DNA Polimeraz III alt birimi aslında fiziksel olarak tek bir **replizom** kompleksine bağlıdır. Kesintili kalıp ipliği bir **trombon sürgüsü gibi ilmek (loop)** oluşturur; böylece her iki polimeraz çatal boyunca aynı fiziksel yönde ilerlerken kimyasal sentezlerini $5' \to 3'$ yapabilir. Ayrıca ökaryotlarda **PCNA** (prokaryotlarda $\beta$-kelepçe) adı verilen halka protein, DNA polimerazı kalıba kilitler ve yüksek süreçlilik (*processivity*) sağlar.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): 4. nesil sonunda Meselson–Stahl oranları">
+Tamamen ağır azotlu ($^{15}\text{N}/^{15}\text{N}$) tek bir bakteri DNA'sı, normal hafif azotlu ($^{14}\text{N}$) ortamda art arda **$4$ kez** bölünmektedir. 4. bölünme sonunda oluşan toplam DNA molekülü sayısı kaçtır ve bunların yüzde kaçı **melez ($^{15}\text{N}/^{14}\text{N}$)** olur?
+
+<Fragment slot="cozum">
+**1. Adım — Toplam DNA sayısını bul ($n = 4$):**
+$$
+\text{Toplam DNA} = 2^4 = \mathbf{16}
+$$
+
+**2. Adım — Melez ve hafif DNA sayılarını ayır:**
+- Başlangıçtaki $2$ ağır iplik asla yok olmaz ve birbirinden ayrı kalarak tam **$2$ adet melez DNA** oluşturur.
+- Kalan $16 - 2 = 14$ DNA molekülü tamamen **hafif ($^{14}\text{N}/^{14}\text{N}$)** olur.
+
+**3. Adım — Melez yüzdesini hesapla:**
+$$
+\%\text{Melez} = \frac{2}{16} \times 100 = \mathbf{\%12{,}5}
+$$
+
+**Kontrol:** Her bölünmede melez oranı yarıya iner: $G_1: \%100 \to G_2: \%50 \to G_3: \%25 \to G_4: \%12{,}5$. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Melez DNA ile başlayıp ortam değiştirmek">
+Başlangıçta **melez ($^{15}\text{N}/^{14}\text{N}$)** olan $1$ DNA molekülü önce **ağır ($^{15}\text{N}$)** ortamda $1$ kez, ardından oluşan tüm DNA'lar **hafif ($^{14}\text{N}$)** ortamda $2$ kez eşlenmektedir. Son durumda kaç adet **melez** ve kaç adet **hafif** DNA bulunur?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Başlangıç DNA'sı ağır değil melezdir ve ortam değiştirilmiştir; bu yüzden ezber $2/2^n$ formülü yerine iplikleri adım adım izlemelisin!
+
+**1. Adım — 1. eşlenme ($^{15}\text{N}$ ortamında):**
+- Başlangıçtaki $^{15}\text{N}$ ve $^{14}\text{N}$ iplikleri ayrılır; ikisinin de karşısına yeni **$^{15}\text{N}$** iplik sentezlenir.
+- Sonuç: $1$ adet **ağır ($^{15}\text{N}/^{15}\text{N}$)** + $1$ adet **melez ($^{15}\text{N}/^{14}\text{N}$)** (Toplam $2$ DNA; içlerinde $3$ adet $^{15}\text{N}$ ipliği ve $1$ adet $^{14}\text{N}$ ipliği vardır).
+
+**2. Adım — Hafif ($^{14}\text{N}$) ortamda 2 eşlenme daha:**
+- Toplam DNA sayısı $2 \times 2^2 = \mathbf{8}$ olur.
+- Artık tüm yeni iplikler $^{14}\text{N}$ olacağından, eldeki **$3$ adet $^{15}\text{N}$ ipliğinin** her biri bir $^{14}\text{N}$ ipliğiyle eşleşerek tam **$3$ adet melez DNA** oluşturur!
+- Kalan $8 - 3 = \mathbf{5}$ DNA molekülü ise tamamen **hafif ($^{14}\text{N}/^{14}\text{N}$)** olur.
+
+**Kontrol:** Toplam $8$ DNA $= 16$ tek iplik. Bunların $3$'ü eski $^{15}\text{N}$ ipliği, $13$'ü $^{14}\text{N}$ ipliğidir; $3$ melez + $5$ hafif $= 8$ DNA. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="DNA replikasyonu sırasında kesintili (lagging) zincirde sentezlenen komşu Okazaki parçaları arasındaki şeker-fosfat (fosfodiester) boşluğunu kapatarak zinciri bütünleştiren enzim hangisidir?"
+  options={[
+    "Helikaz",
+    "RNA Primaz",
+    "Topoizomeraz",
+    "DNA Ligaz"
+  ]}
+  answer={3}
+  explanation="Helikaz hidrojen bağlarını açar, topoizomeraz burulmayı gevşetir, RNA primaz primer sentezler; Okazaki parçaları arasındaki son fosfodiester bağını kuran enzim DNA Ligaz'dır."
+/>
+
+<NumericQuestion
+  question="Tamamen ağır azotlu ($^{15}\text{N}/^{15}\text{N}$) bir DNA molekülü hafif azotlu ($^{14}\text{N}$) ortamda $3$ kez art arda eşlendiğinde, oluşan tüm DNA'ların yüzde kaçı melez ($^{15}\text{N}/^{14}\text{N}$) olur?"
+  answer={25}
+  tolerance={0.1}
+  unit="%"
+  hint="3. bölünmede toplam 2³ = 8 DNA oluşur ve bunların sadece 2 tanesi melezdir."
+  explanation="Toplam DNA sayısı 2³ = 8'dir. Başlangıçtaki 2 ağır iplik 2 melez DNA oluşturduğundan melez oranı (2 / 8) × 100 = %25 olur."
+/>
+
+<NumericQuestion
+  question="Tamamen ağır ($^{15}\text{N}/^{15}\text{N}$) $1$ DNA molekülü, hafif ($^{14}\text{N}$) ortamda $5$ kez bölündüğünde oluşan tamamen hafif ($^{14}\text{N}/^{14}\text{N}$) DNA molekülü sayısı kaçtır?"
+  answer={30}
+  tolerance={0.1}
+  unit="DNA"
+  hint="Toplam DNA = 2⁵ = 32; bunun 2 tanesi melez, geri kalanı tamamen hafiftir."
+  explanation="5. nesilde toplam 2⁵ = 32 DNA oluşur. 2 adet melez DNA çıkarıldığında 32 - 2 = 30 adet tamamen hafif DNA bulunur."
+/>
+
+## Özet
+
+- **Meselson–Stahl deneyi** ($^{15}\text{N}/^{14}\text{N}$), $G_1$'de %100 melez ve $G_2$'de %50 melez + %50 hafif bant göstererek DNA'nın **yarı korunumlu** eşlendiğini kanıtlamıştır.
+- **Replikasyon çatalında** Helikaz çift sarmalı açar, Primaz RNA primeri koyar, **DNA Polimeraz III** yeni zinciri her iki kolda da **$5' \to 3'$** yönünde uzatır ve **DNA Ligaz** Okazaki parçalarını birleştirir.
+- Bir sonraki derste doğrusal ökaryot kromozomlarının uçlarındaki **telomer kısalmasını**, DNA onarım mekanizmalarını ve **mutasyonların** protein yapısını nasıl değiştirdiğini inceleyeceğiz.

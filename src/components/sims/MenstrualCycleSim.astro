@@ -1,0 +1,247 @@
+---
+// 28 Günlük Menstrüal Döngü: FSH, LH, Östrojen, Progesteron, Folikül ve Endometriyum Simülasyonu
+---
+
+<ab-menstr class="widget">
+  <div class="widget-header">📅 Simülasyon: 28 Günlük Menstrüal Döngü, Hormonlar ve Endometriyum</div>
+  <div class="widget-body">
+    <canvas aria-label="28 günlük menstrüal döngüde FSH, LH, östrojen, progesteron eğrileri, folikül gelişimi ve endometriyum kalınlığı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Döngü Günü <output data-for="day" data-unit=". Gün"></output></label>
+        <input type="range" name="day" min="1" max="28" step="1" value="14" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-d="3">🩸 Menstrüasyon (3. Gün)</button>
+        <button type="button" class="btn-secondary" data-d="10">🌱 Folikül Evresi (10. Gün)</button>
+        <button type="button" class="btn-secondary" data-d="14">⚡ Ovulasyon / LH Piki (14. Gün)</button>
+        <button type="button" class="btn-secondary" data-d="21">🟡 Korpus Luteum (21. Gün)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Evre: <b data-r="phase">Ovulasyon (Yumurtlama)</b></span>
+      <span class="readout">LH / FSH: <b data-r="gonad">Zirve / Yüksek</b></span>
+      <span class="readout">Östrojen / Progesteron: <b data-r="ovarian">Yüksek / Artıyor</b></span>
+      <span class="readout">Endometriyum: <b data-r="endo">9,0 mm</b></span>
+    </div>
+    <p class="sim-note" data-r="note">14. günde yükselen östrojenin hipofize yaptığı <b>pozitif geri bildirim</b> ani bir <b>LH piki</b> doğurur; olgun Graaf folikülü yırtılır ve ikincil oosit fallopi tüpüne atılır (ovulasyon).</p>
+  </div>
+</ab-menstr>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbMenstr extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="day"]')!;
+      const dayIn = bindRange(this, 'day', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.56);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-d]').forEach((b) => {
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.d!;
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      // Smooth physiological hormone curves (0..1 normalized) for day 1..28
+      const gauss = (x: number, mu: number, sig: number) => Math.exp(-0.5 * Math.pow((x - mu) / sig, 2));
+      const fshVal = (d: number) => 0.22 + 0.22 * gauss(d, 5, 3.2) + 0.42 * gauss(d, 14, 1.1) - 0.08 * gauss(d, 21, 3.5);
+      const lhVal = (d: number) => 0.12 + 0.85 * gauss(d, 14, 0.85);
+      const estVal = (d: number) => 0.12 + 0.72 * gauss(d, 12.5, 2.2) + 0.36 * gauss(d, 21, 3.2);
+      const proVal = (d: number) => 0.06 + 0.82 * gauss(d, 21.5, 3.2) * (d >= 13 ? 1 : 0.15);
+      const endoMm = (d: number) => {
+        if (d <= 5) return 8.5 - ((d - 1) / 4) * 6.5; // shedding 8.5 -> 2.0 mm
+        if (d <= 14) return 2.0 + ((d - 5) / 9) * 7.0; // proliferative 2.0 -> 9.0 mm
+        if (d <= 24) return 9.0 + ((d - 14) / 10) * 3.5; // secretory 9.0 -> 12.5 mm
+        return 12.5 - ((d - 24) / 4) * 3.0; // premenstrual slight drop
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const day = Math.round(dayIn());
+        const pad = 12;
+        const gx = pad + 30;
+        const gw = W - gx - pad - 10;
+
+        // 3 stacked bands:
+        // Band 1: Pituitary hormones (FSH, LH)
+        // Band 2: Ovarian hormones (Estrogen, Progesterone)
+        // Band 3: Follicle & Endometrium thickness
+        const b1Y = pad + 18;
+        const b1H = H * 0.27;
+        const b2Y = b1Y + b1H + 14;
+        const b2H = H * 0.27;
+        const b3Y = b2Y + b2H + 14;
+        const b3H = H - b3Y - pad - 18;
+
+        const mapX = (d: number) => gx + ((d - 1) / 27) * gw;
+
+        // Draw boxes
+        [
+          [b1Y, b1H, 'Hipofiz Hormonları: FSH (mavi) & LH (kırmızı)'],
+          [b2Y, b2H, 'Yumurtalık Hormonları: Östrojen (turuncu) & Progesteron (mor)'],
+          [b3Y, b3H, 'Endometriyum Kalınlığı & Yumurtalık Yapısı'],
+        ].forEach(([y, h, title]) => {
+          ctx.fillStyle = c.surface;
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1;
+          ctx.fillRect(gx, y as number, gw, h as number);
+          ctx.strokeRect(gx, y as number, gw, h as number);
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(title as string, gx + 6, (y as number) + 4);
+        });
+
+        // Helper to plot curve
+        const plot = (fn: (d: number) => number, topY: number, h: number, col: string) => {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let i = 0; i <= 108; i++) {
+            const d = 1 + (i / 108) * 27;
+            const x = mapX(d);
+            const y = topY + h - 8 - Math.max(0, Math.min(1, fn(d))) * (h - 24);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        };
+
+        plot(fshVal, b1Y, b1H, '#228be6');
+        plot(lhVal, b1Y, b1H, '#fa5252');
+        plot(estVal, b2Y, b2H, '#fd7e14');
+        plot(proVal, b2Y, b2H, '#9c36b5');
+
+        // Band 3: Endometrium filled area
+        ctx.fillStyle = 'rgba(230, 73, 128, 0.28)';
+        ctx.strokeStyle = '#e64980';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(mapX(1), b3Y + b3H);
+        for (let d = 1; d <= 28; d += 0.5) {
+          const mm = endoMm(d);
+          const x = mapX(d);
+          const y = b3Y + b3H - (mm / 14) * (b3H - 22);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(mapX(28), b3Y + b3H);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Follicle / Corpus luteum mini icon at current day in band 3
+        const cx = mapX(day);
+        const iconY = b3Y + b3H * 0.42;
+        if (day <= 13) {
+          const r = 4 + (day / 13) * 8;
+          ctx.fillStyle = 'rgba(253, 126, 20, 0.35)';
+          ctx.strokeStyle = '#fd7e14';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(cx, iconY, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#e03131';
+          ctx.beginPath();
+          ctx.arc(cx, iconY, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (day === 14) {
+          // Ruptured follicle releasing oocyte
+          ctx.strokeStyle = '#fa5252';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(cx, iconY, 10, 0.4, Math.PI * 1.8);
+          ctx.stroke();
+          ctx.fillStyle = '#fa5252';
+          ctx.beginPath();
+          ctx.arc(cx + 12, iconY - 4, 4, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Corpus luteum (shrinks after day 24)
+          const r = day <= 24 ? 10 : Math.max(4, 10 - (day - 24) * 1.5);
+          ctx.fillStyle = day <= 25 ? 'rgba(250, 176, 5, 0.7)' : 'rgba(134, 142, 150, 0.5)';
+          ctx.strokeStyle = '#e67700';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(cx, iconY, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Vertical current-day cursor across all 3 bands
+        ctx.save();
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx, b1Y);
+        ctx.lineTo(cx, b3Y + b3H);
+        ctx.stroke();
+        ctx.restore();
+
+        // Day ticks on bottom axis
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        [1, 5, 10, 14, 21, 28].forEach((d) => {
+          ctx.fillText(`${d}`, mapX(d), b3Y + b3H + 4);
+        });
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.fillText(`Gün ${day}`, cx, pad + 3);
+
+        // Phase & text updates
+        let phase = '';
+        let note = '';
+        if (day <= 5) {
+          phase = 'Menstrüasyon (Kanama)';
+          note = 'Döllenme olmadığında korpus luteum bozulur; progesteron ve östrojen dibe iner. Kalınlaşmış endometriyum parçalanarak dışarı atılır.';
+        } else if (day <= 13) {
+          phase = 'Folikül Evresi';
+          note = 'FSH etkisiyle yumurtalıkta bir folikül büyür ve bolca östrojen salgılar. Östrojen rahim iç duvarını (endometriyum) yeniden kalınlaştırır.';
+        } else if (day === 14) {
+          phase = 'Ovulasyon (Yumurtlama)';
+          note = '14. günde yükselen östrojenin hipofize yaptığı pozitif geri bildirim ani bir LH piki doğurur; olgun Graaf folikülü yırtılır ve ikincil oosit fallopi tüpüne atılır.';
+        } else {
+          phase = 'Korpus Luteum (Luteal Evre)';
+          note = 'LH etkisiyle yırtılan folikül korpus luteuma (sarı cisim) dönüşür ve bolca progesteron salgılar. Progesteron endometriyumu embriyonun tutunmasına hazırlar; döllenme olmazsa 26–28. günlerde geriler.';
+        }
+
+        const fsh = fshVal(day);
+        const lh = lhVal(day);
+        const est = estVal(day);
+        const pro = proVal(day);
+        const lbl = (v: number) => (v > 0.7 ? 'Zirve' : v > 0.4 ? 'Yüksek' : v > 0.22 ? 'Orta' : 'Düşük');
+
+        out('phase').textContent = phase;
+        out('gonad').textContent = `${lbl(lh)} / ${lbl(fsh)}`;
+        out('ovarian').textContent = `${lbl(est)} / ${lbl(pro)}`;
+        out('endo').textContent = `${fmt(endoMm(day), 1)} mm`;
+        out('note').textContent = note;
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.56);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-menstr')) customElements.define('ab-menstr', AbMenstr);
+</script>
+
+<style>
+  ab-menstr { display: block; }
+  .btn-row { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

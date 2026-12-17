@@ -1,0 +1,309 @@
+---
+// Doğal Seçilim ve Sanayi Melanizmi (Biston betularia) + Seçilim Tipleri Simülasyonu
+---
+
+<ab-natsel class="widget">
+  <div class="widget-header">🦋 Simülasyon: Doğal Seçilim, Güve Popülasyonu ve Seçilim Tipleri</div>
+  <div class="widget-body">
+    <canvas aria-label="Ağaç kabuğu rengine göre güve fenotip frekansları ve seçilim tipleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Kabuk Koyuluğu (İs Yoğunluğu) <output data-for="bark" data-unit="%"></output></label>
+        <input type="range" name="bark" min="0" max="100" step="5" value="15" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-mode="directional">➡️ Yönlü Seçilim</button>
+        <button type="button" class="btn-secondary" data-mode="stabilizing">🎯 Dengeleyici Seçilim</button>
+        <button type="button" class="btn-secondary" data-mode="disruptive">🔀 Dallandırıcı Seçilim</button>
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-primary" data-action="step">⏩ +1 Nesil İlerlet</button>
+        <button type="button" class="btn-secondary" data-action="step5">⏭️ +5 Nesil</button>
+        <button type="button" class="btn-secondary" data-action="reset">🔄 Sıfırla</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Nesil: <b data-r="gen">0</b></span>
+      <span class="readout">Açık Fenotip: <b data-r="light">33,3</b>%</span>
+      <span class="readout">Ara Fenotip: <b data-r="mid">33,3</b>%</span>
+      <span class="readout">Koyu Fenotip: <b data-r="dark">33,3</b>%</span>
+    </div>
+    <p class="sim-note"><b>Sanayi Devrimi (1850'ler, İngiltere):</b> Kömür isiyle kararan huş ağacı kabuklarında açık renkli güveler kuşlar tarafından kolayca fark edilip avlandı; koyu (melanik) güveler kamufle olarak hayatta kaldı ve genlerini sonraki nesillere aktardı.</p>
+  </div>
+</ab-natsel>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type SelMode = 'directional' | 'stabilizing' | 'disruptive';
+
+  class AbNatSel extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.52);
+
+      let mode: SelMode = 'directional';
+      let gen = 0;
+      // Frequencies of [light, intermediate, dark]
+      let freqs = [1 / 3, 1 / 3, 1 / 3];
+      let history: [number, number, number][] = [[1 / 3, 1 / 3, 1 / 3]];
+
+      // Fixed moth positions on bark for visual clarity
+      const mothSeeds = Array.from({ length: 24 }, (_, i) => ({
+        rx: 0.08 + ((i * 37) % 84) / 100,
+        ry: 0.14 + ((i * 53) % 76) / 100,
+        rot: (((i * 29) % 40) - 20) * (Math.PI / 180),
+      }));
+
+      const barkIn = bindRange(this, 'bark', () => draw(), 0);
+
+      const getFitness = (barkPct: number): [number, number, number] => {
+        const b = barkPct / 100; // 0 = light lichen bark, 1 = soot-dark bark
+        if (mode === 'directional') {
+          const wLight = 1 - 0.72 * b;
+          const wMid = 0.68;
+          const wDark = 0.28 + 0.72 * b;
+          return [wLight, wMid, wDark];
+        }
+        if (mode === 'stabilizing') {
+          // Intermediate phenotype favored regardless of extremes
+          return [0.42, 1.0, 0.42];
+        }
+        // Disruptive: both light and dark favored on patchy habitat, intermediate disfavored
+        return [0.95, 0.35, 0.95];
+      };
+
+      const stepGen = (count = 1) => {
+        const b = barkIn();
+        const [w0, w1, w2] = getFitness(b);
+        for (let k = 0; k < count; k++) {
+          const n0 = freqs[0] * w0;
+          const n1 = freqs[1] * w1;
+          const n2 = freqs[2] * w2;
+          const total = n0 + n1 + n2 || 1;
+          // Small mutation/gene-flow floor (0.5%) so alleles never hard-zero
+          const f0 = Math.max(0.005, n0 / total);
+          const f1 = Math.max(0.005, n1 / total);
+          const f2 = Math.max(0.005, n2 / total);
+          const norm = f0 + f1 + f2;
+          freqs = [f0 / norm, f1 / norm, f2 / norm];
+          gen += 1;
+          history.push([freqs[0], freqs[1], freqs[2]]);
+          if (history.length > 26) history.shift();
+        }
+        draw();
+      };
+
+      const reset = () => {
+        gen = 0;
+        freqs = [1 / 3, 1 / 3, 1 / 3];
+        history = [[1 / 3, 1 / 3, 1 / 3]];
+        draw();
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.mode as SelMode;
+          this.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.classList.toggle('active', b === btn));
+          reset();
+        });
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-action="step"]')?.addEventListener('click', () => stepGen(1));
+      this.querySelector<HTMLButtonElement>('[data-action="step5"]')?.addEventListener('click', () => stepGen(5));
+      this.querySelector<HTMLButtonElement>('[data-action="reset"]')?.addEventListener('click', reset);
+
+      const drawMoth = (ctx: CanvasRenderingContext2D, x: number, y: number, rot: number, tone: 'light' | 'mid' | 'dark') => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        const fill = tone === 'light' ? '#ece8dc' : tone === 'mid' ? '#8c8a84' : '#26282b';
+        const stroke = tone === 'light' ? '#7a7568' : tone === 'mid' ? '#494844' : '#6c727a';
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = 1.2;
+        // Left & right wings
+        ctx.beginPath();
+        ctx.moveTo(0, -4);
+        ctx.quadraticCurveTo(-13, -10, -11, 5);
+        ctx.quadraticCurveTo(-5, 7, 0, 3);
+        ctx.quadraticCurveTo(5, 7, 11, 5);
+        ctx.quadraticCurveTo(13, -10, 0, -4);
+        ctx.fill();
+        ctx.stroke();
+        // Body
+        ctx.fillStyle = tone === 'light' ? '#5c584e' : '#111214';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 2, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 12;
+        const splitX = W * 0.54;
+        const barkPct = barkIn();
+
+        // Left panel: Tree bark habitat
+        const bx = pad;
+        const by = pad;
+        const bw = splitX - pad * 1.5;
+        const bh = H - pad * 2;
+
+        // Interpolate bark color from pale lichen (#d8d4c5) to soot dark (#2b2d30)
+        const t = barkPct / 100;
+        const r = Math.round(216 - t * 173);
+        const g = Math.round(212 - t * 167);
+        const b = Math.round(197 - t * 149);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillRect(bx, by, bw, bh);
+
+        // Bark texture streaks or patchy mosaic for disruptive mode
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(bx, by, bw, bh);
+        ctx.clip();
+        if (mode === 'disruptive') {
+          // Two-tone patchy habitat (light lichen + dark basalt)
+          ctx.fillStyle = '#dcd8ca';
+          ctx.fillRect(bx, by, bw / 2, bh);
+          ctx.fillStyle = '#33363b';
+          ctx.fillRect(bx + bw / 2, by, bw / 2, bh);
+        } else {
+          ctx.strokeStyle = t > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(60,55,45,0.14)';
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 14; i++) {
+            const lx = bx + (i / 14) * bw + 6;
+            ctx.beginPath();
+            ctx.moveTo(lx, by);
+            ctx.lineTo(lx + Math.sin(i * 2) * 8, by + bh);
+            ctx.stroke();
+          }
+        }
+
+        // Render 24 moths proportional to phenotype frequencies
+        const nLight = Math.round(freqs[0] * 24);
+        const nMid = Math.round(freqs[1] * 24);
+        mothSeeds.forEach((s, idx) => {
+          const tone: 'light' | 'mid' | 'dark' = idx < nLight ? 'light' : idx < nLight + nMid ? 'mid' : 'dark';
+          const mx = bx + s.rx * bw;
+          const my = by + s.ry * bh;
+          drawMoth(ctx, mx, my, s.rot, tone);
+        });
+        ctx.restore();
+
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(bx, by, bw, bh);
+
+        // Bark title badge
+        ctx.fillStyle = 'rgba(0,0,0,0.58)';
+        ctx.fillRect(bx + 6, by + 6, bw - 12, 20);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const modeTitle =
+          mode === 'directional'
+            ? `Huş Kabuğu (İs: %${barkPct}) — Yönlü Seçilim`
+            : mode === 'stabilizing'
+              ? 'Dengeleyici Seçilim (Ara Fenotip Avantajlı)'
+              : 'Dallandırıcı Seçilim (Açık & Koyu Yamalar)';
+        ctx.fillText(modeTitle, bx + 12, by + 16);
+
+        // Right panel: Phenotype frequency bars + history chart
+        const rx = splitX + 4;
+        const ry = pad;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`Fenotip Dağılımı (Nesil ${gen})`, rx + rw / 2, ry + 8);
+
+        // 3 vertical bars (top half)
+        const barBaseY = ry + rh * 0.56;
+        const barMaxH = rh * 0.36;
+        const barW = Math.min(44, (rw - 48) / 3);
+        const gap = (rw - barW * 3) / 4;
+        const labels = ['Açık', 'Ara', 'Koyu'];
+        const colors = ['#d8d1be', '#8b8e94', '#2e3440'];
+        freqs.forEach((f, i) => {
+          const x = rx + gap + i * (barW + gap);
+          const h = Math.max(4, f * barMaxH);
+          ctx.fillStyle = colors[i];
+          ctx.fillRect(x, barBaseY - h, barW, h);
+          ctx.strokeStyle = c.border;
+          ctx.strokeRect(x, barBaseY - h, barW, h);
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`%${Math.round(f * 100)}`, x + barW / 2, barBaseY - h - 3);
+          ctx.fillStyle = c.muted;
+          ctx.textBaseline = 'top';
+          ctx.fillText(labels[i], x + barW / 2, barBaseY + 4);
+        });
+
+        // Bottom mini trend lines over generations
+        const gx = rx + 14;
+        const gy = ry + rh * 0.68;
+        const gw = rw - 28;
+        const gh = rh * 0.24;
+        ctx.strokeStyle = c.border;
+        ctx.strokeRect(gx, gy, gw, gh);
+        const lineCols = ['#c2a656', '#7b8794', c.primary];
+        [0, 1, 2].forEach((k) => {
+          ctx.strokeStyle = lineCols[k];
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          history.forEach((pt, idx) => {
+            const px = gx + (idx / Math.max(1, history.length - 1)) * gw;
+            const py = gy + gh - pt[k] * gh;
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        });
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Nesil Trendi', gx + 4, gy + 3);
+
+        // Readouts
+        out('gen').textContent = String(gen);
+        out('light').textContent = fmt(freqs[0] * 100, 1);
+        out('mid').textContent = fmt(freqs[1] * 100, 1);
+        out('dark').textContent = fmt(freqs[2] * 100, 1);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('ab-natsel')) customElements.define('ab-natsel', AbNatSel);
+</script>
+
+<style>
+  ab-natsel { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

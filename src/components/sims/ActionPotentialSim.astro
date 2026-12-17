@@ -1,0 +1,389 @@
+---
+// Nöron Aksiyon Potansiyeli, Ya Hep Ya Hiç Yasası ve Miyelinli/Miyelinsiz İleti Simülasyonu
+---
+
+<ab-actpot class="widget">
+  <div class="widget-header">⚡ Simülasyon: Aksiyon Potansiyeli, Ya Hep Ya Hiç Yasası ve Miyelin Kılıf</div>
+  <div class="widget-body">
+    <canvas aria-label="Nöron zar potansiyeli grafiği ve miyelinli-miyelinsiz akson ileti animasyonu"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Uyarı Şiddeti (Eşik = %45) <output data-for="stim" data-unit="%"></output></label>
+        <input type="range" name="stim" min="10" max="100" step="5" value="65" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-primary" data-action="fire">⚡ Uyarı Ver</button>
+        <button type="button" class="btn-secondary" data-myelin="1">🧬 Miyelinli Akson (Atlamalı)</button>
+        <button type="button" class="btn-secondary" data-myelin="0">〰️ Miyelinsiz Akson (Sürekli)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Zar Potansiyeli: <b data-r="vm">-70,0</b> mV</span>
+      <span class="readout">Evre: <b data-r="phase">Dinlenme (Polarizasyon)</b></span>
+      <span class="readout">İleti Hızı: <b data-r="speed">120</b> m/s</span>
+      <span class="readout">Sonuç: <b data-r="law">Eşik Üstü — Tam İmpuls</b></span>
+    </div>
+    <p class="sim-note">Uyarı şiddeti eşik değerin (<b>-55 mV / %45</b>) altında kalırsa aksiyon potansiyeli doğmaz. Eşik aşıldığında ise uyarı %50 de olsa %100 de olsa zar potansiyeli her zaman <b>+40 mV</b> zirvesine ulaşır (<b>Ya Hep Ya Hiç Yasası</b>).</p>
+  </div>
+</ab-actpot>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbActPot extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const stimIn = bindRange(this, 'stim', () => {
+        updateLawReadout();
+        draw();
+      }, 0);
+
+      let cv = fitCanvas(canvas, 0.56);
+      let myelinated = true;
+      let running = false;
+      let tMs = 0; // 0 to 6.0 ms
+      let axonPos = 0; // 0 to 1 along axon
+      let firedStrength = 65;
+
+      const myelinBtns = this.querySelectorAll<HTMLButtonElement>('[data-myelin]');
+      const updateMyelinUI = () => {
+        myelinBtns.forEach((b) => {
+          const isM = b.dataset.myelin === '1';
+          b.style.outline = isM === myelinated ? '2px solid var(--primary)' : 'none';
+        });
+        out('speed').textContent = myelinated ? '120' : '2';
+      };
+
+      myelinBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          myelinated = b.dataset.myelin === '1';
+          updateMyelinUI();
+          draw();
+        });
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-action="fire"]')?.addEventListener('click', () => {
+        firedStrength = stimIn();
+        tMs = 0;
+        axonPos = 0;
+        running = true;
+      });
+
+      const updateLawReadout = () => {
+        const s = stimIn();
+        if (s < 45) {
+          out('law').textContent = 'Eşik Altı — İmpuls YOK';
+        } else {
+          out('law').textContent = 'Eşik Üstü — Tam İmpuls (+40 mV)';
+        }
+      };
+
+      // Returns membrane potential in mV at time t (0..6 ms) for given stimulus %
+      const calcVm = (t: number, stim: number): number => {
+        if (t < 0.7) return -70;
+        if (stim < 45) {
+          // Subthreshold graded potential bump
+          const amp = (stim / 45) * 13; // max -57 mV (below -55 mV)
+          const dt = t - 0.7;
+          return -70 + amp * Math.exp(-Math.pow((dt - 0.6) / 0.45, 2));
+        }
+        // Full Action Potential (All-or-None: exact same amplitude regardless of stim >= 45)
+        if (t < 1.1) {
+          // Rising to threshold -55
+          const p = (t - 0.7) / 0.4;
+          return -70 + 15 * p;
+        }
+        if (t < 1.9) {
+          // Rapid Na+ depolarization (-55 -> +40)
+          const p = (t - 1.1) / 0.8;
+          return -55 + 95 * Math.sin((p * Math.PI) / 2);
+        }
+        if (t < 3.1) {
+          // Rapid K+ repolarization (+40 -> -80)
+          const p = (t - 1.9) / 1.2;
+          return 40 - 120 * (0.5 - 0.5 * Math.cos(p * Math.PI));
+        }
+        if (t < 4.8) {
+          // Hyperpolarization recovery (-80 -> -70)
+          const p = (t - 3.1) / 1.7;
+          return -80 + 10 * p;
+        }
+        return -70;
+      };
+
+      const phaseName = (t: number, stim: number): string => {
+        if (!running && t === 0) return 'Dinlenme (Polarizasyon)';
+        if (stim < 45) {
+          return t >= 0.7 && t <= 2.1 ? 'Eşik Altı Lokal Sapma (İmpuls Yok)' : 'Dinlenme (Polarizasyon)';
+        }
+        if (t < 0.7) return 'Dinlenme (Polarizasyon)';
+        if (t < 1.1) return 'Eşik Değere Ulaşım (-55 mV)';
+        if (t < 1.9) return 'Depolarizasyon (Na⁺ İçeri)';
+        if (t < 3.1) return 'Repolarizasyon (K⁺ Dışarı)';
+        if (t < 4.8) return 'Hiperpolarizasyon (Refrakter)';
+        return 'Dinlenme (Na⁺/K⁺ Pompası)';
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 14;
+        const topH = H * 0.67;
+        const botY = topH + 10;
+        const botH = H - botY - pad;
+
+        // Top Panel: Voltage-Time Graph
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, W - pad * 2, topH - pad);
+        ctx.strokeRect(pad, pad, W - pad * 2, topH - pad);
+
+        const gx = pad + 48;
+        const gy = pad + 20;
+        const gw = W - pad * 2 - 64;
+        const gh = topH - pad - 44;
+
+        const mapX = (t: number) => gx + (t / 6) * gw;
+        const mapY = (v: number) => gy + ((50 - v) / 145) * gh; // +50 to -95 mV
+
+        // Grid & reference lines
+        const refs = [
+          { v: 40, label: '+40 mV', color: c.danger, dash: [3, 4] },
+          { v: 0, label: '0 mV', color: c.border, dash: [2, 4] },
+          { v: -55, label: '-55 mV (Eşik)', color: c.accent, dash: [5, 4] },
+          { v: -70, label: '-70 mV (Dinlenme)', color: c.muted, dash: [2, 3] },
+        ];
+        refs.forEach((r) => {
+          const y = mapY(r.v);
+          ctx.save();
+          ctx.strokeStyle = r.color;
+          ctx.lineWidth = r.v === -55 ? 1.5 : 1;
+          ctx.setLineDash(r.dash);
+          ctx.beginPath();
+          ctx.moveTo(gx, y);
+          ctx.lineTo(gx + gw, y);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = r.v === -55 ? c.accent : c.muted;
+          ctx.font = '10px system-ui';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(r.v > 0 ? `+${r.v}` : `${r.v}`, gx - 6, y);
+        });
+
+        // Threshold label on right
+        ctx.fillStyle = c.accent;
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'right';
+        ctx.fillText('Eşik Değer (-55 mV)', gx + gw - 4, mapY(-55) - 8);
+
+        // Axes
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx, gy + gh);
+        ctx.lineTo(gx + gw, gy + gh);
+        ctx.stroke();
+
+        // Time ticks
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let ms = 0; ms <= 6; ms++) {
+          ctx.fillText(`${ms} ms`, mapX(ms), gy + gh + 5);
+        }
+
+        // Preview ghost curve for current slider value
+        const curStim = running ? firedStrength : stimIn();
+        ctx.save();
+        ctx.strokeStyle = curStim >= 45 ? c.primary : c.muted;
+        ctx.globalAlpha = 0.25;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let tt = 0; tt <= 6; tt += 0.05) {
+          const x = mapX(tt);
+          const y = mapY(calcVm(tt, curStim));
+          if (tt === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Active trace up to tMs (or full preview when idle)
+        const drawEnd = running ? tMs : 6;
+        ctx.strokeStyle = curStim >= 45 ? c.primary : c.danger;
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        for (let tt = 0; tt <= drawEnd; tt += 0.04) {
+          const x = mapX(tt);
+          const y = mapY(calcVm(tt, curStim));
+          if (tt === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Phase annotations if supra-threshold
+        if (curStim >= 45) {
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = c.danger;
+          ctx.fillText('Na⁺ Girişi (Depolarizasyon)', mapX(1.35), mapY(15));
+          ctx.fillStyle = c.success;
+          ctx.fillText('K⁺ Çıkışı (Repolarizasyon)', mapX(2.95), mapY(15));
+          ctx.fillStyle = c.muted;
+          ctx.fillText('Hiperpolarizasyon', mapX(3.85), mapY(-87));
+        } else {
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = c.danger;
+          ctx.fillText('Eşik aşılamadı — Aksiyon Potansiyeli YOK!', mapX(2.6), mapY(-20));
+        }
+
+        // Live dot
+        const dotT = running ? tMs : 0;
+        const curVm = calcVm(dotT, curStim);
+        if (running) {
+          ctx.fillStyle = c.danger;
+          ctx.beginPath();
+          ctx.arc(mapX(dotT), mapY(curVm), 5.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Bottom Panel: Axon Conduction Strip
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, botY, W - pad * 2, botH);
+        ctx.strokeRect(pad, botY, W - pad * 2, botH);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(
+          myelinated
+            ? 'MİYELİNLİ AKSON — Atlamalı İleti (Ranvier Boğumları, ~120 m/s)'
+            : 'MİYELİNSİZ AKSON — Sürekli İleti (~2 m/s)',
+          pad + 10,
+          botY + 7,
+        );
+
+        const axX1 = pad + 26;
+        const axX2 = W - pad - 26;
+        const axW = axX2 - axX1;
+        const axY = botY + botH * 0.62;
+
+        // Axon core tube
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.6;
+        ctx.fillRect(axX1, axY - 8, axW, 16);
+        ctx.strokeRect(axX1, axY - 8, axW, 16);
+
+        // Myelin sheaths if myelinated
+        const segCount = 5;
+        const segW = axW / segCount;
+        if (myelinated) {
+          for (let i = 0; i < segCount; i++) {
+            const sx = axX1 + i * segW + 8;
+            const sw = segW - 16;
+            ctx.fillStyle = c.accent;
+            ctx.globalAlpha = 0.28;
+            ctx.beginPath();
+            ctx.roundRect(sx, axY - 15, sw, 30, 8);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+            ctx.strokeStyle = c.accent;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+        }
+
+        // Impulse pulse along axon
+        if (running && firedStrength >= 45 && axonPos <= 1) {
+          const px = axX1 + axonPos * axW;
+          if (myelinated) {
+            // Highlight nearest Ranvier node and draw saltatory jump arc
+            const nodeIdx = Math.min(segCount, Math.round(axonPos * segCount));
+            const nx = axX1 + nodeIdx * segW;
+            ctx.fillStyle = c.danger;
+            ctx.beginPath();
+            ctx.arc(nx, axY, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 9px system-ui';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Na⁺', nx, axY);
+
+            if (nodeIdx > 0) {
+              const prevX = axX1 + (nodeIdx - 1) * segW;
+              ctx.strokeStyle = c.primary;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(prevX, axY - 12);
+              ctx.quadraticCurveTo((prevX + nx) / 2, axY - 30, nx, axY - 12);
+              ctx.stroke();
+            }
+          } else {
+            ctx.fillStyle = c.danger;
+            ctx.beginPath();
+            ctx.arc(px, axY, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 9px system-ui';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('+', px, axY);
+          }
+        }
+
+        // Readouts
+        out('vm').textContent = fmt(curVm, 1);
+        out('phase').textContent = phaseName(dotT, curStim);
+      };
+
+      const tick = () => {
+        if (running) {
+          tMs += 0.055;
+          const speedFactor = myelinated ? 0.028 : 0.008;
+          axonPos += speedFactor;
+          if (tMs >= 6.0 && axonPos >= 1.05) {
+            running = false;
+            tMs = 0;
+            axonPos = 0;
+          }
+        }
+        draw();
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      updateMyelinUI();
+      updateLawReadout();
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-actpot')) customElements.define('ab-actpot', AbActPot);
+</script>
+
+<style>
+  ab-actpot { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

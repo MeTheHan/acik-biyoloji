@@ -1,0 +1,148 @@
+---
+title: "Hücre Döngüsü, Kontrol Noktaları ve Kanser Biyolojisi"
+description: "Ökaryotik bir hücrenin bölünme kararını nasıl verdiğini, interfazın G1, S ve G2 evrelerini, siklin-CDK kontrol noktalarını, p53 proteinini ve kanserin moleküler kökenini keşfet."
+unit: hucre-dongusu-mitoz-ve-mayoz
+order: 1
+duration: 16
+level: Orta
+objectives:
+  - "Hücre döngüsünün interfaz (G1, S, G2) ve mitotik evre (M) aşamalarında DNA miktarı ile organel sayısındaki değişimleri açıklamak"
+  - "G1, G2 ve M kontrol noktalarının işlevini, siklin-CDK komplekslerini ve p53 proteininin genom koruyucu rolünü yorumlamak"
+  - "Proto-onkogenler ile tümör baskılayıcı genlerdeki mutasyonların kontrolsüz bölünmeye ve tümör oluşumuna nasıl yol açtığını kavramak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CellCycleCheckSim from '../../../components/sims/CellCycleCheckSim.astro';
+
+## Bir hücre ne zaman bölüneceğini — ve ne zaman duracağını — nereden bilir?
+
+Parmağını kâğıtla kestiğinde, yaranın kenarındaki deri hücreleri birkaç gün içinde düzenli biçimde bölünür, boşluğu tam olarak doldurur ve **tam gerektiği anda durur**. Bu hassas dur-kalk dengesi nasıl işler? Neden deri hücreleri yara kapandıktan sonra büyümeyi sürdürüp elini dev bir yumruya dönüştürmez? Cevap, ökaryotik hücrelerin içindeki kusursuz saat mekanizmasında, yani **hücre döngüsünde** ve onun moleküler güvenlik kapılarında gizlidir.
+
+Bir hücrenin bölünmeye hazırlanıp iki yeni hücre oluşturmasına kadar geçirdiği yaşam sürecine **hücre döngüsü** denir. Pek çok öğrenci hücre döngüsünün çoğunun mitoz bölünmeden oluştuğunu sanır; oysa gerçek tam tersidir! Tipik bir memeli vücut hücresi yaklaşık $24$ saatlik döngüsünün **%90'ını İnterfaz** adı verilen hazırlık evresinde, yalnızca **%10'unu Mitotik evrede (M)** geçirir.
+
+### İnterfaz: Sessiz Bir Bekleyiş Değil, Yoğun Bir Hazırlık
+
+İnterfaz üç alt evreden oluşur: **$\text{G}_1$ (Birinci Boşluk)**, **$\text{S}$ (Sentez)** ve **$\text{G}_2$ (İkinci Boşluk)**. Hücre bu süreçte metabolik açıdan en aktif dönemini yaşar; protein sentezler, organellerini çoğaltır, hacmini büyütür ve genetik bilgisini eksiksiz biçimde kopyalar.
+
+| Döngü Evresi | Temel Olaylar | DNA Miktarı | Kromozom Sayısı ($2n$) | Kritik Kontrol |
+| :--- | :--- | :--- | :--- | :--- |
+| **$\text{G}_1$ Evresi** | Hücre büyür, ATP ve protein sentezi hızlanır, organel sayısı artar | $2C$ | $2n$ (tek kromatitli) | **$\text{G}_1$ Kontrol Noktası:** Büyüme faktörü ve DNA sağlamlığı |
+| **$\text{S}$ Evresi** | DNA kendini yarı korunumlu eşler; hayvan hücrelerinde sentrozom eşlenir | $2C \to 4C$ | $2n$ (kardeş kromatitli) | Replikasyon hataları anlık onarılır |
+| **$\text{G}_2$ Evresi** | Bölünme enzimleri ve mikrotübül proteinleri üretilir, son kontroller yapılır | $4C$ | $2n$ (kardeş kromatitli) | **$\text{G}_2$ Kontrol Noktası:** DNA tam ve hatasız eşlendi mi? |
+| **$\text{M}$ Evresi** | Karyokinez (çekirdek bölünmesi) ve sitokinez (sitoplazma bölünmesi) | $4C \to 2C$ | $2n$ (her yavru hücrede) | **$\text{M}$ Kontrol Noktası:** Tüm kromozomlar iğ ipliğine bağlandı mı? |
+| **$\text{G}_0$ Evresi** | Hücre bölünmeden çıkıp özelleşmiş görevini yürütür (ör. nöron, olgun alyuvar) | $2C$ | $2n$ | Bazı hücreler (karaciğer) uyarıyla tekrar $\text{G}_1$'e dönebilir |
+
+### Hücrenin Trafik Lambaları: Kontrol Noktaları ve p53
+
+Hücre döngüsü kendi hâline bırakılmaz; üç ana **kontrol noktasında** ($\text{G}_1$, $\text{G}_2$ ve $\text{M}$) "Devam Et" ya da "Dur" sinyali alır. Bu sinyalleri veren moleküler motorlar, derişimi döngü boyunca inip çıkan **siklin** proteinleri ile onlara bağlanarak aktifleşen **sikline bağımlı kinazlar (CDK)**'dır.
+
+En kritik kapı **$\text{G}_1$ kontrol noktasıdır** (kısıtlama noktası). Eğer hücre yeterli büyüklüğe ulaşmadıysa, ortamda büyüme faktörleri yoksa veya UV ışını gibi etkenlerle **DNA hasarı** oluşmuşsa, hücre bu kapıdan geçemez. İşte tam bu anda **"genomun bekçisi"** olarak bilinen **p53 tümör baskılayıcı proteini** devreye girer. p53, hücre döngüsünü $\text{G}_1$'de durdurur ve DNA onarım enzimlerine zaman kazandırır. Eğer hasar onarılamayacak kadar ağırsa, p53 hücreye programlı ölüm (**apoptoz**) emri verir; böylece bozuk DNA gelecek kuşaklara aktarılmaz.
+
+### Kanser Biyolojisi: Freni Patlamış Gaz Pedalı
+
+Kanser, tek bir mutasyonun değil, hücre döngüsü kontrol genlerinde biriken birden fazla mutasyonun sonucudur. Bir araba benzetmesi bunu unutulmaz kılar:
+
+- **Proto-onkogenler (Gaz Pedalı):** Normalde hücreye büyüme ve bölünme sinyali veren genlerdir. Mutasyona uğrayıp aşırı aktif hâle geldiklerinde **onkogen** adını alırlar — tıpkı tabana takılı kalmış bir gaz pedalı gibi!
+- **Tümör Baskılayıcı Genler (Fren Pedalı):** Başta **p53** ve **Rb** olmak üzere, bölünmeyi durduran ve DNA onarımını tetikleyen genlerdir. Mutasyonla işlevlerini kaybettiklerinde hücrenin freni patlar.
+
+Kontrol noktalarını aşan hasarlı hücreler, normal dokulardaki **temas inhibisyonu** (komşu hücreye değince durma) özelliğini de yitirir, üst üste yığılarak **tümör** oluşturur. Kanser hücrelerinin kan veya lenf yoluyla başka organlara sıçramasına ise **metastaz** denir.
+
+<Callout type="formul" title="Hücre Döngüsünde DNA Miktarı ve Ploidi Kuralları">
+Diploit bir vücut hücresinin $\text{G}_1$ evresindeki DNA miktarına $2C$, kromozom sayısına $2n$ dersek:
+$$
+\text{G}_1: (2n,\ 2C) \xrightarrow{\text{S Evresi}} \text{G}_2: (2n,\ 4C) \xrightarrow{\text{M Evresi}} 2 \times (2n,\ 2C)
+$$
+**Altın Kural:** $\text{S}$ evresinde DNA miktarı **iki katına çıkar** ($2C \to 4C$), ancak kardeş kromatitler aynı sentromere bağlı kaldığı için **kromozom sayısı değişmez** ($2n$ kalır)!
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en çok düşülen iki yanılgı!">
+Birincisi, "$\text{S}$ evresinde kromozom sayısı iki katına çıkar" ifadesi **yanlıştır**! $\text{S}$ evresinde iki katına çıkan şey **DNA miktarı** ve **kromatit sayısıdır**; kromozom sayısı sentromer sayısıyla ölçüldüğü için sabit kalır. İkincisi, "Embriyonik hücreler $\text{G}_1$ ve $\text{G}_2$ evrelerini uzun tutar" ifadesi de yanlıştır: Erken embriyo bölünmelerinde hücre büyümeden hızla çoğalır, bu yüzden $\text{G}_1$ ve $\text{G}_2$ evreleri neredeyse görülmeden doğrudan $\text{S}$ ve $\text{M}$ evreleri art arda gerçekleşir.
+</Callout>
+
+## Simülasyonla keşfet: p53 kontrol noktası ve kanser mekanizması
+
+Aşağıdaki simülasyonda hücre döngüsünün 4 evresini ($\text{G}_1, \text{S}, \text{G}_2, \text{M}$) ve p53 proteininin rolünü 3 adımda test et:
+
+1. **Sağlıklı döngüyü izle:** Her iki buton kapalıyken imlecin $\text{G}_1 \to \text{S} \to \text{G}_2 \to \text{M}$ boyunca döndüğünü, $\text{S}$ evresinde DNA çubuğunun $2C$'den $4C$'ye yükseldiğini ve sağda düzenli yeşil hücrelerin oluştuğunu gözlemle.
+2. **DNA hasarını tetikle:** **☢️ DNA Hasarı** butonunu aç. İmlecin tam **$\text{G}_1$ Kontrol** kapısında durakladığını ve p53 proteininin hasarlı hücrenin bölünmesini engellediğini gör.
+3. **p53 mutasyonunu aç (Kanser):** DNA hasarı açıkken **🧬 p53 Mutasyonu** butonunu da aç! Fren devre dışı kaldığı için hasarlı hücrenin $\text{G}_1$ kapısını kırıp geçtiğini, döngünün hızlandığını ve sağdaki dokuda kırmızı tümör kütlesinin hızla büyüdüğünü izle.
+
+<CellCycleCheckSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+İnsan kanserlerinin **%50'sinden fazlasında** p53 geninde işlev kaybı mutasyonu saptanır. Simülasyonda gördüğün gibi, DNA hasarı tek başına tümör oluşturmaz — sağlıklı p53 döngüyü durdurur. Asıl tehlike, DNA hasarı ile bozulmuş kontrol noktalarının bir araya gelmesidir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Siklin-CDK Aktivasyonu ve p21 Yolu">
+DNA çift zincir kırığı oluştuğunda **ATM/ATR** kinazları p53'ü fosforilleyerek kararlı hâle getirir. Aktif p53 bir transkripsiyon faktörü gibi davranır ve **p21** geninin anlatımını artırır. p21 proteini, $\text{G}_1/\text{S}$-CDK kompleksine bağlanıp onu inhibe eder; böylece **Rb proteini** fosforillenemez ve E2F transkripsiyon faktörünü tutmaya devam ederek hücrenin $\text{S}$ evresine geçişini kilitler.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): İnterfaz evrelerinde DNA miktarı ve kromozom sayısı">
+Diploit kromozom sayısı $2n = 46$ olan sağlıklı bir insan deri hücresinin $\text{G}_1$ evresindeki toplam DNA kütlesi $6{,}4\ \text{pg}$ (pikogram) olarak ölçülmüştür. Bu hücre **$\text{G}_2$ evresine** ulaştığında sahip olacağı **kromozom sayısı** ve **DNA kütlesi** kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — $\text{S}$ evresinin etkisini belirle:**
+Hücre $\text{G}_1$'den $\text{G}_2$'ye geçerken $\text{S}$ evresinden geçer. $\text{S}$ evresinde her DNA molekülü eksiksiz eşlenir; yani DNA kütlesi **iki katına** çıkar.
+
+**2. Adım — Sayısal değerleri hesapla:**
+- **DNA kütlesi:** $2 \times 6{,}4\ \text{pg} = 12{,}8\ \text{pg}$
+- **Kromozom sayısı:** Eşlenen kardeş kromatitler aynı sentromerle bağlı kaldığı için kromozom sayısı değişmez, hâlâ **$46$**'dır (kromatit sayısı ise $92$'ye çıkar).
+
+**Kontrol:** $\text{M}$ evresi bitip sitokinez tamamlandığında $12{,}8\ \text{pg}$ DNA iki hücreye eşit bölünür ve her yavru hücre yeniden $46$ kromozom ve $6{,}4\ \text{pg}$ DNA taşır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): İlaçla durdurulan hücre kültürü analizi">
+Bir kanser araştırmacısı, hızla bölünen bir hücre kültürüne mikrotübül oluşumunu engelleyen (iğ ipliklerini bozan) **kolşisin** ilacını ekliyor. Bir süre sonra akım sitometrisi ile hücrelerin DNA miktarları ölçüldüğünde, hücrelerin büyük çoğunluğunun hangi kontrol noktasında ve hangi DNA miktarında ($2C$ mi, $4C$ mi) biriktiği görülür?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Pek çok öğrenci "bölünme durduysa hücreler $\text{G}_1$'de ($2C$) bekler" diye düşünür. Oysa kolşisin DNA eşlenmesini değil, **iğ ipliklerinin** oluşumunu engeller!
+
+**1. Adım — Hangi kontrol noktasının etkilendiğini bul:**
+Hücreler $\text{G}_1$, $\text{S}$ ve $\text{G}_2$ evrelerini sorunsuz geçer; dolayısıyla DNA'larını eşleyip **$4C$** düzeyine ulaşırlar. Ancak **$\text{M}$ evresinde (Metafaz)** kromozomlar iğ ipliklerine tutunamadığı için **$\text{M}$ kontrol noktası** (iğ ipliği kontrol noktası) anafaza geçişe izin vermez.
+
+**2. Adım — Sonucu yaz:**
+Hücreler **$\text{M}$ kontrol noktasında** ve **$4C$ DNA miktarıyla** birikir.
+
+**Kontrol:** Mikrotübül zehirleri (örneğin paklitaksel veya vinkristin) bu mekanizma sayesinde kanser kemoterapisinde bölünen hücreleri $\text{M}$ evresinde kilitlemek için kullanılır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Sağlıklı bir memeli hücresinde UV ışını nedeniyle DNA hasarı oluştuğunda, döngüyü G1 kontrol noktasında durdurup onarımı veya apoptozu başlatan temel protein aşağıdakilerden hangisidir?"
+  options={[
+    "DNA polimeraz III",
+    "p53 tümör baskılayıcı proteini",
+    "Miyozin motor proteini",
+    "ATP sentaz enzimi"
+  ]}
+  answer={1}
+  explanation="p53 proteini DNA hasarını algıladığında hücre döngüsünü G1 kontrol noktasında durdurur; hasar onarılamazsa hücreyi apoptoza (programlı ölüme) yönlendirir."
+/>
+
+<NumericQuestion
+  question="Bir hücrenin $\text{G}_1$ evresindeki DNA miktarı $4\ \text{pg}$ ise, $\text{S}$ evresini tamamlayıp $\text{G}_2$ evresine girdiğindeki DNA miktarı kaç $\text{pg}$ olur?"
+  answer={8}
+  tolerance={0.1}
+  unit="pg"
+  hint="S evresinde DNA kendini tam olarak iki katına çıkarır (2C → 4C)."
+  explanation="S evresinde yarı korunumlu DNA replikasyonu gerçekleşir; bu nedenle $4\ \text{pg}$ olan DNA miktarı $\text{G}_2$ evresinde $2 \times 4 = 8\ \text{pg}$ olur."
+/>
+
+<NumericQuestion
+  question="Toplam süresi $20$ saat olan bir ökaryotik hücre döngüsünün %90'ı interfaz evresinde geçiyorsa, mitotik evre ($\text{M}$) kaç saat sürer?"
+  answer={2}
+  tolerance={0.1}
+  unit="saat"
+  hint="İnterfaz %90 sürdüğüne göre mitotik evre döngünün %10'unu oluşturur."
+  explanation="Döngünün %10'u mitotik evredir: $20 \times 0{,}10 = 2$ saat."
+/>
+
+## Özet
+
+- **Hücre döngüsü**, hücrenin büyüyüp DNA'sını eşlediği **interfaz** ($\text{G}_1, \text{S}, \text{G}_2$; döngünün yaklaşık %90'ı) ve bölünmenin gerçekleştiği **mitotik evreden ($\text{M}$)** oluşur.
+- $\text{S}$ evresinde **DNA miktarı** iki katına çıkar ($2C \to 4C$), fakat **kromozom sayısı** ($2n$) sabit kalır.
+- **$\text{G}_1$, $\text{G}_2$ ve $\text{M}$ kontrol noktaları**, siklin-CDK kompleksleri ve **p53** proteini aracılığıyla hasarlı hücrelerin bölünmesini engeller; proto-onkogen ve tümör baskılayıcı gen mutasyonları bu frenleri bozarak **kansere** yol açar.

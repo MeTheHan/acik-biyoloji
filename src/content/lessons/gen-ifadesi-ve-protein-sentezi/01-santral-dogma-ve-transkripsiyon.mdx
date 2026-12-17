@@ -1,0 +1,159 @@
+---
+title: "Santral Dogma, Transkripsiyon ve Alternatif Kırpılma"
+description: "Genetik bilginin DNA'dan RNA'ya ve proteine akışını (santral dogma), RNA polimerazla transkripsiyonu, 5' şapka ve Poli-A eklenmesini ve alternatif kırpılmayı keşfet."
+unit: gen-ifadesi-ve-protein-sentezi
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Moleküler biyolojinin santral dogmasını (replikasyon, transkripsiyon ve translasyon) ve prokaryot-ökaryot mekân farkını açıklamak"
+  - "RNA polimerazın promotör tanıma, uzama ve sonlanma aşamalarında kalıp DNA'dan 5'→3' yönünde mRNA sentezini izlemek"
+  - "Ökaryotlarda pre-mRNA işlenmesini (5' şapka, 3' Poli-A kuyruğu, intron kesilmesi ve alternatif kırpılma) yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import TranscriptionSplicingSim from '../../../components/sims/TranscriptionSplicingSim.astro';
+
+## DNA çekirdekten hiç çıkmadığı hâlde sitoplazmadaki ribozomlara emri nasıl ulaştırır?
+
+DNA'yı çok değerli, kütüphaneden dışarı çıkarılması yasak olan nadide bir ana el yazması gibi düşün. Hücredeki protein fabrikaları olan **ribozomlar** sitoplazmada bulunur; oysa ökaryotlarda DNA çekirdeğin içinde kilitlidir. Hücre bu engeli çok zarif bir yöntemle aşar: İlgili genin DNA üzerindeki kopyasını geçici bir mesajcı kâğıda — yani **mesajcı RNA'ya (mRNA)** — yazar ve bu kopyayı çekirdek porlarından sitoplazmaya gönderir!
+
+Francis Crick'in 1958'de formüle ettiği **moleküler biyolojinin santral dogması**, genetik bilginin hücre içindeki temel akış yönünü özetler:
+
+$$
+\text{DNA} \xrightarrow{\text{Transkripsiyon (Yazılım)}} \text{mRNA} \xrightarrow{\text{Translasyon (Okuma)}} \text{Polipeptit (Protein)}
+$$
+
+DNA gerektiğinde kendi kopyasını çıkarır (**replikasyon**); gen ifade edileceği zaman ise ilgili DNA bölgesi önce **transkripsiyon** ile RNA'ya yazılır, ardından ribozomlarda **translasyon** ile amino asit dizisine çevrilir. (Not: HIV gibi bazı retrovirüsler **ters transkriptaz** enzimiyle RNA'dan DNA sentezleyebilir; bu özel bir istisnadır, ancak bilgiden proteine gidiş tek yönlüdür — proteinden DNA'ya dönüş olmaz!)
+
+### Transkripsiyonun Üç Aşaması: Başlama, Uzama, Sonlanma
+
+Transkripsiyonu gerçekleştiren baş aktör **RNA Polimeraz** enzimidir. DNA polimerazın aksine RNA polimeraz **primere ihtiyaç duymaz** ve DNA çift sarmalını kendi başına lokal olarak açabilir:
+
+1. **Başlama (İnisiyasyon):** RNA polimeraz, genin hemen önündeki **promotör** (ökaryotlarda genellikle **TATA kutusu** içeren) bölgeye transkripsiyon faktörlerinin yardımıyla bağlanır ve çift sarmalı açar.
+2. **Uzama (Elongasyon):** Enzim, DNA'nın **kalıp (anlamlı/template) ipliğini $3' \to 5'$** yönünde okur ve karşısına tamamlayıcı ribonükleotitleri ekleyerek yeni **mRNA'yı $5' \to 3'$** yönünde sentezler. DNA'daki Adenin karşısına Timin değil **Urasil (U)** gelir!
+3. **Sonlanma (Terminasyon):** Enzim sonlanma sinyaline ulaştığında DNA'dan ayrılır, çift sarmal yeniden kapanır ve RNA serbest kalır.
+
+### Prokaryot ve Ökaryot Transkripsiyonunun Karşılaştırması
+
+| Özellik | Prokaryotlar (Bakteriler) | Ökaryotlar (Hayvan, Bitki, Mantar) |
+| :--- | :--- | :--- |
+| **Gerçekleştiği Yer** | Sitoplazma | **Çekirdek** (ayrıca mitokondri ve kloroplast) |
+| **Translasyonla Zamanlama** | **Eş zamanlı** (mRNA daha yazılırken ribozom bağlanır) | **Ayrışmış** (önce çekirdekte işlenir, sonra sitoplazmaya gider) |
+| **mRNA İşlenmesi** | Gerekmez; sentezlenen mRNA doğrudan olgundur | **5' şapka**, **3' Poli-A kuyruğu** ve **intron kesilmesi** şarttır |
+| **İntron / Ekzon Yapısı** | Genellikle intron yoktur | Kodlamayan **intronlar** kesilir, **ekzonlar** birleştirilir |
+| **Alternatif Kırpılma** | Yoktur | Vardır — **1 gen birden fazla protein** üretebilir! |
+
+### Ökaryotik Pre-mRNA İşlenmesi ve Alternatif Kırpılma (Splicing)
+
+Ökaryotlarda RNA polimeraz II'nin ürettiği ilk kopya henüz hamdır ve **öncül mRNA (pre-mRNA)** adını alır. Çekirdekten çıkmadan önce üç kritik işlemden geçer:
+- **$5'$ Şapka ($m^7\text{G}$ Cap):** $5'$ ucuna modifiye bir guanin nükleotidi takılır; bu şapka mRNA'yı parçalayıcı enzimlerden korur ve sitoplazmada ribozomun mRNA'yı tanımasını sağlar.
+- **$3'$ Poli-A Kuyruğu:** $3'$ ucuna $50\text{–}250$ adet Adenin nükleotidi eklenir; kuyruk ne kadar uzunsa mRNA sitoplazmada o kadar uzun ömürlü kalır.
+- **Kırpılma (Splicing):** **Splisozom** kompleksi, protein kodlamayan **intron** bölgelerini kesip atar ve protein kodlayan **ekzon** bölgelerini uç uca yapıştırır.
+
+İnsan genomunda yalnızca yaklaşık $20\,000$ protein kodlayan gen olmasına rağmen vücudumuzda $100\,000$'den fazla farklı protein üretilmesinin sırrı **alternatif kırpılmadır** (*alternative splicing*): Farklı dokular aynı pre-mRNA'dan farklı ekzon kombinasyonlarını seçerek aynı genden bambaşka görevlere sahip protein izofomları üretir!
+
+<Callout type="formul" title="Transkripsiyonda Baz Eşleşme Kuralı">
+Kalıp (template) DNA ipliği **$3' \to 5'$** okunur, mRNA **$5' \to 3'$** yazılır:
+$$
+\text{DNA (Kalıp): } \text{A} \to \text{U}, \quad \text{T} \to \text{A}, \quad \text{G} \to \text{C}, \quad \text{C} \to \text{G}
+$$
+**Pratik kural:** Sentezlenen mRNA'nın dizisi, DNA'nın **kodlayıcı (kalıp olmayan, $5' \to 3'$)** ipliğiyle bire bir aynıdır — yalnızca **T** harflerinin yerini **U** alır!
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en çok karıştırılan iki ayrıntı!">
+Birincisi, transkripsiyon sırasında DNA'nın **iki ipliği birden kopyalanmaz**; ilgili gende yalnızca **tek bir kalıp iplik** okunur (replikasyonda ise her iki iplik de kalıp olur). İkincisi, ökaryotlarda **olgun mRNA** daima ilgili genin DNA uzunluğundan **daha kısadır**; çünkü çekirdekteki kırpılma sırasında intronlar kesilip atılmıştır!
+</Callout>
+
+## Simülasyonla keşfet: Pre-mRNA kırpılması ve alternatif ekzon birleşimi
+
+Aşağıdaki laboratuvarda tek bir genden nasıl üç farklı doku proteini üretildiğini 3 adımda gözlemle:
+
+1. **Tam ekzon dizisini incele:** **Ekzon 1–2–3–4 (Tam)** seçeneğinde tüm intronların splisozomla çıkarıldığını, $5'$ şapka ve $3'$ Poli-A kuyruğunun eklendiğini ve $420$ amino asitlik iskelet kası izofomunun oluştuğunu gör.
+2. **Alternatif kırpılmayı test et:** Önce **Ekzon 1–2–4**, sonra **Ekzon 1–3–4** butonlarına bas. DNA dizisi hiç değişmediği hâlde farklı ekzonların atlanmasıyla düz kas ve nöron için farklı protein izofomlarının üretildiğini not et.
+3. **Poli-A kuyruğunun ömre etkisini ölç:** **Poli-A Kuyruk Uzunluğu** sürgüsünü $50$'den $250$'ye çıkar; kuyruk uzadıkça mRNA'nın sitoplazmadaki yarı ömrünün arttığını doğrula.
+
+<TranscriptionSplicingSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Alternatif kırpılma sırasında ekzonların **sırası değişmez** (örneğin 1–3–4 olur ama 4–2–1 olmaz), yalnızca belirli ekzonlar doku tipine göre olgun mRNA'ya dâhil edilir veya dışarıda bırakılır. Bu mekanizma ökaryotların gen sayısını artırmadan protein çeşitliliğini katlamasını sağlar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: RNA Polimeraz Çeşitleri ve snRNP'ler">
+Ökaryot çekirdeğinde üç uzmanlaşmış RNA polimeraz bulunur: **RNA Pol I** ribozomal RNA'ları (rRNA), **RNA Pol II** tüm protein kodlayan mRNA'ları ve miRNA'ları, **RNA Pol III** ise tRNA ve 5S rRNA'yı sentezler. Splisozomun katalitik kalbini ise küçük çekirdek RNA'ları (snRNA) ile proteinlerin oluşturduğu **snRNP** kompleksleri oluşturur; intron kesilmesini doğrudan RNA'nın kendisi (**ribozim** aktivitesiyle) katalizler.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Kalıp DNA'dan mRNA dizisi yazma">
+Bir genin kalıp (template) DNA ipliğinin dizisi `3'-T A C G G C A T G A C T-5'` şeklindedir. Bu diziden sentezlenecek **mRNA'nın** yönünü ve baz dizisini yaz.
+
+<Fragment slot="cozum">
+**1. Adım — Yön kuralını uygula:**
+Kalıp DNA $3' \to 5'$ okunduğunda mRNA buna antiparalel olarak **$5' \to 3'$** yönünde sentezlenir.
+
+**2. Adım — Bazları eşleştir ($\text{A}\to\text{U},\ \text{T}\to\text{A},\ \text{G}\to\text{C},\ \text{C}\to\text{G}$):**
+- `T A C` $\to$ `A U G`
+- `G G C` $\to$ `C C G`
+- `A T G` $\to$ `U A C`
+- `A C T` $\to$ `U G A`
+
+**Sonuç:** `5'-A U G C C G U A C U G A-3'` ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): İntronlu genin olgun mRNA uzunluğu">
+Ökaryotik bir gende toplam $3600$ baz çiftlik kodlanan bölge bulunmaktadır. Bu genin transkripsiyonuyla oluşan pre-mRNA'nın **%40'ı intronlardan**, **%60'ı ekzonlardan** oluşmaktadır. Alternatif kırpılma yapılmadan tüm ekzonlar birleştirildiğinde (5' şapka ve Poli-A kuyruğu hariç), olgun mRNA kaç **nükleotit** uzunluğundadır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Soru "$3600$ baz çifti" veriyor! Bazı öğrenciler bunu $7200$ nükleotit sanıp ikiyle çarpar; oysa mRNA **tek ipliklidir** ve DNA'nın yalnızca bir ipliğinden yazılır!
+
+**1. Adım — Pre-mRNA uzunluğunu bul:**
+$3600$ baz çiftlik DNA'nın tek bir kalıp ipliğinde **$3600$ nükleotit** vardır. Dolayısıyla pre-mRNA uzunluğu $3600$ nükleotittir.
+
+**2. Adım — İntronları çıkarıp ekzonları hesapla:**
+Olgun mRNA yalnızca ekzonları (%60) içerir:
+$$
+N_{\text{olgun}} = 3600 \times 0{,}60 = \mathbf{2160\text{ nükleotit}}
+$$
+
+**Kontrol:** İntronlar $3600 \times 0{,}40 = 1440$ nükleotit olarak çekirdekte kesilip atılır; $2160 + 1440 = 3600$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Ökaryotik bir hücrede transkripsiyon ve pre-mRNA işlenmesiyle ilgili aşağıdakilerden hangisi DOĞRUDUR?"
+  options={[
+    "RNA polimeraz, senteze başlamak için önce RNA primazın koyduğu bir primere ihtiyaç duyar.",
+    "Splisozom kompleksi ekzonları kesip atarak intronları birleştirir.",
+    "5' şapka ve 3' Poli-A kuyruğu mRNA'yı sitoplazmadaki enzimlerden korur ve translasyonu kolaylaştırır.",
+    "Transkripsiyon sırasında DNA'daki Timin bazının karşısına mRNA'da Urasil yerleştirilir."
+  ]}
+  answer={2}
+  explanation="5' şapka ve 3' Poli-A kuyruğu ökaryotik mRNA'yı korur ve ribozoma bağlanmayı destekler. RNA polimeraz primere ihtiyaç duymaz, splisozom intronları atıp ekzonları birleştirir ve DNA'daki Timin karşısına Adenin (Adenin karşısına Urasil) gelir."
+/>
+
+<NumericQuestion
+  question="Toplam $1500$ baz çiftinden oluşan bir DNA geninin %20'si intronlardan oluşmaktadır. Kırpılma sonrasında (şapka ve Poli-A hariç) olgun mRNA kaç nükleotit uzunluğunda olur?"
+  answer={1200}
+  tolerance={0.1}
+  unit="nükleotit"
+  hint="Tek iplikli pre-mRNA 1500 nükleotittir; bunun %80'i ekzon olarak kalır."
+  explanation="Pre-mRNA 1500 nükleotit uzunluğundadır. %20 intron (300 nt) çıkarıldığında 1500 - 300 = 1200 nükleotitlik olgun mRNA kalır."
+/>
+
+<NumericQuestion
+  question="Tek iplikli bir mRNA molekülünde toplam $900$ nükleotit bulunmakta ve bunların $210$'u Urasil (U) olduğuna göre, bu mRNA'nın sentezlendiği DNA kalıp ipliğinde kaç adet Adenin (A) vardır?"
+  answer={210}
+  tolerance={0.1}
+  unit="Adenin"
+  hint="Transkripsiyonda DNA kalıp ipliğindeki her Adenin karşısına mRNA'da bir Urasil gelir."
+  explanation="Kalıp DNA'daki A ile mRNA'daki U bire bir eşleştiğinden, mRNA'da 210 Urasil varsa kalıp DNA ipliğinde tam 210 Adenin bulunur."
+/>
+
+## Özet
+
+- **Santral dogma**, bilginin $\text{DNA} \to \text{mRNA} \to \text{Protein}$ yönünde aktığını tanımlar; **RNA polimeraz** kalıp DNA'yı $3' \to 5'$ okuyarak $5' \to 3'$ yönünde mRNA sentezler.
+- Ökaryotlarda çekirdekte oluşan pre-mRNA'ya **$5'$ şapka** ve **$3'$ Poli-A kuyruğu** eklenir; **splisozom** intronları çıkarıp ekzonları birleştirir.
+- **Alternatif kırpılma** sayesinde tek bir ökaryot geni, farklı dokularda farklı protein izofomları üretebilir; bir sonraki derste bu mRNA şifresinin ribozomda nasıl proteine çevrildiğini izleyeceğiz.

@@ -1,0 +1,144 @@
+---
+title: "Pasif Taşıma, Difüzyon ve Ozmoz"
+description: "ATP harcanmadan gerçekleşen basit difüzyon, kolaylaştırılmış difüzyon ve ozmoz; hipotonik, izotonik ve hipertonik ortamlarda hayvan ve bitki hücrelerinin davranışı."
+unit: hucre-zari-ve-madde-tasinimi
+order: 2
+duration: 16
+level: Orta
+objectives:
+  - "Basit difüzyon ile kolaylaştırılmış difüzyon arasındaki yapısal ve işlevsel farkları karşılaştırmak"
+  - "Ozmozun su moleküllerinin çok yoğun olduğu ortamdan az yoğun olduğu ortama pasif geçişi olduğunu açıklamak"
+  - "Hipotonik, izotonik ve hipertonik çözeltilerde hayvan ve bitki hücrelerinde gelişen hemoliz, turgor, plazmoliz ve deplazmoliz olaylarını yorumlamak"
+  - "Ozmotik basınç (OB), turgor basıncı (TB) ve emme kuvveti (EK = OB − TB) ilişkisini hesaplamalarda kullanmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import OsmosisTonicitySim from '../../../components/sims/OsmosisTonicitySim.astro';
+
+## Parfüm kokusu odaya nasıl yayılır, marul yaprağı suda neden dirilir?
+
+Bir odanın köşesinde parfüm sıktığında birkaç saniye içinde koku tüm odaya yayılır. Kimse parfüm moleküllerini eliyle itmedi, hiçbir motor çalışmadı; moleküller yalnızca kendi kinetik enerjileriyle **çok yoğun oldukları yerden az yoğun oldukları yere** dağıldı. İşte canlı hücrelerde de enerji (**ATP**) harcanmadan, derişim farkı (konsantrasyon gradyanı) yönünde gerçekleşen tüm madde geçişlerine **pasif taşıma** denir.
+
+Pasif taşıma canlılık şartı aramaz; cansız bir hücre zarında veya yapay bir diyaliz torbasında bile derişim eşitleninceye kadar devam eder. Ancak unutma: Derişimler eşitlendiğinde moleküller durmaz! İki yöndeki geçiş hızı birbirine eşit olur ve **net geçiş sıfırlanır** (dinamik denge).
+
+### Basit Difüzyon ve Kolaylaştırılmış Difüzyon
+
+Pasif taşıma, taşınan maddenin niteliğine göre üç biçimde karşımıza çıkar:
+
+1. **Basit Difüzyon:** $\text{O}_2$, $\text{CO}_2$ gibi küçük apolar gazlar ve yağda çözünen moleküller doğrudan fosfolipit çift tabakadan geçer. Taşıyıcı protein veya kanal kullanılmaz. Sıcaklık, derişim farkı ve zar yüzey alanı arttıkça difüzyon hızlanır; molekül büyüklüğü arttıkça yavaşlar.
+2. **Kolaylaştırılmış Difüzyon:** Glikoz, fruktoz, amino asitler ve bazı iyonlar lipit çekirdekten geçemedikleri için zardaki özel **kanal proteinleri** veya **taşıyıcı (permeaz) proteinler** yardımıyla çok yoğun oldukları taraftan az yoğun oldukları tarafa taşınır. Hâlâ **ATP harcanmaz**, ancak taşıyıcı protein sayısı sınırlı olduğundan yüksek derişimde taşıma hızı bir doygunluk (maksimum) değerine ulaşır.
+3. **Ozmoz:** Suyun seçici geçirgen bir zardan **su derişiminin yüksek olduğu** (çözünenin az olduğu) taraftan **su derişiminin düşük olduğu** (çözünenin çok olduğu) tarafa doğru difüzyonudur. Su molekülleri kısmen fosfolipit tabakadan sızsa da hücrelerin çoğunda **akuaporin** adı verilen özel su kanallarından çok hızlı geçer.
+
+### Tonisite: Hipotonik, İzotonik ve Hipertonik Ortamlar
+
+Bir çözeltinin hücre içiyle karşılaştırıldığında hücrenin su alıp vermesine yol açma gücüne **tonisite** denir. İnsan alyuvarının sitoplazması yaklaşık **%0,9 $\text{NaCl}$** (serum fizyolojik) derişimine eşdeğerdir. Şimdi hücreyi üç farklı ortama koyduğumuzda neler olduğunu yan yana görelim:
+
+| Ortam Türü | Dış Çözünen Derişimi | Net Su Hareketi | Hayvan Hücresi (Alyuvar) | Bitki Hücresi (Çeperli) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Hipotonik** (Az yoğun) | Hücre içinden **düşük** ($< \%0{,}9$) | Hücre **içine** girer | Şişer ve çepersiz olduğu için patlar (**Hemoliz**) | Şişer, koful büyür ama selüloz çeper patlamayı önler (**Turgor**) |
+| **İzotonik** (Eş yoğun) | Hücre içi ile **eşit** ($= \%0{,}9$) | Net hareket **sıfır** (Dengede) | Normal bikonkav formunu korur (**Optimal**) | Normal / hafif gevşek durumdadır |
+| **Hipertonik** (Çok yoğun) | Hücre içinden **yüksek** ($> \%0{,}9$) | Hücre **dışına** çıkar | Su kaybedip büzülür (**Krenasyon / Büzülme**) | Su kaybeder, plazma zarı çeperden ayrılır (**Plazmoliz**) |
+
+Plazmolize uğramış (büzülmüş) bir bitki hücresini yeniden **hipotonik** (saf su gibi) bir ortama alırsan, hücre tekrar su emerek eski hâline döner; bu geri dönüş olayına **deplazmoliz** denir. Pazar tezgâhında pörsümüş marul yapraklarına su serpildiğinde birkaç dakika içinde yeniden çıtır çıtır dikleşmesi tam olarak deplazmoliz ve turgor basıncının eseridir!
+
+<Callout type="formul" title="Ozmotik Basınç (OB), Turgor Basıncı (TB) ve Emme Kuvveti (EK)">
+Hücre içindeki çözünmüş maddelerin suyu çekme isteğine **ozmotik basınç ($\text{OB}$)**, hücre içindeki suyun zara ve çepere yaptığı dışa dönük itme basıncına **turgor basıncı ($\text{TB}$)** denir. Hücrenin dışarıdan su çekme gücünü veren **emme kuvveti ($\text{EK}$)** şu bağıntıyla hesaplanır:
+$$
+\text{EK} = \text{OB} - \text{TB}
+$$
+- Hücre su aldıkça $\text{OB}$ azalır, $\text{TB}$ artar $\implies \text{EK}$ azalır.
+- Tam turgor (ozmotik denge) anında $\text{OB} = \text{TB}$ olur ve $\text{EK} = 0$ değerine iner.
+</Callout>
+
+<Callout type="dikkat" title="Sınavların en sık şaşırttığı iki kavram: Plazmoliz ve Hemoliz!">
+Bitki, mantar ve bakteri hücrelerinde dayanıklı **hücre çeperi** bulunduğu için hipotonik ortamda **hemoliz (patlama) görülmez**; bunun yerine hücre maksimum **turgor** durumuna ulaşır. İkinci tuzak: Çözünen madde derişimi ile su derişimi **ters orantılıdır**! "%20 şeker çözeltisi" demek "%80 su" demektir; "%5 şeker çözeltisi" ise "%95 su" demektir. Su her zaman çözünenin **az** olduğu (%5) taraftan **çok** olduğu (%20) tarafa geçer.
+</Callout>
+
+## Simülasyonla keşfet: Alyuvar ve bitki hücresini aynı banyoda test et
+
+Aşağıdaki Ozmoz ve Tonisite Laboratuvarı'nda 3 adımlı deneyi gerçekleştir:
+
+1. **İzotonik dengeyi incele:** Sürgü başlangıçta **%0,9 NaCl** konumundadır. İki yöndeki su oklarının eşit olduğunu, hem alyuvarın hem de bitki hücresinin kararlı kaldığını gözlemle.
+2. **Hipotonik şoku uygula:** **Hipotonik (%0,1)** butonuna tıkla. Net su akışının her iki hücrenin de **içine** döndüğünü izle: Çepersiz alyuvar şişip **hemoliz** olurken, bitki hücresinin merkezi kofulunun şişip zarı selüloz çepere yaslayarak **turgor** hâline geçtiğini fark et.
+3. **Hipertonik ortama geç:** **Hipertonik (%1,8)** butonuna bas. Suyun dışarı çıkmasıyla alyuvarın dikenli biçimde büzüldüğünü, bitki hücresinde ise zarın yeşil çeperden koparak içeri çekildiğini (**plazmoliz**) gözlemle.
+
+<OsmosisTonicitySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Aynı dış çözelti, çepersiz hayvan hücresi için ölümcül (hemoliz) olurken çeperli bitki hücresi için en sağlıklı yaşam koşulu (turgor) olabilir! İşte bu yüzden damar içi serumlar insan kanına tam **izotonik** (%0,9 $\text{NaCl}$) hazırlanırken, saksı bitkilerini neredeyse saf suyla (**hipotonik**) sulamak onları dik ve canlı tutar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Su potansiyeli (Ψ) ve Fick difüzyon yasası">
+Bitki fizyolojisinde ozmoz yönü **su potansiyeli ($\Psi = \Psi_s + \Psi_p$)** ile nicel olarak ifade edilir. Burada $\Psi_s = -iCRT$ çözünen (ozmotik) potansiyeli (daima $\le 0$), $\Psi_p$ ise basınç (turgor) potansiyelidir. Su daima **yüksek $\Psi$** değerinden **düşük $\Psi$** değerine akar. Saf suyun atmosfer basıncındaki su potansiyeli $\Psi = 0\ \text{MPa}$'dır. Basit difüzyon akısı ise Fick'in Birinci Yasası ($J = -D \frac{\Delta C}{\Delta x}$) ile tanımlanır; zar kalınlığı ($\Delta x$) arttıkça difüzyon akısı ters orantılı olarak azalır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Emme kuvveti ve su geçiş yönü">
+Başlangıçta ozmotik basıncı $\text{OB} = 12\ \text{atm}$ ve turgor basıncı $\text{TB} = 4\ \text{atm}$ olan bir bitki hücresi, saf su dolu bir kaba bırakılıyor.
+1. Hücrenin başlangıçtaki **emme kuvveti ($\text{EK}$)** kaç $\text{atm}$'dir?
+2. Hücre su alıp tam dengeye ulaştığında $\text{OB}$, $\text{TB}$ ve $\text{EK}$ nasıl değişir?
+
+<Fragment slot="cozum">
+**1. Adım — Başlangıç emme kuvvetini hesapla:**
+$$
+\text{EK} = \text{OB} - \text{TB} = 12 - 4 = 8\ \text{atm}
+$$
+
+**2. Adım — Dengeye giderken değişimi yorumla:**
+Saf su hücreye göre **hipotoniktir**. Hücre ozmozla içeri su aldıkça sitoplazma seyrelir ($\text{OB}$ azalır), koful büyüyerek çepere daha çok baskı yapar ($\text{TB}$ artar). Sonuç olarak aradaki fark olan **$\text{EK}$ azalır** ve $\text{OB} = \text{TB}$ olduğunda $\text{EK} = 0\ \text{atm}$ değerine ulaşır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): U-borusunda yarı geçirgen zar ve şeker çözeltileri">
+Tabanında yalnızca suya geçirgen (sakkaroza geçirgen olmayan) yarı geçirgen bir zar bulunan U-borusunun **A koluna** %10 sakkaroz, **B koluna** ise %30 sakkaroz içeren eşit hacimli çözeltiler konuluyor. Bir süre sonra hangi kolda sıvı seviyesi yükselir ve iki kolun sakkaroz yüzdesi tamamen eşitlenebilir mi?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler sakkarozun da çoktan aza geçip yüzdeleri eşitleyeceğini düşünebilir; ancak soru zarın **yalnızca suya geçirgen** olduğunu belirtiyor!
+
+**1. Adım — Su yüzdelerini karşılaştır:**
+- **A kolu:** %10 sakkaroz $\implies$ **%90 su** (daha çok su).
+- **B kolu:** %30 sakkaroz $\implies$ **%70 su** (daha az su).
+
+**2. Adım — Ozmoz yönünü ve dengeyi belirle:**
+Su, çok olduğu **A kolundan** az olduğu **B koluna** doğru geçer. Bu nedenle **B kolundaki sıvı seviyesi yükselir**, A kolunda düşer. B kolundaki yükselen sıvı sütununun oluşturduğu hidrostatik basınç ozmotik çekimi dengelediğinde net su geçişi durur; sakkaroz geçemediği için iki kolun derişimi **yaklaşır ama tamamen eşitlenmez** (B kolu hâlâ biraz daha derişik kalır). ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir bitki hücresi önce hipertonik, ardından hipotonik bir ortama konulduğunda sırasıyla hangi iki olay gözlenir?"
+  options={[
+    "Hemoliz → Turgor",
+    "Plazmoliz → Deplazmoliz",
+    "Deplazmoliz → Plazmoliz",
+    "Turgor → Krenasyon"
+  ]}
+  answer={1}
+  explanation="Hipertonik ortamda bitki hücresi su kaybederek büzülür (**plazmoliz**). Ardından hipotonik ortama alındığında yeniden su emerek eski hâline döner (**deplazmoliz**). Çeperli olduğu için hemoliz olmaz."
+/>
+
+<NumericQuestion
+  question="Ozmotik basıncı $15\ \text{atm}$ ve emme kuvveti $9\ \text{atm}$ olan bir bitki hücresinin turgor basıncı ($\text{TB}$) kaç $\text{atm}$'dir?"
+  answer={6}
+  tolerance={0.01}
+  unit="atm"
+  hint="$\text{EK} = \text{OB} - \text{TB}$ formülünde $\text{TB} = \text{OB} - \text{EK}$ yaz."
+  explanation="$\text{TB} = \text{OB} - \text{EK} = 15 - 9 = 6\ \text{atm}$."
+/>
+
+<NumericQuestion
+  question="İnsan alyuvarları için izotonik olan serum fizyolojik çözeltisi %0,9 $\text{NaCl}$ içerir. $500\ \text{mL}$ serum fizyolojik hazırlamak için kaç gram $\text{NaCl}$ gereklidir?"
+  answer={4.5}
+  tolerance={0.02}
+  unit="g"
+  hint="$100\ \text{mL}$ çözeltide $0{,}9\ \text{g}$ tuz varsa, $500\ \text{mL}$'de bunun $5$ katı vardır."
+  explanation="$500 \times \frac{0{,}9}{100} = 4{,}5\ \text{g}$ $\text{NaCl}$ gereklidir."
+/>
+
+## Özet
+
+- **Pasif taşıma** (basit difüzyon, kolaylaştırılmış difüzyon, ozmoz) derişim gradyanı yönünde gerçekleşir ve **ATP harcanmaz**.
+- **Ozmoz**, suyun seçici geçirgen zardan çözünenin az olduğu (**hipotonik**) taraftan çok olduğu (**hipertonik**) tarafa net geçişidir.
+- Hayvan hücreleri hipotonik ortamda **hemoliz** olup patlarken, çeperli bitki hücreleri **turgor** durumuna geçer; hipertonik ortamda bitki hücreleri **plazmoliz** olur.
+- Hücrenin su çekme gücü **$\text{EK} = \text{OB} - \text{TB}$** bağıntısıyla izlenir.

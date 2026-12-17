@@ -1,0 +1,164 @@
+---
+title: "Popülasyon Dinamiği: Dağılım, J-Eğrisi ve S-Eğrisi Büyüme"
+description: "Popülasyon yoğunluğu ve dağılım biçimleri, üstel (J-tipi) ve lojistik (S-tipi) büyüme modelleri, taşıma kapasitesi, çevre direnci ve yaş piramitleri."
+unit: populasyon-ve-komunite-ekolojisi
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - "Popülasyon yoğunluğu, dağılım desenleri ve popülasyon büyüklüğünü değiştiren temel faktörleri açıklamak"
+  - "Üstel (J-eğrisi) ve lojistik (S-eğrisi) popülasyon büyüme modellerini taşıma kapasitesi (K) ve çevre direnci üzerinden karşılaştırmak"
+  - "r-seçilimli ve K-seçilimli yaşam stratejileri ile hayatta kalma eğrilerini (Tip I, II, III) yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PopGrowthSim from '../../../components/sims/PopGrowthSim.astro';
+
+## Tek bir bakteri neden bir haftada Dünya'yı kaplamıyor?
+
+Laboratuvarda besin dolu sıcak bir petri kabına tek bir *Escherichia coli* bakterisi koyduğunu hayal et. Uygun koşullarda bu bakteri her 20 dakikada bir ikiye bölünür: 1, 2, 4, 8, 16… Eğer önünde hiçbir engel olmasaydı, yalnızca 36 saat sonra bu bakterilerin oluşturduğu tabaka tüm Dünya'nın yüzeyini diz boyu örtebilirdi! Peki gerçek doğada neden her yer bakterilerle, çekirgelerle ya da tavşanlarla dolup taşmıyor? Çünkü hiçbir ekosistem sonsuz besin, sonsuz alan ve sıfır hastalık sunmaz. İşte aynı türden bireylerin belirli bir alanda ve belirli bir zaman diliminde oluşturduğu toplulukların — yani **popülasyonların** — sayıca nasıl artıp azaldığını inceleyen bilim dalına **popülasyon ekolojisi** diyoruz.
+
+Bir popülasyonu tanımlarken yalnızca birey sayısına ($N$) bakmak yetmez. **Popülasyon yoğunluğu** (birim alan veya hacimdeki birey sayısı; örneğin kilometrekare başına 40 kızıl geyik) ve **dağılım biçimi** de yaşamsal ipuçları verir. Doğada bireyler mekâna üç temel biçimde yayılır:
+
+1. **Kümeli Dağılım (En Yaygın):** Kaynakların yamalı olduğu ya da avcılardan korunmak için sürü oluşturmanın avantaj sağladığı durumlarda görülür (kurt sürüleri, balık sürüleri, su kenarındaki söğüt ağaçları).
+2. **Düzenli (Tekdüze) Dağılım:** Bireyler arasında sert alan savunması (bölgecilik) veya kimyasal engel (allelopati) bulunduğunda ortaya çıkar (penguen yuvaları, çöl çalıları).
+3. **Rastgele Dağılım:** Çevre koşullarının homojen olduğu ve bireylerin birbirini itip çekmediği nadir durumlarda görülür (rüzgârla yayılan karahindiba tohumları).
+
+### Popülasyon Büyüklüğünü Değiştiren Dört Temel Kuvvet
+
+Bir popülasyonun birey sayısındaki değişim ($\Delta N$) aslında çok sade bir muhasebe dengesine dayanır: popülasyona yeni birey kazandıran **doğum ($B$)** ve **içe göç ($I$)** ile popülasyondan birey eksilten **ölüm ($D$)** ve **dışa göç ($E$)**. Eğer $(B + I) > (D + E)$ ise popülasyon **büyür**, eşitse **dengededir**, küçükse **küçülür**.
+
+### Üstel (J-Eğrisi) vs. Lojistik (S-Eğrisi) Büyüme
+
+Bir popülasyon yeni bir adaya ulaştığında ya da laboratuvar ortamında kaynaklar sınırsızken büyüme hızı mevcut birey sayısıyla doğru orantılıdır. Bu duruma **üstel büyüme** denir ve grafiği **"J" harfine** benzer. Ancak doğada birey sayısı arttıkça besin azalır, atıklar birikir, hastalıklar kolayca bulaşır ve avcılar bölgeye çekilir. Popülasyonun büyümesini frenleyen bu dış ve iç faktörlerin tamamına **çevre direnci** adı verilir.
+
+Çevre direnci devreye girdiğinde popülasyon, o habitatın sürdürülebilir biçimde destekleyebileceği maksimum birey sayısına — yani **taşıma kapasitesine ($K$)** — yaklaşır. Bu gerçekçi büyüme modeline **lojistik büyüme** denir ve grafiği **"S" harfine** benzer. Lojistik eğrinin en şaşırtıcı matematiksel özelliği şudur: Popülasyonun **birey sayısı** $K$'ye doğru artarken, **büyüme hızı ($dN/dt$)** en yüksek değerine $N = K$ noktasında değil, tam ortada yani **$N = K/2$** noktasında ulaşır! Çünkü $N$ çok küçükken üreyecek birey azdır; $N$, $K$'ye çok yaklaştığında ise çevre direnci freni sonuna kadar basar.
+
+| Özellik | Üstel Büyüme (J-Eğrisi) | Lojistik Büyüme (S-Eğrisi) |
+| :--- | :--- | :--- |
+| **Kaynak Durumu** | Sınırsız besin ve yaşam alanı | Sınırlı kaynaklar ve artan rekabet |
+| **Çevre Direnci** | İhmal edilir (sıfır kabul edilir) | Birey sayısı arttıkça yükselir |
+| **Taşıma Kapasitesi ($K$)** | Yoktur; teorik olarak sonsuza gider | Vardır; popülasyon $K$ civarında dengelenir |
+| **Büyüme Hızı ($dN/dt$)** | $N$ arttıkça sürekli hızlanır | $N = K/2$ iken maksimum, $N = K$ iken $0$ olur |
+| **Doğadaki Örnekler** | Bakteri kolonisi başlangıcı, istilacı türler | Ormandaki geyikler, göldeki balık popülasyonları |
+
+### Yaşam Stratejileri ($r$ ve $K$ Seçilimi) ile Hayatta Kalma Eğrileri
+
+Canlılar evrimsel süreçte iki uç yaşam stratejisine doğru özelleşmiştir. **$r$-seçilimli türler** (sivrisinekler, fareler, tek yıllık otlar) çok sayıda küçük yavru üretir, yavru bakımı neredeyse yoktur ve kararsız ortamlarda hızla çoğalırlar. **$K$-seçilimli türler** (filler, balinalar, insanlar, meşe ağaçları) ise az sayıda ama iyi korunan yavru üretir, uzun ömürlüdür ve taşıma kapasitesine yakın kararlı ekosistemlerde rekabet üstünlüğü kurar.
+
+Bu stratejiler **hayatta kalma eğrilerine** de yansır:
+- **Tip I Eğrisi (İnsan, Fil):** Genç ve orta yaşlarda hayatta kalma oranı çok yüksektir; ölümler yaşlılıkta yoğunlaşır.
+- **Tip II Eğrisi (Kuşlar, Sincaplar, Hidra):** Yaşamın her döneminde ölüm olasılığı neredeyse sabittir (düz çizgi).
+- **Tip III Eğrisi (İstiridye, Kurbağa, Deniz Kaplumbağası):** Milyonlarca yumurta bırakılır, yavruların büyük çoğunluğu erken dönemde ölür; ancak yetişkinliğe ulaşabilen az sayıdaki birey uzun yaşar.
+
+<Callout type="formul" title="Üstel ve Lojistik Popülasyon Büyüme Denklemleri">
+Üstel (J-tipi) büyümede anlık büyüme hızı:
+$$
+\frac{dN}{dt} = r_{\max} \cdot N
+$$
+Lojistik (S-tipi) büyümede çevre direnci terimi $\left(1 - \dfrac{N}{K}\right)$ eklenir:
+$$
+\frac{dN}{dt} = r_{\max} \cdot N \left(\frac{K - N}{K}\right)
+$$
+Burada $N$ birey sayısı, $r_{\max}$ içsel büyüme hızı, $K$ taşıma kapasitesidir. Maksimum büyüme hızı $N = K/2$ noktasında elde edilir ve değeri $\left(\dfrac{dN}{dt}\right)_{\max} = \dfrac{r_{\max} \cdot K}{4}$ olur.
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en sık yapılan hata: Yoğunluğa bağlı ve bağımsız faktörler">
+Çevre direncini oluşturan faktörler ikiye ayrılır. **Yoğunluğa bağlı faktörler** (besin kıtlığı, bulaşıcı hastalıklar, avlanma, alan rekabeti) popülasyon kalabalıklaştıkça daha sert etki eder. Buna karşılık don olayı, volkanik patlama, sel veya orman yangını gibi **yoğunluktan bağımsız faktörler** popülasyonda 10 birey de olsa 10.000 birey de olsa benzer oranda yıkım yaratır. Sınavlarda "ani kuraklık yoğunluğa bağlıdır" gibi çeldiricilere kanma!
+</Callout>
+
+## Simülasyonla keşfet: $r$ ve $K$ değiştikçe büyüme eğrisi nasıl şekillenir?
+
+Aşağıdaki etkileşimli simülasyonda içsel büyüme hızı ($r$) ve taşıma kapasitesi ($K$) sürgülerini kullanarak 3 adımlı deneyi gerçekleştir:
+
+1. **Klasik lojistik dengeyi gör:** **🦌 Klasik (r=0,35, K=600)** düğmesine tıkla. Mavi **S-eğrisi** ile kesikli **J-eğrisi** arasındaki kırmızı taralı alanın **çevre direncini** temsil ettiğini ve yeşil noktanın tam $K/2 = 300$ bireyde maksimum hıza ulaştığını gözle.
+2. **Taşıma kapasitesini artır:** $K$ sürgüsünü $600$'den $1000$'e çek. Sağdaki parabolik $dN/dt$ grafiğinin tepe noktasının nasıl yükseldiğini ve $K/2$'nin $500$'e kaydığını incele.
+3. **Büyüme hızını düşür:** **🐢 Yavaş (r=0,20, K=500)** düğmesine bas. Popülasyonun taşıma kapasitesine çok daha geç ulaştığını ve 20. yıldaki birey sayısının belirgin biçimde azaldığını doğrula.
+
+<PopGrowthSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Sağdaki parabol grafiği, sürdürülebilir balıkçılık ve ormancılık yönetiminin temel kuralını gösterir: Bir balık popülasyonundan her yıl en fazla ürün alabilmek (maksimum sürdürülebilir verim) için popülasyonu $K$ düzeyinde değil, tam **$K/2$** düzeyinde tutmak gerekir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Allee Etkisi ve Kritik Eşik">
+Klasik lojistik modelde $N$ ne kadar küçük olursa olsun $r > 0$ olduğu sürece popülasyonun toparlanacağı varsayılır. Oysa gerçek doğada birçok sürü hayvanı (Afrika yaban köpeği, göçmen güvercinler) çok düşük yoğunluklarda eş bulmakta, avlanmakta veya yırtıcılara karşı savunmada zorlanır. Birey sayısı kritik bir eşiğin altına indiğinde büyüme hızının negatife düşmesine **Allee etkisi** denir; bu etki nesli tehlike altındaki türlerin geri dönüşünü zorlaştıran en büyük ekolojik engellerden biridir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Lojistik büyüme hızının hesaplanması">
+Taşıma kapasitesi $K = 800$ birey ve içsel büyüme hızı $r_{\max} = 0{,}4\ \text{yıl}^{-1}$ olan bir kızıl geyik popülasyonunda şu an $N = 200$ birey bulunmaktadır. Bu andaki yıllık büyüme hızı ($dN/dt$) kaç birey/yıl olur?
+
+<Fragment slot="cozum">
+**1. Adım — Lojistik büyüme formülünü yaz:**
+$$
+\frac{dN}{dt} = r_{\max} \cdot N \left(\frac{K - N}{K}\right)
+$$
+
+**2. Adım — Verilen değerleri yerine koy:**
+$r_{\max} = 0{,}4$, $N = 200$, $K = 800$:
+$$
+\frac{dN}{dt} = 0{,}4 \times 200 \times \left(\frac{800 - 200}{800}\right) = 80 \times \frac{600}{800} = 80 \times 0{,}75 = 60\ \text{birey/yıl}
+$$
+
+**Kontrol:** Eğer çevre direnci olmasaydı (üstel büyüme) hız $80\ \text{birey/yıl}$ olacaktı; ancak taşıma kapasitesinin %25'i dolduğu için büyüme hızı %25 oranında frenlenip $60\ \text{birey/yıl}$ değerine indi. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Yaş piramitleri ve büyüme yönü">
+Üç farklı insan popülasyonunun yaş piramitleri incelendiğinde;
+- **A popülasyonu:** Tabanı çok geniş (genç nüfus fazla), tepesi sivri üçgen biçiminde.
+- **B popülasyonu:** Tabanı daralmış, orta yaş grubu en geniş çömlek biçiminde.
+- **C popülasyonu:** Tabandan orta yaşlara kadar neredeyse dikey kenarlı silindir biçiminde.
+
+Bu üç popülasyonun yakın gelecekteki büyüme eğilimlerini eşleştir.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Piramidin yalnızca toplam yüksekliğine değil, **üreme öncesi (0–14 yaş)** tabanının **üreme çağındaki (15–44 yaş)** gövdeye oranına bakmalısın!
+
+- **A popülasyonu (Hızla büyüyen):** Geniş taban, önümüzdeki yıllarda üreme çağına girecek çok büyük bir genç kuşak olduğunu gösterir; doğum oranı ölüm oranından çok yüksektir.
+- **B popülasyonu (Küçülen / Gerileyen):** Dar taban, yeni doğan sayısının kendini yenileme düzeyinin altına düştüğünü gösterir (örneğin Japonya veya bazı Avrupa ülkeleri).
+- **C popülasyonu (Dengeli / Kararlı):** Doğum ve ölüm oranları birbirine yakındır; popülasyon büyüklüğü neredeyse sabit kalır.
+
+**Sonuç:** A = Büyüyen, B = Küçülen, C = Dengeli popülasyondur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Taşıma kapasitesi K = 1000 olan lojistik (S-eğrisi) büyüyen bir popülasyonda, çevre direncinin etkisiyle toplam birey sayısı artmaya devam ederken popülasyonun büyüme hızı (dN/dt) hangi birey sayısında en yüksek değerine ulaşır?"
+  options={[
+    "N = 100 bireyde",
+    "N = 500 bireyde (K/2 noktasında)",
+    "N = 900 bireyde",
+    "N = 1000 bireyde (taşıma kapasitesinde)"
+  ]}
+  answer={1}
+  explanation="Lojistik büyüme denklemi dN/dt = rN(1 - N/K) bir parabol oluşturur ve tepe noktası tam N = K/2 değerindedir. K = 1000 için maksimum büyüme hızı N = 500 bireyde gerçekleşir; N = 1000 olduğunda büyüme hızı sıfıra iner."
+/>
+
+<NumericQuestion
+  question="Bir popülasyonda bir yıl içinde 140 doğum, 85 ölüm, 25 içe göç ve 40 dışa göç gerçekleşmiştir. Bu popülasyonun birey sayısındaki net değişim ($\Delta N$) kaç bireydir?"
+  answer={40}
+  tolerance={0.5}
+  unit="birey"
+  hint="$\Delta N = (\text{Doğum} + \text{İçe Göç}) - (\text{Ölüm} + \text{Dışa Göç})$ bağıntısını kullan."
+  explanation="$\Delta N = (140 + 25) - (85 + 40) = 165 - 125 = +40$ bireydir; yani popülasyon 40 birey büyümüştür."
+/>
+
+<NumericQuestion
+  question="İçsel büyüme hızı $r_{\max} = 0{,}5\ \text{yıl}^{-1}$ ve taşıma kapasitesi $K = 600$ birey olan lojistik bir popülasyonun ulaşabileceği maksimum büyüme hızı kaç birey/yıl olur?"
+  answer={75}
+  tolerance={0.5}
+  unit="birey/yıl"
+  hint="Maksimum büyüme hızı $N = K/2 = 300$ noktasında $\left(dN/dt\right)_{\max} = r_{\max} \cdot K / 4$ formülüyle bulunur."
+  explanation="$\left(dN/dt\right)_{\max} = \frac{0{,}5 \times 600}{4} = 75\ \text{birey/yıl}$ olarak hesaplanır."
+/>
+
+## Özet
+
+- **Popülasyon**, belirli bir alanda aynı anda yaşayan aynı türden bireylerin topluluğudur; büyüklüğü doğum, ölüm, içe göç ve dışa göç dengesiyle değişir.
+- Sınırsız kaynakta **üstel (J-eğrisi)** büyüme görülürken, gerçek ekosistemlerde **çevre direnci** nedeniyle **lojistik (S-eğrisi)** büyüme gerçekleşir ve popülasyon **taşıma kapasitesi ($K$)** civarında dengelenir.
+- Lojistik büyümede hız ($dN/dt$) $N = K/2$ noktasında maksimumdur, $N = K$ olduğunda sıfıra düşer.
+- Canlılar üreme stratejilerine göre **$r$-seçilimli** (çok yavru, az bakım) veya **$K$-seçilimli** (az yavru, yüksek bakım) olarak ayrılır; yaş piramitleri ise popülasyonun gelecekteki büyüme yönünü öngörmeyi sağlar.

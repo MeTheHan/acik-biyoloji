@@ -1,0 +1,147 @@
+---
+title: "Türler, Türleşme ve Filogenetik Ağaçlar"
+description: "Biyolojik tür kavramı, üreme izolasyonu mekanizmaları, allopatrik ve simpatrik türleşme, homolog-analog organ ayrımı, yakınsak evrim ve kladogram (filogenetik ağaç) okuma."
+unit: evrim-ve-dogal-secilim
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Biyolojik tür kavramını ve zigot öncesi ile zigot sonrası üreme izolasyonu engellerini açıklamak"
+  - "Allopatrik ve simpatrik türleşme mekanizmalarını karşılaştırmak"
+  - "Homolog ve analog yapıları ayırt ederek filogenetik ağaçlarda ortak ata ve monofiletik kladları okumak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PhylogenyTreeSim from '../../../components/sims/PhylogenyTreeSim.astro';
+
+## Bir türden nasıl iki ayrı tür doğar?
+
+Şu ana kadar tek bir popülasyonun içinde alel frekanslarının nasıl değiştiğini (*mikroevrim*) gördük. Peki doğadaki milyonlarca farklı tür — aslanlar, kaplanlar, orkide türleri, Galapagos ispinozları — tek bir ortak atadan dallanarak nasıl ortaya çıktı? İşte yeni türlerin oluşum sürecine **türleşme (makroevrim)** denir.
+
+Önce temel tanımı netleştirelim: Ernst Mayr'ın **Biyolojik Tür Kavramı**'na göre **tür**, doğada birbirleriyle çiftleşebilen ve **verimli (kısır olmayan) yavrular** verebilen, ancak başka gruplarla üreme açısından yalıtılmış popülasyonlar topluluğudur. Örneğin at ile eşek çiftleşip katır oluşturabilir; ancak katır kısır olduğu için at ve eşek aynı tür değildir. (Elbette bakteriler gibi eşeysiz üreyen canlılar ve fosiller için morfolojik ve filogenetik tür kavramları da kullanılır.)
+
+### Üreme İzolasyonu: Türleri Birbirinden Ayrı Tutan Engeller
+
+İki popülasyonun ayrı türlere dönüşmesi için aralarındaki **gen akışının kesilmesi** gerekir. Gen akışını durduran mekanizmalar döllenmeden önce veya sonra devreye girmelerine göre ikiye ayrılır:
+
+- **Zigot Öncesi (Prezigotik) Engeller:** Çiftleşmeyi veya döllenmeyi engeller. Habitat izolasyonu (biri suda biri karada yaşar), zamansal izolasyon (biri baharda biri yazın çiftleşir), davranışsal izolasyon (farklı kur dansları veya kuş şarkıları), mekanik izolasyon ve gamet uyuşmazlığı bu gruptadır.
+- **Zigot Sonrası (Postzigotik) Engeller:** Döllenme gerçekleşse bile melez yavrunun yaşam şansı düşüktür (*melez yaşayamaması*), melez kısırdır (*melez kısırlığı*, örneğin katır) veya ikinci kuşak melezler zayıf doğar (*melez çöküşü*).
+
+### Allopatrik ve Simpatrik Türleşme
+
+Türleşme coğrafi bağlama göre iki ana yolla gerçekleşir:
+
+1. **Allopatrik Türleşme (Coğrafi Ayrılma):** Bir popülasyon dağ oluşumu, nehir, kanyon veya deniz seviyesi yükselmesi gibi fiziksel bir bariyerle ikiye bölünür. Gen akışı kesilen iki grup farklı çevrelerde farklı doğal seçilim, mutasyon ve genetik sürüklenme yaşar; zamanla üreme izolasyonu gelişir ve bariyer kalksa bile artık çiftleşemezler.
+2. **Simpatrik Türleşme (Aynı Coğrafyada Türleşme):** Fiziksel bir engel olmadan, aynı yaşam alanı içinde gen akışı kesilir. Bitkilerde kromozom takımının katlanması (**poliploidi**, örneğin $2n \to 4n$) tek bir nesilde yeni bir tür yaratabilir! Hayvanlarda ise farklı besin nişlerine yönelim veya eşeysel seçilim (örneğin Victoria Gölü'ndeki çiklit balıklarının farklı renkli eşleri seçmesi) simpatrik türleşmeye yol açar.
+
+### Homoloji, Analoji ve Filogenetik Ağaçlar (Kladistik)
+
+Canlıların evrimsel akrabalık geçmişine **filogeni**, bunu dallanan bir diyagramla gösteren şemaya **filogenetik ağaç (kladogram)** denir. Doğru bir ağaç çizebilmek için benzerliklerin kaynağını ayırt etmemiz şarttır:
+
+| Karşılaştırma | Homolog Yapılar | Analog Yapılar |
+| :--- | :--- | :--- |
+| **Köken** | **Ortak atadan** miras alınmıştır | Ortak atadan gelmez; **bağımsız** evrimleşmiştir |
+| **Evrimsel Süreç** | Iraksak (divergent) evrim | **Yakınsak (konvergent) evrim** (benzer çevre baskısı) |
+| **Temel Yapı / Görev** | Anatomik yapı planı benzer, görev farklı olabilir | Görev benzer, anatomik ve embriyolojik köken farklı |
+| **Klasik Örnek** | İnsan kolu, balina yüzgeci, yarasa kanadı | Kuş kanadı ile sinek kanadı; yunus ile köpekbalığı yüzgeci |
+
+Modern sistematik (**kladistik**), canlıları **ortak türemiş karakterlere (sinapomorfilere)** göre gruplar. Tek bir ortak ata ve ondan türeyen **tüm** torunları içeren gruba **monofiletik grup (klad)** denir.
+
+<Callout type="formul" title="Moleküler Saat ve Evrimsel Uzaklık Yaklaşımı">
+Fosil kayıtlarına ek olarak, türlerin DNA veya protein dizilerindeki (örneğin sitokrom $c$ veya rRNA) nötr mutasyon farkları **moleküler saat** olarak kullanılır. Sabit ortalama yer değiştirme hızı ($r$) varsayımı altında iki türün ortak atadan ayrılma zamanı ($t$) ile diziler arasındaki genetik fark ($D$) yaklaşık olarak orantılıdır:
+$$
+D \approx 2 \cdot r \cdot t \implies t \approx \frac{D}{2r}
+$$
+Çarpanın $2$ olmasının nedeni, ortak atadan ayrıldıktan sonra **her iki dalın da** bağımsız olarak $t$ süresi boyunca mutasyon biriktirmesidir!
+</Callout>
+
+<Callout type="dikkat" title="Kladogram okurken yapılan en büyük hata: Uçları soldan sağa okumak!">
+Bir filogenetik ağaçta iki türün **yan yana çizilmiş olması** onların en yakın akraba olduğu anlamına gelmez! Her düğüm (ortak ata) bir mobil askı gibi kendi ekseni etrafında döndürülebilir. Akrabalığı belirleyen tek şey, iki türün paylaştığı **en yakın ortak ata düğümünün** ne kadar yakın (yukarıda) olduğudur. Örneğin kuşlar ve timsahlar, timsahlarla kertenkelelerden daha yakın bir ortak atayı paylaşır!
+</Callout>
+
+## Simülasyonla keşfet: Omurgalı kladogramında ortak türemiş karakterler
+
+Aşağıdaki etkileşimli omurgalı filogenetik ağacında hem düğmelere hem de ağaç üzerindeki renkli karakter noktalarına tıklayarak 3 adımlı incelemeyi tamamla:
+
+1. **İç içe geçmiş kladları izle:** Sırasıyla **🦴 Omurga**, **🐾 Dört Üye (Tetrapod)** ve **🥚 Amniyotik Yumurta** düğmelerine tıkla. Her yeni türemiş karakterin ağacın daha yukarı bir düğümünde ortaya çıktığını ve kapsadığı kladın giderek daraldığını gör ($5 \to 4 \to 3$ grup).
+2. **Kuşların gerçek akrabalarını doğrula:** **🪶 Tüy** ve **🍼 Süt Bezleri & Kıl** karakterlerine tıkla. Memelilerin amniyot düğümünden ayrıldığını, buna karşılık **kuşların sürüngenlerle en yakın ortak atayı** paylaştığını gözlemle.
+3. **Noktalarla etkileş:** Canvas üzerindeki herhangi bir karakter dairesine doğrudan tıklayarak o karakterin hangi grupları monofiletik bir klad hâlinde birleştirdiğini test et.
+
+<PhylogenyTreeSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+"Amniyotik yumurta" memeli, sürüngen ve kuşlar için **ortak türemiş bir karakterdir (sinapomorfi)**; oysa "omurga" bu üç grup için atadan kalma daha eski bir özelliktir (*simpleziomorfi*). Kladogramda yalnızca türemiş yenilikler, yeni dallanmaları ayırmak için bilgi verir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Maksimum Tutumluluk (Parsimony) İlkesi">
+Aynı türler için onlarca farklı filogenetik ağaç çizilebilir. Biyologlar hangisinin en olası olduğuna nasıl karar verir? **Maksimum tutumluluk (Ockham'ın usturası)** ilkesine göre, verileri açıklamak için **en az sayıda evrimsel değişim (karakter kazanımı veya kaybı)** gerektiren ağaç en doğru hipotez olarak seçilir. Örneğin memeliler ve kuşların her ikisi de sıcakkanlıdır (endoterm); ancak fosil ve DNA verileri sıcakkanlılığın bu iki kolda **bağımsız** (yakınsak) evrimleştiğini, çünkü bunun diğer yüzlerce iskelet ve genetik karakter için çok daha tutumlu bir ağaç verdiğini gösterir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Homolog vs. analog yapı ve yakınsak evrim">
+Balina (memeli) yüzgeci, yarasa (memeli) kanadı ve arı (böcek) kanadı veriliyor. Bu üç yapıdan hangileri birbirine **homolog**, hangileri **analogdur**?
+
+<Fragment slot="cozum">
+**1. Adım — Evrimsel kökeni kontrol et:**
+- **Balina yüzgeci ve yarasa kanadı:** Her ikisi de memeli olduğu için aynı dört üyeli (tetrapod) ortak atanın ön üye kemiklerinden (humerus, radius, ulna, parmak kemikleri) türemiştir. Görevleri farklı (yüzme vs. uçma) olsa da **homologdurlar**.
+- **Yarasa kanadı ve arı kanadı:** İkisi de uçma işlevi görür; ancak yarasa bir omurgalı (kemikli ön üye), arı ise bir eklembacaklıdır (kitin dış iskelet uzantısı). Ortak ataları kanatlı değildi; uçma yeteneği bağımsız olarak (yakınsak evrimle) gelişti. Dolayısıyla **analogdurlar**.
+
+**Sonuç:** Balina yüzgeci–yarasa kanadı **homolog**; yarasa kanadı–arı kanadı **analogdur**. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Moleküler saat ile ayrılma zamanı hesabı">
+Bir gen bölgesinde nötr mutasyon hızı her $1$ milyon yılda dal başına $r = 0{,}5$ nükleotid değişimi olarak biliniyor. İki kardeş türün bu gen dizileri karşılaştırıldığında toplam $D = 12$ nükleotid farkı saptanıyor. Bu iki tür ortak atalarından yaklaşık kaç milyon yıl önce ayrılmıştır?
+
+<Fragment slot="cozum">
+**1. Adım — Moleküler saat formülünü yaz:**
+$$
+D = 2 \cdot r \cdot t \implies t = \frac{D}{2r}
+$$
+
+**2. Adım — Verilenleri yerine koy (2 çarpanını unutma!):**
+$$
+t = \frac{12}{2 \times 0{,}5} = \frac{12}{1{,}0} = 12\ \text{milyon yıl}
+$$
+
+**Kontrol:** Her bir dal $12$ milyon yıl boyunca $12 \times 0{,}5 = 6$ mutasyon biriktirir; iki dal birlikte toplam $6 + 6 = 12$ fark oluşturur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdakilerden hangisi bitkilerde coğrafi bir bariyer olmadan, aynı yaşam alanı içinde tek bir nesilde simpatrik türleşmeye yol açabilen en yaygın mekanizmadır?"
+  options={[
+    "Kıtaların kaymasıyla popülasyonun ikiye ayrılması",
+    "Poliploidi (kromozom takım sayısının katlanması)",
+    "Yakınsak evrimle analog yapılar kazanılması",
+    "Darboğaz etkisiyle popülasyonun küçülmesi"
+  ]}
+  answer={1}
+  explanation="Bitkilerde mayoz hatası sonucu kromozom takımının katlanması (örneğin 2n → 4n poliploidi) yeni bireyin 2n ata popülasyonla verimli melez oluşturmasını anında engeller ve aynı coğrafyada simpatrik türleşme yaratır."
+/>
+
+<NumericQuestion
+  question="Bir omurgalı kladogramında Balık, Amfibi, Memeli, Sürüngen ve Kuş gruplarından kaç tanesi 'amniyotik yumurta' türemiş karakterine sahip olan Amniota kladında yer alır?"
+  answer={3}
+  tolerance={0.05}
+  unit="grup"
+  hint="Balık ve amfibiler yumurtalarını suya bırakır; amniyotik zarlı yumurta karasal üremeyi sağlayan hangi üç grupta görülür?"
+  explanation="Memeliler, sürüngenler ve kuşlar olmak üzere toplam 3 grup Amniota kladını oluşturur."
+/>
+
+<NumericQuestion
+  question="Moleküler saat hızı dal başına milyon yılda $r = 1$ mutasyon olan bir gende iki tür arasında toplam $D = 16$ mutasyon farkı ölçülmüştür. Bu iki tür ortak atalarından kaç milyon yıl önce ayrılmıştır?"
+  answer={8}
+  tolerance={0.1}
+  unit="milyon yıl"
+  hint="$t = D / (2r)$ formülünü kullan; her iki dalda birden mutasyon biriktiğini unutma."
+  explanation="$t = 16 / (2 \times 1) = 8$ milyon yıl önce ayrılmışlardır."
+/>
+
+## Özet
+
+- **Biyolojik tür**, doğada çiftleşerek verimli yavrular verebilen popülasyonlar topluluğudur; türler **zigot öncesi** ve **zigot sonrası** üreme izolasyonu engelleriyle birbirinden ayrılır.
+- Türleşme, coğrafi bariyerle ayrılma sonucu (**allopatrik**) veya aynı coğrafya içinde poliploidi ve niş ayrışmasıyla (**simpatrik**) gerçekleşebilir.
+- **Filogenetik ağaçlar (kladogramlar)**, analog değil **homolog** ve ortak türemiş karakterler (**sinapomorfiler**) temel alınarak çizilir; tek bir ortak ata ile tüm torunları **monofiletik bir klad** oluşturur.

@@ -1,0 +1,325 @@
+---
+// CRISPR-Cas9 Gen Düzenleme Laboratuvarı Simülasyonu (PAM + DSB + NHEJ/HDR)
+---
+
+<ab-crispr class="widget">
+  <div class="widget-header">✂️ Simülasyon: CRISPR-Cas9 Gen Düzenleme Laboratuvarı (PAM, NHEJ ve HDR)</div>
+  <div class="widget-body">
+    <canvas aria-label="CRISPR-Cas9 kompleksinin gRNA ile NGG PAM dizisini bulması, çift zincir kesimi yapması ve NHEJ veya HDR ile onarım"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Cas9–gRNA Tarama Konumu <output data-for="pos" data-unit="%"></output></label>
+        <input type="range" name="pos" min="10" max="90" step="1" value="22" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-action="scan">🔍 PAM (NGG) Bul</button>
+        <button type="button" class="btn-secondary" data-action="cut">✂️ DNA'yı Kes & Onar</button>
+        <button type="button" class="btn-secondary" data-mode="nhej">🚫 NHEJ (Gen Susturma)</button>
+        <button type="button" class="btn-secondary" data-mode="hdr">🧬 HDR (Gen Düzeltme)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">PAM (5′-NGG-3′) Durumu: <b data-r="pam">Taranıyor…</b></span>
+      <span class="readout">Cas9 Durumu: <b data-r="cut">Kesim Bekliyor</b></span>
+      <span class="readout">Onarım Yolu: <b data-r="repair">NHEJ (İndel / Nakavt)</b></span>
+    </div>
+    <p class="sim-note">Cas9 enzimi hedef DNA'yı kesmek için iki şart arar: <b>20 bazlık gRNA eşleşmesi</b> ve hemen bitişiğinde <b>5′-NGG-3′ PAM dizisi</b>. Çift zincir kırığından (DSB) sonra <b>NHEJ</b> rastgele ekleme/silmeyle geni sustururken, <b>HDR</b> donör DNA şablonuyla mutasyonu kusursuz düzeltir!</p>
+  </div>
+</ab-crispr>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  const TOP_SEQ = ['A', 'T', 'G', 'C', 'A', 'G', 'T', 'C', 'A', 'T', 'G', 'A', 'T', 'G', 'G', 'C', 'T', 'A'];
+  const BOT_SEQ = ['T', 'A', 'C', 'G', 'T', 'C', 'A', 'G', 'T', 'A', 'C', 'T', 'A', 'C', 'C', 'G', 'A', 'T'];
+  // PAM: indeks 12,13,14 -> T G G (NGG)
+  // Kesim noktası: PAM'ın 3 baz yukarısı (indeks 9-10 arası)
+  const PAM_POS = 66;
+
+  class AbCrispr extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const posSlider = this.querySelector<HTMLInputElement>('input[name="pos"]')!;
+
+      let mode: 'nhej' | 'hdr' = 'nhej';
+      let isCut = false;
+      let cutProgress = 0;
+      let autoScanning = false;
+
+      const posIn = bindRange(this, 'pos', () => {
+        if (Math.abs(posIn() - PAM_POS) > 6) {
+          isCut = false;
+          cutProgress = 0;
+        }
+        updateReadouts();
+      }, 0);
+
+      let cv = fitCanvas(canvas, 0.50);
+
+      this.querySelector<HTMLButtonElement>('[data-action="scan"]')!.addEventListener('click', () => {
+        autoScanning = true;
+        isCut = false;
+        cutProgress = 0;
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-action="cut"]')!.addEventListener('click', () => {
+        const p = posIn();
+        if (Math.abs(p - PAM_POS) <= 6) {
+          isCut = true;
+          cutProgress = 0.01;
+        } else {
+          // Kullanıcı uzak konumdayken basarsa önce PAM'a kaydırıp sonra kes
+          autoScanning = true;
+          posSlider.value = String(PAM_POS);
+          posSlider.dispatchEvent(new Event('input'));
+          autoScanning = false;
+          isCut = true;
+          cutProgress = 0.01;
+        }
+        updateReadouts();
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.mode as 'nhej' | 'hdr';
+          if (isCut) cutProgress = 0.35;
+          updateReadouts();
+        });
+      });
+
+      const updateReadouts = () => {
+        const p = posIn();
+        const atPam = Math.abs(p - PAM_POS) <= 6;
+        out('pam').textContent = atPam ? '5′-TGG-3′ Kilitlendi ✓' : `Taranıyor (Konum %${fmt(p, 0)})`;
+        if (!isCut) {
+          out('cut').textContent = atPam ? 'Kesime Hazır (✂️ Bas)' : 'PAM Bulunmadı';
+        } else if (cutProgress < 0.7) {
+          out('cut').textContent = 'Çift Zincir Kırığı (DSB) ✂️';
+        } else {
+          out('cut').textContent = mode === 'nhej' ? 'Onarıldı: Çerçeve Kayması!' : 'Onarıldı: Mutasyon Düzeltildi ✓';
+        }
+        out('repair').textContent =
+          mode === 'nhej' ? 'NHEJ (İndel → Gen Susturma)' : 'HDR (Donör Şablon → Gen Düzeltme)';
+      };
+
+      let lastT = performance.now();
+
+      const draw = (now: number) => {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        if (autoScanning) {
+          const cur = Number(posSlider.value);
+          if (Math.abs(cur - PAM_POS) <= 1.2) {
+            posSlider.value = String(PAM_POS);
+            autoScanning = false;
+            posSlider.dispatchEvent(new Event('input'));
+          } else {
+            const next = cur + Math.sign(PAM_POS - cur) * dt * 42;
+            posSlider.value = String(Math.round(next));
+            posSlider.dispatchEvent(new Event('input'));
+          }
+        }
+
+        if (isCut && cutProgress < 1) {
+          cutProgress = Math.min(1, cutProgress + dt * 0.45);
+          if (cutProgress >= 0.7 && cutProgress - dt * 0.45 < 0.7) updateReadouts();
+        }
+
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const p = posIn();
+        const atPam = Math.abs(p - PAM_POS) <= 6;
+
+        // Çerçeve
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(10, 10, W - 20, H - 20);
+        ctx.strokeRect(10, 10, W - 20, H - 20);
+
+        const padX = 28;
+        const dnaW = W - padX * 2;
+        const dnaY = H * 0.50;
+        const stepX = dnaW / (TOP_SEQ.length - 1);
+
+        // Cas9 Protein Kompleksi (arka plan lobu)
+        const casX = padX + ((p - 10) / 80) * dnaW;
+        const casW = Math.min(156, dnaW * 0.34);
+        const casH = 88;
+        ctx.save();
+        ctx.fillStyle = atPam ? 'rgba(12, 166, 120, 0.16)' : 'rgba(92, 124, 250, 0.14)';
+        ctx.strokeStyle = atPam ? '#0ca678' : '#5c7cfa';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(casX - casW * 0.55, dnaY - casH / 2 - 8, casW, casH, 36);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = atPam ? '#0ca678' : '#5c7cfa';
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Cas9 Nükleaz', casX - casW * 0.05, dnaY - casH / 2 + 8);
+
+        // Rehber RNA (gRNA) şeridi (Cas9 içinde)
+        ctx.strokeStyle = '#d6336c';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(casX - casW * 0.42, dnaY - 12);
+        ctx.lineTo(casX + casW * 0.18, dnaY - 12);
+        ctx.quadraticCurveTo(casX + casW * 0.28, dnaY - 28, casX + casW * 0.34, dnaY - 18);
+        ctx.stroke();
+        ctx.fillStyle = '#d6336c';
+        ctx.font = 'bold 9.5px system-ui, sans-serif';
+        ctx.fillText('gRNA (20 bç)', casX - casW * 0.12, dnaY - 21);
+        ctx.restore();
+
+        // Çift Zincir DNA çizimi (DSB anında 9-10 arası ayrılır)
+        const breakGap = isCut ? Math.sin(Math.min(1, cutProgress * 1.4) * Math.PI) * 14 : 0;
+        const repaired = isCut && cutProgress >= 0.72;
+
+        // Üst ve alt fosfat-şeker omurgası
+        const drawStrand = (yOff: number, color: string) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 3;
+          // Sol parça (0..9)
+          ctx.beginPath();
+          ctx.moveTo(padX, dnaY + yOff);
+          ctx.lineTo(padX + 9.2 * stepX - breakGap, dnaY + yOff);
+          ctx.stroke();
+          // Sağ parça (10..son)
+          ctx.beginPath();
+          ctx.moveTo(padX + 9.8 * stepX + breakGap, dnaY + yOff);
+          ctx.lineTo(padX + dnaW, dnaY + yOff);
+          ctx.stroke();
+
+          // Onarım yaması
+          if (repaired) {
+            ctx.strokeStyle = mode === 'nhej' ? '#e03131' : '#2f9e44';
+            ctx.lineWidth = 4.5;
+            ctx.beginPath();
+            ctx.moveTo(padX + 8.8 * stepX, dnaY + yOff);
+            ctx.lineTo(padX + 10.2 * stepX, dnaY + yOff);
+            ctx.stroke();
+          }
+        };
+
+        drawStrand(-22, '#339af0');
+        drawStrand(22, '#1c7ed6');
+
+        // Baz çiftleri ve PAM (TGG) vurgusu
+        TOP_SEQ.forEach((base, i) => {
+          const shift = i <= 9 ? -breakGap * 0.45 : breakGap * 0.45;
+          const x = padX + i * stepX + shift;
+          const isPam = i >= 12 && i <= 14;
+
+          if (isPam) {
+            ctx.fillStyle = 'rgba(240, 140, 0, 0.24)';
+            ctx.fillRect(x - stepX * 0.42, dnaY - 30, stepX * 0.84, 60);
+          }
+
+          // Baz bağı
+          ctx.strokeStyle = isPam ? '#f08c00' : c.border;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(x, dnaY - 12);
+          ctx.lineTo(x, dnaY + 12);
+          ctx.stroke();
+
+          ctx.font = 'bold 10px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = isPam ? '#e67700' : c.text;
+          ctx.fillText(base, x, dnaY - 26);
+          ctx.fillText(BOT_SEQ[i], x, dnaY + 34);
+        });
+
+        // PAM etiketi
+        const pamX = padX + 13 * stepX;
+        ctx.fillStyle = '#e67700';
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('PAM (5′-TGG-3′)', pamX, dnaY - 40);
+
+        // Kesim noktası makası
+        const cutX = padX + 9.5 * stepX;
+        if (atPam || isCut) {
+          ctx.fillStyle = '#e03131';
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.fillText('✂️', cutX, dnaY + 4);
+        }
+
+        // Alt panel: HDR Donör Şablonu veya NHEJ İndel uyarısı
+        if (isCut) {
+          const infoY = H - 34;
+          if (mode === 'hdr') {
+            // Donör DNA şablonu yukarı kayar
+            const rise = Math.min(1, cutProgress * 1.3);
+            const dY = H - 30 - rise * 18;
+            ctx.strokeStyle = '#2f9e44';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(cutX - 42, dY);
+            ctx.lineTo(cutX + 42, dY);
+            ctx.stroke();
+            ctx.fillStyle = '#2f9e44';
+            ctx.font = 'bold 10.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+              repaired ? '✓ HDR Tamamlandı: Sağlıklı gen dizisi kopyalandı' : '↑ Donör DNA Şablonu (HDR) kesik bölgeye yerleşiyor…',
+              W / 2,
+              H - 17,
+            );
+          } else {
+            ctx.fillStyle = '#e03131';
+            ctx.font = 'bold 10.5px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+              repaired
+                ? '✕ NHEJ Tamamlandı: Rastgele İndel (+2 bç) → Çerçeve kayması ile gen susturuldu!'
+                : '⚡ NHEJ: Hücre kırık uçları şablonsuz hızla birleştiriyor…',
+              W / 2,
+              infoY + 14,
+            );
+          }
+        } else {
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            atPam
+              ? 'Cas9, 5′-TGG-3′ PAM dizisine kilitlendi! Çift zincir kesimi için "DNA\'yı Kes & Onar" butonuna bas.'
+              : 'Sürgüyü kaydır veya "PAM (NGG) Bul" butonuna basarak Cas9–gRNA kompleksini hedefe getir.',
+            W / 2,
+            H - 18,
+          );
+        }
+
+        this.rafId = requestAnimationFrame(draw);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.50);
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', updateReadouts);
+      updateReadouts();
+      this.rafId = requestAnimationFrame(draw);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-crispr')) customElements.define('ab-crispr', AbCrispr);
+</script>
+
+<style>
+  ab-crispr { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

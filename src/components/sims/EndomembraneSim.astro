@@ -1,0 +1,286 @@
+---
+// Salgı Yolağı (İç Zar Sistemi) 5 Adımlı Etkileşimli Simülasyon
+---
+
+<ab-secretory class="widget">
+  <div class="widget-header">📦 Simülasyon: Hücre İçi Salgı Yolağı (Çekirdek → ER → Golgi → Ekzositoz)</div>
+  <div class="widget-body">
+    <canvas aria-label="Bir salgı proteininin çekirdekten ekzositoza kadar 5 adımlı yolculuğu"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-nav="prev">◀ Önceki Adım</button>
+        <button type="button" class="btn-primary" data-nav="next">Sonraki Adım ▶</button>
+        <button type="button" class="btn-secondary" data-nav="auto">▶ Otomatik Oynat</button>
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-step="0">1. Çekirdek</button>
+        <button type="button" class="btn-secondary" data-step="1">2. Granüllü ER</button>
+        <button type="button" class="btn-secondary" data-step="2">3. Taşıma Kesesi</button>
+        <button type="button" class="btn-secondary" data-step="3">4. Golgi</button>
+        <button type="button" class="btn-secondary" data-step="4">5. Ekzositoz</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Adım: <b data-r="step">1 / 5 — Çekirdek (mRNA)</b></span>
+      <span class="readout">Görev: <b data-r="job">Genetik şifre kopyalanır</b></span>
+    </div>
+    <p class="sim-note" data-r="desc">DNA'daki ilgili gen bölgesinden sentezlenen mRNA molekülü, çekirdek zarındaki porlardan geçerek sitoplazmaya çıkar.</p>
+  </div>
+</ab-secretory>
+
+<script>
+  import { fitCanvas, fmt, themeColors } from '../../scripts/canvas';
+
+  const STEPS = [
+    {
+      title: '1 / 5 — Çekirdek (mRNA)',
+      job: 'Transkripsiyon & por geçişi',
+      desc: 'DNA\'daki ilgili gen bölgesinden sentezlenen mRNA molekülü, çift zarlı çekirdeğin porlarından geçerek granüllü ER ribozomlarına ulaşır.',
+    },
+    {
+      title: '2 / 5 — Granüllü ER',
+      job: 'Protein sentezi & katlanma',
+      desc: 'Granüllü ER üzerindeki ribozomlar mRNA\'yı okuyarak polipeptit zincirini sentezler; protein ER kanalında 3B şeklini alır ve şeker grupları eklenebilir.',
+    },
+    {
+      title: '3 / 5 — Taşıma Kesesi (Vezikül)',
+      job: 'Tomurcuklanma & kargo taşıma',
+      desc: 'Granüllü ER zarından kopan küçük bir taşıma keseciği (vezikül), yeni sentezlenen proteini içine hapsederek Golgi cisimciğine taşır.',
+    },
+    {
+      title: '4 / 5 — Golgi Aygıtı',
+      job: 'Modifikasyon, etiketleme & paketleme',
+      desc: 'Golgi\'nin cis yüzünden giren protein işlenir, son şeklini alır (ör. glikoprotein), adres etiketi takılır ve trans yüzünden salgı keseciğiyle ayrılır.',
+    },
+    {
+      title: '5 / 5 — Hücre Zarı (Ekzositoz)',
+      job: 'Zarla kaynaşma & dışa salgı',
+      desc: 'Salgı keseciği hücre zarıyla kaynaşır ve hormon/enzim gibi büyük proteinler ATP harcanarak ekzositozla hücre dışına bırakılır!',
+    },
+  ];
+
+  class AbSecretory extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.44);
+      let step = 0;
+      let animPos = 0;
+      let rafId = 0;
+      let autoTimer: number | null = null;
+
+      const stepBtns = this.querySelectorAll<HTMLButtonElement>('[data-step]');
+      const autoBtn = this.querySelector<HTMLButtonElement>('[data-nav="auto"]')!;
+
+      const setStep = (s: number) => {
+        step = (s + STEPS.length) % STEPS.length;
+        stepBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.step) === step));
+        out('step').textContent = STEPS[step].title;
+        out('job').textContent = STEPS[step].job;
+        out('desc').textContent = STEPS[step].desc;
+        animateToStep();
+      };
+
+      stepBtns.forEach((b) => b.addEventListener('click', () => { stopAuto(); setStep(Number(b.dataset.step)); }));
+      this.querySelector('[data-nav="prev"]')?.addEventListener('click', () => { stopAuto(); setStep(step - 1); });
+      this.querySelector('[data-nav="next"]')?.addEventListener('click', () => { stopAuto(); setStep(step + 1); });
+
+      const stopAuto = () => {
+        if (autoTimer !== null) {
+          clearInterval(autoTimer);
+          autoTimer = null;
+          autoBtn.textContent = '▶ Otomatik Oynat';
+        }
+      };
+
+      autoBtn.addEventListener('click', () => {
+        if (autoTimer !== null) {
+          stopAuto();
+        } else {
+          autoBtn.textContent = '⏸ Durdur';
+          autoTimer = window.setInterval(() => setStep(step + 1), 1900);
+        }
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const cy = H * 0.52;
+        const xs = [W * 0.11, W * 0.31, W * 0.49, W * 0.68, W * 0.89];
+
+        // Cytoplasm backdrop & Plasma membrane on right edge
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W * 0.86, H);
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.86, 12);
+        ctx.quadraticCurveTo(W * 0.88, cy, W * 0.86, H - 12);
+        ctx.stroke();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Hücre Dışı', W * 0.93, 18);
+
+        // Connecting dashed flow arrows
+        ctx.save();
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(xs[0] + 32, cy);
+        ctx.lineTo(xs[4] - 10, cy);
+        ctx.stroke();
+        ctx.restore();
+
+        // 1. Nucleus
+        ctx.save();
+        ctx.fillStyle = step === 0 ? 'rgba(121, 80, 242, 0.32)' : 'rgba(121, 80, 242, 0.15)';
+        ctx.strokeStyle = '#7950f2';
+        ctx.lineWidth = step === 0 ? 3 : 1.8;
+        ctx.beginPath();
+        ctx.arc(xs[0], cy, 38, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Çekirdek', xs[0], cy - 48);
+        ctx.font = '10px system-ui';
+        ctx.fillStyle = '#7950f2';
+        ctx.fillText('DNA → mRNA', xs[0], cy + 4);
+        ctx.restore();
+
+        // 2. Rough ER (folded sacs with ribosome dots)
+        ctx.save();
+        ctx.strokeStyle = '#1971c2';
+        ctx.fillStyle = step === 1 ? 'rgba(25, 113, 194, 0.25)' : 'rgba(25, 113, 194, 0.12)';
+        ctx.lineWidth = step === 1 ? 3 : 1.8;
+        [-24, 0, 24].forEach((dy) => {
+          ctx.beginPath();
+          ctx.roundRect(xs[1] - 32, cy + dy - 8, 64, 16, 8);
+          ctx.fill();
+          ctx.stroke();
+        });
+        // Ribosome dots
+        ctx.fillStyle = '#e03131';
+        for (let i = -24; i <= 24; i += 12) {
+          ctx.beginPath(); ctx.arc(xs[1] + i, cy - 32, 2.6, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(xs[1] + i, cy + 32, 2.6, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Granüllü ER', xs[1], cy - 48);
+        ctx.restore();
+
+        // 3. Transport Vesicle station
+        ctx.save();
+        ctx.fillStyle = step === 2 ? 'rgba(250, 176, 5, 0.28)' : 'rgba(250, 176, 5, 0.1)';
+        ctx.strokeStyle = '#f59f00';
+        ctx.lineWidth = step === 2 ? 2.8 : 1.5;
+        ctx.beginPath();
+        ctx.arc(xs[2], cy, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Kese', xs[2], cy - 48);
+        ctx.restore();
+
+        // 4. Golgi Apparatus (curved pancake stacks)
+        ctx.save();
+        ctx.strokeStyle = '#2f9e44';
+        ctx.fillStyle = step === 3 ? 'rgba(47, 158, 68, 0.28)' : 'rgba(47, 158, 68, 0.12)';
+        ctx.lineWidth = step === 3 ? 3 : 1.8;
+        [-22, 0, 22].forEach((dy, i) => {
+          const w = 54 - Math.abs(i - 1) * 8;
+          ctx.beginPath();
+          ctx.roundRect(xs[3] - w / 2, cy + dy - 7, w, 14, 7);
+          ctx.fill();
+          ctx.stroke();
+        });
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Golgi Aygıtı', xs[3], cy - 48);
+        ctx.font = '9.5px system-ui';
+        ctx.fillStyle = c.muted;
+        ctx.fillText('cis → trans', xs[3], cy + 44);
+        ctx.restore();
+
+        // 5. Exocytosis zone
+        ctx.save();
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('Ekzositoz', xs[4] - 8, cy - 48);
+        ctx.restore();
+
+        // Animated Protein Cargo Particle
+        const idx = Math.min(3, Math.floor(animPos));
+        const frac = animPos - idx;
+        const px = xs[idx] + (xs[idx + 1] - xs[idx]) * frac;
+        const py = cy + Math.sin(frac * Math.PI) * -14;
+
+        // Vesicle halo for steps 2-4
+        if (animPos >= 1.6 && animPos <= 4.3) {
+          ctx.strokeStyle = '#f59f00';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(px, py, 14, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Glowing protein molecule
+        ctx.fillStyle = '#e03131';
+        ctx.beginPath();
+        ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 9px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('P', px, py + 0.5);
+
+        // Progress footer
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Aktif Durak: ${fmt(step + 1, 0)} / 5`, 12, H - 14);
+      };
+
+      const animateToStep = () => {
+        cancelAnimationFrame(rafId);
+        const tick = () => {
+          const diff = step - animPos;
+          if (Math.abs(diff) < 0.015) {
+            animPos = step;
+            draw();
+            return;
+          }
+          animPos += diff * 0.14;
+          draw();
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.44); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      setStep(0);
+    }
+  }
+  if (!customElements.get('ab-secretory')) customElements.define('ab-secretory', AbSecretory);
+</script>
+
+<style>
+  ab-secretory { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); color: var(--primary); font-weight: 700; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

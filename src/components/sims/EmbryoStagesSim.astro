@@ -1,0 +1,335 @@
+---
+// Erken Embriyonik Gelişim: Zigot -> Morula -> Blastula (Blastosist) -> Gastrula & Germ Yaprakları Simülasyonu
+---
+
+<ab-embryo class="widget">
+  <div class="widget-header">🧬 Simülasyon: Zigottan Gastrulaya Erken Embriyonik Gelişim ve Germ Yaprakları</div>
+  <div class="widget-body">
+    <canvas aria-label="Zigot, morula, blastula ve gastrula evreleri ile ektoderm, mezoderm ve endoderm organ türevleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Gelişim Evresi <output data-for="stage" data-unit=""></output></label>
+        <input type="range" name="stage" min="0" max="3" step="1" value="0" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-s="0">1. Zigot (2n)</button>
+        <button type="button" class="btn-secondary" data-s="1">2. Morula</button>
+        <button type="button" class="btn-secondary" data-s="2">3. Blastula (Blastosist)</button>
+        <button type="button" class="btn-secondary" data-s="3">4. Gastrula</button>
+      </div>
+      <div class="control btn-row" data-germ-row>
+        <button type="button" class="btn-secondary" data-germ="ecto">🔵 Ektoderm</button>
+        <button type="button" class="btn-secondary" data-germ="meso">🔴 Mezoderm</button>
+        <button type="button" class="btn-secondary" data-germ="endo">🟡 Endoderm</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Hücre Sayısı: <b data-r="cells">1 (2n)</b></span>
+      <span class="readout">Toplam Embriyo Kütlesi: <b data-r="mass">Sabit / Hafif Azalır</b></span>
+      <span class="readout">Seçili Germ Yaprağı: <b data-r="germ">Gastrula evresinde seç</b></span>
+    </div>
+    <p class="sim-note" data-r="note">Döllenme (fallopi tüpü) ile oluşan diploit zigot (2n), büyümeden hızlı mitoz bölünmelere (segmentasyon) başlar; her bölünmede hücre sayısı artarken tek tek hücrelerin (blastomer) hacmi küçülür.</p>
+  </div>
+</ab-embryo>
+
+<script>
+  import { fitCanvas, bindRange, themeColors } from '../../scripts/canvas';
+
+  const STAGE_DATA = [
+    {
+      name: 'Zigot (1. Gün)',
+      cells: '1 hücre (2n)',
+      mass: '100% (Vitellüs deposu)',
+      note: 'Döllenme (fallopi tüpü) ile oluşan diploit zigot (2n), büyümeden hızlı mitoz bölünmelere (segmentasyon) başlar; her bölünmede hücre sayısı artarken hücrelerin hacmi küçülür.',
+    },
+    {
+      name: 'Morula (3–4. Gün)',
+      cells: '16–64 blastomer',
+      mass: 'Zigotla aynı / hafif azalır',
+      note: 'Dut görünümündeki içi dolu hücre topudur. Segmentasyon sırasında G1/G2 büyüme evreleri çok kısa olduğu için toplam kütle artmaz (hatta solunumla tüketilen besin yüzünden hafifçe azalır).',
+    },
+    {
+      name: 'Blastula / Blastosist (5–6. Gün)',
+      cells: '~100+ hücre',
+      mass: 'Sıvı dolu boşluk (Blastosöl)',
+      note: 'Hücreler kenarlara göç ederek içi sıvı dolu blastosöl boşluğunu oluşturur. Memelilerde dış tabaka (trofoblast) plasentayı, iç hücre kitlesi (embriyoblast) embriyoyu yapar; rahme tutunma (implantasyon) bu evrede gerçekleşir.',
+    },
+    {
+      name: 'Gastrula (2–3. Hafta)',
+      cells: '3 Germ Yaprağı',
+      mass: 'Hücre göçü & farklılaşma başlar',
+      note: 'Hücrelerin içeri göçü (invaginasyon) ile ektoderm, mezoderm ve endoderm adlı 3 embriyonik tabaka oluşur. Organogenezin temeli atılır; aşağıdaki düğmelerle her tabakanın hangi organları yaptığını incele!',
+    },
+  ];
+
+  const GERM_INFO: Record<string, { title: string; color: string; organs: string[] }> = {
+    ecto: {
+      title: 'Ektoderm (Dış Tabaka)',
+      color: '#339af0',
+      organs: ['Beyin, omurilik ve sinir sistemi', 'Epidermis (deri üst tabakası), saç, tırnak', 'Göz merceği, retina ve duyu reseptörleri', 'Diş minesi'],
+    },
+    meso: {
+      title: 'Mezoderm (Orta Tabaka)',
+      color: '#fa5252',
+      organs: ['İskelet (kemik, kıkırdak) ve tüm kaslar', 'Kalp, damarlar ve kan hücreleri', 'Böbrekler ve üreme organları', 'Deri alt tabakası (dermis)'],
+    },
+    endo: {
+      title: 'Endoderm (İç Tabaka)',
+      color: '#fab005',
+      organs: ['Sindirim kanalı iç epiteli', 'Karaciğer ve pankreas', 'Akciğer alveol epiteli ve soluk borusu', 'Tiroid ve paratiroid bezleri'],
+    },
+  };
+
+  class AbEmbryo extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="stage"]')!;
+      const stageIn = bindRange(this, 'stage', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+      let activeGerm: 'ecto' | 'meso' | 'endo' = 'ecto';
+
+      this.querySelectorAll<HTMLButtonElement>('[data-s]').forEach((b) => {
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.s!;
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-germ]').forEach((b) => {
+        b.addEventListener('click', () => {
+          activeGerm = b.dataset.germ as 'ecto' | 'meso' | 'endo';
+          slider.value = '3';
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const idx = Math.round(stageIn());
+        const st = STAGE_DATA[idx];
+        const pad = 12;
+        const splitX = W * 0.52;
+
+        // Left chamber: Embryo cross-section
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+        ctx.strokeRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+
+        const lx = pad;
+        const lw = splitX - pad * 1.5;
+        const lh = H - pad * 2;
+        const cx = lx + lw / 2;
+        const cy = pad + lh / 2 + 8;
+        const R = Math.min(lw, lh) * 0.34;
+
+        ctx.fillStyle = c.primary;
+        ctx.font = 'bold 11.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(st.name.toUpperCase(), lx + 10, pad + 8);
+
+        if (idx === 0) {
+          // Zygote
+          ctx.fillStyle = 'rgba(51, 154, 240, 0.18)';
+          ctx.strokeStyle = '#339af0';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Zona pellucida ring
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R + 7, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Diploid nucleus
+          ctx.fillStyle = '#7950f2';
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 12px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('2n', cx, cy);
+        } else if (idx === 1) {
+          // Morula: tightly packed cluster of blastomeres within same total radius R
+          const coords = [
+            [0, 0], [0.42, 0], [-0.42, 0], [0, 0.42], [0, -0.42],
+            [0.32, 0.32], [-0.32, 0.32], [0.32, -0.32], [-0.32, -0.32],
+            [0.72, 0.16], [-0.72, -0.16], [0.16, 0.72], [-0.16, -0.72],
+            [0.64, -0.38], [-0.64, 0.38], [0.46, 0.58], [-0.46, -0.58],
+          ];
+          coords.forEach(([dx, dy]) => {
+            ctx.fillStyle = 'rgba(51, 154, 240, 0.35)';
+            ctx.strokeStyle = '#1c7ed6';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(cx + dx * R * 0.86, cy + dy * R * 0.86, R * 0.24, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+        } else if (idx === 2) {
+          // Blastocyst: outer ring of trophoblast cells + blastocoel + inner cell mass
+          ctx.fillStyle = 'rgba(51, 154, 240, 0.08)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.fill();
+
+          const ringN = 18;
+          for (let i = 0; i < ringN; i++) {
+            const ang = (i / ringN) * Math.PI * 2;
+            const bx = cx + Math.cos(ang) * R * 0.92;
+            const by = cy + Math.sin(ang) * R * 0.92;
+            ctx.fillStyle = 'rgba(32, 201, 151, 0.55)';
+            ctx.strokeStyle = '#0ca678';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(bx, by, R * 0.13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+          // Inner cell mass (embryoblast) at top
+          const icm = [[-0.22, -0.52], [0, -0.56], [0.22, -0.52], [-0.12, -0.36], [0.12, -0.36]];
+          icm.forEach(([dx, dy]) => {
+            ctx.fillStyle = '#f59f00';
+            ctx.strokeStyle = '#d9480f';
+            ctx.lineWidth = 1.3;
+            ctx.beginPath();
+            ctx.arc(cx + dx * R, cy + dy * R, R * 0.14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText('Blastosöl (Sıvı)', cx, cy + R * 0.22);
+          ctx.fillStyle = '#d9480f';
+          ctx.fillText('İç Hücre Kitlesi', cx, cy - R * 0.12);
+        } else {
+          // Gastrula: 3 concentric/invaginated germ layers
+          // Outer Ectoderm (blue)
+          ctx.fillStyle = activeGerm === 'ecto' ? 'rgba(51, 154, 240, 0.45)' : 'rgba(51, 154, 240, 0.18)';
+          ctx.strokeStyle = '#339af0';
+          ctx.lineWidth = activeGerm === 'ecto' ? 3.5 : 1.8;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Middle Mesoderm (red)
+          ctx.fillStyle = activeGerm === 'meso' ? 'rgba(250, 82, 82, 0.45)' : 'rgba(250, 82, 82, 0.18)';
+          ctx.strokeStyle = '#fa5252';
+          ctx.lineWidth = activeGerm === 'meso' ? 3.5 : 1.8;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Inner Endoderm (yellow) lining archenteron
+          ctx.fillStyle = activeGerm === 'endo' ? 'rgba(250, 176, 5, 0.55)' : 'rgba(250, 176, 5, 0.22)';
+          ctx.strokeStyle = '#f08c00';
+          ctx.lineWidth = activeGerm === 'endo' ? 3.5 : 1.8;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * 0.44, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Archenteron (ilk sindirim boşluğu)
+          ctx.fillStyle = c.surface;
+          ctx.beginPath();
+          ctx.arc(cx, cy, R * 0.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 9.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText('Ektoderm', cx, cy - R * 0.84);
+          ctx.fillText('Mezoderm', cx, cy - R * 0.56);
+          ctx.fillText('Endoderm', cx, cy - R * 0.30);
+        }
+
+        // Right panel: Info / Germ-layer derivatives
+        const rx = splitX + 4;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, pad, rw, rh);
+        ctx.strokeRect(rx, pad, rw, rh);
+
+        if (idx < 3) {
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11.5px system-ui';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText('SEGMENTASYON ÖZELLİKLERİ', rx + 12, pad + 10);
+
+          const bullets = [
+            '• Hızlı mitoz bölünmeler (2n → 2n)',
+            '• Tüm blastomerlerin DNA\'sı özdeş',
+            '• Hücre sayısı katlanarak artar (1→2→4→8…)',
+            '• Tek tek hücrelerin hacmi küçülür',
+            '• Toplam ağırlık artmaz (besin tüketilir)',
+            '• Gastrulada germ yaprakları ayrılır',
+          ];
+          ctx.fillStyle = c.muted;
+          ctx.font = '11px system-ui';
+          bullets.forEach((line, i) => {
+            ctx.fillText(line, rx + 12, pad + 38 + i * 24);
+          });
+        } else {
+          const g = GERM_INFO[activeGerm];
+          ctx.fillStyle = g.color;
+          ctx.font = 'bold 12px system-ui';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(g.title.toUpperCase(), rx + 12, pad + 10);
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10.5px system-ui';
+          ctx.fillText('Bu tabakadan gelişen yapı ve organlar:', rx + 12, pad + 32);
+
+          ctx.fillStyle = c.muted;
+          ctx.font = '11px system-ui';
+          g.organs.forEach((org, i) => {
+            ctx.fillText(`• ${org}`, rx + 12, pad + 56 + i * 26);
+          });
+        }
+
+        const outEl = this.querySelector<HTMLOutputElement>('output[data-for="stage"]');
+        if (outEl) outEl.textContent = st.name;
+        out('cells').textContent = st.cells;
+        out('mass').textContent = st.mass;
+        out('germ').textContent = idx === 3 ? GERM_INFO[activeGerm].title : 'Gastrula evresinde seç';
+        out('note').textContent = st.note;
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-embryo')) customElements.define('ab-embryo', AbEmbryo);
+</script>
+
+<style>
+  ab-embryo { display: block; }
+  .btn-row { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

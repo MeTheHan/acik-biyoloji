@@ -1,0 +1,146 @@
+---
+title: "Virüsler: Yapısı, Litik ve Lizojenik Döngü"
+description: "Virüslerin hücresel olmayan yapısı (kapsit, genom, zarf), zorunlu hücre içi parazitlik, bakteriyofajlarda litik ve lizojenik döngü, profaj entegrasyonu, retrovirüsler (HIV) ve aşıların çalışma prensibi."
+unit: mikroorganizmalar-ve-virusler
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Virüslerin neden hücresel canlılar gibi sınıflandırılmadığını yapısal ve metabolik kanıtlarla açıklamak"
+  - "Bakteriyofajlarda litik ve lizojenik çoğalma döngülerini ve UV stresiyle profajın litik döngüye geçişini karşılaştırmak"
+  - "Retrovirüslerde ters transkriptaz mekanizmasını ve virüslere karşı neden antibiyotik yerine aşı ve antiviral kullanıldığını yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import VirusCycleSim from '../../../components/sims/VirusCycleSim.astro';
+
+## Canlı ile cansız arasındaki gri bölgede bir biyolojik korsan: Virüsler
+
+Bir bakteriyi ya da bir insan hücresini kendi enerjisini üreten, proteinlerini sentezleyen eksiksiz bir fabrika gibi düşün. Şimdi bu fabrikanın kapısından içeri sızan, kendi makinesi, kendi elektriği ve kendi işçisi olmayan, yalnızca elinde bir **USB bellek (DNA veya RNA)** taşıyan bir korsan hayal et. Korsan belleği fabrikanın ana bilgisayarına takar ve fabrikaya tek bir emir verir: *"Artık kendi ürünlerini üretmeyi bırak; tüm enerjinle ve ribozomlarınla benden yüzlerce kopya bas!"*
+
+İşte **virüsler** tam olarak böyledir. Virüslerin hücre zarı, sitoplazması, ribozomu, ATP üretim sistemi ve metabolik enzimleri yoktur. Konak hücrenin dışında tamamen cansız bir kristal hâlinde yıllarca bekleyebilirler; ancak uygun bir konak hücreye girdiklerinde o hücrenin tüm metabolizmasını ele geçirip hızla çoğalırlar. Bu nedenle virüslere **zorunlu hücre içi parazit** denir ve Üç Domain canlı sınıflandırmasında yer almazlar.
+
+### Virüsün Temel Anatomisi ve Konak Özgüllüğü
+
+Bir virüs parçacığı (**viriyon**) şaşırtıcı derecede sade bir yapıya sahiptir:
+
+1. **Genom (Nükleik Asit):** Virüslerde ya **DNA** ya da **RNA** bulunur — **asla ikisi birden bulunmaz!** (Bakteri ve ökaryotlarda ise hem DNA hem RNA birlikte bulunur.)
+2. **Kapsit:** Genomu koruyan ve *kapsomer* alt birimlerinden oluşan protein kılıftır.
+3. **Lipit Zarf (Bazı Virüslerde):** Grip (İnfluenza), SARS-CoV-2 ve HIV gibi bazı hayvan virüsleri konak hücreden tomurcuklanarak çıkarken konak hücre zarından kopardıkları bir **zarf** ile örtünürler; zarf üzerindeki glikoprotein çıkıntılar (*spike*) virüsün hedef hücredeki reseptöre "anahtar-kilit" gibi tutunmasını sağlar.
+
+Bu yüzey protein-reseptör uyumu nedeniyle her virüs yalnızca belirli bir konak dokuyu enfekte eder: kuduz virüsü sinir dokusunu, hepatit virüsü karaciğer hücrelerini, HIV bağışıklık sisteminin yardımcı T-lenfositlerini ($CD4^+$), **bakteriyofajlar** ise yalnızca bakterileri hedef alır!
+
+### Litik ve Lizojenik Döngü: İki Farklı Çoğalma Stratejisi
+
+Bakterileri enfekte eden virüslere **bakteriyofaj (faj)** denir. Fajlar konak bakteriye tutunduktan sonra yalnızca **genomlarını (DNA)** içeri enjekte eder; protein kapsitleri hücre dışında kalır. İçeri giren faj DNA'sı iki farklı yoldan birini seçebilir:
+
+| Karşılaştırma | Litik Döngü (Virülent Faj) | Lizojenik Döngü (Ilımlı / Temperat Faj) |
+| :--- | :--- | :--- |
+| **Faj DNA'sının Kaderi** | Konak DNA'sını parçalar, bağımsız çoğalır | Bakteri kromozomuna **profaj** olarak entegre olur |
+| **Konak Hücrenin Durumu** | Kısa sürede parçalanır (**liziz**) ve ölür | Canlı kalır, normal biçimde ikiye bölünür |
+| **Çoğalma Biçimi** | Konak ribozom ve ATP'siyle yüzlerce yeni faj üretilir | Bakteri bölündükçe profaj da yavru hücrelere kopyalanır |
+| **Döngüler Arası Geçiş** | Doğrudan hücre ölümüyle sonlanır | **UV ışını** veya kimyasal stres profajı litik döngüye geçirir! |
+| **Klasik Örnek** | T4 bakteriyofajı | Lambda ($\lambda$) bakteriyofajı |
+
+<Callout type="formul" title="Litik Patlama Büyüklüğü (Burst Size) ve Üstel Yayılım">
+Bir bakteriyofaj tek bir litik döngüyü tamamladığında konak bakteriyi parçalayarak $B$ adet yeni viriyon (**patlama büyüklüğü / burst size**, T4 fajında tipik olarak $B \approx 100\text{–}200$) serbest bırakır. Yeterli konak bakteri varsa $k$ ardışık litik döngü sonunda toplam faj sayısı geometrik olarak büyür:
+$$
+V_k = V_0 \cdot B^{k}
+$$
+Örneğin tek bir faj ($V_0 = 1$), $B = 100$ patlama büyüklüğüyle yalnızca $k = 3$ döngü (yaklaşık $90$ dakika) sonunda $100^3 = 1\,000\,000$ yeni faja ulaşabilir!
+</Callout>
+
+<Callout type="dikkat" title="Virüslerle ilgili sınavlarda en sık sorulan 3 kritik kural">
+1. **Ne üretilir, ne konaktan alınır?** Faj kendi **DNA'sının şifresini** kullanır; ancak yeni faj DNA'ları ve proteinleri sentezlenirken gereken **nükleotidler, amino asitler, ribozomlar, tRNA'lar, ATP ve çoğu enzim** tamamen **konak hücreden** karşılanır!
+2. **Antibiyotikler virüsleri öldürmez:** Virüslerin hücre duvarı, ribozomu veya kendi metabolizması olmadığından antibiyotikler virüslere etkisizdir; virüslere karşı **aşılar** (koruyucu) ve **antiviral ilaçlar** / **interferonlar** kullanılır.
+3. **Mutasyon hızı:** Özellikle RNA virüslerinin (grip, HIV, koronavirüs) kopyalama enzimlerinde hata düzeltme mekanizması zayıf olduğundan çok hızlı mutasyon geçirirler; bu yüzden grip aşısı her yıl güncellenir.
+</Callout>
+
+## Simülasyonla keşfet: Litik patlama, profaj entegrasyonu ve UV stresi
+
+Aşağıdaki bakteriyofaj simülasyonunda 3 adımlı deneyi uygula:
+
+1. **Litik döngüyü adım adım izle:** **💥 Litik Döngü** seçiliyken **⏩ Sonraki Aşama** düğmesine basarak $1 \to 5$ aşamalarını takip et. 2. aşamada kapsitin dışarıda kaldığını, 3. aşamada bakteri kromozomunun parçalandığını ve 5. aşamada hücrenin **liziz** ile patlayıp yeni fajları saçtığını gözlemle.
+2. **Lizojenik döngüye geç:** **🧬 Lizojenik Döngü** düğmesine tıkla ve aşamaları $1 \to 5$ ilerlet. 3. aşamada faj DNA'sının bakteri kromozomuna kırmızı **Profaj DNA** olarak yerleştiğini, 4. ve 5. aşamalarda ise bakteri öldürülmeden bölündükçe profajın tüm yavru hücrelere sessizce aktarıldığını gör.
+3. **UV stresini tetikle:** Lizojenik döngünün 4. veya 5. aşamasındayken **☀️ UV Stresi Uygula (Profaj → Litik!)** düğmesine bas. Çevresel stresin profajı kromozomdan koparıp anında **litik döngüye** çevirdiğini doğrula!
+
+<VirusCycleSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Lizojenik döngü virüs için zekice bir "bekleme stratejisidir": Konak bakteriler azsa veya ortam kaynakları kısıtlıysa virüs konağı hemen öldürmek yerine onunla birlikte sessizce çoğalır. Ancak bakteri UV ışınıyla hasar gördüğünde ("batan gemi" sinyali), profaj hızla litik döngüye geçip hücreyi terk eder!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Retrovirüsler, Ters Transkriptaz ve HIV">
+**Retrovirüsler** (örneğin **HIV**) tek iplikli RNA genomuna sahip zarflı hayvan virüsleridir ve moleküler biyolojinin klasik akışını ($\text{DNA} \to \text{RNA}$) tersine çeviren özel bir enzim taşırlar: **ters transkriptaz (reverse transcriptase)**. Virüs $CD4^+$ T-lenfosite girdiğinde ters transkriptaz enzimi viral RNA'yı kalıp kullanarak çift iplikli **viral DNA** sentezler; ardından *integraz* enzimi bu DNA'yı insan kromozomuna **provirüs** olarak kalıcı biçimde ekler. Modern HIV tedavileri (ART), ters transkriptazı, integrazı ve proteazı aynı anda bloke eden çoklu antiviral ilaç kokteylleriyle virüsün çoğalmasını baskılar.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Radyoaktif işaretleme (Hershey–Chase) ve konak kaynakları">
+Bir bakteriyofajın protein kılıfı radyoaktif kükürt ($^{35}\text{S}$) ile, DNA'sı ise radyoaktif fosfor ($^{32}\text{P}$) ile işaretleniyor. Bu fajlar radyoaktif olmayan normal bakterileri enfekte edip litik döngüyü tamamladığında, oluşan yeni fajların hangisinde hangi izotop beklenir?
+
+<Fragment slot="cozum">
+**1. Adım — Enfeksiyon anında hücreye ne girer?**
+Bakteriyofaj konak bakteriye tutunduğunda yalnızca **DNA'sını** ($^{32}\text{P}$ işaretli) içeri enjekte eder; protein kapsit ($^{35}\text{S}$ işaretli) hücre dışında kalır.
+
+**2. Adım — Yeni fajlar nasıl sentezlenir?**
+Yeni fajların protein kılıfları tamamen konak bakterinin normal (radyoaktif olmayan) amino asitlerinden üretilir; dolayısıyla yeni fajlarda **$^{35}\text{S}$ bulunmaz**. Buna karşılık başlangıçta içeri giren $^{32}\text{P}$ işaretli viral DNA iplikleri yarı korunumlu replikasyonla yeni fajların bir kısmına aktarılır.
+
+**Sonuç:** Yeni oluşan fajların bir kısmının DNA'sında **$^{32}\text{P}$** saptanır, ancak hiçbirinin protein kılıfında **$^{35}\text{S}$** bulunmaz. (1952'de Hershey ve Chase bu deneyle kalıtım materyalinin protein değil DNA olduğunu kesin olarak kanıtladı!) ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Litik patlama büyüklüğü (burst size) hesabı">
+Her litik döngüde bir bakteriden ortalama $B = 50$ yeni faj üreten bir bakteriyofaj kültürüne başlangıçta $V_0 = 2$ faj ekleniyor. Yeterli sayıda konak bakteri bulunan ortamda ardışık $k = 3$ tam litik döngü sonunda toplam kaç faj oluşur?
+
+<Fragment slot="cozum">
+**1. Adım — Üstel viral çoğalma formülünü yaz:**
+$$
+V_k = V_0 \cdot B^k
+$$
+
+**2. Adım — Verilenleri yerine koy:**
+$$
+V_3 = 2 \times 50^3 = 2 \times 125\,000 = 250\,000\ \text{faj}
+$$
+
+**Yorum:** 1. döngüde $100$, 2. döngüde $5\,000$, 3. döngüde ise $250\,000$ faj elde edilir; litik enfeksiyonlar bu üstel hız nedeniyle birkaç saat içinde tüm bakteri kolonisini temizleyebilir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir bakteriyofajın litik döngüsü sırasında yeni virüs parçacıklarının sentezlenmesi için aşağıdakilerden hangisi virüsün kendisi tarafından sağlanır?"
+  options={[
+    "Protein sentezi için gerekli ribozomlar ve tRNA molekülleri",
+    "Biyosentez tepkimeleri için harcanan ATP enerjisi",
+    "Yeni viral proteinlerin ve genomların üretimini yöneten nükleik asit (DNA) şifresi",
+    "Kapsit proteinlerini oluşturan serbest amino asitler"
+  ]}
+  answer={2}
+  explanation="Virüslerin ribozomu, ATP üretim sistemi veya serbest amino asit havuzu yoktur; tüm bu yapı taşları ve enerji konak hücreden alınır. Virüs yalnızca kendi nükleik asit (genom) bilgisini sağlayarak konak mekanizmasını yeniden programlar."
+/>
+
+<NumericQuestion
+  question="Patlama büyüklüğü (burst size) $B = 20$ olan tek bir bakteriyofaj ($V_0 = 1$), yeterli konak bakteri bulunan ortamda ardışık $k = 3$ litik döngü tamamladığında toplam kaç yeni faj oluşur?"
+  answer={8000}
+  tolerance={1}
+  unit="faj"
+  hint="$V_k = V_0 \cdot B^k = 1 \times 20^3$ işlemini yap."
+  explanation="$V_3 = 1 \times 20^3 = 8000$ yeni faj oluşur."
+/>
+
+<NumericQuestion
+  question="Lizojenik döngüde kromozomuna 1 profaj entegre olmuş tek bir bakteri hücresi, UV stresi olmadan ardışık $5$ kez ikiye bölünme geçirdiğinde profaj taşıyan kaç bakteri hücresi oluşur?"
+  answer={32}
+  tolerance={0.5}
+  unit="hücre"
+  hint="Profaj bakteri kromozomunun bir parçası olduğu için her bölünmede tüm yavru hücrelere kopyalanır: $2^5$."
+  explanation="Her bölünmede bakteri DNA'sıyla birlikte profaj da eşlenir; $5$ bölünme sonunda $2^5 = 32$ profaj taşıyan bakteri oluşur."
+/>
+
+## Özet
+
+- **Virüsler** hücresel yapıya, ribozoma ve metabolizmaya sahip olmayan **zorunlu hücre içi parazitlerdir**; bir protein **kapsit** içinde ya **DNA** ya da **RNA** (asla ikisi birden değil) taşırlar.
+- Bakteriyofajlar **litik döngüde** konağı hızla ele geçirip **liziz** ile patlatırken, **lizojenik döngüde** konak kromozomuna **profaj** olarak yerleşip sessizce kopyalanırlar; **UV stresi** profajı litik döngüye geçirebilir.
+- Virüslere karşı **antibiyotikler etkisizdir**; korunma ve tedavide **aşılar**, **interferonlar** ve hedefe yönelik **antiviral ilaçlar** kullanılır.

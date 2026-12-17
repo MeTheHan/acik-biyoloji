@@ -1,0 +1,144 @@
+---
+title: "Floemde Basınç-Akış Teorisi"
+description: "Organik besinlerin floem kalburlu borularında kaynak organlardan havuz organlara taşınmasını açıklayan Münch Basınç-Akış hipotezi, aktif sükroz yükleme, ksilem-floem su döngüsü ve mevsimsel yön değişimi."
+unit: bitki-yapisi-ve-tasima
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Bitkilerde kaynak (source) ve havuz (sink) organ kavramlarını mevsimsel değişimlerle birlikte tanımlamak"
+  - "Münch Basınç-Akış hipotezinin dört ardışık aşamasını (aktif yükleme, ozmotik su girişi, kütle akışı, boşaltma) adım adım açıklamak"
+  - "Ksilem ve floem arasındaki karşılıklı su alışverişini ve organik taşımada neden sükrozun tercih edildiğini kavramak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PhloemFlowSim from '../../../components/sims/PhloemFlowSim.astro';
+
+## Fotosentezle üretilen şeker yapraktan toprağın altındaki patatese nasıl ulaşır?
+
+Ksilemde suyun her zaman aşağıdan yukarıya, tek yönlü aktığını gördük. Peki yapraklarda güneş enerjisiyle üretilen şekerler toprağın altındaki bir havuç köküne, dalın ucundaki bir elmaya ya da ilkbaharda yeni açan tomurcuklara nasıl taşınır? Üstelik bu taşıma bazen **yukarıdan aşağıya** (yazın yapraktan köke), bazen de **aşağıdan yukarıya** (ilkbaharda yapraksız ağacın kökünden tomurcuklara) gerçekleşir!
+
+Organik maddelerin **floem (soymuk boruları)** içinde bu çift yönlü ve kontrollü taşınmasına **translokasyon** denir. Bitkiler bu yolculukta glikoz yerine neredeyse her zaman **sükroz (çay şekeri)** kullanır; çünkü sükroz indirgeyici olmayan kimyasal olarak kararlı bir disakkarittir — uzun yolculuk boyunca diğer moleküllerle istenmeyen yan tepkimelere girmez!
+
+### Kaynak (Source) ve Havuz (Sink) Kavramları
+
+Floem taşımacılığında yönü yerçekimi değil, **kaynak** ile **havuz** arasındaki ilişki belirler:
+
+- **Kaynak (Source):** Net olarak şeker üreten (fotosentez yapan olgun yapraklar) veya depoladığı nişastayı parçalayıp dışarı veren organlardır (örneğin ilkbaharda filizlenen bir patates yumrusu veya pancar kökü).
+- **Havuz (Sink):** Net olarak şeker tüketen veya depolayan organlardır (büyüyen kök uçları, genç yapraklar, çiçekler, gelişen meyveler ve tohumlar).
+
+Dikkat et: aynı organ mevsime göre hem havuz hem kaynak olabilir! Bir şeker pancarının kökü yaz boyunca yapraklardan gelen şekeri depoladığı için **havuzdur**; ertesi ilkbahar yeni yapraklar çıkarken depoladığı şekeri yukarı gönderdiği için **kaynağa** dönüşür!
+
+### Münch Basınç-Akış Teorisi: 4 Adımda Kütle Akışı
+
+Alman bitki fizyoloğu Ernst Münch tarafından 1930'da önerilen **Basınç-Akış Hipotezi**, floemdeki besin akışını hidrostatik basınç farkıyla kusursuz biçimde açıklar:
+
+1. **Kaynakta Aktif Yükleme (ATP Harcanır):** Yaprak mezofil hücrelerinde üretilen sükroz, **arkadaş hücreleri** aracılığıyla kalburlu borulara **aktif taşımayla** (proton pompası ve $\text{H}^+$/sükroz kotransportu ile) pompalanır.
+2. **Ksilemden Ozmotik Su Girişi (Yüksek Basınç $P_1$):** Kalburlu borudaki şeker derişimi keskin biçimde arttığından ozmotik basınç yükselir (su potansiyeli düşer). Hemen yanındaki **ksilemden ozmozla su floeme geçer**. Suyun dolmasıyla floemin kaynak ucunda çok yüksek bir **hidrostatik (turgor) basınç ($P_1$)** oluşur.
+3. **Hidrostatik Kütle Akışı ($\Delta P = P_1 - P_2$):** Kaynak ucundaki yüksek basınç ($P_1$) ile havuz ucundaki düşük basınç ($P_2$) arasındaki fark, şekerli özsuyunu kalburlu boru boyunca topluca (**kütle akışı**) havuza doğru iter.
+4. **Havuzda Boşaltma ve Suyun Ksileme Dönüşü:** Havuz organa (örneğin köke) ulaşan sükroz kalburlu borudan çıkıp depo hücrelerine geçer ve orada çözünmeyen **nişastaya** dönüştürülür. Floemdeki şeker azalınca ozmotik basınç düşer, fazla su **ozmozla tekrar ksileme döner** ve havuz ucundaki basınç ($P_2$) düşük kalır. Böylece akış kesintisiz sürer!
+
+| Aşama | Gerçekleştiği Bölge | Temel Fiziksel / Biyolojik Olay | Enerji (ATP) Durumu |
+| :--- | :--- | :--- | :--- |
+| **1. Yükleme** | Kaynak (Yaprak → Floem) | Sükrozun arkadaş hücresinden kalburlu boruya pompalanması | **Aktif taşıma (ATP harcanır)** |
+| **2. Su Girişi** | Kaynak ucu (Ksilem → Floem) | Artan ozmotik basınçla ksilemden ozmozla su çekilmesi ($P_1$ artar) | Pasif (Ozmoz) |
+| **3. Kütle Akışı** | Kalburlu boru boyunca | $P_1 > P_2$ hidrostatik basınç farkıyla özsuyunun toplu akışı | Pasif (Basınç gradyanı) |
+| **4. Boşaltma & Dönüş** | Havuz (Floem → Kök/Meyve) | Sükrozun havuza geçmesi (nişasta sentezi) ve suyun ksileme dönmesi ($P_2$ düşer) | Türlere göre difüzyon veya aktif taşıma |
+
+<Callout type="formul" title="Münch Kütle Akışı ve Basınç Gradyanı">
+Floem kalburlu borusu boyunca organik özsuyunun hacimsel akış hızı ($J_v$), kaynak basıncı ($P_1$) ile havuz basıncı ($P_2$) arasındaki farkla doğru, boru direnci ($R$) ile ters orantılıdır:
+$$
+J_v = \frac{P_1 - P_2}{R} = \frac{\Delta P}{R}
+$$
+Kaynakta aktif sükroz yüklemesi hızlandıkça $P_1$ artar; havuzda sükroz hızla nişastaya çevrildikçe $P_2$ düşük kalır. Bu sayede $\Delta P$ büyür ve havuz organlara besin akışı hızlanır!
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda iki büyük tuzak: Basınç-Akışta ATP ve Çift Yönlü Akış">
+Birincisi, floemdeki kütle akışının kendisi basınç farkıyla gerçekleşse de **bu basınç farkını yaratan sükroz yüklemesi aktif taşımadır (ATP harcanır)** — bu nedenle floem hücreleri oksijensiz bırakılır veya zehirlenirse (siyanür gibi) besin taşınımı durur! İkincisi, "floemde çift yönlü taşıma olur" ifadesi, **tek bir kalburlu boruda aynı anda hem yukarı hem aşağı akış** olduğu anlamına gelmez; **farklı kalburlu borular** aynı gövdede farklı havuzlara (biri köke, biri meyveye) zıt yönlerde taşıma yapabilir!
+</Callout>
+
+## Simülasyonla keşfet: Fotosentez hızı Münch basıncını nasıl değiştirir?
+
+Aşağıdaki etkileşimli Münch Basınç-Akış simülasyonunda fotosentez ve sükroz yükleme sürgüsünü kullanarak 3 adımlı deneyi uygula:
+
+1. **Yüksek fotosentez durumunu incele:** Sürgüyü `%90`'a getir. Yapraktan (kaynak) floeme aktif olarak yüklenen sükrozun ksilemden ozmozla su çektiğini, $P_1$ basıncının yükseldiğini ve turuncu özsuyunun havuza doğru hızla aktığını gözle.
+2. **Düşük ışığı (bulutlu gün) test et:** Sürgüyü `%15`'e indir. Sükroz yüklemesi azaldığında $P_1$ ile $P_2$ arasındaki basınç farkının ($\Delta P$) nasıl daraldığını ve floem akışının belirgin biçimde yavaşladığını kaydet.
+3. **Su döngüsünü takip et:** Üstteki `H₂O (Ozmoz)` oku ile alttaki `H₂O dönüş` okuna dikkat et. Ksilem ile floem arasında suyun nasıl kapalı bir döngüyle geri kazanıldığını doğrula.
+
+<PhloemFlowSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Ksilem olmasaydı floem de çalışamazdı! Çünkü floemdeki yüksek hidrostatik basıncı ($P_1$) oluşturan su doğrudan ksilemden ödünç alınır ve havuzda şeker boşaldıktan sonra tekrar ksileme iade edilir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Yaprak Biti (Afit) Hortumu Deneyi ve H⁺-Sükroz Kotransportu">
+Bilim insanları floem özsuyunun bileşimini ve iç basıncını zedelemeden nasıl ölçüyor? Cevap şaşırtıcıdır: **yaprak bitleri (afitler)**! Yaprak biti incecik iğne biçimli hortumunu (*stilet*) mikroskobik hassasiyetle tek bir kalburlu boruya saplar. Araştırmacılar böceği uyutup hortumunu gövdeden ayırdığında, floemdeki yüksek pozitif hidrostatik basınç ($1$–$2\ \text{MPa}$) nedeniyle kesik hortumdan saatlerce saf floem özsuyu damlar! Moleküler düzeyde ise arkadaş hücreleri önce $\text{H}^+$-ATPaz pompasıyla hücre dışına proton pompalar; ardından protonların geri dönüş enerjisini kullanan **sükroz/$\text{H}^+$ simport (kotransport)** proteini sükrozu derişim gradyanına karşı floeme yükler.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): İlkbahar ve yaz aylarında kaynak-havuz değişimi">
+Çok yıllık bir elma ağacında **yaz ortasında** ve **ilkbahar başında (yapraklar henüz açmadan)** kök ile tomurcuk/yaprak arasındaki floem taşıma yönünü belirle.
+
+<Fragment slot="cozum">
+**1. Durum — Yaz ortası (Yapraklar tamamen açık ve fotosentetik):**
+- Olgun yapraklar bol sükroz üretir $\implies$ **Kaynak (Source)**.
+- Kökler ve gelişen elma meyveleri şeker tüketir/depolar $\implies$ **Havuz (Sink)**.
+- Taşıma yönü: **Yapraktan köke (aşağı) ve meyvelere** doğrudur.
+
+**2. Durum — İlkbahar başı (Ağaç henüz yapraksız, tomurcuklar patlıyor):**
+- Köklerde bir önceki yıl depolanan nişasta sükroza parçalanır $\implies$ Kök artık **Kaynak (Source)** olur.
+- Hızla bölünen gövde uçları ve açılan tomurcuklar enerjiye muhtaçtır $\implies$ **Havuz (Sink)**.
+- Taşıma yönü: **Kökten tomurcuklara (yukarı)** doğrudur! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Havuzda sükrozun nişastaya dönüştürülmesinin rolü">
+Bir patates bitkisinin yeraltı yumrusunda (havuz) floemden gelen sükrozun, çözünmeyen **nişasta** moleküllerine dönüştürülmesi engellenirse floemdeki taşınma hızı nasıl etkilenir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Nişasta suda çözünmez ve ozmotik basınç oluşturmaz; buna karşılık sükroz suda çözünür ve yüksek ozmotik basınç yaratır!
+
+**Mekanizma:**
+1. Sükroz nişastaya çevrilemezse havuz hücrelerinde çözünmüş şeker birikir ve boşaltma yavaşlar.
+2. Floemin havuz ucundaki şeker derişimi yüksek kalır; bu yüzden su ksileme geri dönemez ve havuz basıncı ($P_2$) düşmez.
+3. Basınç farkı ($\Delta P = P_1 - P_2$) azaldığı için **floemdeki kütle akışı ciddi biçimde yavaşlar veya durur**. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Münch Basınç-Akış teorisine göre, yapraktan köke doğru organik besin taşınması sırasında aşağıdaki olaylardan hangisi diğerlerinden daha sonra gerçekleşir?"
+  options={[
+    "Arkadaş hücrelerinin aktif taşımayla kalburlu borulara sükroz yüklemesi",
+    "Ksilemden ozmozla floemin kaynak ucuna su geçerek turgor basıncını artırması",
+    "Yüksek basınçtan düşük basınca doğru şekerli özsuyunun kalburlu boruda akması",
+    "Havuzda sükrozun boşaltılmasıyla fazla suyun ozmozla tekrar ksileme dönmesi"
+  ]}
+  answer={3}
+  explanation="Basınç-akış döngüsünün sırası: (1) Kaynakta aktif sükroz yükleme → (2) Ksilemden ozmozla su girişi → (3) Basınç farkıyla kütle akışı → (4) Havuzda sükroz boşaltımı ve suyun ksileme geri dönüşü."
+/>
+
+<NumericQuestion
+  question="Bir bitkinin floem kalburlu borusunda kaynak (yaprak) ucundaki hidrostatik basınç $P_1 = 1{,}65\ \text{MPa}$, havuz (kök) ucundaki hidrostatik basınç ise $P_2 = 0{,}45\ \text{MPa}$ olarak ölçülüyor. Özsuyunu iten net basınç farkı ($\Delta P$) kaç $\text{MPa}$'dır?"
+  answer={1.2}
+  tolerance={0.05}
+  unit="MPa"
+  hint="$\Delta P = P_1 - P_2$ farkını hesapla."
+  explanation="$\Delta P = 1{,}65 - 0{,}45 = 1{,}20\ \text{MPa}$ basınç farkı, şekerli özsuyunu kaynak yapraktan havuz köke doğru iter."
+/>
+
+<NumericQuestion
+  question="Bir kalburlu boru boyunca şekerli özsuyu saatte $90\ \text{cm}$ hızla akmaktadır. Gövde uzunluğu $2{,}7\ \text{m}$ ($270\ \text{cm}$) olan bir bitkide, yapraktan floeme yüklenen bir sükroz molekülünün köke ulaşması kaç saat sürer?"
+  answer={3}
+  tolerance={0.05}
+  unit="saat"
+  hint="Yol ($270\ \text{cm}$) bölü hız ($90\ \text{cm/saat}$) işlemini yap."
+  explanation="$t = 270\ \text{cm} / (90\ \text{cm/saat}) = 3\ \text{saat}$ sürer."
+/>
+
+## Özet
+
+- Organik besinlerin (başlıca **sükroz**) floem kalburlu borularında **kaynak (source)** organlardan **havuz (sink)** organlara taşınmasına **translokasyon** denir; mevsime göre aynı organ hem havuz hem kaynak olabilir.
+- **Münch Basınç-Akış Teorisi** dört adımda işler: kaynakta **ATP ile aktif sükroz yükleme** → ksilemden **ozmozla su girişi** (yüksek basınç $P_1$) → basınç farkıyla ($\Delta P = P_1 - P_2$) **kütle akışı** → havuzda sükroz boşaltımı ve suyun **ksileme dönüşü**.
+- Sükrozun havuzda çözünmeyen **nişastaya** çevrilmesi, havuz basıncını ($P_2$) düşük tutarak akışın kesintisiz sürmesini sağlar.

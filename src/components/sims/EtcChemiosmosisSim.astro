@@ -1,0 +1,260 @@
+---
+// Mitokondriyal ETS, Kemiozmoz (H+ Gradyanı & ATP Sentaz) ve Oksijen VAR / YOK Karşılaştırması
+---
+
+<ab-etc class="widget">
+  <div class="widget-header">⚡ Simülasyon: Mitokondriyal ETS, Kemiozmoz ve Oksijen Anahtarı</div>
+  <div class="widget-body">
+    <canvas aria-label="Mitokondri iç zarında elektron taşıma sistemi, proton gradyanı ve dönen ATP sentaz enzimi"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-o2="on">🫁 Oksijen VAR (Oksijenli Solunum)</button>
+        <button type="button" class="btn-secondary" data-o2="off">🚫 Oksijen YOK (Fermantasyon)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Durum: <b data-r="mode">Oksijenli Solunum</b></span>
+      <span class="readout">Son Elektron Alıcısı: <b data-r="acc">O₂ → H₂O</b></span>
+      <span class="readout">H⁺ Gradyanı: <b data-r="grad">Yüksek (Aktif)</b></span>
+      <span class="readout">Toplam Verim / Glikoz: <b data-r="atp">~32 ATP</b></span>
+    </div>
+    <p class="sim-note" data-r="desc">Oksijen varken NADH ve FADH₂ elektronları ETS boyunca akar; pompalanan H⁺ iyonları ATP sentaz türbinini döndürerek bol miktarda ATP üretir.</p>
+  </div>
+</ab-etc>
+
+<script>
+  import { fitCanvas, themeColors, arrow } from '../../scripts/canvas';
+
+  class AbEtc extends HTMLElement {
+    private raf = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.52);
+      let o2On = true;
+      let t = 0;
+
+      const btns = [...this.querySelectorAll<HTMLButtonElement>('[data-o2]')];
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          o2On = b.dataset.o2 === 'on';
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          updateReadouts();
+        });
+      });
+
+      const updateReadouts = () => {
+        if (o2On) {
+          out('mode').textContent = 'Oksijenli Solunum (ETS Aktif)';
+          out('acc').textContent = 'O₂ → H₂O';
+          out('grad').textContent = 'Yüksek (Zarlar arası asidik)';
+          out('atp').textContent = '~30–32 ATP';
+          out('desc').textContent =
+            'Oksijen varken NADH ve FADH₂ elektronları ETS boyunca O₂ molekülüne akar; pompalanan H⁺ iyonları ATP sentaz türbinini döndürerek bol miktarda ATP üretir.';
+        } else {
+          out('mode').textContent = 'Fermantasyon (ETS Durdu!)';
+          out('acc').textContent = 'Yok (Pirüvat / Asetaldehit)';
+          out('grad').textContent = 'Sıfırlandı (Türbin durdu)';
+          out('atp').textContent = 'Yalnızca 2 ATP (Glikoliz)';
+          out('desc').textContent =
+            'Oksijen kesildiğinde ETS elektron trafiği tıkanır ve H⁺ gradyanı çöker. Hücre NAD⁺ yenilemek için sitoplazmada fermantasyona geçer ve glikoz başına yalnızca 2 ATP üretir!';
+        }
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const memY = H * 0.48;
+        const memH = 44;
+
+        // Zarlar arası boşluk (üst) ve Matriks (alt)
+        ctx.fillStyle = o2On ? 'rgba(239, 68, 68, 0.09)' : 'rgba(148, 163, 184, 0.08)';
+        ctx.fillRect(0, 0, W, memY - memH / 2);
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.07)';
+        ctx.fillRect(0, memY + memH / 2, W, H - (memY + memH / 2));
+
+        // Bölge başlıkları
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(
+          o2On ? 'ZARLAR ARASI BOŞLUK — Yüksek [H⁺] (Düşük pH)' : 'ZARLAR ARASI BOŞLUK — [H⁺] Gradyanı Çöktü',
+          12,
+          18,
+        );
+        ctx.fillText('MİTOKONDRİ MATRİKSİ — Düşük [H⁺]', 12, H - 10);
+
+        // İç zar (krista) şeridi
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.25)';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 1.8;
+        ctx.fillRect(0, memY - memH / 2, W, memH);
+        ctx.strokeRect(0, memY - memH / 2, W, memH);
+
+        // ETS Kompleksleri (I, II, III, IV)
+        const comps = [
+          { x: W * 0.14, label: 'I', pump: true },
+          { x: W * 0.28, label: 'II', pump: false },
+          { x: W * 0.42, label: 'III', pump: true },
+          { x: W * 0.56, label: 'IV', pump: true },
+        ];
+        comps.forEach((cp) => {
+          ctx.fillStyle = o2On ? '#6366f1' : '#94a3b8';
+          ctx.strokeStyle = o2On ? '#3730a3' : '#475569';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(cp.x - 18, memY - 28, 36, 56, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(cp.label, cp.x, memY);
+          ctx.textBaseline = 'alphabetic';
+
+          // Proton pompalama okları (O2 varken)
+          if (o2On && cp.pump) {
+            const off = (t * 0.7) % 18;
+            arrow(ctx, cp.x, memY + 38 - off * 0.3, cp.x, memY - 46 - off * 0.3, '#ef4444', undefined, 2);
+          }
+        });
+
+        // Elektron akış hattı
+        if (o2On) {
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(W * 0.14, memY);
+          ctx.lineTo(W * 0.56, memY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Hareketli elektronlar (e⁻)
+          for (let i = 0; i < 4; i++) {
+            const prog = ((t * 0.012 + i * 0.25) % 1);
+            const ex = W * 0.14 + prog * (W * 0.42);
+            ctx.beginPath();
+            ctx.arc(ex, memY, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#facc15';
+            ctx.fill();
+            ctx.strokeStyle = '#854d0e';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+
+          // O2 -> H2O etiketi (Kompleks IV altında)
+          ctx.fillStyle = '#0284c7';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('½ O₂ + 2H⁺ + 2e⁻ → H₂O', W * 0.56, memY + 46);
+        } else {
+          ctx.fillStyle = '#dc2626';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('⛔ O₂ YOK — Elektron Akışı Tıkandı!', W * 0.35, memY + 48);
+        }
+
+        // NADH / FADH2 girişi
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('NADH → NAD⁺', W * 0.14, memY + 46);
+        ctx.fillText('FADH₂ → FAD', W * 0.28, memY + 46);
+
+        // Zarlar arası boşlukta H+ iyonları
+        const hCount = o2On ? 14 : 3;
+        for (let i = 0; i < hCount; i++) {
+          const hx = 24 + ((i * 53 + Math.sin(t * 0.04 + i) * 8) % (W - 48));
+          const hy = 30 + ((i * 19) % Math.max(20, memY - memH / 2 - 40));
+          ctx.beginPath();
+          ctx.arc(hx, hy, 8, 0, Math.PI * 2);
+          ctx.fillStyle = '#ef4444';
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 8px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('H⁺', hx, hy + 0.5);
+          ctx.textBaseline = 'alphabetic';
+        }
+
+        // ATP Sentaz Türbini (sağda)
+        const sx = W * 0.82;
+        ctx.fillStyle = o2On ? '#10b981' : '#94a3b8';
+        ctx.strokeStyle = o2On ? '#065f46' : '#475569';
+        ctx.lineWidth = 2;
+        // Kanal sapı
+        ctx.beginPath();
+        ctx.roundRect(sx - 14, memY - 30, 28, 60, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Dönen rotor başlığı (matriks tarafında)
+        ctx.save();
+        ctx.translate(sx, memY + 46);
+        if (o2On) ctx.rotate(t * 0.08);
+        ctx.fillStyle = o2On ? '#22c55e' : '#cbd5e1';
+        ctx.strokeStyle = '#065f46';
+        ctx.lineWidth = 1.6;
+        for (let k = 0; k < 6; k++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath();
+          ctx.ellipse(0, 12, 6, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ATP Sentaz', sx, memY - 36);
+
+        if (o2On) {
+          arrow(ctx, sx, memY - 32, sx, memY + 26, '#ef4444', undefined, 2.4);
+          ctx.fillStyle = '#15803d';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.fillText('ADP + Pᵢ → ATP ⚡', sx, memY + 82);
+        } else {
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillText('Türbin Durdu (0 ATP)', sx, memY + 82);
+        }
+
+        t += 1;
+        this.raf = requestAnimationFrame(draw);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', () => updateReadouts());
+      updateReadouts();
+      this.raf = requestAnimationFrame(draw);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.raf);
+    }
+  }
+  if (!customElements.get('ab-etc')) customElements.define('ab-etc', AbEtc);
+</script>
+
+<style>
+  ab-etc { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,149 @@
+---
+title: "Terleme-Kohezyon ve Stoma Hareketi"
+description: "Bitkilerde suyun 100 metrelik ağaç tepelerine pompa olmadan çıkmasını sağlayan terleme-kohezyon-gerilim kuramı, kök basıncı, kılcallık ve bekçi hücrelerinin potasyum pompasıyla stoma açıp kapatması."
+unit: bitki-yapisi-ve-tasima
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Ksilemde suyun yükselmesini sağlayan kök basıncı, kılcallık (adhezyon) ve terleme-kohezyon-gerilim kuvvetlerini etki büyüklüğüne göre karşılaştırmak"
+  - "Stoma bekçi hücrelerinde ışık, K⁺ iyon pompası, turgor basıncı ve absisik asit (ABA) hormonunun açılıp kapanma mekanizmasını açıklamak"
+  - "Sıcaklık, hava nemi, rüzgâr ve toprak suyunun terleme hızı ve su potansiyeli üzerindeki etkilerini yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import StomataTranspSim from '../../../components/sims/StomataTranspSim.astro';
+
+## Kalbi olmayan bir dev sekoya ağacı suyu 100 metre yukarıya nasıl çıkarır?
+
+Bir gökdelenin 30. katına su çıkarmak için bodrum katta güçlü elektrikli pompalar gerekir. Oysa Kaliforniya ormanlarındaki $100\ \text{m}$ boyundaki dev sekoya ağaçlarının ne kalbi ne de mekanik pompası vardır; üstelik tek bir büyük ağaç sıcak bir yaz gününde köklerinden yapraklarına yüzlerce litre suyu **hiç ATP harcamadan** yukarı taşır! Peki bu fizik mucizesi nasıl gerçekleşir?
+
+Suyun ksilem borularında yerçekimine karşı yükselmesinde üç kuvvet birlikte rol oynar; ancak bunların gücü birbirinden çok farklıdır:
+
+1. **Kök Basıncı (En zayıf — birkaç metre):** Kök emici tüyleri topraktan aktif taşımayla mineral aldığında kök ksileminin ozmotik basıncı artar ve su ozmozla içeri girerek aşağıdan yukarıya hafif bir itme basıncı (*kök basıncı*) oluşturur. Nemli sabahlarda otsu bitkilerin yaprak kenarlarındaki *hidatotlardan* su damlacıklarının çıkması (**gutasyon / damlama**) kök basıncının eseridir; ancak yüksek ağaçlar için yetersizdir.
+2. **Kılcallık / Adhezyon (Orta — birkaç on santimetre):** Ksilem boruları saç telinden çok daha incedir. Su moleküllerinin ksilemin hidrofilik selüloz çeperlerine tutunması (**adhezyon**) su sütununun yerçekimine karşı çepere tutunmasını destekler.
+3. **Terleme–Kohezyon–Gerilim Kuramı (Asıl Dev Motor — 100+ metre!):** Suyu tepelere çıkaran asıl güç alttan itme değil, **üstten çekmedir**! Yapraklardaki **stomalardan** su buhar hâlinde atmosfere verildikçe (**terleme / transpirasyon**), yaprak mezofil hücrelerinin su potansiyeli keskin biçimde düşer. Bu negatif basınç (gerilim), ksilem içindeki su moleküllerini yukarı çeker. Su molekülleri birbirine **hidrojen bağlarıyla (kohezyon)** sıkıca zincirlendiği için, yapraktan bir molekül buharlaştığında tüm kesintisiz su sütunu kökten tepeye tek bir halat gibi yukarı çekilir!
+
+### Stomaların Açılıp Kapanma Mekanizması: Akıllı Su Vanaları
+
+Bitkiler büyük bir ikilemle yaşar: fotosentez için atmosferden $\text{CO}_2$ almak zorundadırlar, ancak stomalarını her açtıklarında içeriden su buharı kaybederler. Bu hassas dengeyi yaprak epidermisindeki iki fasulye biçimli **bekçi (kilit) hücresi** yönetir. Bekçi hücrelerinin iç (stoma açıklığına bakan) çeperleri **kalın**, dış çeperleri ise **incedir** ve sitoplazmalarında **kloroplast** bulunur.
+
+- **Stomanın Açılması (Gündüz / Işık + Yeterli Su):** Mavi ışık bekçi hücresi zarındaki proton ($\text{H}^+$) pompalarını uyarır; oluşan elektriksel gradyanla komşu epidermis hücrelerinden bekçi hücrelerine aktif olarak **potasyum ($\text{K}^+$) iyonları** girer. Aynı zamanda fotosentez ve nişasta hidroliziyle çözünmüş şeker artar. Bekçi hücrelerinin ozmotik basıncı yükselir, komşu hücrelerden **ozmozla su girer** ve **turgor basıncı** artar. İnce dış çeper kalın iç çeperden daha fazla esnediği için iki hücre yay gibi dışa bükülür ve **stoma açılır**.
+- **Stomanın Kapanması (Gece veya Kuraklık):** Karanlıkta veya toprak kuruduğunda köklerden sentezlenen **absisik asit (ABA)** hormonu bekçi hücrelerinden $\text{K}^+$ iyonlarının hızla dışarı çıkmasını tetikler. Ozmotik basınç düşer, su dışarı çıkar, **turgor basıncı azalır** ve bekçi hücreleri gevşeyerek **stomayı kapatır**.
+
+| Koşul | K⁺ İyon Hareketi | Bekçi Hücresi Turgoru | Stoma Durumu | Terleme Hızı |
+| :--- | :--- | :--- | :--- | :--- |
+| **Gündüz, nemli toprak, kuru hava** | Bekçi hücresine giriş | **Yüksek** | **Tam Açık** | **Çok Yüksek** |
+| **Gündüz, nemli toprak, %95 bağıl nem** | Bekçi hücresine giriş | Yüksek | Açık | **Düşük** (buhar farkı az) |
+| **Gündüz, kurak toprak (ABA yüksek)** | Bekçi hücresinden çıkış | **Düşük** | **Kapalı** | **Çok Düşük** (su tasarrufu) |
+| **Gece (Karanlık)** | Bekçi hücresinden çıkış | **Düşük** | **Kapalı** (CAM hariç) | **Minimum** |
+
+<Callout type="formul" title="Su Potansiyeli ($\Psi$) ve Topraktan Atmosfere Su Akışı">
+Su daima yüksek su potansiyelinden ($\Psi$) düşük su potansiyeline doğru pasif olarak akar:
+$$
+\Psi = \Psi_s + \Psi_p \qquad (\text{Saf su: } \Psi = 0\ \text{MPa})
+$$
+Burada $\Psi_s \le 0$ **çözünen (ozmotik) potansiyeli**, $\Psi_p$ ise **basınç (turgor) potansiyelidir**. Tipik bir yaz gününde su potansiyeli basamağı şöyledir:
+$$
+\Psi_{\text{toprak}}\,(-0{,}3\ \text{MPa}) > \Psi_{\text{kök}}\,(-0{,}6\ \text{MPa}) > \Psi_{\text{yaprak}}\,(-1{,}5\ \text{MPa}) \gg \Psi_{\text{kuru hava}}\,(-95\ \text{MPa})
+$$
+Atmosferin aşırı negatif su potansiyeli, suyu ksilem boyunca yukarı çeken devasa termodinamik motordur!
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda iki büyük tuzak: Gutasyon vs. Terleme ve Hava Nemi">
+Birincisi, **terleme (transpirasyon)** stomalardan **saf su buharı** çıkışıdır (mineral atılmaz); **gutasyon (damlama)** ise hidatotlardan kök basıncıyla **sıvı su + çözünmüş mineral** çıkışıdır. İkincisi, atmosferdeki **bağıl nem arttıkça** stoma açık olsa bile yaprak içi ile dış hava arasındaki buhar basıncı farkı azaldığından **terleme hızı düşer**!
+</Callout>
+
+## Simülasyonla keşfet: Işık, nem ve kuraklık stoma ile ksilemi nasıl etkiler?
+
+Aşağıdaki etkileşimli stoma ve ksilem simülasyonunda üç çevresel sürgüyü kullanarak 3 adımlı deneyi uygula:
+
+1. **Maksimum terleme koşulunu oluştur:** Işık `%90`, Hava Nemi `%20` (kuru hava), Toprak Suyu `%90` yap. Bekçi hücrelerinin $\text{K}^+$ ve su alarak şiştiğini, stomanın tamamen açıldığını ve sağdaki ksilem borusunda su sütununun en yüksek hızla yükseldiğini gözle.
+2. **Nemli ortamı test et:** Işık ve Toprak Suyu yüksekken Hava Nemi sürgüsünü `%90`'a çıkar. Stomanın hâlâ açık kalmasına rağmen buhar farkı azaldığı için **ksilem akış hızının** nasıl düştüğünü incele.
+3. **Kuraklık alarmını (ABA) tetikle:** Toprak Suyu sürgüsünü `%15`'in altına indir. Güçlü ışık olmasına rağmen **ABA** sinyaliyle $\text{K}^+$ çıkışının başladığını, stomanın kendini koruma amaçlı kapattığını ve su kaybının kesildiğini doğrula.
+
+<StomataTranspSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Bitki için su kaybını önlemek hayatta kalma önceliğidir: toprak suyu kritik eşiğin altına indiğinde güneş ne kadar parlak olursa olsun **ABA hormonu** stomayı kapatır. Bu sırada fotosentez geçici olarak yavaşlar ama ksilemde hava kabarcığı oluşumu (**kavitasyon**) ve ölümcül solma önlenir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kavitasyon (Embolizm) ve Çöl Bitkilerinde CAM Stratejisi">
+Aşırı kuraklıkta ksilem içindeki negatif gerilim o kadar büyür ki su sütunu kopup içinde hava kabarcığı oluşabilir (**kavitasyon / embolizm**). Komşu trakeitler arasındaki *geçit zarları* bu kabarcığın tüm gövdeye yayılmasını engeller. Kaktüs ve ananas gibi **CAM bitkileri** ise kuraklıkla baş etmek için stomalarını **gece açıp** $\text{CO}_2$'yi malik asit olarak depolar, gündüz ise stomalarını tamamen **kapalı** tutarak terleme kaybını %95'e kadar azaltır!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Su potansiyeli farkıyla suyun akış yönü">
+Bir bitki hücresinin çözünen potansiyeli $\Psi_s = -0{,}9\ \text{MPa}$ ve turgor basınç potansiyeli $\Psi_p = +0{,}4\ \text{MPa}$'dır. Bu hücre, su potansiyeli $\Psi_{\text{dış}} = -0{,}2\ \text{MPa}$ olan bir çözeltiye konuluyor. Net su akışı hangi yönde gerçekleşir?
+
+<Fragment slot="cozum">
+**1. Adım — Hücrenin toplam su potansiyelini hesapla:**
+$$
+\Psi_{\text{hücre}} = \Psi_s + \Psi_p = -0{,}9 + 0{,}4 = -0{,}5\ \text{MPa}
+$$
+
+**2. Adım — Dış ortamla karşılaştır:**
+Dış ortamın su potansiyeli ($-0{,}2\ \text{MPa}$), hücrenin su potansiyelinden ($-0{,}5\ \text{MPa}$) daha yüksektir ($-0{,}2 > -0{,}5$).
+
+**3. Adım — Akış yönünü belirle:**
+Su daima yüksek $\Psi$'den düşük $\Psi$'ye aktığı için net su akışı **dış çözeltiden hücre içine doğru** gerçekleşir ve hücrenin turgor basıncı artar. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Bekçi hücrelerinde pH ve nişasta-glikoz dönüşümü">
+Sabah güneş doğduğunda bir yaprağın bekçi hücrelerinde gözlenen şu olayları gerçekleşme sırasına koy:
+I. Komşu epidermis hücrelerinden bekçi hücrelerine ozmozla su girmesi
+II. Bekçi hücrelerinde fotosentez başlaması ve $\text{CO}_2$ tüketimiyle pH'ın yükselmesi
+III. Bekçi hücrelerinin turgor basıncının artıp stoma açıklığının büyümesi
+IV. Aktif $\text{K}^+$ girişi ve nişastanın glikoza hidroliziyle ozmotik basıncın artması
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Su girişi (ozmoz) her zaman ozmotik basıncı artıran iyon/şeker birikiminden **sonra**, turgor artışı ise su girişinin **doğrudan sonucu** olarak gerçekleşir.
+
+**Doğru kronolojik sıra:**
+1. **II:** Güneş ışığıyla fotosentez başlar, $\text{CO}_2$ tüketilir ve hücre içi pH yükselir.
+2. **IV:** $\text{K}^+$ iyonları aktif taşımayla girer, nişasta glikoza dönüşür ve bekçi hücresinin **ozmotik basıncı** artar.
+3. **I:** Artan ozmotik basınç nedeniyle komşu hücrelerden **ozmozla su girer**.
+4. **III:** Su girişi **turgor basıncını** yükseltir, ince dış çeper esner ve **stoma açılır**.
+
+**Sonuç:** **II → IV → I → III**. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Köklerden alınan suyun $80\ \text{m}$ boyundaki bir ağacın en tepesindeki yapraklara kadar kesintisiz yükselmesinde en büyük paya sahip olan mekanizma aşağıdakilerden hangisidir?"
+  options={[
+    "Ksilem borularındaki canlı hücrelerin ATP harcayarak suyu yukarı pompalaması",
+    "Stomalardan su buharlaşmasının yarattığı terleme çekimi ve su molekülleri arasındaki kohezyon kuvveti",
+    "Kök basıncının suyu gövde boyunca $100\ \text{m}$ yukarı itmesi",
+    "Floemdeki arkadaş hücrelerinin suyu ksileme aktif olarak aktarması"
+  ]}
+  answer={1}
+  explanation="Ksilem boruları ölüdür ve ATP harcamaz. Kök basıncı yalnızca birkaç metre etkilidir. Suyu dev ağaçların tepesine çıkaran ana motor, terleme-kohezyon-gerilim mekanizmasıdır."
+/>
+
+<NumericQuestion
+  question="Çözünen potansiyeli $\Psi_s = -1{,}2\ \text{MPa}$ ve basınç potansiyeli $\Psi_p = +0{,}5\ \text{MPa}$ olan bir yaprak hücresinin toplam su potansiyeli ($\Psi$) kaç $\text{MPa}$ olur?"
+  answer={-0.7}
+  tolerance={0.05}
+  unit="MPa"
+  hint="$\Psi = \Psi_s + \Psi_p$ formülünde işaretlere dikkat ederek toplama yap."
+  explanation="$\Psi = -1{,}2 + 0{,}5 = -0{,}7\ \text{MPa}$ bulunur."
+/>
+
+<NumericQuestion
+  question="Büyük bir meşe ağacı sıcak bir yaz gününde saatte ortalama $15\ \text{L}$ suyu terleme yoluyla atmosfere vermektedir. Güneş ışığının etkili olduğu $12$ saatlik gündüz süresince bu ağaç toplam kaç litre su terler?"
+  answer={180}
+  tolerance={1}
+  unit="L"
+  hint="Saatlik terleme miktarını ($15\ \text{L}$) gündüz süresiyle ($12\ \text{saat}$) çarp."
+  explanation="$15 \times 12 = 180\ \text{L}$ su terlenir. Bu suyun yaklaşık %98'i yaprakları serinletmek ve su sütununu çekmek için buharlaşır, yalnızca %1–2'si fotosentezde kullanılır."
+/>
+
+## Özet
+
+- Ksilemde suyun yükselmesini sağlayan üç kuvvet **kök basıncı**, **kılcallık (adhezyon)** ve en güçlü motor olan **terleme–kohezyon–gerilim** mekanizmasıdır; bu süreç tamamen fizikseldir ve ksilemde ATP harcanmaz.
+- **Stomalar** gündüz $\text{K}^+$ girişi ve ozmozla artan **turgor basıncı** sayesinde açılır; gece veya kuraklıkta (**ABA hormonu**) $\text{K}^+$ ve su kaybıyla kapanır.
+- Su daima yüksek **su potansiyelinden ($\Psi$)** düşük su potansiyeline doğru (toprak $\to$ kök $\to$ gövde $\to$ yaprak $\to$ atmosfer) akar; bağıl nem arttıkça terleme hızı azalır.

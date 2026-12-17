@@ -1,0 +1,248 @@
+---
+// E. coli lac Operonu Kontrol Laboratuvarı (Glikoz VAR/YOK × Laktoz VAR/YOK)
+---
+
+<ab-lacop class="widget">
+  <div class="widget-header">🎛️ Simülasyon: <em>E. coli</em> lac Operonu (Baskılayıcı + CAP–cAMP Çift Kontrolü)</div>
+  <div class="widget-body">
+    <canvas aria-label="E. coli lac operonunda CAP bölgesi, promotör, operatör, lacZ-lacY-lacA genleri, baskılayıcı protein ve RNA polimeraz transkripsiyon hızı"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-toggle="glc">🍬 Glikoz: VAR</button>
+        <button type="button" class="btn-secondary" data-toggle="lac">🥛 Laktoz: YOK</button>
+      </div>
+      <div class="control">
+        <label>Animasyon Hızı <output data-for="spd" data-unit="×"></output></label>
+        <input type="range" name="spd" min="0.5" max="2.0" step="0.5" value="1.0" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Baskılayıcı (LacI): <b data-r="rep">Operatöre Bağlı 🔒</b></span>
+      <span class="readout">CAP–cAMP: <b data-r="cap">İnaktif (cAMP Düşük)</b></span>
+      <span class="readout">Transkripsiyon Hızı: <b data-r="rate">KAPALI (%0)</b></span>
+    </div>
+    <p class="sim-note"><i>E. coli</i> enerji tasarrufu yapar: <b>Laktoz yoksa</b> baskılayıcı protein operatörü kilitler (negatif kontrol). <b>Glikoz yokken</b> hücre içi cAMP yükselir ve <b>CAP–cAMP</b> kompleksi RNA polimerazı hızlandırır (pozitif kontrol). Maksimum ifade yalnızca <b>Glikoz YOK + Laktoz VAR</b> iken görülür!</p>
+  </div>
+</ab-lacop>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbLacOp extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btnGlc = this.querySelector<HTMLButtonElement>('[data-toggle="glc"]')!;
+      const btnLac = this.querySelector<HTMLButtonElement>('[data-toggle="lac"]')!;
+      const spdIn = bindRange(this, 'spd', () => updateUI(), 1);
+      let cv = fitCanvas(canvas, 0.50);
+
+      let hasGlucose = true;
+      let hasLactose = false;
+      let polProg = 0;
+
+      const updateUI = () => {
+        btnGlc.textContent = hasGlucose ? '🍬 Glikoz: VAR' : '🍬 Glikoz: YOK';
+        btnLac.textContent = hasLactose ? '🥛 Laktoz: VAR' : '🥛 Laktoz: YOK';
+
+        const repBound = !hasLactose;
+        const capActive = !hasGlucose;
+
+        out('rep').textContent = repBound ? 'Operatöre Bağlı 🔒' : 'Allolaktoz ile Ayrıldı 🔓';
+        out('cap').textContent = capActive ? 'Aktif (cAMP Yüksek ⚡)' : 'İnaktif (cAMP Düşük)';
+
+        if (repBound) out('rate').textContent = 'KAPALI (%0 — Enzim Üretilmez)';
+        else if (capActive) out('rate').textContent = 'MAKSİMUM (%100 — Hızlı mRNA!)';
+        else out('rate').textContent = 'DÜŞÜK (%15 — Bazal Sentez)';
+      };
+
+      btnGlc.addEventListener('click', () => {
+        hasGlucose = !hasGlucose;
+        updateUI();
+      });
+      btnLac.addEventListener('click', () => {
+        hasLactose = !hasLactose;
+        updateUI();
+      });
+
+      let lastT = performance.now();
+
+      const draw = (now: number) => {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const repBound = !hasLactose;
+        const capActive = !hasGlucose;
+        const rate = repBound ? 0 : capActive ? 1.0 : 0.22;
+
+        if (rate > 0) {
+          polProg = (polProg + dt * rate * spdIn() * 0.42) % 1;
+        } else {
+          polProg = 0;
+        }
+
+        // Üst ortam göstergeleri
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Ortam: Glikoz ${hasGlucose ? 'VAR' : 'YOK'}  |  Laktoz ${hasLactose ? 'VAR' : 'YOK'}  |  Hız ${fmt(spdIn(), 1)}×`, 14, 20);
+
+        // DNA şeridi ve operon bölgeleri
+        const dnaY = H * 0.56;
+        const x0 = 20;
+        const totalW = W - 40;
+        const regions = [
+          { name: 'CAP', w: 0.12, col: '#f08c00' },
+          { name: 'Promotör (P)', w: 0.16, col: '#1971c2' },
+          { name: 'Operatör (O)', w: 0.15, col: '#e03131' },
+          { name: 'lacZ', w: 0.19, col: '#0ca678' },
+          { name: 'lacY', w: 0.19, col: '#2b8a3e' },
+          { name: 'lacA', w: 0.19, col: '#5c940d' },
+        ];
+
+        let rx = x0;
+        const coords: Record<string, { x: number; w: number }> = {};
+        regions.forEach((rg) => {
+          const rw = rg.w * totalW;
+          coords[rg.name] = { x: rx, w: rw };
+          ctx.fillStyle = rg.col;
+          ctx.beginPath();
+          ctx.roundRect(rx + 1, dnaY, rw - 2, 26, 4);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(rg.name, rx + rw / 2, dnaY + 17);
+          rx += rw;
+        });
+
+        // CAP–cAMP kompleksi
+        const capBox = coords['CAP'];
+        const capCX = capBox.x + capBox.w / 2;
+        if (capActive) {
+          ctx.fillStyle = '#f08c00';
+          ctx.beginPath();
+          ctx.roundRect(capCX - 22, dnaY - 34, 44, 30, 8);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 9px system-ui, sans-serif';
+          ctx.fillText('CAP', capCX, dnaY - 21);
+          ctx.fillText('+cAMP', capCX, dnaY - 10);
+        } else {
+          ctx.fillStyle = c.muted;
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.roundRect(capCX - 20, dnaY - 76, 40, 24, 6);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 9px system-ui, sans-serif';
+          ctx.fillText('CAP', capCX, dnaY - 61);
+        }
+
+        // Baskılayıcı Protein (LacI)
+        const opBox = coords['Operatör (O)'];
+        const opCX = opBox.x + opBox.w / 2;
+        if (repBound) {
+          ctx.fillStyle = '#e03131';
+          ctx.beginPath();
+          ctx.roundRect(opCX - 24, dnaY - 38, 48, 36, 8);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 9px system-ui, sans-serif';
+          ctx.fillText('Baskılayıcı', opCX, dnaY - 22);
+          ctx.fillText('(KİLİTLİ)', opCX, dnaY - 10);
+        } else {
+          // Allolaktoza bağlı ve operatörden ayrılmış
+          ctx.fillStyle = '#868e96';
+          ctx.beginPath();
+          ctx.roundRect(opCX - 26, dnaY - 88, 52, 28, 8);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 8px system-ui, sans-serif';
+          ctx.fillText('LacI + Laktoz', opCX, dnaY - 71);
+        }
+
+        // RNA Polimeraz
+        const promBox = coords['Promotör (P)'];
+        const startX = promBox.x + promBox.w / 2;
+        const endX = x0 + totalW - 22;
+        const polX = rate === 0 ? startX : startX + polProg * (endX - startX);
+        const polY = dnaY - 22;
+
+        ctx.fillStyle = rate > 0.5 ? '#1971c2' : rate > 0 ? '#4dabf7' : '#adb5bd';
+        ctx.beginPath();
+        ctx.ellipse(polX, polY, 26, 17, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 9px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('RNA Pol', polX, polY + 3);
+
+        // Eğer kilitliyse çarpı / blok göstergesi
+        if (repBound) {
+          ctx.fillStyle = '#e03131';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.fillText('⛔ Operatör kapalı — RNA Polimeraz ilerleyemez!', W / 2, dnaY + 56);
+        } else {
+          // Üretilen polisistronik mRNA şeridi
+          const mrnaStart = coords['lacZ'].x;
+          const mrnaLen = Math.max(0, polX - mrnaStart);
+          if (mrnaLen > 4) {
+            ctx.strokeStyle = '#ae3ec9';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(mrnaStart, dnaY + 42);
+            ctx.lineTo(mrnaStart + mrnaLen, dnaY + 42);
+            ctx.stroke();
+            ctx.fillStyle = '#ae3ec9';
+            ctx.font = 'bold 10px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText("5' mRNA (β-galaktozidaz + Permeaz + Transasetilaz)", mrnaStart, dnaY + 58);
+          } else {
+            ctx.fillStyle = c.muted;
+            ctx.font = '10px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(capActive ? '⚡ CAP–cAMP RNA Polimerazı promotöre hızla bağlıyor!' : '🐢 CAP–cAMP yok: Transkripsiyon çok yavaş yürür.', W / 2, dnaY + 56);
+          }
+        }
+
+        // Transkripsiyon hız göstergesi (alt çubuk)
+        const bW = Math.min(240, W - 40);
+        const bX = (W - bW) / 2;
+        const bY = H - 22;
+        ctx.fillStyle = c.border;
+        ctx.fillRect(bX, bY, bW, 10);
+        ctx.fillStyle = rate > 0.5 ? '#2b8a3e' : rate > 0 ? '#f08c00' : '#e03131';
+        ctx.fillRect(bX, bY, bW * rate, 10);
+
+        this.rafId = requestAnimationFrame(draw);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.50);
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', updateUI);
+      updateUI();
+      this.rafId = requestAnimationFrame(draw);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-lacop')) customElements.define('ab-lacop', AbLacOp);
+</script>
+
+<style>
+  ab-lacop { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,156 @@
+---
+title: "Akciğer Mekaniği, Gaz Alışverişi ve Solunum Gazlarının Taşınması"
+description: "Diyafram ve kaburga kaslarının Boyle yasasıyla soluk alıp verme mekanizması, alveollerde kısmi basınç farkıyla gaz difüzyonu, hemoglobin ve bikarbonat tampon sistemi."
+unit: solunum-ve-bosaltim-sistemi
+order: 1
+duration: 18
+level: Temel
+objectives:
+  - "Soluk alma ve soluk verme sırasında diyafram, kaburga kasları, göğüs kafesi hacmi ve akciğer iç basıncındaki değişimleri Boyle yasasıyla açıklamak"
+  - "Alveol-kılcal damar ve doku-kılcal damar yüzeylerinde oksijen ve karbondioksitin kısmi basınç farkına göre pasif difüzyonunu kavramak"
+  - "Hemoglobinin oksijenle tersinir bağlanmasını, Bohr etkisini ve karbondioksitin plazmada bikarbonat iyonu olarak taşınmasını yorumlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import LungMechanicsSim from '../../../components/sims/LungMechanicsSim.astro';
+
+## Akciğerlerin kas dokusu yoktur — peki hava içine nasıl dolar?
+
+Derin bir nefes al ve göğsünü izle. Çoğu kişi akciğerlerin kendi kendine şişen kaslı balonlar olduğunu sanır; oysa akciğer dokusunda **iskelet kası yoktur**! Akciğerler tek başlarına kasılamazlar. Onları şişirip indiren şey, göğüs kafesini saran **kaburgalar arası kaslar** ile göğüs ve karın boşluğunu birbirinden ayıran kubbe biçimli **diyafram kasıdır**. Üstelik bu mekanizma saf bir fizik ilkesine — **Boyle Yasası'na** — dayanır.
+
+Soluk alma (*inspirasyon*) enerji harcanan **aktif** bir olaydır. Beyindeki solunum merkezi (*omurilik soğanı* ve *pons*) uyarı gönderdiğinde, kubbe şeklindeki çizgili diyafram kası **kasılarak düzleşir ve aşağı doğru iner**. Aynı anda dış kaburgalar arası kaslar kasılır ve göğüs kafesi yukarı-dışarı doğru genişler. Göğüs boşluğunun hacmi büyüyünce akciğerler de plevra zarlarının oluşturduğu negatif basınç sayesinde pasif olarak genişler. Hacim arttığı için akciğer içindeki hava basıncı ($P_{\text{alv}}$) dış atmosfer basıncının ($P_{\text{atm}} \approx 760\ \text{mmHg}$) yaklaşık $1\text{–}2\ \text{mmHg}$ altına düşer. Hava her zaman yüksek basınçtan düşük basınca aktığı için atmosfer havası burun, yutak, gırtlak, soluk borusu (*trakea*), bronşlar ve bronşçuklardan geçerek **alveollere** dolar.
+
+Dinlenme hâlindeki normal soluk verme (*ekspirasyon*) ise çoğunlukla **pasif** bir süreçtir (ancak derin ve zorlu nefes vermede iç kaburga ve karın kasları kasılır). Diyafram ve kaburga kasları **gevşer**; diyafram yeniden yukarı doğru kubbeleşir, göğüs kafesi daralır. Akciğerlerin yapısındaki elastik liflerin geri yaylanma basıncı (*elastik geri çekilme*) sayesinde göğüs boşluğu hacmi küçülür, akciğer iç basıncı atmosfer basıncının üzerine çıkar ($761\text{–}762\ \text{mmHg}$) ve hava dışarı itilir.
+
+| Fizyolojik Değişken | Soluk Alma (İnspirasyon) | Soluk Verme (Ekspirasyon) |
+| :--- | :--- | :--- |
+| **Diyafram Kası** | Kasılır, düzleşir (aşağı iner) | Gevşer, kubbeleşir (yukarı çıkar) |
+| **Kaburgalar Arası Kaslar** | Kasılır (kaburgalar yukarı-dışarı) | Gevşer (kaburgalar aşağı-içeri) |
+| **Göğüs Boşluğu Hacmi** | Artar | Azalır |
+| **Akciğer İç Basıncı** | Azalır ($P_{\text{alv}} < P_{\text{atm}}$) | Artar ($P_{\text{alv}} > P_{\text{atm}}$) |
+| **Karın Boşluğu Hacmi / Basıncı** | Hacim azalır, basınç artar | Hacim artar, basınç azalır |
+| **Hava Akış Yönü** | Dış ortamdan akciğerlere | Akciğerlerden dış ortama |
+
+### Alveoller: Tek Katlı Yüzeyde Kısmi Basınç Yarışı
+
+İnsan akciğerlerinde yaklaşık $300\text{–}500$ milyon mikroskobik hava keseciği (**alveol**) bulunur. Bunların toplam yüzey alanı neredeyse bir tenis kortunun yarısı kadardır ($70\text{–}100\ \text{m}^2$). Alveol duvarı tek katlı yassı epitelden oluşur ve çevresi yoğun bir kılcal damar ağıyla sarılıdır. İç yüzeyleri, lipoprotein yapılı **sürfaktan** maddesiyle kaplıdır; sürfaktan suyun yüzey gerilimini düşürerek alveollerin soluk verme sonunda birbirine yapışıp sönmesini önler.
+
+Alveol ile kan arasındaki gaz alışverişi tamamen **pasif difüzyonla** (ATP harcanmadan) gerçekleşir; yönü belirleyen tek şey **kısmi basınç farkıdır** ($\Delta P$). Deniz seviyesinde alveol boşluğundaki oksijenin kısmi basıncı $P_{\text{O}_2} \approx 104\ \text{mmHg}$, karbondioksitinki $P_{\text{CO}_2} \approx 40\ \text{mmHg}$'dir. Kalpten akciğer atardamarıyla gelen kirli (venöz) kanda ise $P_{\text{O}_2} \approx 40\ \text{mmHg}$ ve $P_{\text{CO}_2} \approx 46\ \text{mmHg}$'dir. Bu keskin basınç farkı sayesinde oksijen alveolden kana, karbondioksit ise kandan alveole hızla difüze olur.
+
+### Solunum Gazlarının Kanda Taşınması
+
+Oksijen suda çok az çözünür; yalnızca kan plazmasında çözünerek taşınsaydı metabolizmamız birkaç saniyede dururdu. Bu yüzden oksijenin **%98'i** alyuvarlardaki demir içeren **hemoglobin ($\text{Hb}$)** pigmentine tersinir olarak bağlanıp **oksihemoglobin ($\text{HbO}_2$)** şeklinde, yalnızca **%2'si** plazmada çözünmüş hâlde taşınır.
+
+Karbondioksitin taşınması ise üç farklı yolla yapılır:
+1. **%7'si** doğrudan kan plazmasında çözünmüş gaz olarak,
+2. **%23'ü** hemoglobinin protein (globin) kısmına bağlanarak **karbaminohemoglobin ($\text{HbCO}_2$)** şeklinde,
+3. **%70'i** alyuvar içindeki **karbonik anhidraz** enziminin katalizlediği tepkimeyle **bikarbonat iyonuna ($\text{HCO}_3^-$)** dönüştürülüp plazmada taşınır.
+
+<Callout type="formul" title="Boyle Yasası, Oksihemoglobin ve Bikarbonat Dengesi">
+Sabit sıcaklıkta gaz basıncı ile hacmi ters orantılıdır:
+$$
+P_1 \cdot V_1 = P_2 \cdot V_2 \implies \text{Hacim artarsa } (V \uparrow), \text{ basınç düşer } (P \downarrow)
+$$
+Alyuvarlarda karbondioksit taşınma ve tamponlama tepkimesi (karbonik anhidraz enzimiyle):
+$$
+\text{CO}_2 + \text{H}_2\text{O} \xrightleftharpoons{\text{karbonik anhidraz}} \text{H}_2\text{CO}_3 \rightleftharpoons \text{H}^+ + \text{HCO}_3^-
+$$
+Doku kılcallarında tepkime sağa (bikarbonat üretimi), akciğer kılcallarında ise sola ($\text{CO}_2$ çıkışı) doğru yürür.
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda sık düşülen iki tuzak: Solunum hızı ve Karın basıncı">
+Birincisi, soluk alıp verme hızını doğrudan tetikleyen birincil uyaran kandaki oksijen eksikliği değil, **karbondioksit artışı ve buna bağlı kan pH'ının düşmesidir**! $\text{CO}_2$ arttığında $\text{H}^+$ derişimi yükselir, pH düşer ve omurilik soğanındaki kemoreseptörler soluk alışını hızlandırır. İkincisi, nefes alırken diyafram aşağı indiği için **göğüs boşluğu hacmi artar** ama **karın boşluğu hacmi azalır** (karın iç basıncı artar). Bu ayrım sorularda çok sık yoklanır!
+</Callout>
+
+## Simülasyonla keşfet: Diyafram hareketi ve yüksek rakım alveolleri nasıl etkiler?
+
+Aşağıdaki etkileşimli akciğer simülasyonunda soluk fazı ve rakım sürgülerini kullanarak 3 adımlı deneyi uygula:
+
+1. **Soluk almayı gözle:** **🌬️ Nefes Al** düğmesine tıkla. Diyaframın aşağı inip düzleştiğini, göğüs hacminin arttığını ve alveol içi basıncın ($P_{\text{alv}}$) atmosferin altına düşerek havayı içeri çektiğini izle.
+2. **Soluk vermeyi izle:** **💨 Nefes Ver** düğmesine bas. Diyaframın tekrar kubbeleştiğini, akciğer iç basıncının atmosferin üstüne çıktığını ve havanın dışarı atıldığını doğrula.
+3. **Yüksek rakım stresini test et:** Rakım sürgüsünü $0\ \text{m}$'den $4500\ \text{m}$'ye çek. Atmosfer basıncı düştükçe alveoldeki $P_{\text{O}_2}$ değerinin dramatik biçimde azaldığını, oksijen difüzyon farkının ($\Delta P$) küçüldüğünü ve **Hipoksi Riski** uyarısının belirdiğini gözlemle.
+
+<LungMechanicsSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Yüksek dağlara çıkıldığında havadaki oksijen yüzdesi hâlâ %21'dir; ancak toplam atmosfer basıncı düştüğü için oksijenin **kısmi basıncı** ($P_{\text{O}_2} = 0{,}21 \times P_{\text{atm}}$) azalır. Alveol ile kan arasındaki basınç farkı daraldığından oksijen difüzyonu yavaşlar; vücut buna kısa vadede soluk sıklığını artırarak, uzun vadede ise **eritropoietin (EPO)** hormonuyla alyuvar sayısını artırarak uyum sağlar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Bohr Etkisi ve Oksijen-Hemoglobin Ayrışma Eğrisi">
+Hemoglobinin oksijene doygunluğu, $P_{\text{O}_2}$'ye karşı çizildiğinde **S biçimli (sigmoidal)** bir eğri verir; bunun nedeni **kooperatif bağlanmadır** (bir $\text{O}_2$ bağlandığında hemoglobinin yapısı esner ve diğer 3 alt birimin $\text{O}_2$ ilgisi artar). Aktif çalışan kaslarda $\text{CO}_2$ ve laktik asit üretimi pH'ı düşürdüğünde bu eğri **sağa kayar** (**Bohr etkisi**): hemoglobin oksijene olan ilgisini azaltır ve oksijeni en çok ihtiyacı olan dokulara çok daha kolay bırakır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Boyle yasasıyla soluk alma basıncı">
+Dinlenme sonundaki bir insanın akciğer hacmi $V_1 = 2{,}40\ \text{L}$ ve iç basıncı atmosfer basıncına eşit ($P_1 = 760\ \text{mmHg}$) durumdadır. Diyaframın kasılmasıyla hava girişi başlamadan hemen önce akciğer hacmi $V_2 = 2{,}41\ \text{L}$'ye çıkarsa akciğer iç basıncı ($P_2$) yaklaşık kaç $\text{mmHg}$ olur ve hava hangi yöne akar?
+
+<Fragment slot="cozum">
+**1. Adım — Boyle Yasası formülünü yaz:**
+$$
+P_1 \cdot V_1 = P_2 \cdot V_2
+$$
+
+**2. Adım — Verilenleri yerine koy:**
+$$
+760 \cdot 2{,}40 = P_2 \cdot 2{,}41 \implies P_2 = \frac{1824}{2{,}41} \approx 756{,}8\ \text{mmHg}
+$$
+
+**3. Adım — Hava akış yönünü belirle:**
+Akciğer iç basıncı ($756{,}8\ \text{mmHg}$) atmosfer basıncından ($760\ \text{mmHg}$) düşük olduğu için dış ortamdaki hava pasif basınç farkıyla **akciğerlere doğru** akar (soluk alma). ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Doku ve akciğer kılcallarında gerçekleşen tepkimeler">
+Aşağıdaki olaylardan hangileri **yalnızca akciğer (alveol) kılcallarında**, hangileri **yalnızca doku kılcallarında** gerçekleşir?
+I. $\text{Hb} + \text{O}_2 \to \text{HbO}_2$
+II. $\text{H}^+ + \text{HCO}_3^- \to \text{H}_2\text{CO}_3 \to \text{H}_2\text{O} + \text{CO}_2$
+III. $\text{CO}_2 + \text{H}_2\text{O} \to \text{H}_2\text{CO}_3 \to \text{H}^+ + \text{HCO}_3^-$
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Karbonik anhidraz çift yönlü çalışan bir enzimdir; tepkimenin yönünü ortamda hangi gazın fazla olduğu belirler!
+
+- **I. Tepkime ($\text{HbO}_2$ oluşumu):** Oksijenin bol olduğu **akciğer kılcallarında** gerçekleşir.
+- **II. Tepkime (Bikarbonattan $\text{CO}_2$ çıkışı):** Plazmada taşınan $\text{HCO}_3^-$ alyuvara geri girer, $\text{H}^+$ ile birleşir ve $\text{CO}_2$ gazına dönüşerek nefesle atılır — yani **akciğer kılcallarında** gerçekleşir.
+- **III. Tepkime ($\text{CO}_2$'den bikarbonat oluşumu):** Hücresel solunumun yoğun olduğu **doku kılcallarında** gerçekleşir.
+
+**Sonuç:** Akciğer kılcallarında **I ve II**, doku kılcallarında **III** gerçekleşir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Yoğun egzersiz yapan bir sporcunun soluk alıp verme hızının dakikada 12'den 35'e çıkmasını doğrudan tetikleyen birincil fizyolojik uyaran aşağıdakilerden hangisidir?"
+  options={[
+    "Akciğer alveollerindeki sürfaktan salgısının tamamen durması",
+    "Kandaki karbondioksit (CO₂) derişiminin artmasına bağlı olarak kan pH'ının düşmesi ve omurilik soğanının uyarılması",
+    "Diyafram kasının düz kas yapısına dönüşerek istemsiz kasılması",
+    "Kan plazmasında çözünmüş azot (N₂) gazının alyuvarlara bağlanması"
+  ]}
+  answer={1}
+  explanation="Egzersiz sırasında hücresel solunum hızlandığı için kanda CO₂ artar; CO₂ + H₂O -> H₂CO₃ -> H⁺ + HCO₃⁻ tepkimesiyle artan H⁺ iyonları kan pH'ını düşürür. Omurilik soğanındaki kemoreseptörler bu pH düşüşünü algılayarak soluk alışverişini hızlandırır."
+/>
+
+<NumericQuestion
+  question="Deniz seviyesinde atmosfer basıncı $760\ \text{mmHg}$'dir. Kuru havada oksijenin hacimce oranı yaklaşık $\%21$ olduğuna göre, kuru atmosfer havasındaki oksijenin kısmi basıncı ($P_{\text{O}_2}$) kaç $\text{mmHg}$'dir? (Ondalık kısmı en yakın tam sayıya yuvarlayabilirsin.)"
+  answer={159.6}
+  tolerance={1}
+  unit="mmHg"
+  hint="Dalton kısmi basınç yasasına göre $P_{\text{O}_2} = P_{\text{atm}} \times 0{,}21$ işlemini yap."
+  explanation="$P_{\text{O}_2} = 760 \times 0{,}21 = 159{,}6\ \text{mmHg}$ bulunur (solunum yollarında su buharı ve ölü boşluk karışımı nedeniyle alveolde yaklaşık $104\ \text{mmHg}$'ye iner)."
+/>
+
+<NumericQuestion
+  question="İnsan kanında dokulardan akciğerlere taşınan toplam karbondioksitin ($\text{CO}_2$) yaklaşık yüzde kaçı plazmada bikarbonat iyonu ($\text{HCO}_3^-$) biçiminde taşınır?"
+  answer={70}
+  tolerance={2}
+  unit="%"
+  hint="Karbondioksitin %7'si plazmada çözünmüş, %23'ü hemoglobinle (HbCO₂) taşınır; geriye kalan büyük pay bikarbonattır."
+  explanation="Karbondioksitin yaklaşık %70'i alyuvarlardaki karbonik anhidraz enzimiyle bikarbonat iyonuna ($\text{HCO}_3^-$) çevrilerek kan plazmasında taşınır."
+/>
+
+## Özet
+
+- **Soluk alma (aktif):** Diyafram kasılır ve düzleşir, kaburgalar arası kaslar kasılır; göğüs boşluğu hacmi artar, akciğer iç basıncı Boyle yasasına göre düşer ($P_{\text{alv}} < P_{\text{atm}}$) ve hava içeri dolar.
+- **Alveollerde gaz alışverişi**, tek katlı epitel boyunca kısmi basınç farkına ($\Delta P$) bağlı **pasif difüzyonla** gerçekleşir; **sürfaktan** alveollerin sönmesini engeller.
+- Oksijenin **%98'i** alyuvarlarda hemoglobinle ($\text{HbO}_2$), karbondioksitin ise **%70'i** karbonik anhidraz tepkimesiyle plazmada **bikarbonat ($\text{HCO}_3^-$)** olarak taşınır; solunum hızını birincil olarak kandaki **$\text{CO}_2$ artışı ve pH düşüşü** kontrol eder.

@@ -1,0 +1,232 @@
+---
+// Bitki–Mikoriza Mantarı Mutualistik Simbiyoz Simülasyonu
+---
+
+<ab-myco class="widget">
+  <div class="widget-header">🍄 Simülasyon: Bitki–Mikoriza Simbiyozu ve Fosfor Emilimi</div>
+  <div class="widget-body">
+    <canvas aria-label="Mikoriza varlığında bitki kökü, hif ağı, fosfor emilimi ve şeker aktarımı"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-myco="1">🍄 Mikoriza VAR (Mutualizm)</button>
+        <button type="button" class="btn-secondary" data-myco="0">🌱 Mikoriza YOK (Sadece Kök)</button>
+      </div>
+      <div class="control">
+        <label>Toprak Fosfor (P) Düzeyi <output data-for="phos" data-unit="ppm"></output></label>
+        <input type="range" name="phos" min="5" max="100" step="5" value="20" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Emilim Yüzey Alanı: <b data-r="area">12,0×</b></span>
+      <span class="readout">Bitki Büyüme Hızı: <b data-r="growth">%84</b></span>
+      <span class="readout">Karşılıklı Takas: <b data-r="trade">Glikoz ↔ P + Su</b></span>
+    </div>
+    <p class="sim-note">Mikoriza mantarının mikroskobik <b>hif ağı</b>, bitki kökünün ulaşamadığı toprak gözeneklerinden <b>fosfor (P) ve su</b> emer; karşılığında bitkinin fotosentezle ürettiği <b>organik şekerleri</b> alır.</p>
+  </div>
+</ab-myco>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbMyco extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const phosIn = bindRange(this, 'phos', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+      let hasMyco = true;
+      let t = 0;
+
+      const btns = this.querySelectorAll<HTMLButtonElement>('[data-myco]');
+      btns.forEach((b) => {
+        b.addEventListener('click', () => {
+          hasMyco = b.dataset.myco === '1';
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const phos = phosIn(); // 5..100 ppm
+        const soilY = H * 0.44;
+        const cx = W * 0.36;
+
+        // Effective uptake & growth
+        const areaFactor = hasMyco ? 12.0 : 1.0;
+        const rawGrowth = hasMyco
+          ? Math.min(100, 48 + phos * 0.52)
+          : Math.min(92, 12 + phos * 0.72);
+
+        // Sky & Soil background
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, soilY);
+        ctx.fillStyle = 'rgba(139, 90, 43, 0.16)';
+        ctx.fillRect(0, soilY, W, H - soilY);
+
+        // Soil horizon line
+        ctx.strokeStyle = '#8b5a2b';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, soilY); ctx.lineTo(W, soilY); ctx.stroke();
+
+        // Plant shoot height scales with growth
+        const shootH = 34 + (rawGrowth / 100) * (soilY - 46);
+        ctx.strokeStyle = '#2f9e44';
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(cx, soilY); ctx.lineTo(cx, soilY - shootH); ctx.stroke();
+
+        // Leaves
+        const leafScale = 0.55 + (rawGrowth / 100) * 0.6;
+        const drawLeaf = (lx: number, ly: number, dir: number) => {
+          ctx.save();
+          ctx.translate(lx, ly);
+          ctx.rotate(dir * 0.55);
+          ctx.fillStyle = rawGrowth > 55 ? '#40c057' : '#94d82d';
+          ctx.beginPath();
+          ctx.ellipse(dir * 18 * leafScale, 0, 20 * leafScale, 9 * leafScale, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        drawLeaf(cx, soilY - shootH * 0.55, -1);
+        drawLeaf(cx, soilY - shootH * 0.72, 1);
+        drawLeaf(cx, soilY - shootH * 0.92, -1);
+        if (rawGrowth > 60) drawLeaf(cx, soilY - shootH * 0.96, 1);
+
+        // Primary roots
+        const rootTips: [number, number][] = [
+          [cx - 46, soilY + 58],
+          [cx - 18, soilY + 86],
+          [cx + 16, soilY + 90],
+          [cx + 48, soilY + 62],
+        ];
+        ctx.strokeStyle = '#a07855';
+        ctx.lineWidth = 3.5;
+        rootTips.forEach(([rx, ry]) => {
+          ctx.beginPath();
+          ctx.moveTo(cx, soilY);
+          ctx.quadraticCurveTo(cx + (rx - cx) * 0.4, soilY + 34, rx, ry);
+          ctx.stroke();
+        });
+
+        // Mycorrhizal hyphae network if active
+        if (hasMyco) {
+          ctx.save();
+          ctx.strokeStyle = '#f59f00';
+          ctx.lineWidth = 1.4;
+          ctx.globalAlpha = 0.85;
+          rootTips.forEach(([rx, ry], idx) => {
+            for (let b = -2; b <= 2; b++) {
+              const ang = Math.PI * 0.5 + b * 0.42 + (idx - 1.5) * 0.22;
+              const len = 32 + ((idx * 17 + Math.abs(b) * 13) % 28);
+              const ex = rx + Math.cos(ang) * len;
+              const ey = Math.min(H - 12, ry + Math.sin(ang) * len);
+              ctx.beginPath();
+              ctx.moveTo(rx, ry);
+              ctx.lineTo(ex, ey);
+              ctx.stroke();
+              // Secondary fine branches
+              ctx.beginPath();
+              ctx.moveTo(ex, ey);
+              ctx.lineTo(ex + Math.cos(ang + 0.5) * 14, Math.min(H - 8, ey + Math.sin(ang + 0.5) * 14));
+              ctx.moveTo(ex, ey);
+              ctx.lineTo(ex + Math.cos(ang - 0.5) * 14, Math.min(H - 8, ey + Math.sin(ang - 0.5) * 14));
+              ctx.stroke();
+            }
+          });
+          ctx.restore();
+        }
+
+        // Animated Phosphorus (blue dots) moving upward & Sugar (yellow dots) moving downward
+        const pCount = Math.max(4, Math.round(phos / 9));
+        for (let i = 0; i < pCount; i++) {
+          const prog = (t * 0.4 + i / pCount) % 1;
+          const startX = cx - 95 + ((i * 43) % 190);
+          const startY = soilY + 35 + ((i * 29) % Math.max(30, H - soilY - 45));
+          const absorbed = hasMyco || Math.hypot(startX - cx, startY - (soilY + 55)) < 58;
+          const px = absorbed ? startX + (cx - startX) * prog : startX;
+          const py = absorbed ? startY + (soilY - startY) * prog : startY;
+          ctx.fillStyle = absorbed ? '#339af0' : c.muted;
+          ctx.beginPath(); ctx.arc(px, py, 3.8, 0, Math.PI * 2); ctx.fill();
+        }
+
+        if (hasMyco) {
+          for (let i = 0; i < 4; i++) {
+            const prog = (t * 0.5 + i * 0.25) % 1;
+            const sy = soilY - shootH * 0.7 + prog * (shootH * 0.7 + 72);
+            const sx = cx + (i % 2 === 0 ? -10 : 10) * prog;
+            ctx.fillStyle = '#fcc419';
+            ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Right comparison panel
+        const px = W * 0.68;
+        const py = 14;
+        const pw = W - px - 14;
+        const ph = H - 28;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(px, py, pw, ph);
+        ctx.strokeRect(px, py, pw, ph);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText('Büyüme & Emilim Paneli', px + 10, py + 18);
+
+        const drawBar = (label: string, val: number, max: number, y: number, color: string) => {
+          ctx.fillStyle = c.muted;
+          ctx.font = '10.5px system-ui';
+          ctx.fillText(label, px + 10, y);
+          const bw = pw - 20;
+          ctx.fillStyle = c.border;
+          ctx.fillRect(px + 10, y + 6, bw, 12);
+          ctx.fillStyle = color;
+          ctx.fillRect(px + 10, y + 6, bw * Math.min(1, val / max), 12);
+        };
+
+        drawBar(`Bitki Büyümesi: %${Math.round(rawGrowth)}`, rawGrowth, 100, py + 44, '#2f9e44');
+        drawBar(`Emilim Yüzeyi: ${fmt(areaFactor, 1)}×`, areaFactor, 12, py + 84, '#f59f00');
+        drawBar(`Fosfor Alımı: ${hasMyco ? 'Yüksek' : phos > 60 ? 'Orta' : 'Düşük'}`, hasMyco ? Math.min(100, phos + 45) : phos * 0.6, 100, py + 124, '#339af0');
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui';
+        ctx.fillText('● Mavi: Fosfor (P) iyonu', px + 10, py + ph - 26);
+        ctx.fillText('● Sarı: Fotosentez şekeri', px + 10, py + ph - 10);
+
+        // Readouts
+        out('area').textContent = `${fmt(areaFactor, 1)}×`;
+        out('growth').textContent = `%${Math.round(rawGrowth)}`;
+        out('trade').textContent = hasMyco ? 'Glikoz ↔ P + Su' : 'Simbiyoz yok';
+      };
+
+      const tick = () => {
+        t += 0.025;
+        draw();
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+  if (!customElements.get('ab-myco')) customElements.define('ab-myco', AbMyco);
+</script>
+
+<style>
+  ab-myco { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

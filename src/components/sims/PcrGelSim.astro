@@ -1,0 +1,408 @@
+---
+// PCR Üstel Çoğaltma ve Agaroz Jel Elektroforezi Simülasyonu
+---
+
+<ab-pcrgel class="widget">
+  <div class="widget-header">🧬 Simülasyon: PCR Üstel DNA Çoğaltma ve Agaroz Jel Elektroforezi</div>
+  <div class="widget-body">
+    <canvas aria-label="PCR ısıl döngüsü, üstel DNA kopya artışı ve agaroz jel elektroforezinde DNA bant ayrımı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>PCR Döngü Sayısı (n) <output data-for="cycles" data-unit="döngü"></output></label>
+        <input type="range" name="cycles" min="1" max="25" step="1" value="10" />
+      </div>
+      <div class="control">
+        <label>Hedef DNA Uzunluğu <output data-for="frag" data-unit="bç"></output></label>
+        <input type="range" name="frag" min="100" max="2000" step="50" value="450" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-phase="0">🔥 95 °C Denatürasyon</button>
+        <button type="button" class="btn-secondary" data-phase="1">🧲 55 °C Bağlanma</button>
+        <button type="button" class="btn-secondary" data-phase="2">🧪 72 °C Uzama</button>
+        <button type="button" class="btn-secondary" data-auto="1">⏸ Otomatik Döngü</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kopya Sayısı (2ⁿ): <b data-r="copies">1.024</b></span>
+      <span class="readout">Aktif PCR Aşaması: <b data-r="phase">95 °C Denatürasyon</b></span>
+      <span class="readout">Jel Göç Hızı: <b data-r="mig">Hızlı (Orta-Kısa)</b></span>
+    </div>
+    <p class="sim-note">Her PCR döngüsünde hedef DNA kopyası <b>2 katına</b> çıkar (2<sup>n</sup>). Agaroz jelde negatif yüklü DNA parçaları <b>katottan (−) anoda (+)</b> göçer; <b>küçük parçalar</b> gözeneklerden daha hızlı geçip daha uzağa gider!</p>
+  </div>
+</ab-pcrgel>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  const PHASES = [
+    { temp: 95, name: '95 °C Denatürasyon', desc: 'Hidrojen bağları kopar, çift zincir ayrılır', color: '#e03131' },
+    { temp: 55, name: '55 °C Bağlanma', desc: 'Primerler hedef DNA uçlarına tutunur', color: '#1971c2' },
+    { temp: 72, name: '72 °C Uzama', desc: 'Taq polimeraz 5′→3′ yeni zincir sentezler', color: '#2f9e44' },
+  ];
+
+  const LADDER = [2000, 1000, 500, 250, 100];
+
+  function migrationFrac(bp: number): number {
+    // Logaritmik göç: küçük bç -> daha büyük göç oranı (0.14 .. 0.88)
+    const minL = Math.log10(100);
+    const maxL = Math.log10(2000);
+    const norm = (maxL - Math.log10(Math.max(100, Math.min(2000, bp)))) / (maxL - minL);
+    return 0.14 + norm * 0.74;
+  }
+
+  function formatCopies(n: number): string {
+    const val = Math.pow(2, n);
+    if (val >= 1_000_000) return `${fmt(val / 1_000_000, 2)} milyon`;
+    return val.toLocaleString('tr-TR');
+  }
+
+  class AbPcrGel extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const autoBtn = this.querySelector<HTMLButtonElement>('[data-auto]')!;
+      let phaseIdx = 0;
+      let autoCycle = true;
+      let phaseTimer = 0;
+
+      const cyclesIn = bindRange(this, 'cycles', () => updateReadouts(), 0);
+      const fragIn = bindRange(this, 'frag', () => updateReadouts(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-phase]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          phaseIdx = Number(btn.dataset.phase);
+          autoCycle = false;
+          autoBtn.textContent = '▶ Otomatik Döngü';
+          updateReadouts();
+        });
+      });
+
+      autoBtn.addEventListener('click', () => {
+        autoCycle = !autoCycle;
+        autoBtn.textContent = autoCycle ? '⏸ Otomatik Döngü' : '▶ Otomatik Döngü';
+      });
+
+      const updateReadouts = () => {
+        const n = cyclesIn();
+        const bp = fragIn();
+        out('copies').textContent = formatCopies(n);
+        out('phase').textContent = PHASES[phaseIdx].name;
+        if (bp <= 300) out('mig').textContent = 'Çok Hızlı (Anota En Yakın)';
+        else if (bp <= 750) out('mig').textContent = 'Orta-Hızlı';
+        else if (bp <= 1300) out('mig').textContent = 'Orta-Yavaş';
+        else out('mig').textContent = 'Yavaş (Kuyucuğa Yakın)';
+      };
+
+      let lastT = performance.now();
+
+      const draw = (now: number) => {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        if (autoCycle) {
+          phaseTimer += dt;
+          if (phaseTimer >= 2.2) {
+            phaseTimer = 0;
+            phaseIdx = (phaseIdx + 1) % 3;
+            updateReadouts();
+          }
+        }
+
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const n = cyclesIn();
+        const bp = fragIn();
+        const p = PHASES[phaseIdx];
+
+        // Sol panel: Üstte PCR Isıl Döngü + DNA animasyonu, altta 2^n grafiği
+        const leftX = 14;
+        const leftW = Math.max(210, W * 0.56 - 20);
+        const topH = H * 0.50 - 16;
+        const botY = topH + 24;
+        const botH = H - botY - 14;
+
+        // --- Üst Sol: PCR Reaksiyon Kutusu ---
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(leftX, 14, leftW, topH);
+        ctx.strokeRect(leftX, 14, leftW, topH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('PCR Isıl Döngüleyici (Thermal Cycler)', leftX + 8, 29);
+
+        // Sıcaklık rozeti
+        ctx.fillStyle = p.color;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${p.temp} °C`, leftX + leftW - 8, 29);
+
+        // DNA zincir animasyonu
+        const midY = 14 + topH * 0.52;
+        const sX1 = leftX + 22;
+        const sX2 = leftX + leftW - 22;
+        const sep = phaseIdx === 0 ? 18 : phaseIdx === 1 ? 15 : 13;
+
+        // Üst kalıp zincir (5' -> 3')
+        ctx.strokeStyle = c.primary || '#0ca678';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(sX1, midY - sep);
+        ctx.lineTo(sX2, midY - sep);
+        ctx.stroke();
+
+        // Alt kalıp zincir (3' -> 5')
+        ctx.strokeStyle = '#1c7ed6';
+        ctx.beginPath();
+        ctx.moveTo(sX1, midY + sep);
+        ctx.lineTo(sX2, midY + sep);
+        ctx.stroke();
+
+        // Denatürasyonda kopan H-bağları
+        if (phaseIdx === 0) {
+          ctx.strokeStyle = '#e03131';
+          ctx.setLineDash([2, 4]);
+          ctx.lineWidth = 1.2;
+          const jitter = Math.sin(now * 0.012) * 2;
+          for (let x = sX1 + 12; x < sX2 - 8; x += 16) {
+            ctx.beginPath();
+            ctx.moveTo(x, midY - sep + 4);
+            ctx.lineTo(x + jitter, midY - 4);
+            ctx.moveTo(x, midY + sep - 4);
+            ctx.lineTo(x - jitter, midY + 4);
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+        }
+
+        // Bağlanma (Primerler) ve Uzama (Taq Polimeraz)
+        if (phaseIdx >= 1) {
+          const primerW = Math.min(34, (sX2 - sX1) * 0.18);
+          ctx.strokeStyle = '#f08c00';
+          ctx.lineWidth = 3.5;
+          // Üst zincire bağlanan primer (sağ uçtan sola)
+          ctx.beginPath();
+          ctx.moveTo(sX2 - primerW, midY - sep + 7);
+          ctx.lineTo(sX2, midY - sep + 7);
+          ctx.stroke();
+          // Alt zincire bağlanan primer (sol uçtan sağa)
+          ctx.beginPath();
+          ctx.moveTo(sX1, midY + sep - 7);
+          ctx.lineTo(sX1 + primerW, midY + sep - 7);
+          ctx.stroke();
+
+          if (phaseIdx === 2) {
+            const prog = (Math.sin(now * 0.003) * 0.5 + 0.5);
+            const extW = (sX2 - sX1 - primerW) * (0.25 + 0.75 * prog);
+
+            // Yeni sentezlenen zincirler
+            ctx.strokeStyle = '#2f9e44';
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.moveTo(sX2 - primerW, midY - sep + 7);
+            ctx.lineTo(sX2 - primerW - extW, midY - sep + 7);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(sX1 + primerW, midY + sep - 7);
+            ctx.lineTo(sX1 + primerW + extW, midY + sep - 7);
+            ctx.stroke();
+
+            // Taq Polimeraz küreleri
+            ctx.fillStyle = '#37b24d';
+            ctx.beginPath();
+            ctx.arc(sX2 - primerW - extW, midY - sep + 7, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(sX1 + primerW + extW, midY + sep - 7, 5.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Alt açıklama satırı
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(p.desc, leftX + leftW / 2, 14 + topH - 9);
+
+        // --- Alt Sol: Üstel Çoğaltma Grafiği (2^n) ---
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(leftX, botY, leftW, botH);
+        ctx.strokeRect(leftX, botY, leftW, botH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Üstel Çoğaltma: 2^${n} = ${formatCopies(n)} kopya`, leftX + 8, botY + 15);
+
+        const pX = leftX + 14;
+        const pY = botY + 24;
+        const pW = leftW - 28;
+        const pH = botH - 40;
+
+        // Eksenler
+        ctx.strokeStyle = c.border;
+        ctx.beginPath();
+        ctx.moveTo(pX, pY);
+        ctx.lineTo(pX, pY + pH);
+        ctx.lineTo(pX + pW, pY + pH);
+        ctx.stroke();
+
+        // Üstel eğri (normalize edilmiş üstel görünüm: 1..25)
+        ctx.strokeStyle = c.primary || '#0ca678';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        const maxVal = Math.pow(2, 25);
+        for (let i = 1; i <= 25; i++) {
+          const x = pX + ((i - 1) / 24) * pW;
+          // Görsel okunabilirlik için hafif sıkıştırılmış üstel eğri
+          const yNorm = Math.pow(Math.pow(2, i) / maxVal, 0.25);
+          const y = pY + pH - yNorm * (pH - 6);
+          if (i === 1) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Aktif döngü noktası
+        const curX = pX + ((n - 1) / 24) * pW;
+        const curY = pY + pH - Math.pow(Math.pow(2, n) / maxVal, 0.25) * (pH - 6);
+        ctx.fillStyle = '#e03131';
+        ctx.beginPath();
+        ctx.arc(curX, curY, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('1', pX, pY + pH + 11);
+        ctx.fillText('12', pX + pW * (11 / 24), pY + pH + 11);
+        ctx.fillText('25 döngü', pX + pW - 14, pY + pH + 11);
+
+        // --- Sağ Panel: Agaroz Jel Elektroforezi ---
+        const gX = leftX + leftW + 16;
+        const gW = W - gX - 14;
+        const gY = 14;
+        const gH = H - 28;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(gX, gY, gW, gH);
+        ctx.strokeRect(gX, gY, gW, gH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Agaroz Jel Elektroforezi', gX + gW / 2, gY + 15);
+
+        // Jel bloğu (koyu UV transilüminatör görünümü)
+        const boxX = gX + 28;
+        const boxY = gY + 26;
+        const boxW = gW - 42;
+        const boxH = gH - 46;
+
+        ctx.fillStyle = '#161b26';
+        ctx.fillRect(boxX, boxY, boxW, boxH);
+        ctx.strokeStyle = '#334155';
+        ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+        // Katot (-) ve Anot (+) işaretleri
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.fillStyle = '#4dabf7';
+        ctx.textAlign = 'center';
+        ctx.fillText('− Katot (DNA Negatif Yüklüdür)', boxX + boxW / 2, boxY - 4);
+        ctx.fillStyle = '#ff6b6b';
+        ctx.fillText('+ Anot (Küçük Parçalar Daha İleri Gider ↓)', boxX + boxW / 2, boxY + boxH + 13);
+
+        // 3 şerit: M (Belirteç), Örnek (Hedef), Kontrol (800 bç)
+        const lanes = [
+          { label: 'M', x: boxX + boxW * 0.2 },
+          { label: 'PCR', x: boxX + boxW * 0.52 },
+          { label: 'Knt', x: boxX + boxW * 0.82 },
+        ];
+        const bandW = Math.max(18, boxW * 0.2);
+
+        // Kuyucuklar (Wells)
+        lanes.forEach((ln) => {
+          ctx.fillStyle = '#2d3748';
+          ctx.fillRect(ln.x - bandW / 2, boxY + 6, bandW, 8);
+          ctx.strokeStyle = '#64748b';
+          ctx.strokeRect(ln.x - bandW / 2, boxY + 6, bandW, 8);
+
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(ln.label, ln.x, boxY + 24);
+        });
+
+        const runTop = boxY + 28;
+        const runH = boxH - 36;
+
+        // Şerit 1: DNA Belirteci (Ladder)
+        LADDER.forEach((size) => {
+          const y = runTop + migrationFrac(size) * runH;
+          ctx.fillStyle = '#94d82d';
+          ctx.fillRect(lanes[0].x - bandW / 2, y - 2, bandW, 3.5);
+          ctx.fillStyle = c.muted;
+          ctx.font = '8.5px system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${size}`, boxX - 3, y + 3);
+        });
+
+        // Şerit 2: PCR Ürünü (parlaklık döngü sayısına göre artar!)
+        const sampleY = runTop + migrationFrac(bp) * runH;
+        const brightness = Math.min(1, 0.15 + (n / 20) * 0.85);
+        ctx.save();
+        ctx.shadowColor = '#38d9a9';
+        ctx.shadowBlur = 4 + brightness * 10;
+        ctx.fillStyle = `rgba(56, 217, 169, ${brightness.toFixed(2)})`;
+        ctx.fillRect(lanes[1].x - bandW / 2, sampleY - 2.8, bandW, 5.5);
+        ctx.restore();
+
+        // Hedef boyut etiketi
+        ctx.fillStyle = '#63e6be';
+        ctx.font = 'bold 9px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${bp} bç`, lanes[1].x, sampleY - 6);
+
+        // Şerit 3: Sabit Kontrol (800 bç)
+        const ctrlY = runTop + migrationFrac(800) * runH;
+        ctx.fillStyle = 'rgba(116, 192, 252, 0.88)';
+        ctx.fillRect(lanes[2].x - bandW / 2, ctrlY - 2.2, bandW, 4.4);
+        ctx.fillStyle = '#a5d8ff';
+        ctx.font = '8.5px system-ui, sans-serif';
+        ctx.fillText('800', lanes[2].x, ctrlY - 5);
+
+        this.rafId = requestAnimationFrame(draw);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', updateReadouts);
+      updateReadouts();
+      this.rafId = requestAnimationFrame(draw);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-pcrgel')) customElements.define('ab-pcrgel', AbPcrGel);
+</script>
+
+<style>
+  ab-pcrgel { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,287 @@
+---
+// Ozmoregülasyon, ADH (Vazopressin) ve Aldosteron Negatif Geri Bildirim Simülasyonu
+---
+
+<ab-adh class="widget">
+  <div class="widget-header">💧 Simülasyon: Ozmoregülasyon, ADH (Aquaporin) ve Aldosteron Dengesi</div>
+  <div class="widget-body">
+    <canvas aria-label="Su tüketimi, tuz alımı ve terlemeye bağlı kan ozmolaritesi, ADH düzeyi, aquaporin kanalları ve idrar derişimi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Su İçme <output data-for="water" data-unit=" L"></output></label>
+        <input type="range" name="water" min="0" max="4" step="0.2" value="1.6" />
+      </div>
+      <div class="control">
+        <label>Tuzlu Beslenme <output data-for="salt" data-unit=" g"></output></label>
+        <input type="range" name="salt" min="2" max="18" step="1" value="6" />
+      </div>
+      <div class="control">
+        <label>Terleme / Egzersiz <output data-for="sweat" data-unit="%"></output></label>
+        <input type="range" name="sweat" min="0" max="100" step="5" value="20" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-preset="normal">⚖️ Normal Denge</button>
+        <button type="button" class="btn-secondary" data-preset="salty">🥨 Tuzlu Yemek + Az Su</button>
+        <button type="button" class="btn-secondary" data-preset="hydrated">🚰 Bol Su (3,6 L)</button>
+        <button type="button" class="btn-secondary" data-preset="marathon">🏃 Maraton Terlemesi</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kan Ozmolaritesi: <b data-r="osm">290</b> mOsm/L</span>
+      <span class="readout">ADH Salgısı: <b data-r="adh">Orta</b></span>
+      <span class="readout">Aquaporin Kanalı: <b data-r="aqp">5/10</b></span>
+      <span class="readout">İdrar: <b data-r="urine">Normal (1,5 L)</b></span>
+    </div>
+    <p class="sim-note">Kanın ozmotik basıncı yükseldiğinde (&gt;295 mOsm/L) hipotalamus <b>ADH</b> salgısını artırır; toplama kanalı hücre zarında <b>aquaporin</b> su kanalları açılır, su kana geri emilir ve <b>az hacimli, koyu (hipertonik)</b> idrar oluşur.</p>
+  </div>
+</ab-adh>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbAdh extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const wSlider = this.querySelector<HTMLInputElement>('input[name="water"]')!;
+      const sSlider = this.querySelector<HTMLInputElement>('input[name="salt"]')!;
+      const swSlider = this.querySelector<HTMLInputElement>('input[name="sweat"]')!;
+
+      const wIn = bindRange(this, 'water', () => draw(), 1);
+      const sIn = bindRange(this, 'salt', () => draw(), 0);
+      const swIn = bindRange(this, 'sweat', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+
+      const presets: Record<string, [number, number, number]> = {
+        normal: [1.6, 6, 20],
+        salty: [0.4, 16, 30],
+        hydrated: [3.6, 4, 10],
+        marathon: [0.6, 8, 95],
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const [w, s, sw] = presets[b.dataset.preset!];
+          wSlider.value = String(w);
+          sSlider.value = String(s);
+          swSlider.value = String(sw);
+          wSlider.dispatchEvent(new Event('input'));
+          sSlider.dispatchEvent(new Event('input'));
+          swSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const water = wIn();  // 0..4 L
+        const salt = sIn();   // 2..18 g
+        const sweat = swIn(); // 0..100 %
+
+        // Blood osmolarity (normal ~290 mOsm/L, range 265..325)
+        const osm = Math.max(265, Math.min(325, 290 - (water - 1.6) * 10 + (salt - 6) * 1.6 + (sweat - 20) * 0.22));
+        // Normalized ADH level (0..1)
+        const adhFrac = Math.max(0.05, Math.min(1, (osm - 270) / 45));
+        const aqpCount = Math.max(1, Math.min(10, Math.round(adhFrac * 10)));
+        // Aldosterone rises when Na+ is low or fluid loss (sweat) is high
+        const aldoFrac = Math.max(0.1, Math.min(1, (10 - salt) * 0.06 + (sweat / 100) * 0.65 + 0.2));
+        // Urine volume (0.4 to 3.5 L/day) and osmolarity (100 to 1200 mOsm/L)
+        const urineVol = Math.max(0.4, Math.min(3.5, 3.4 - adhFrac * 2.9));
+        const urineOsm = Math.round(120 + adhFrac * 1080);
+
+        const pad = 12;
+        const colW = (W - pad * 4) / 3;
+        const boxH = H - pad * 2;
+
+        // COL 1: Blood Osmolarity & Hypothalamus-Pituitary
+        const x1 = pad;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(x1, pad, colW, boxH);
+        ctx.strokeRect(x1, pad, colW, boxH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('1. HİPOTALAMUS & ADH', x1 + colW / 2, pad + 8);
+
+        // Osmolarity gauge bar
+        const gx = x1 + 16;
+        const gw = colW - 32;
+        const gy = pad + 38;
+        const gh = 16;
+        const oGrad = ctx.createLinearGradient(gx, gy, gx + gw, gy);
+        oGrad.addColorStop(0, '#339af0');
+        oGrad.addColorStop(0.45, '#40c057');
+        oGrad.addColorStop(1, '#fa5252');
+        ctx.fillStyle = oGrad;
+        ctx.beginPath();
+        ctx.roundRect(gx, gy, gw, gh, 6);
+        ctx.fill();
+
+        const markerX = gx + ((osm - 265) / 60) * gw;
+        ctx.fillStyle = c.text;
+        ctx.beginPath();
+        ctx.moveTo(markerX, gy - 4);
+        ctx.lineTo(markerX - 5, gy - 11);
+        ctx.lineTo(markerX + 5, gy - 11);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.font = 'bold 11px system-ui';
+        ctx.fillText(`${fmt(osm, 0)} mOsm/L`, x1 + colW / 2, gy + 22);
+
+        // ADH & Aldosterone vertical bars
+        const bTop = gy + 48;
+        const bH = boxH - 110;
+        const bw = Math.min(34, colW * 0.24);
+        const drawMeter = (cx: number, frac: number, col: string, lbl: string) => {
+          ctx.fillStyle = c.border;
+          ctx.beginPath();
+          ctx.roundRect(cx - bw / 2, bTop, bw, bH, 6);
+          ctx.fill();
+          const fh = Math.max(8, frac * bH);
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.roundRect(cx - bw / 2, bTop + bH - fh, bw, fh, 6);
+          ctx.fill();
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10px system-ui';
+          ctx.fillText(lbl, cx, bTop + bH + 6);
+        };
+        drawMeter(x1 + colW * 0.32, adhFrac, '#7950f2', 'ADH');
+        drawMeter(x1 + colW * 0.68, aldoFrac, '#fd7e14', 'Aldosteron');
+
+        // COL 2: Collecting Duct Wall & Aquaporin Channels
+        const x2 = x1 + colW + pad;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(x2, pad, colW, boxH);
+        ctx.strokeRect(x2, pad, colW, boxH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('2. TOPLAMA KANALI (AQUAPORİN)', x2 + colW / 2, pad + 8);
+
+        const wallX = x2 + colW * 0.42;
+        const wallW = colW * 0.16;
+        const wallY = pad + 34;
+        const wallH = boxH - 64;
+
+        // Lumen (left) & Blood (right)
+        ctx.fillStyle = 'rgba(250, 176, 5, 0.14)';
+        ctx.fillRect(x2 + 12, wallY, wallX - (x2 + 12), wallH);
+        ctx.fillStyle = 'rgba(224, 49, 49, 0.12)';
+        ctx.fillRect(wallX + wallW, wallY, x2 + colW - 12 - (wallX + wallW), wallH);
+
+        // Epithelial wall
+        ctx.fillStyle = c.border;
+        ctx.fillRect(wallX, wallY, wallW, wallH);
+
+        // Aquaporin channels
+        const stepY = wallH / 11;
+        for (let i = 0; i < 10; i++) {
+          const cy = wallY + (i + 1) * stepY;
+          const open = i < aqpCount;
+          ctx.fillStyle = open ? '#228be6' : c.muted;
+          ctx.globalAlpha = open ? 1 : 0.25;
+          ctx.beginPath();
+          ctx.roundRect(wallX - 2, cy - 3.5, wallW + 4, 7, 3);
+          ctx.fill();
+          if (open) {
+            // Water arrow crossing into blood
+            ctx.strokeStyle = '#228be6';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(wallX - 10, cy);
+            ctx.lineTo(wallX + wallW + 12, cy);
+            ctx.stroke();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10px system-ui';
+        ctx.fillText('Süzüntü', x2 + 12 + (wallX - x2 - 12) / 2, wallY + wallH + 6);
+        ctx.fillText('Kana H₂O →', wallX + wallW + (x2 + colW - 12 - wallX - wallW) / 2, wallY + wallH + 6);
+
+        // COL 3: Urine Beaker (Volume & Color/Concentration)
+        const x3 = x2 + colW + pad;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(x3, pad, colW, boxH);
+        ctx.strokeRect(x3, pad, colW, boxH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('3. OLUŞAN İDRAR', x3 + colW / 2, pad + 8);
+
+        const bkW = Math.min(76, colW * 0.56);
+        const bkH = boxH - 96;
+        const bkX = x3 + (colW - bkW) / 2;
+        const bkY = pad + 38;
+
+        // Urine color transitions from pale straw (low ADH) to deep amber (high ADH)
+        const rCol = Math.round(255 - adhFrac * 40);
+        const gCol = Math.round(243 - adhFrac * 115);
+        const bCol = Math.round(165 - adhFrac * 145);
+        const fillH = Math.max(12, (urineVol / 3.5) * (bkH - 8));
+
+        ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+        ctx.beginPath();
+        ctx.roundRect(bkX + 3, bkY + bkH - fillH - 2, bkW - 6, fillH, 4);
+        ctx.fill();
+
+        // Beaker outline
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(bkX, bkY);
+        ctx.lineTo(bkX, bkY + bkH);
+        ctx.lineTo(bkX + bkW, bkY + bkH);
+        ctx.lineTo(bkX + bkW, bkY);
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.fillText(`${fmt(urineVol, 1)} L / gün`, x3 + colW / 2, bkY + bkH + 8);
+        ctx.fillStyle = c.muted;
+        ctx.font = '10.5px system-ui';
+        ctx.fillText(`${urineOsm} mOsm/L`, x3 + colW / 2, bkY + bkH + 24);
+        ctx.fillText(
+          adhFrac > 0.65 ? 'Hipertonik (Koyu)' : adhFrac < 0.35 ? 'Hipotonik (Seyreltik)' : 'İzotonik / Normal',
+          x3 + colW / 2,
+          bkY + bkH + 38,
+        );
+
+        // Readouts
+        out('osm').textContent = fmt(osm, 0);
+        out('adh').textContent = adhFrac > 0.65 ? 'Yüksek ↑' : adhFrac < 0.35 ? 'Düşük ↓' : 'Orta';
+        out('aqp').textContent = `${aqpCount}/10`;
+        out('urine').textContent = `${adhFrac > 0.65 ? 'Koyu' : adhFrac < 0.35 ? 'Seyreltik' : 'Normal'} (${fmt(urineVol, 1)} L)`;
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-adh')) customElements.define('ab-adh', AbAdh);
+</script>
+
+<style>
+  ab-adh { display: block; }
+  .btn-row { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

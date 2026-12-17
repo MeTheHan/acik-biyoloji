@@ -1,0 +1,298 @@
+---
+// Mendel Genetiği: Monohibrit (2x2) ve Dihibrit (AaBb x AaBb, 9:3:3:1) Punnett Karesi
+---
+
+<ab-punnett class="widget">
+  <div class="widget-header">🌱 Simülasyon: Monohibrit ve Dihibrit Punnett Karesi (9:3:3:1)</div>
+  <div class="widget-body">
+    <canvas aria-label="Monohibrit ve dihibrit çaprazlamalarda Punnett karesi, genotip ve fenotip oran çubuklarını gösteren simülasyon"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Örneklem Büyüklüğü (Yavru Sayısı) <output data-for="samples" data-unit="birey"></output></label>
+        <input type="range" name="samples" min="40" max="800" step="40" value="400" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-mode="mono">🟣 Monohibrit (2×2)</button>
+        <button type="button" class="btn-secondary" data-mode="di">🟡 Dihibrit (AaBb × AaBb)</button>
+      </div>
+      <div class="control btn-row" data-mono-controls>
+        <span class="lbl">1. Ebeveyn:</span>
+        <button type="button" class="btn-secondary" data-p1="AA">AA</button>
+        <button type="button" class="btn-secondary" data-p1="Aa">Aa</button>
+        <button type="button" class="btn-secondary" data-p1="aa">aa</button>
+        <span class="lbl" style="margin-left:0.5rem;">2. Ebeveyn:</span>
+        <button type="button" class="btn-secondary" data-p2="AA">AA</button>
+        <button type="button" class="btn-secondary" data-p2="Aa">Aa</button>
+        <button type="button" class="btn-secondary" data-p2="aa">aa</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Çaprazlama: <b data-r="cross">Aa × Aa</b></span>
+      <span class="readout">Genotip Oranı: <b data-r="geno">1 AA : 2 Aa : 1 aa</b></span>
+      <span class="readout">Fenotip Oranı: <b data-r="pheno">3 Mor : 1 Beyaz</b></span>
+      <span class="readout">Çekinik Olasılığı: <b data-r="rec">%25</b></span>
+    </div>
+    <p class="sim-note">Monohibrit modda <b>Aa × Aa</b> çaprazlamasında <b>3:1</b> fenotip ve <b>1:2:1</b> genotip oranını gözlemle; ardından <b>Dihibrit</b> moda geçerek iki bağımsız karakterin (<b>A</b>: Sarı/Yeşil, <b>B</b>: Düz/Buruşuk) <b>9:3:3:1</b> dağılımını incele!</p>
+  </div>
+</ab-punnett>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbPunnett extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const monoBar = this.querySelector<HTMLElement>('[data-mono-controls]')!;
+      let mode: 'mono' | 'di' = 'mono';
+      let p1 = 'Aa';
+      let p2 = 'Aa';
+      let cv = fitCanvas(canvas, 0.54);
+
+      const samplesIn = bindRange(this, 'samples', () => render(), 0);
+
+      const highlightButtons = () => {
+        this.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => {
+          b.style.borderColor = b.dataset.mode === mode ? 'var(--primary)' : '';
+        });
+        this.querySelectorAll<HTMLButtonElement>('[data-p1]').forEach((b) => {
+          b.style.borderColor = b.dataset.p1 === p1 ? 'var(--primary)' : '';
+        });
+        this.querySelectorAll<HTMLButtonElement>('[data-p2]').forEach((b) => {
+          b.style.borderColor = b.dataset.p2 === p2 ? 'var(--primary)' : '';
+        });
+        monoBar.style.display = mode === 'mono' ? 'flex' : 'none';
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode as 'mono' | 'di';
+          highlightButtons();
+          render();
+        });
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-p1]').forEach((b) => {
+        b.addEventListener('click', () => {
+          p1 = b.dataset.p1!;
+          highlightButtons();
+          render();
+        });
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-p2]').forEach((b) => {
+        b.addEventListener('click', () => {
+          p2 = b.dataset.p2!;
+          highlightButtons();
+          render();
+        });
+      });
+
+      const combineMono = (a: string, b: string) => (a === 'A' || b === 'A' ? (a === b ? 'AA' : 'Aa') : 'aa');
+
+      const render = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        const N = samplesIn();
+        ctx.clearRect(0, 0, W, H);
+
+        const sqAreaW = W * 0.54;
+        const rX = sqAreaW + 10;
+        const rW = W - rX - 14;
+
+        if (mode === 'mono') {
+          const g1 = [p1[0], p1[1]];
+          const g2 = [p2[0], p2[1]];
+          const grid = [
+            [combineMono(g1[0], g2[0]), combineMono(g1[0], g2[1])],
+            [combineMono(g1[1], g2[0]), combineMono(g1[1], g2[1])],
+          ];
+
+          const counts: Record<string, number> = { AA: 0, Aa: 0, aa: 0 };
+          grid.flat().forEach((g) => counts[g]++);
+          const domCount = counts.AA + counts.Aa;
+          const recCount = counts.aa;
+
+          out('cross').textContent = `${p1} × ${p2}`;
+          out('geno').textContent = `${counts.AA} AA : ${counts.Aa} Aa : ${counts.aa} aa`;
+          out('pheno').textContent = `${domCount} Mor : ${recCount} Beyaz`;
+          out('rec').textContent = `%${fmt((recCount / 4) * 100, 0)}`;
+
+          // 2x2 Punnett Karesi çizimi
+          const cell = Math.min((sqAreaW - 60) / 2, (H - 64) / 2, 86);
+          const x0 = (sqAreaW - cell * 2) / 2 + 12;
+          const y0 = (H - cell * 2) / 2 + 14;
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`Monohibrit Punnett Karesi (${p1} × ${p2})`, sqAreaW / 2, 18);
+
+          // Gamet başlıkları
+          ctx.fillStyle = c.primary || '#228be6';
+          ctx.font = 'bold 14px system-ui, sans-serif';
+          g2.forEach((g, j) => ctx.fillText(g, x0 + cell * (j + 0.5), y0 - 10));
+          g1.forEach((g, i) => ctx.fillText(g, x0 - 18, y0 + cell * (i + 0.5) + 5));
+
+          for (let i = 0; i < 2; i++) {
+            for (let j = 0; j < 2; j++) {
+              const geno = grid[i][j];
+              const isDom = geno.includes('A');
+              const cx = x0 + j * cell;
+              const cy = y0 + i * cell;
+
+              ctx.fillStyle = isDom ? 'rgba(132, 94, 247, 0.22)' : 'rgba(134, 142, 150, 0.14)';
+              ctx.strokeStyle = isDom ? '#7950f2' : c.border;
+              ctx.lineWidth = 1.8;
+              ctx.fillRect(cx, cy, cell, cell);
+              ctx.strokeRect(cx, cy, cell, cell);
+
+              // Çiçek ikonu
+              ctx.fillStyle = isDom ? '#7950f2' : '#dee2e6';
+              ctx.strokeStyle = isDom ? '#5f3dc4' : '#868e96';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(cx + cell * 0.5, cy + cell * 0.36, 11, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = c.text;
+              ctx.font = 'bold 15px system-ui, sans-serif';
+              ctx.fillText(geno, cx + cell * 0.5, cy + cell * 0.68);
+              ctx.fillStyle = c.muted;
+              ctx.font = '10px system-ui, sans-serif';
+              ctx.fillText(isDom ? 'Mor Çiçek' : 'Beyaz Çiçek', cx + cell * 0.5, cy + cell * 0.86);
+            }
+          }
+
+          // Sağ panel: Oran çubukları
+          const bars = [
+            { label: 'Mor Fenotip (AA + Aa)', frac: domCount / 4, col: '#7950f2' },
+            { label: 'Beyaz Fenotip (aa)', frac: recCount / 4, col: '#868e96' },
+            { label: 'Homozigot Baskın (AA)', frac: counts.AA / 4, col: '#5f3dc4' },
+            { label: 'Heterozigot (Aa)', frac: counts.Aa / 4, col: '#9775fa' },
+            { label: 'Homozigot Çekinik (aa)', frac: counts.aa / 4, col: '#adb5bd' },
+          ];
+          drawBars(ctx, rX, 26, rW, H - 38, bars, N, c);
+        } else {
+          // Dihibrit AaBb x AaBb (4x4 = 16 kare)
+          const gametes = ['AB', 'Ab', 'aB', 'ab'];
+          out('cross').textContent = 'AaBb × AaBb';
+          out('geno').textContent = '9 farklı genotip (16 kare)';
+          out('pheno').textContent = '9 : 3 : 3 : 1';
+          out('rec').textContent = '%6,25 (1/16 aabb)';
+
+          const cell = Math.min((sqAreaW - 56) / 4, (H - 64) / 4, 48);
+          const x0 = (sqAreaW - cell * 4) / 2 + 14;
+          const y0 = (H - cell * 4) / 2 + 14;
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Dihibrit Punnett Karesi (AaBb × AaBb)', sqAreaW / 2, 18);
+
+          ctx.fillStyle = c.primary || '#228be6';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          gametes.forEach((g, idx) => {
+            ctx.fillText(g, x0 + cell * (idx + 0.5), y0 - 8);
+            ctx.fillText(g, x0 - 16, y0 + cell * (idx + 0.5) + 4);
+          });
+
+          for (let i = 0; i < 4; i++) {
+            for (let j = 0; j < 4; j++) {
+              const gA = combineMono(gametes[i][0], gametes[j][0]);
+              const gB = combineMono(gametes[i][1], gametes[j][1]).replace(/A/g, 'B').replace(/a/g, 'b');
+              const isYel = gA.includes('A');
+              const isRnd = gB.includes('B');
+
+              let bg = 'rgba(250, 176, 5, 0.25)';
+              let stroke = '#f08c00';
+              if (isYel && !isRnd) { bg = 'rgba(253, 126, 20, 0.22)'; stroke = '#e8590c'; }
+              else if (!isYel && isRnd) { bg = 'rgba(47, 158, 68, 0.22)'; stroke = '#2f9e44'; }
+              else if (!isYel && !isRnd) { bg = 'rgba(18, 184, 134, 0.20)'; stroke = '#0ca678'; }
+
+              const cx = x0 + j * cell;
+              const cy = y0 + i * cell;
+              ctx.fillStyle = bg;
+              ctx.strokeStyle = stroke;
+              ctx.lineWidth = 1.2;
+              ctx.fillRect(cx, cy, cell, cell);
+              ctx.strokeRect(cx, cy, cell, cell);
+
+              ctx.fillStyle = c.text;
+              ctx.font = 'bold 10px system-ui, sans-serif';
+              ctx.fillText(gA + gB, cx + cell * 0.5, cy + cell * 0.55);
+            }
+          }
+
+          const bars = [
+            { label: 'Sarı & Düz (A_B_) — 9/16', frac: 9 / 16, col: '#f08c00' },
+            { label: 'Sarı & Buruşuk (A_bb) — 3/16', frac: 3 / 16, col: '#e8590c' },
+            { label: 'Yeşil & Düz (aaB_) — 3/16', frac: 3 / 16, col: '#2f9e44' },
+            { label: 'Yeşil & Buruşuk (aabb) — 1/16', frac: 1 / 16, col: '#0ca678' },
+          ];
+          drawBars(ctx, rX, 26, rW, H - 38, bars, N, c);
+        }
+      };
+
+      const drawBars = (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        bars: { label: string; frac: number; col: string }[],
+        N: number,
+        c: ReturnType<typeof themeColors>,
+      ) => {
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Beklenen Dağılım (N = ${N})`, x + w / 2, y - 8);
+
+        const pad = 10;
+        const rowH = (h - 16) / bars.length;
+        bars.forEach((b, idx) => {
+          const y0 = y + 10 + idx * rowH;
+          const expected = Math.round(b.frac * N);
+          ctx.fillStyle = c.text;
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(b.label, x + pad, y0 + 9);
+          ctx.textAlign = 'right';
+          ctx.fillStyle = c.muted;
+          ctx.fillText(`%${fmt(b.frac * 100, 1)} (~${expected})`, x + w - pad, y0 + 9);
+
+          const bW = w - pad * 2;
+          ctx.fillStyle = c.border;
+          ctx.fillRect(x + pad, y0 + 14, bW, 10);
+          ctx.fillStyle = b.col;
+          ctx.fillRect(x + pad, y0 + 14, bW * b.frac, 10);
+        });
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.54);
+        render();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', render);
+      highlightButtons();
+      render();
+    }
+  }
+
+  if (!customElements.get('ab-punnett')) customElements.define('ab-punnett', AbPunnett);
+</script>
+
+<style>
+  ab-punnett { display: block; }
+  .btn-row { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
+  .lbl { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

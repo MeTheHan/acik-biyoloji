@@ -1,0 +1,347 @@
+---
+// Mayoz I & II + Krossing-Over (Sinapsis, Kiyazma, 4 Genetik Olarak Farklı Haploit Gamet)
+---
+
+<ab-meiosis class="widget">
+  <div class="widget-header">🧬 Simülasyon: Mayoz I–II, Krossing-Over ve Genetik Çeşitlilik (2n = 4 → n = 2)</div>
+  <div class="widget-body">
+    <canvas aria-label="Mayoz I profazda homolog kromozomların sinapsisi, krossing-over parça değişimi ve Mayoz II sonunda 4 farklı haploit gamet oluşumu"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Mayoz İlerlemesi <output data-for="prog" data-unit="%"></output></label>
+        <input type="range" name="prog" min="0" max="100" step="1" value="15" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-play>▶ Oynat</button>
+        <button type="button" class="btn-secondary" data-co>🔀 Krossing-Over: AÇIK</button>
+        <button type="button" class="btn-secondary" data-jump="15">Profaz I (Sinapsis)</button>
+        <button type="button" class="btn-secondary" data-jump="36">Metafaz I</button>
+        <button type="button" class="btn-secondary" data-jump="58">Anafaz I / Mayoz I Sonu</button>
+        <button type="button" class="btn-secondary" data-jump="96">4 Gamet (n = 2)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Aşama: <b data-r="stage">Profaz I (Tetrat & Krossing-Over)</b></span>
+      <span class="readout">Hücre / Ploidi: <b data-r="ploidy">1 hücre (2n = 4)</b></span>
+      <span class="readout">Krossing-Over: <b data-r="co">Aktif ✓</b></span>
+      <span class="readout">Gamet Çeşidi: <b data-r="var">4 farklı rekombinant</b></span>
+    </div>
+    <p class="sim-note"><b>Krossing-Over</b> açıkken Profaz I'deki homolog kromozomlar <b>kiyazma</b> noktasında parça değiştirir; böylece sonunda oluşan 4 haploit gametin her biri (<b>AB, Ab, aB, ab</b>) genetik olarak benzersiz olur!</p>
+  </div>
+</ab-meiosis>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbMeiosis extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const progSlider = this.querySelector<HTMLInputElement>('input[name="prog"]')!;
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-play]')!;
+      const coBtn = this.querySelector<HTMLButtonElement>('[data-co]')!;
+
+      let playing = false;
+      let crossingOver = true;
+      const progIn = bindRange(this, 'prog', () => updateReadouts(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+
+      playBtn.addEventListener('click', () => {
+        playing = !playing;
+        playBtn.textContent = playing ? '⏸ Duraklat' : '▶ Oynat';
+        if (playing && progIn() >= 99) {
+          progSlider.value = '0';
+          progSlider.dispatchEvent(new Event('input'));
+        }
+      });
+
+      coBtn.addEventListener('click', () => {
+        crossingOver = !crossingOver;
+        coBtn.textContent = crossingOver ? '🔀 Krossing-Over: AÇIK' : '🔀 Krossing-Over: KAPALI';
+        updateReadouts();
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach((b) => {
+        b.addEventListener('click', () => {
+          playing = false;
+          playBtn.textContent = '▶ Oynat';
+          progSlider.value = b.dataset.jump!;
+          progSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const getStage = (p: number) => {
+        if (p < 25) return { name: 'Profaz I (Sinapsis & Tetrat)', ploidy: '1 hücre (2n = 4)' };
+        if (p < 45) return { name: 'Metafaz I (Homolog Çiftler)', ploidy: '1 hücre (2n = 4)' };
+        if (p < 68) return { name: 'Anafaz I & Telofaz I', ploidy: '2 hücre (n = 2)' };
+        if (p < 86) return { name: 'Mayoz II (Kardeş Kromatit Ayrılması)', ploidy: '2 → 4 hücre (n = 2)' };
+        return { name: 'Mayoz Sonu: 4 Haploit Gamet', ploidy: '4 gamet (n = 2)' };
+      };
+
+      const updateReadouts = () => {
+        const s = getStage(progIn());
+        out('stage').textContent = s.name;
+        out('ploidy').textContent = s.ploidy;
+        out('co').textContent = crossingOver ? 'Aktif ✓ (Kiyazma)' : 'Kapalı (Parça değişimi yok)';
+        out('var').textContent = crossingOver ? '4 benzersiz (AB, Ab, aB, ab)' : '2 ebeveyn tipi (AB, ab)';
+      };
+
+      // Çift kromatitli kromozom çizici (iç kromatit ucu rekombinant olabilir)
+      const drawDoubleChrom = (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        len: number,
+        mainCol: string,
+        tipCol: string | null,
+        tipSide: 'right' | 'left',
+      ) => {
+        ctx.save();
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        // Sol kromatit
+        ctx.strokeStyle = mainCol;
+        ctx.beginPath();
+        ctx.moveTo(x - 4.5, y - len);
+        ctx.lineTo(x - 2, y);
+        ctx.lineTo(x - 4.5, y + len);
+        ctx.stroke();
+        // Sağ kromatit
+        ctx.beginPath();
+        ctx.moveTo(x + 4.5, y - len);
+        ctx.lineTo(x + 2, y);
+        ctx.lineTo(x + 4.5, y + len);
+        ctx.stroke();
+
+        // Krossing-over rekombinant alt uç
+        if (tipCol) {
+          ctx.strokeStyle = tipCol;
+          ctx.beginPath();
+          if (tipSide === 'right') {
+            ctx.moveTo(x + 3.2, y + len * 0.35);
+            ctx.lineTo(x + 4.5, y + len);
+          } else {
+            ctx.moveTo(x - 3.2, y + len * 0.35);
+            ctx.lineTo(x - 4.5, y + len);
+          }
+          ctx.stroke();
+        }
+
+        // Sentromer
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(x, y, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const drawSingleChrom = (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        len: number,
+        topCol: string,
+        botCol: string,
+      ) => {
+        ctx.save();
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = topCol;
+        ctx.beginPath();
+        ctx.moveTo(x, y - len);
+        ctx.lineTo(x, y + len * 0.25);
+        ctx.stroke();
+
+        ctx.strokeStyle = botCol;
+        ctx.beginPath();
+        ctx.moveTo(x, y + len * 0.25);
+        ctx.lineTo(x, y + len);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(x, y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      let lastT = performance.now();
+
+      const draw = (now: number) => {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        if (playing) {
+          let next = progIn() + dt * 10;
+          if (next >= 100) {
+            next = 100;
+            playing = false;
+            playBtn.textContent = '▶ Oynat';
+          }
+          progSlider.value = String(Math.round(next));
+          progSlider.dispatchEvent(new Event('input'));
+        }
+
+        const p = progIn();
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const cx = W * 0.5;
+        const cy = H * 0.53;
+        const matCol = '#fa5252'; // Anne büyük (A, B)
+        const patCol = '#228be6'; // Baba büyük (a, b)
+        const matSm = '#f76707';  // Anne küçük (D)
+        const patSm = '#12b886';  // Baba küçük (d)
+        const hasSwap = crossingOver && p >= 14;
+
+        // Başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${getStage(p).name}  (%${fmt(p, 0)})`, cx, 18);
+
+        if (p < 45) {
+          // Tek diploit hücre (2n = 4) — Profaz I & Metafaz I
+          const rx = Math.min(W * 0.32, 170);
+          const ry = Math.min(H * 0.37, 105);
+          ctx.fillStyle = 'rgba(18, 184, 134, 0.08)';
+          ctx.strokeStyle = c.primary || '#12b886';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Ekvator çizgisi (Metafaz I)
+          if (p >= 25) {
+            ctx.strokeStyle = c.border;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - ry + 10);
+            ctx.lineTo(cx, cy + ry - 10);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // Büyük Tetrat (Üst)
+          const gap = p < 25 ? 11 : 18;
+          const yTop = cy - 28;
+          drawDoubleChrom(ctx, cx - gap, yTop, 22, matCol, hasSwap ? patCol : null, 'right');
+          drawDoubleChrom(ctx, cx + gap, yTop, 22, patCol, hasSwap ? matCol : null, 'left');
+
+          // Kiyazma parıltısı (Profaz I)
+          if (crossingOver && p >= 8 && p < 25) {
+            ctx.fillStyle = 'rgba(250, 176, 5, 0.45)';
+            ctx.beginPath();
+            ctx.arc(cx, yTop + 14, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#e8590c';
+            ctx.font = 'bold 10px system-ui, sans-serif';
+            ctx.fillText('Kiyazma (Parça Değişimi)', cx, yTop - 30);
+          }
+
+          // Küçük Tetrat (Alt)
+          const yBot = cy + 34;
+          drawDoubleChrom(ctx, cx - gap, yBot, 13, matSm, null, 'right');
+          drawDoubleChrom(ctx, cx + gap, yBot, 13, patSm, null, 'left');
+
+          ctx.fillStyle = c.muted;
+          ctx.font = '10.5px system-ui, sans-serif';
+          ctx.fillText('Anne (A, B)', cx - 64, yTop);
+          ctx.fillText('Baba (a, b)', cx + 64, yTop);
+        } else if (p < 72) {
+          // Anafaz I -> 2 Haploit Hücre (n = 2)
+          const sep = Math.min(1, (p - 45) / 22);
+          const off = sep * Math.min(W * 0.22, 125);
+          const r = Math.min(H * 0.31, 82);
+
+          [-1, 1].forEach((side) => {
+            ctx.fillStyle = 'rgba(34, 139, 230, 0.08)';
+            ctx.strokeStyle = c.primary || '#228be6';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx + side * off, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          // Sol hücreye Anne büyük + Anne küçük, Sağ hücreye Baba büyük + Baba küçük
+          drawDoubleChrom(ctx, cx - off, cy - 18, 20, matCol, hasSwap ? patCol : null, 'right');
+          drawDoubleChrom(ctx, cx - off, cy + 24, 12, matSm, null, 'right');
+
+          drawDoubleChrom(ctx, cx + off, cy - 18, 20, patCol, hasSwap ? matCol : null, 'left');
+          drawDoubleChrom(ctx, cx + off, cy + 24, 12, patSm, null, 'left');
+
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.fillText('n = 2 (Çift kromatitli)', cx - off, cy + r + 15);
+          ctx.fillText('n = 2 (Çift kromatitli)', cx + off, cy + r + 15);
+        } else {
+          // Mayoz II -> 4 Haploit Gamet (n = 2)
+          const sep2 = Math.min(1, (p - 72) / 20);
+          const span = Math.min(W * 0.21, 120);
+          const positions = [
+            cx - span * (1.0 + 0.55 * sep2),
+            cx - span * (1.0 - 0.55 * sep2),
+            cx + span * (1.0 - 0.55 * sep2),
+            cx + span * (1.0 + 0.55 * sep2),
+          ];
+          const r = Math.min(W * 0.095, H * 0.26, 56);
+
+          const gametes = [
+            { top: matCol, bot: matCol, sm: matSm, label: 'AB (Ebeveyn)' },
+            { top: matCol, bot: hasSwap ? patCol : matCol, sm: matSm, label: hasSwap ? 'Ab (Rekombinant!)' : 'AB (Ebeveyn)' },
+            { top: patCol, bot: hasSwap ? matCol : patCol, sm: patSm, label: hasSwap ? 'aB (Rekombinant!)' : 'ab (Ebeveyn)' },
+            { top: patCol, bot: patCol, sm: patSm, label: 'ab (Ebeveyn)' },
+          ];
+
+          gametes.forEach((g, idx) => {
+            const gx = positions[idx];
+            const isRec = g.top !== g.bot;
+            ctx.fillStyle = isRec ? 'rgba(250, 176, 5, 0.14)' : 'rgba(18, 184, 134, 0.09)';
+            ctx.strokeStyle = isRec ? '#f08c00' : c.primary || '#12b886';
+            ctx.lineWidth = isRec ? 2.4 : 1.8;
+            ctx.beginPath();
+            ctx.arc(gx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            drawSingleChrom(ctx, gx - 10, cy, 18, g.top, g.bot);
+            drawSingleChrom(ctx, gx + 12, cy + 4, 11, g.sm, g.sm);
+
+            ctx.fillStyle = isRec ? '#e8590c' : c.text;
+            ctx.font = isRec ? 'bold 10px system-ui, sans-serif' : '10px system-ui, sans-serif';
+            ctx.fillText(g.label, gx, cy + r + 15);
+            ctx.fillStyle = c.muted;
+            ctx.font = '9.5px system-ui, sans-serif';
+            ctx.fillText('n = 2', gx, cy + r + 28);
+          });
+        }
+
+        this.rafId = requestAnimationFrame(draw);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', updateReadouts);
+      updateReadouts();
+      this.rafId = requestAnimationFrame(draw);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-meiosis')) customElements.define('ab-meiosis', AbMeiosis);
+</script>
+
+<style>
+  ab-meiosis { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

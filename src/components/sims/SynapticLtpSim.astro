@@ -1,0 +1,331 @@
+---
+// Sinaptik Plastisite, Hebb Öğrenmesi ve Uzun Süreli Potansiyasyon (LTP) Simülasyonu
+---
+
+<ab-ltp class="widget">
+  <div class="widget-header">🧠 Simülasyon: Sinaptik Plastisite (LTP), AMPA Reseptörleri ve Bellek Eğrisi</div>
+  <div class="widget-body">
+    <canvas aria-label="Sinaptik boşlukta AMPA reseptör artışı ve 30 günlük bellek koruma eğrisi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Tekrar Sayısı <output data-for="reps" data-unit="tekrar"></output></label>
+        <input type="range" name="reps" min="1" max="20" step="1" value="6" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-mode="spaced">📅 Aralıklı Tekrar (Spaced)</button>
+        <button type="button" class="btn-secondary" data-mode="crammed">🌙 Son Gece Sıkıştırma (Crammed)</button>
+        <button type="button" class="btn-secondary" data-pulse="1">⚡ Sinapsı Ateşle</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">AMPA Reseptörü: <b data-r="ampa">8</b> adet</span>
+      <span class="readout">Sinaptik Güç (EPSP): <b data-r="epsp">%165</b></span>
+      <span class="readout">30. Gün Hatırlama: <b data-r="ret">%68</b></span>
+      <span class="readout">LTP Fazı: <b data-r="phase">Erken LTP</b></span>
+    </div>
+    <p class="sim-note"><b>Hebb Kuralı:</b> "Birlikte ateşlenen nöronlar birbirine bağlanır." Aralıklı tekrar, <b>NMDA</b> kanallarından giren Ca²⁺ ile <b>CaMKII → CREB</b> yolunu tetikler, dendritik dikene yeni <b>AMPA reseptörleri</b> yerleştirir ve sinapsı kalıcı olarak güçlendirir.</p>
+  </div>
+</ab-ltp>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbLtp extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const repsIn = bindRange(this, 'reps', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+      let mode: 'spaced' | 'crammed' = 'spaced';
+      let anim = 0;
+      let pulse = 0;
+
+      const modeBtns = this.querySelectorAll<HTMLButtonElement>('[data-mode]');
+      modeBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode as 'spaced' | 'crammed';
+          modeBtns.forEach((x) => x.classList.toggle('active', x === b));
+          pulse = 1;
+          draw();
+        });
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-pulse]')?.addEventListener('click', () => {
+        pulse = 1;
+      });
+
+      const calcMetrics = (reps: number, m: 'spaced' | 'crammed') => {
+        // Spaced repetition recruits CREB & late-phase LTP much more effectively
+        const eff = m === 'spaced' ? reps : Math.min(20, reps * 0.42 + 1.2);
+        const ampa = Math.round(3 + (15 * eff) / (eff + 6.5));
+        const epsp = Math.round(100 + (ampa - 3) * 14.5);
+        // Memory half-life S in days (Ebbinghaus R(t) = exp(-t / S))
+        const stability = m === 'spaced'
+          ? 2.2 + Math.pow(reps, 1.52) * 1.15
+          : 1.5 + reps * 0.48;
+        const ret30 = Math.exp(-30 / stability) * 100;
+        const phase =
+          m === 'spaced' && reps >= 10
+            ? 'Geç Faz LTP (Kalıcı Protein)'
+            : reps >= 4
+              ? 'Erken Faz LTP (AMPA Artışı)'
+              : 'Kısa Süreli Bellek';
+        return { ampa, epsp, stability, ret30, phase };
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const reps = repsIn();
+        const { ampa, epsp, stability, ret30, phase } = calcMetrics(reps, mode);
+
+        const pad = 12;
+        const splitX = W * 0.55;
+
+        // Left Panel: Synapse & Dendritic Spine
+        const lx = pad;
+        const ly = pad;
+        const lw = splitX - pad * 1.5;
+        const lh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(lx, ly, lw, lh);
+        ctx.strokeRect(lx, ly, lw, lh);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('SİNAPS: PRESİNAPTİK UÇ → DENDRİTİK DİKEN', lx + 10, ly + 8);
+
+        const cx = lx + lw / 2;
+        const preY = ly + lh * 0.28;
+        const postY = ly + lh * 0.72;
+        const spineW = Math.min(lw * 0.68, 120 + ampa * 5.2);
+
+        // Presynaptic terminal (top bulb)
+        ctx.fillStyle = c.primary + '22';
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(cx, preY, lw * 0.34, lh * 0.16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('Presinaptik Akson Ucu', cx, preY - lh * 0.06);
+
+        // Glutamate vesicles & released neurotransmitters
+        const vesCount = Math.min(7, 3 + Math.floor(reps / 4));
+        for (let i = 0; i < vesCount; i++) {
+          const vx = cx + (i - (vesCount - 1) / 2) * 19;
+          const vy = preY + lh * 0.05 + Math.sin(anim * 2 + i) * 2;
+          ctx.fillStyle = c.accent;
+          ctx.beginPath();
+          ctx.arc(vx, vy, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Neurotransmitter particles crossing synaptic cleft
+        const cleftTop = preY + lh * 0.16;
+        const cleftBot = postY - lh * 0.15;
+        const pCount = 5 + Math.floor(reps * 0.6) + Math.round(pulse * 8);
+        for (let i = 0; i < pCount; i++) {
+          const frac = ((anim * (0.45 + pulse * 0.8) + i / pCount) % 1);
+          const px = cx + Math.sin(i * 2.3 + anim) * (spineW * 0.38);
+          const py = cleftTop + frac * (cleftBot - cleftTop);
+          ctx.fillStyle = c.accent;
+          ctx.globalAlpha = 0.85 - frac * 0.3;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Postsynaptic dendritic spine (grows wider with LTP!)
+        ctx.fillStyle = mode === 'spaced' && reps >= 10 ? c.success + '24' : c.primary + '16';
+        ctx.strokeStyle = mode === 'spaced' && reps >= 10 ? c.success : c.primary;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(cx, postY + 6, spineW / 2, lh * 0.17, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // AMPA receptors lined along postsynaptic membrane
+        const memY = postY - lh * 0.11;
+        const showAmpa = Math.min(ampa, 16);
+        for (let i = 0; i < showAmpa; i++) {
+          const rx = cx + (i - (showAmpa - 1) / 2) * Math.min(13, (spineW * 0.82) / Math.max(1, showAmpa));
+          const ry = memY + Math.pow((rx - cx) / (spineW * 0.55), 2) * 8;
+          ctx.fillStyle = c.success;
+          ctx.fillRect(rx - 3.2, ry - 5, 6.4, 10);
+          ctx.strokeStyle = c.surface;
+          ctx.lineWidth = 0.8;
+          ctx.strokeRect(rx - 3.2, ry - 5, 6.4, 10);
+        }
+
+        // Central NMDA receptor (purple/danger)
+        ctx.fillStyle = '#9c36b5';
+        ctx.fillRect(cx - 4.5, memY - 6.5, 9, 13);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 7.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('N', cx, memY);
+
+        // Ca2+ & CREB labels inside postsynaptic spine
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10px system-ui';
+        ctx.fillText(`Postsinaptik Diken (${ampa} AMPA)`, cx, postY + 4);
+        ctx.fillStyle = mode === 'spaced' && reps >= 10 ? c.success : c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.fillText(
+          mode === 'spaced' && reps >= 10
+            ? 'Ca²⁺ → CaMKII → CREB aktif (Yeni protein sentezi!)'
+            : mode === 'crammed'
+              ? 'Sıkıştırma: CREB sinyali zayıf, reseptörler geri çekilir'
+              : 'Ca²⁺ girişi → AMPA reseptörleri membrana taşınıyor',
+          cx,
+          postY + 18,
+        );
+
+        // Right Panel: 30-Day Memory Retention Curve
+        const gx = splitX + 4;
+        const gy = pad;
+        const gw = W - gx - pad;
+        const gh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(gx, gy, gw, gh);
+        ctx.strokeRect(gx, gy, gw, gh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('30 Günlük Bellek Koruma Eğrisi', gx + gw / 2, gy + 8);
+
+        const px0 = gx + 34;
+        const py0 = gy + gh - 28;
+        const pw = gw - 46;
+        const ph = gh - 58;
+
+        // Grid & axes
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 0.8;
+        for (let p = 25; p <= 100; p += 25) {
+          const yy = py0 - (p / 100) * ph;
+          ctx.beginPath();
+          ctx.moveTo(px0, yy);
+          ctx.lineTo(px0 + pw, yy);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(px0, py0 - ph);
+        ctx.lineTo(px0, py0);
+        ctx.lineTo(px0 + pw, py0);
+        ctx.stroke();
+
+        // Reference curve (1 tekrar, unutma eğrisi)
+        ctx.save();
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        for (let d = 0; d <= 30; d += 0.5) {
+          const r0 = Math.exp(-d / 2.2);
+          const x = px0 + (d / 30) * pw;
+          const y = py0 - r0 * ph;
+          if (d === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Active curve
+        ctx.strokeStyle = mode === 'spaced' ? c.success : c.danger;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let d = 0; d <= 30; d += 0.5) {
+          const r = Math.exp(-d / stability);
+          const x = px0 + (d / 30) * pw;
+          const y = py0 - r * ph;
+          if (d === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Endpoint dot at Day 30
+        const endY = py0 - (ret30 / 100) * ph;
+        ctx.fillStyle = mode === 'spaced' ? c.success : c.danger;
+        ctx.beginPath();
+        ctx.arc(px0 + pw, endY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Axis labels
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText('0. gün', px0 + 8, py0 + 12);
+        ctx.fillText('15. gün', px0 + pw / 2, py0 + 12);
+        ctx.fillText('30. gün', px0 + pw - 8, py0 + 12);
+        ctx.textAlign = 'right';
+        ctx.fillText('%100', px0 - 4, py0 - ph + 3);
+        ctx.fillText('%50', px0 - 4, py0 - ph * 0.5 + 3);
+        ctx.fillText('%0', px0 - 4, py0 + 3);
+
+        // Legend
+        ctx.textAlign = 'left';
+        ctx.fillStyle = mode === 'spaced' ? c.success : c.danger;
+        ctx.font = 'bold 9.5px system-ui';
+        ctx.fillText(mode === 'spaced' ? '— Aralıklı Tekrar' : '— Son Gece Sıkıştırma', px0 + 6, gy + 26);
+        ctx.fillStyle = c.muted;
+        ctx.font = '9px system-ui';
+        ctx.fillText('--- Tekrar yok (1 kez)', px0 + 6, gy + 38);
+
+        // Readouts
+        out('ampa').textContent = String(ampa);
+        out('epsp').textContent = `%${epsp}`;
+        out('ret').textContent = `%${fmt(ret30, 0)}`;
+        out('phase').textContent = phase;
+      };
+
+      const tick = () => {
+        anim += 0.035;
+        if (pulse > 0) pulse = Math.max(0, pulse - 0.025);
+        draw();
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+  if (!customElements.get('ab-ltp')) customElements.define('ab-ltp', AbLtp);
+</script>
+
+<style>
+  ab-ltp { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,162 @@
+---
+title: "ETS, Kemiozmoz ve Fermantasyon"
+description: "Mitokondri iç zarında elektron taşıma sistemi, proton gradyanı ile ATP sentaz kemiozmozu, oksijenli solunumun toplam ATP verimi ile etil alkol ve laktik asit fermantasyonu."
+unit: hucresel-solunum-ve-fermantasyon
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Elektron Taşıma Sistemi'nde (ETS) NADH ve FADH2 elektronlarının son elektron alıcısı O2'ye akışını ve H2O oluşumunu açıklamak"
+  - "Kemiozmotik hipotez doğrultusunda H+ elektrokimyasal gradyanının ATP sentaz enzimiyle nasıl oksidatif fosforilasyon sağladığını kavramak"
+  - "Oksijenli solunumun 1 glikoz başına yaklaşık 30–32 ATP verimini evreler bazında hesaplamak"
+  - "Oksijensiz ortamda gerçekleşen etil alkol ve laktik asit fermantasyonlarının temel amacını (NAD+ yenileme) ve ürünlerini karşılaştırmak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EtcChemiosmosisSim from '../../../components/sims/EtcChemiosmosisSim.astro';
+
+## Hidroelektrik baraj gibi çalışan organel: Mitokondri iç zarı
+
+Şimdiye kadar glikozdan yalnızca net **$4\ \text{ATP}$** (glikolizden $2$, Krebs'ten $2$) doğrudan elde edebildik. Peki hücrenin enerji hazinesi nerede? Hazine, önceki üç evrede doldurduğumuz **$10\ \text{NADH}$** ve **$2\ \text{FADH}_2$** elektron taşıyıcılarının içinde bekliyor! Şimdi ökaryot hücrelerde mitokondrinin kıvrımlı iç zarına (**krista**) — prokaryotlarda ise hücre zarına — geçiyor ve oksijenli solunumun enerjisinin yaklaşık **%90'ını** üreten **Elektron Taşıma Sistemi (ETS)** ve **Kemiozmoz** mekanizmasını inceliyoruz.
+
+### ETS ve Kemiozmoz (Oksidatif Fosforilasyon)
+
+Mitokondri iç zarında ardışık olarak dizilmiş protein kompleksleri (**Kompleks I, II, III, IV**) bulunur. Bu sistemin çalışma mantığı iki aşamalı muhteşem bir enerji dönüşümüdür:
+
+1. **Elektron Akışı ve Proton Pompalama:** $\text{NADH}$ elektronlarını **Kompleks I**'e, $\text{FADH}_2$ ise biraz daha düşük enerji seviyesindeki **Kompleks II**'ye bırakır (böylece $\text{NAD}^+$ ve $\text{FAD}$ yeniden Krebs'e döner). Elektronlar bir kompleksten diğerine, yani elektronegatifliği giderek artan taşıyıcılara doğru akarken serbest kalan enerji, Kompleks I, III ve IV tarafından **matriksteki $\text{H}^+$ (proton) iyonlarını zarlar arası boşluğa pompalamak** için kullanılır. Yolun sonunda (Kompleks IV'te) elektronları **son elektron alıcısı olan $\text{O}_2$** yakalar, matriksteki protonlarla birleşir ve **su ($\text{H}_2\text{O}$)** oluşur:
+$$
+\frac{1}{2}\text{O}_2 + 2\text{H}^+ + 2\text{e}^- \longrightarrow \text{H}_2\text{O}
+$$
+2. **Kemiozmoz ve ATP Sentaz Türbini:** Zarlar arası boşlukta biriken $\text{H}^+$ iyonları, hem yüksek derişim hem de pozitif yük nedeniyle çok güçlü bir **elektrokimyasal gradyan (proton itici güç)** oluşturur (zarlar arası boşluğun pH'ı düşer). İç zar protonlara geçirimsiz olduğundan $\text{H}^+$ iyonları matrikse yalnızca tek bir kapıdan dönebilir: **ATP Sentaz** enzimi! Tıpkı baraj kapaklarından akan suyun türbini döndürmesi gibi, ATP sentaz kanalından akan protonlar enzimin rotorunu döndürür ve $\text{ADP} + \text{P}_i \to \text{ATP}$ sentezini gerçekleştirir. Bu mekanizmaya **oksidatif fosforilasyon** denir.
+
+$\text{NADH}$ elektronlarını Kompleks I'den verdiği için daha fazla proton pompalanır ($1\ \text{NADH} \approx \mathbf{2{,}5\ \text{ATP}}$); $\text{FADH}_2$ ise Kompleks I'i atlayıp Kompleks II'den girdiği için daha az proton pompalar ($1\ \text{FADH}_2 \approx \mathbf{1{,}5\ \text{ATP}}$). Modern biyokimyada $1$ glikozun toplam verimi, sitoplazmadaki $2\ \text{NADH}$'ın mitokondriye taşınma yoluna bağlı olarak **$30\text{–}32\ \text{ATP}$**'dir.
+
+### Oksijen Kesilirse Ne Olur? Fermantasyon!
+
+Ortamda oksijen bittiğinde Kompleks IV elektronlarını devredecek alıcı bulamaz; tıpkı kırmızı ışıkta bütün caddenin kilitlenmesi gibi ETS tamamen durur! Proton gradyanı çöker, ATP sentaz durur ve Krebs kilitlenir. Hücrenin elinde ATP üretebilecek tek yol **glikoliz** ($2\ \text{ATP}$) kalır; ancak glikolizin sürmesi için eldeki $\text{NADH}$'ların yeniden **$\text{NAD}^+$**'ya yükseltgenmesi şarttır!
+
+İşte **fermantasyon**, ETS ve oksijen kullanmadan, sitoplazmada glikolizden gelen $\text{NADH}$'ları **son elektron alıcısı olan organik bir moleküle** aktararak **$\text{NAD}^+$ yenileme** yoludur:
+
+| Özellik | Oksijenli Solunum | Etil Alkol Fermantasyonu | Laktik Asit Fermantasyonu |
+| :--- | :--- | :--- | :--- |
+| **Gerçekleştiği yer** | Sitoplazma + Mitokondri (ökaryot) | Sitoplazma | Sitoplazma |
+| **Son elektron alıcısı** | **Oksijen ($\text{O}_2$)** | Asetaldehit (organik) | Pirüvat (organik) |
+| **$\text{CO}_2$ çıkışı** | **Var ($6\ \text{CO}_2$)** | **Var ($2\ \text{CO}_2$)** | **Yok ($0$)** |
+| **Son ürünler** | $\text{CO}_2 + \text{H}_2\text{O}$ | $2$ Etil alkol ($2\text{C}$) $+ 2\ \text{CO}_2$ | $2$ Laktik asit ($3\text{C}$) |
+| **Net ATP / Glikoz** | **$\sim 30\text{–}32\ \text{ATP}$** | **$2\ \text{ATP}$** (Yalnızca glikoliz) | **$2\ \text{ATP}$** (Yalnızca glikoliz) |
+| **Örnek canlılar** | Hayvan, bitki, mantar, aerob bakteri | Bira mayası, şarap bakterileri | Yoğurt bakterileri, memeli çizgili kası & olgun alyuvarı |
+
+<Callout type="formul" title="Oksijenli Solunum Toplam ATP Bilançosu (Modern Biyokimya, 1 Glikoz)">
+- **Glikoliz (SDF):** $+2\ \text{ATP}$ (net)
+- **Krebs Döngüsü (SDF):** $+2\ \text{ATP}$
+- **ETS — $10\ \text{NADH}$:** $10 \times 2{,}5 = 25\ \text{ATP}$ (mekik sistemine göre $23\text{–}25\ \text{ATP}$)
+- **ETS — $2\ \text{FADH}_2$:** $2 \times 1{,}5 = 3\ \text{ATP}$
+$$
+\text{Toplam Verim} = 2 + 2 + (23\text{–}25) + 3 = \mathbf{30\text{–}32\ \text{ATP}}
+$$
+*(Fermantasyonda yalnızca glikoliz çalıştığı için net kazanç yalnızca **$2\ \text{ATP}$**'dir — yani oksijenli solunum fermantasyondan yaklaşık **$15\text{–}16$ kat** daha verimlidir!)*
+</Callout>
+
+<Callout type="dikkat" title="Sınavların favori tuzağı: Fermantasyonun son evresinde ATP üretilir mi?">
+**HAYIR!** Ne etil alkol ne de laktik asit fermantasyonunun son ürün (pirüvattan alkol veya laktik aside dönüşüm) basamaklarında **tek bir ATP bile üretilmez**! O basamakların tek amacı, glikolizde indirgenmiş olan $\text{NADH}$'ı yükseltgeyip **$\text{NAD}^+$** olarak serbest bırakmak ve böylece glikolizin durmadan $2\ \text{ATP}$ üretmeye devam etmesini sağlamaktır. İkinci tuzak: **Laktik asit fermantasyonunda $\text{CO}_2$ çıkmaz** ($3\text{C}$ pirüvat $\to 3\text{C}$ laktik asit); hamuru kabartan ve kireç suyunu bulandıran $\text{CO}_2$ çıkışı **etil alkol fermantasyonuna** özgüdür!
+</Callout>
+
+## Simülasyonla keşfet: Oksijen anahtarını kapatıp aç!
+
+Aşağıdaki Mitokondriyal ETS ve Kemiozmoz simülasyonunda 3 adımlı deneyi uygula:
+
+1. **Oksijenli solunumu izle:** **Oksijen VAR** modunda sarı elektronların Kompleks I'den IV'e aktığını, kırmızı $\text{H}^+$ iyonlarının zarlar arası boşluğa pompalandığını ve sağdaki yeşil **ATP Sentaz** türbininin hızla dönerek $\sim 30\text{–}32\ \text{ATP}$ ürettiğini izle.
+2. **Oksijeni kes:** **Oksijen YOK (Fermantasyon)** butonuna tıkla. Kompleks IV'te son elektron alıcısı kalmayınca elektron trafiğinin anında tıkandığını, $\text{H}^+$ gradyanının çöktüğünü ve ATP sentaz türbininin tamamen durduğunu gözlemle.
+3. **Verim farkını kıyasla:** Alt okuma çubuğunda toplam enerji veriminin $\sim 30\text{–}32\ \text{ATP}$'den yalnızca **$2\ \text{ATP}$**'ye düştüğünü ve hücrenin $\text{NAD}^+$ yenilemek için fermantasyona geçtiğini not et.
+
+<EtcChemiosmosisSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Nefes almayı bıraktığında yalnızca birkaç dakika dayanabilmemizin moleküler sebebi gözünün önünde: Oksijen ($\text{O}_2$), elektron taşıma zincirinin son çekim noktasıdır. Oksijen gider gitmez proton barajı boşalır, ATP sentaz durur ve $2\ \text{ATP}$'lik fermantasyon büyük beyin ve kalp hücrelerinin enerji ihtiyacını karşılayamaz.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Ayırıcı proteinler (UCP1 / Termogenin) ve oksijensiz solunum farkı">
+Kış uykusundaki memelilerin ve yeni doğan bebeklerin **kahverengi yağ dokusunda**, mitokondri iç zarında **termogenin (UCP1)** adlı özel proton kanalları bulunur. Bu kanallar $\text{H}^+$ iyonlarını ATP sentazı baypas ederek doğrudan matrikse geri akıtır; böylece proton gradyanının enerjisi ATP yerine doğrudan **ısıya** dönüşür (titremesiz termogenez). Ayrıca unutma: **Oksijensiz solunum (anaerobik solunum)** ile **fermantasyon** aynı şey değildir! Oksijensiz solunumda (bazı bakterilerde) **ETS vardır**, ancak son elektron alıcısı $\text{O}_2$ yerine $\text{NO}_3^-$, $\text{SO}_4^{2-}$ veya $\text{Fe}^{3+}$ gibi başka bir inorganik moleküldür.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): ETS'den elde edilen ATP hesabı">
+Modern biyokimya katsayılarına ($1\ \text{NADH} = 2{,}5\ \text{ATP}$, $1\ \text{FADH}_2 = 1{,}5\ \text{ATP}$) göre, mitokondri matriksinde oluşan **$6\ \text{mol}$ $\text{NADH}$** ve **$2\ \text{mol}$ $\text{FADH}_2$** elektronlarını ETS'ye aktardığında oksidatif fosforilasyonla toplam kaç $\text{mol}$ ATP sentezlenir?
+
+<Fragment slot="cozum">
+**1. Adım — NADH kaynaklı ATP'yi hesapla:**
+$$
+6\ \text{mol NADH} \times 2{,}5 = 15\ \text{mol ATP}
+$$
+
+**2. Adım — FADH₂ kaynaklı ATP'yi hesapla:**
+$$
+2\ \text{mol FADH}_2 \times 1{,}5 = 3\ \text{mol ATP}
+$$
+
+**3. Adım — Topla:**
+$$
+\text{Toplam Oksidatif ATP} = 15 + 3 = \mathbf{18\ \text{mol ATP}}
+$$
+*(Not: Bu sayılar tam olarak 1 glikozun yalnızca Krebs döngüsünden gelen elektron taşıyıcılarının ETS verimidir!)* ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Eşit ATP üretimi için glikoz ve CO₂ karşılaştırması">
+Bir maya hücresi popülasyonu, **etil alkol fermantasyonu** yaparak toplam **$32\ \text{mol}$ net ATP** üretiyor. Aynı miktarda net ATP'yi ($32\ \text{mol}$), oksijenli solunum (1 glikoz = $32\ \text{ATP}$) yapan bir hücre üretseydi:
+1. İki durumda tüketilen **glikoz** miktarları kaç $\text{mol}$ olurdu?
+2. İki durumda açığa çıkan **$\text{CO}_2$** miktarları kaç $\text{mol}$ olurdu?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Fermantasyonda glikoz başına yalnızca $2\ \text{CO}_2$ çıktığı için öğrenciler fermantasyonun daha az $\text{CO}_2$ ürettiğini sanabilir; oysa aynı ATP için **16 kat fazla glikoz** tüketmek zorundadır!
+
+**1. Adım — Tüketilen glikoz miktarları:**
+- **Oksijenli solunum:** $32 / 32 = \mathbf{1\ \text{mol}}$ glikoz.
+- **Etil alkol fermantasyonu:** $32 / 2 = \mathbf{16\ \text{mol}}$ glikoz.
+
+**2. Adım — Açığa çıkan $\text{CO}_2$ miktarları:**
+- **Oksijenli solunum:** $1\ \text{mol glikoz} \times 6\ \text{CO}_2 = \mathbf{6\ \text{mol}\ \text{CO}_2}$.
+- **Etil alkol fermantasyonu:** $16\ \text{mol glikoz} \times 2\ \text{CO}_2 = \mathbf{32\ \text{mol}\ \text{CO}_2}$.
+
+**Sonuç:** Aynı enerji ($32\ \text{ATP}$) için etil alkol fermantasyonu $16$ kat daha fazla glikoz tüketir ve $5$ kattan daha fazla $\text{CO}_2$ açığa çıkarır! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki özelliklerden hangisi **laktik asit fermantasyonu** ile **etil alkol fermantasyonu** için **ortak değildir**?"
+  options={[
+    "Sitoplazmada gerçekleşmesi ve ETS kullanılmaması",
+    "Glikoz başına net 2 ATP sentezlenmesi",
+    "Son ürün evresinde NADH'ın yükseltgenerek NAD⁺'ya dönüşmesi",
+    "Tepkime sonunda karbondioksit (CO₂) gazı açığa çıkması"
+  ]}
+  answer={3}
+  explanation="Her iki fermantasyon da sitoplazmada gerçekleşir, glikoz başına net $2\ \text{ATP}$ üretir ve $\text{NADH} \to \text{NAD}^+$ yenilemesi yapar. Ancak **$\text{CO}_2$ çıkışı** yalnızca **etil alkol fermantasyonunda** görülür; laktik asit fermantasyonunda $\text{CO}_2$ açığa çıkmaz."
+/>
+
+<NumericQuestion
+  question="Etil alkol fermantasyonu yapan bir maya kültüründe toplam $14\ \text{mol}$ $\text{CO}_2$ gazı açığa çıkmıştır. Bu süreçte net kaç $\text{mol}$ ATP üretilmiştir?"
+  answer={14}
+  tolerance={0.01}
+  unit="mol ATP"
+  hint="$1\ \text{mol}$ glikozun etil alkol fermantasyonunda $2\ \text{mol}$ $\text{CO}_2$ ve net $2\ \text{mol}$ ATP üretilir."
+  explanation="Tüketilen glikoz $= 14 / 2 = 7\ \text{mol}$. Net ATP $= 7 \times 2 = 14\ \text{mol}$ ATP."
+/>
+
+<NumericQuestion
+  question="Oksijenli solunumda $1\ \text{mol}$ glikoz başına maksimum $32\ \text{mol}$ net ATP üretildiği kabul edilirse, $160\ \text{mol}$ net ATP elde etmek için en az kaç $\text{mol}$ glikoz tüketilmelidir?"
+  answer={5}
+  tolerance={0.01}
+  unit="mol glikoz"
+  hint="Toplam ATP miktarını $32$'ye böl: $160 / 32$."
+  explanation="Glikoz miktarı $= 160 / 32 = 5\ \text{mol}$."
+/>
+
+## Özet
+
+- **ETS ve kemiozmoz** (oksidatif fosforilasyon), mitokondri iç zarında (krista) $\text{NADH}$ ve $\text{FADH}_2$ elektronlarıyla oluşturulan **$\text{H}^+$ gradyanının ATP sentazı döndürmesiyle** gerçekleşir; son elektron alıcısı **$\text{O}_2$** olup **$\text{H}_2\text{O}$** oluşur.
+- Oksijenli solunumda $1$ glikozdan toplam **$\sim 30\text{–}32\ \text{ATP}$** üretilir.
+- **Fermantasyon**, oksijensiz ortamda $\text{NAD}^+$ yenileyerek glikolizin sürmesini sağlar ve glikoz başına yalnızca net **$2\ \text{ATP}$** kazandırır.
+- **Etil alkol fermantasyonunda** $\text{CO}_2$ çıkarken, **laktik asit fermantasyonunda** $\text{CO}_2$ çıkmaz.

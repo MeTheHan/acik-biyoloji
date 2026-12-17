@@ -1,0 +1,259 @@
+---
+// Na+/K+ ATPaz Pompası: 4 Adımlı Elektrojenik Aktif Taşıma Döngüsü
+---
+
+<ab-nakpump class="widget">
+  <div class="widget-header">⚡ Simülasyon: Na⁺/K⁺-ATPaz Pompası (3 Na⁺ Dışarı, 2 K⁺ İçeri, 1 ATP)</div>
+  <div class="widget-body">
+    <canvas aria-label="4 adımlı sodyum-potasyum pompası döngüsü ve zar potansiyeli"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-act="next">▶ Sonraki Adım</button>
+        <button type="button" class="btn-secondary" data-act="auto">🔁 Otomatik Döngü</button>
+        <button type="button" class="btn-secondary" data-act="reset">↺ Sıfırla</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Adım: <b data-r="step">1 / 4</b></span>
+      <span class="readout">Dışarı Atılan Na⁺: <b data-r="na">0</b></span>
+      <span class="readout">İçeri Alınan K⁺: <b data-r="k">0</b></span>
+      <span class="readout">Harcanan ATP: <b data-r="atp">0</b></span>
+      <span class="readout">Net İç Yük Farkı: <b data-r="chg">0</b></span>
+    </div>
+    <p class="sim-note" data-r="desc">1. Adım: Sitoplazmadaki <b>3 Na⁺</b> iyonu, hücre içine açık olan pompa proteinine bağlanır.</p>
+  </div>
+</ab-nakpump>
+
+<script>
+  import { fitCanvas, themeColors, arrow } from '../../scripts/canvas';
+
+  const STEPS = [
+    '1. Adım: Sitoplazmadaki 3 Na⁺ iyonu, hücre içine açık olan pompa proteinine bağlanır.',
+    '2. Adım: 1 ATP hidroliz olur (ADP + Pᵢ). Fosfat bağlanınca pompa şekil değiştirir ve 3 Na⁺ hücre dışına bırakılır.',
+    '3. Adım: Hücre dışındaki 2 K⁺ iyonu, dışarı açık konumdaki pompaya yüksek ilgiyle bağlanır.',
+    '4. Adım: Fosfat (Pᵢ) ayrılır; pompa eski şekline döner ve 2 K⁺ sitoplazmaya bırakılır. Net yük değişimi: hücre içi −1!',
+  ];
+
+  class AbNakPump extends HTMLElement {
+    private timer = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+
+      let step = 0; // 0..3
+      let cycles = 0;
+      let auto = false;
+
+      const advance = () => {
+        step = (step + 1) % 4;
+        if (step === 0) cycles += 1;
+        update();
+      };
+
+      const autoBtn = this.querySelector<HTMLButtonElement>('[data-act="auto"]')!;
+      this.querySelector<HTMLButtonElement>('[data-act="next"]')!.addEventListener('click', advance);
+      autoBtn.addEventListener('click', () => {
+        auto = !auto;
+        autoBtn.classList.toggle('active', auto);
+        autoBtn.textContent = auto ? '⏸ Durdur' : '🔁 Otomatik Döngü';
+        if (auto) {
+          this.timer = window.setInterval(advance, 1400);
+        } else {
+          clearInterval(this.timer);
+        }
+      });
+      this.querySelector<HTMLButtonElement>('[data-act="reset"]')!.addEventListener('click', () => {
+        auto = false;
+        clearInterval(this.timer);
+        autoBtn.classList.remove('active');
+        autoBtn.textContent = '🔁 Otomatik Döngü';
+        step = 0;
+        cycles = 0;
+        update();
+      });
+
+      const drawIon = (ctx: CanvasRenderingContext2D, x: number, y: number, type: 'na' | 'k') => {
+        ctx.beginPath();
+        ctx.arc(x, y, 11, 0, Math.PI * 2);
+        ctx.fillStyle = type === 'na' ? '#f97316' : '#8b5cf6';
+        ctx.fill();
+        ctx.strokeStyle = type === 'na' ? '#9a3412' : '#4c1d95';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(type === 'na' ? 'Na⁺' : 'K⁺', x, y + 0.5);
+        ctx.textBaseline = 'alphabetic';
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, 0, W, H);
+
+        const midY = H * 0.5;
+        const memH = 54;
+
+        // Üst (Hücre dışı) ve Alt (Sitoplazma) şeritleri
+        ctx.fillStyle = 'rgba(249, 115, 22, 0.07)';
+        ctx.fillRect(0, 0, W, midY - memH / 2);
+        ctx.fillStyle = 'rgba(139, 92, 246, 0.07)';
+        ctx.fillRect(0, midY + memH / 2, W, H - (midY + memH / 2));
+
+        // Etiketler ve elektrojenik yük göstergesi
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('HÜCRE DIŞI: Yüksek [Na⁺], Düşük [K⁺]  (+ + +)', 12, 20);
+        ctx.fillText('SİTOPLAZMA: Düşük [Na⁺], Yüksek [K⁺]  (− − −)', 12, H - 10);
+
+        // Fosfolipit zar
+        ctx.fillStyle = 'rgba(14, 165, 233, 0.25)';
+        ctx.strokeStyle = '#0284c7';
+        ctx.lineWidth = 2;
+        const cx = W * 0.5;
+        const pumpW = 92;
+        ctx.fillRect(0, midY - memH / 2, cx - pumpW / 2, memH);
+        ctx.fillRect(cx + pumpW / 2, midY - memH / 2, W - (cx + pumpW / 2), memH);
+        ctx.strokeRect(0, midY - memH / 2, cx - pumpW / 2, memH);
+        ctx.strokeRect(cx + pumpW / 2, midY - memH / 2, W - (cx + pumpW / 2), memH);
+
+        // Pompa proteini (Adım 0 ve 3: içeri açık; Adım 1 ve 2: dışarı açık)
+        const openOut = step === 1 || step === 2;
+        ctx.fillStyle = '#0f766e';
+        ctx.strokeStyle = '#115e59';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        if (!openOut) {
+          // Aşağı (sitoplazmaya) açık V-şekli
+          ctx.moveTo(cx - 46, midY - 40);
+          ctx.lineTo(cx + 46, midY - 40);
+          ctx.lineTo(cx + 52, midY + 42);
+          ctx.lineTo(cx + 22, midY + 42);
+          ctx.lineTo(cx + 12, midY - 6);
+          ctx.lineTo(cx - 12, midY - 6);
+          ctx.lineTo(cx - 22, midY + 42);
+          ctx.lineTo(cx - 52, midY + 42);
+        } else {
+          // Yukarı (hücre dışına) açık V-şekli
+          ctx.moveTo(cx - 52, midY - 42);
+          ctx.lineTo(cx - 22, midY - 42);
+          ctx.lineTo(cx - 12, midY + 6);
+          ctx.lineTo(cx + 12, midY + 6);
+          ctx.lineTo(cx + 22, midY - 42);
+          ctx.lineTo(cx + 52, midY - 42);
+          ctx.lineTo(cx + 46, midY + 40);
+          ctx.lineTo(cx - 46, midY + 40);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Fosfat (Pi) bağlı mı? Adım 1 ve 2'de bağlı
+        if (step === 1 || step === 2) {
+          ctx.beginPath();
+          ctx.arc(cx + 48, midY + 26, 12, 0, Math.PI * 2);
+          ctx.fillStyle = '#eab308';
+          ctx.fill();
+          ctx.strokeStyle = '#854d0e';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.fillStyle = '#422006';
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Pᵢ', cx + 48, midY + 26);
+          ctx.textBaseline = 'alphabetic';
+        }
+
+        // Adıma göre iyonlar ve ATP/ADP
+        if (step === 0) {
+          // 3 Na+ pompa içine bağlanmış
+          drawIon(ctx, cx - 18, midY + 24, 'na');
+          drawIon(ctx, cx, midY + 12, 'na');
+          drawIon(ctx, cx + 18, midY + 24, 'na');
+          arrow(ctx, cx, midY + 66, cx, midY + 44, '#f97316', undefined, 2.4);
+          // ATP yaklaşıyor
+          ctx.fillStyle = '#eab308';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('ATP hazır →', cx + 68, midY + 52);
+        } else if (step === 1) {
+          // 3 Na+ dışarı atılıyor + ADP ayrılıyor
+          drawIon(ctx, cx - 24, midY - 58, 'na');
+          drawIon(ctx, cx, midY - 68, 'na');
+          drawIon(ctx, cx + 24, midY - 58, 'na');
+          arrow(ctx, cx, midY - 12, cx, midY - 44, '#f97316', undefined, 2.4);
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('ATP → ADP + Pᵢ', cx + 66, midY + 34);
+        } else if (step === 2) {
+          // 2 K+ dışarıdan bağlanıyor
+          drawIon(ctx, cx - 14, midY - 18, 'k');
+          drawIon(ctx, cx + 14, midY - 18, 'k');
+          arrow(ctx, cx, midY - 64, cx, midY - 38, '#8b5cf6', undefined, 2.4);
+        } else {
+          // 2 K+ içeri bırakılıyor, Pi ayrılıyor
+          drawIon(ctx, cx - 18, midY + 58, 'k');
+          drawIon(ctx, cx + 18, midY + 58, 'k');
+          arrow(ctx, cx, midY + 16, cx, midY + 44, '#8b5cf6', undefined, 2.4);
+          ctx.fillStyle = '#ca8a04';
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText('Pᵢ ayrıldı ↘', cx + 66, midY + 46);
+        }
+
+        // Adım göstergesi (sağ üst)
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`Adım ${step + 1}/4`, W - 14, 20);
+      };
+
+      const update = () => {
+        const naOut = cycles * 3 + (step >= 1 ? 3 : 0);
+        const kIn = cycles * 2 + (step === 3 ? 2 : 0);
+        const atpUsed = cycles + (step >= 1 ? 1 : 0);
+        const netChg = kIn - naOut; // her tam döngüde -1
+        out('step').textContent = `${step + 1} / 4`;
+        out('na').textContent = String(naOut);
+        out('k').textContent = String(kIn);
+        out('atp').textContent = String(atpUsed);
+        out('chg').textContent = netChg === 0 ? '0' : `${netChg} (İç kısım daha negatif)`;
+        out('desc').textContent = STEPS[step];
+        draw();
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      update();
+    }
+
+    disconnectedCallback() {
+      clearInterval(this.timer);
+    }
+  }
+  if (!customElements.get('ab-nakpump')) customElements.define('ab-nakpump', AbNakPump);
+</script>
+
+<style>
+  ab-nakpump { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

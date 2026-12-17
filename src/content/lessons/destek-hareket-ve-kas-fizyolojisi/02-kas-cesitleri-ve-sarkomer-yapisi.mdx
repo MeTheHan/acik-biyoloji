@@ -1,0 +1,163 @@
+---
+title: "Kas Çeşitleri ve Sarkomer Yapısı"
+description: "İskelet (çizgili), düz ve kalp kasının yapısal-işlevsel karşılaştırması, miyofibrillerdeki aktin-miyozin dizilimi ve Huxley Kayan İplikler Hipotezi."
+unit: destek-hareket-ve-kas-fizyolojisi
+order: 2
+duration: 17
+level: Orta
+objectives:
+  - "İskelet kası, düz kas ve kalp kasını hücre şekli, çekirdek sayısı, bantlaşma, sinir kontrolü ve çalışma hızı bakımından karşılaştırmak"
+  - "Sarkomerin Z çizgileri, A bandı, I bandı, H bandı ve M çizgisi geometrisini aktin ve miyozin iplikleriyle ilişkilendirmek"
+  - "Huxley Kayan İplikler Hipotezi'ne göre kasılma ve gevşeme sırasında hangi bantların değiştiğini ve hangilerinin sabit kaldığını açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SarcomereSim from '../../../components/sims/SarcomereSim.astro';
+
+## Neden kol kasın yorulur da kalbin 80 yıl boyunca hiç durmaz?
+
+Şu an elindeki kalemi kaldırırken kullandığın pazı (biseps) kasın, midendeki yemeği karıştıran düz kasların ve göğsünde dakikada 70 kez atan kalp kasın — üçü de kimyasal enerjiyi (ATP) mekanik harekete dönüştüren protein motorlarıdır. Ama davranışları gece ile gündüz kadar farklıdır: bir barfikste asılı kaldığında kol kasların 60 saniyede yanıp titremeye başlarken, kalbin sen doğmadan haftalar önce başlar ve ömrünün son saniyesine kadar kesintisiz atar. Bu fark nereden geliyor? Yanıt, üç kas dokusunun hücresel mimarisinde ve **sarkomer** adı verilen mikroskobik kasılma birimlerinin düzenlenişinde gizlidir.
+
+### Üç Kas Dokusunun Yapısal ve İşlevsel Karşılaştırması
+
+İnsan vücudunda görevlerine göre özelleşmiş üç tip kas dokusu bulunur. Kas hücrelerinin zarına **sarkolemma**, sitoplazmasına **sarkoplazma**, kalsiyum depolayan endoplazmik retikulumuna ise **sarkoplazmik retikulum** denir.
+
+| Özellik | İskelet (Çizgili) Kası | Düz Kas | Kalp Kası |
+| :--- | :--- | :--- | :--- |
+| **Hücre Şekli** | Uzun, silindirik, dallanmasız lifler | Mekik (iğ) şeklinde, uçları sivri | Silindirik, **dallanmış** ve interkalar diskli |
+| **Çekirdek** | Çok çekirdekli, kenarlarda | Tek çekirdekli, ortada | 1 veya 2 çekirdekli, ortada |
+| **Enine Bantlaşma** | Var (belirgin açık-koyu bantlar) | **Yok** (aktin-miyozin dağınık) | Var (sarkomer yapılı) |
+| **Sinir Kontrolü** | İstemli (Somatik sinir sistemi) | İstemsiz (Otonom sinir sistemi) | İstemsiz (Otonom + kendi pacemaker'ı) |
+| **Çalışma Hızı & Yorulma** | Çok hızlı kasılır, **çabuk yorulur** | Yavaş ve ritmik kasılır, **yorulmaz** | Hızlı ve ritmik kasılır, **yorulmaz** |
+| **Laktik Asit Fermantasyonu** | Oksijen yetersizliğinde yapar | Yapmaz (O₂'li solunum) | Yapmaz (bol mitokondrili, O₂'li solunum) |
+| **Bulunduğu Yer** | İskelete bağlı tüm kaslar, dil, göz | Mide, bağırsak, damar duvarı, idrar kesesi | Yalnızca kalbin **miyokard** tabakası |
+
+Dikkat edersen kalp kası adeta iki dünyanın en iyi özelliklerini birleştirir: **yapı bakımından çizgili kasa** (sarkomerli, bantlı), **çalışma bakımından ise düz kasa** (istemsiz, otonom kontrollü) benzer! Hücreleri arasındaki **interkalar disklerde** bulunan geçit bağlantıları (*gap junctions*), elektriksel uyarının tüm kalp kasına tek bir birim (*sinsityum*) gibi anında yayılmasını sağlar.
+
+### Sarkomerin Mimarisi: Aktin ve Miyozin Nasıl Dizilir?
+
+Çizgili bir kas lifinin içine elektron mikroskobuyla yaklaştığında, birbirine paralel uzanan yüzlerce **miyofibril** görürsün. Miyofibrillerdeki koyu ve açık bantlaşma, iki kasılma proteininin kusursuz bir geometrik düzende üst üste binmesinden doğar:
+- **Aktin (İnce iplik):** İki zincirli sarmal protein; üzerinde **troponin** ve **tropomiyozin** düzenleyici proteinleri bulunur.
+- **Miyozin (Kalın iplik):** Baş kısmında ATP parçalayan (**ATPaz**) enzim aktivitesine sahip golf sopası biçimli motor proteinlerdir.
+
+İki ardışık **Z çizgisi** arasında kalan en küçük yapısal ve işlevsel kasılma birimine **sarkomer** denir. Bir sarkomerin anatomisi şöyle bölünür:
+- **A Bandı (Koyu bant):** Miyozin ipliklerinin tüm uzunluğunu kapsar (hem miyozin hem de uçlarda üst üste binen aktin içerir).
+- **I Bandı (Açık bant):** Yalnızca **aktin** ipliklerinin bulunduğu bölgedir; tam ortasından Z çizgisi geçer.
+- **H Bandı:** A bandının tam ortasında, gevşek hâlde yalnızca **miyozin** ipliklerinin bulunduğu (aktinin ulaşmadığı) daha açık bölgedir.
+- **M Çizgisi:** H bandının tam ortasından geçerek miyozin ipliklerini sabit tutan protein çizgisidir.
+
+### Huxley Kayan İplikler Hipotezi
+
+1954 yılında Andrew Huxley ve Hugh Huxley, kasların neden kısaldığını devrim niteliğinde bir modelle açıkladı: **Kayan İplikler Hipotezi**. Bu modele göre kas kasılırken ne aktin ne de miyozin iplikleri kendi boylarından kısalır! Bunun yerine miyozin başları aktin ipliklerine tutunup kürek çeker gibi onları sarkomerin merkezine (M çizgisine) doğru kaydırır.
+
+Bu kayma hareketinin yarattığı sonuçları adın gibi bilmelisin — çünkü AYT biyolojinin en garantili soru tipidir:
+- **Kısalan / Daralanlar:** Z çizgileri birbirine yaklaşır, **sarkomer boyu kısalır**, **I bandı daralır**, **H bandı daralır** (tam kasılmada tamamen kaybolur), kasın boyu kısalır ve eni şişkinleşir.
+- **KESİNLİKLE DEĞİŞMEYENLER:** **Aktin boyu**, **miyozin boyu**, **A bandının boyu** (miyozine eşit olduğu için!), ve **kasın toplam hacmi ile kütlesi** değişmez!
+
+<Callout type="formul" title="Sarkomer Geometrisi ve Değişmezlik Denklemleri">
+Bir sarkomerde iki uçtaki ince iplik uzunluğu $L_{\text{aktin}}$, kalın iplik uzunluğu $L_{\text{miyozin}}$ olsun:
+$$
+L_{\text{A bandı}} = L_{\text{miyozin}} = \text{Sabit} \approx 1{,}60\ \mu\text{m}
+$$
+$$
+L_{\text{sarkomer}} = L_{\text{A bandı}} + L_{\text{I bandı}} \qquad \text{ve} \qquad L_{\text{H bandı}} = L_{\text{sarkomer}} - 2 L_{\text{aktin}}
+$$
+Sarkomer $\Delta x$ kadar kısaldığında: I bandı $\Delta x$ kadar daralır, H bandı $\Delta x$ kadar daralır, **A bandı $0$ değişir!**
+</Callout>
+
+<Callout type="dikkat" title="En büyük sınav tuzağı: Kasın hacmi ve A bandı!">
+Pazını sıktığında kolun şiştiği için öğrenciler çoğu kez "kasılan kasın hacmi artar" tuzağına düşer. Oysa bir hamur silindirini iki ucundan bastırdığında boyu kısalır, eni kalınlaşır ama **hacmi sabit kalır!** Benzer şekilde, kasılma sırasında **A bandı** da miyozinin boyuna eşit olduğu için kesinlikle daralmaz.
+</Callout>
+
+## Simülasyonla keşfet: Kasılma sırasında hangi bantlar değişir?
+
+Aşağıdaki **Huxley Sarkomer** simülasyonunda kasılma sürgüsünü hareket ettirerek 3 adımlı deneyi uygula:
+
+1. **Gevşek hâli ölç:** **😌 Gevşek (%0)** düğmesine tıkla. Sarkomer boyunun $2{,}80\ \mu\text{m}$, A bandının $1{,}60\ \mu\text{m}$, I bandının $1{,}20\ \mu\text{m}$ ve H bandının $0{,}80\ \mu\text{m}$ olduğunu not et.
+2. **Yarı kasılma adımını incele:** **⚡ Yarı Kasılı (%50)** düğmesine bas. Z çizgilerinin içeri yaklaştığını, I ve H bantlarının tam $0{,}40\ \mu\text{m}$ daraldığını, buna karşılık kırmızı **A bandının hâlâ $1{,}60\ \mu\text{m}$** kaldığını gör.
+3. **Tam kasılmada H bandını yok et:** **🔥 Tam Kasılı (%100)** düğmesine tıkla. Karşılıklı aktin uçlarının M çizgisinde buluşmasıyla **H bandının $0{,}00\ \mu\text{m}$'ye düşerek kaybolduğunu**, ama aktin ($1{,}00\ \mu\text{m}$), miyozin ($1{,}60\ \mu\text{m}$) ve A bandının milim oynamadığını doğrula!
+
+<SarcomereSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Aktin iplikleri miyozinlerin arasına teleskop gibi kayıyor! Bu yüzden Z çizgileri birbirine yaklaşırken yalnızca miyozinin bulunduğu H bölgesi ve yalnızca aktinin bulunduğu I bölgesi küçülüyor; miyozinin kendi gölgesi olan A bandı ise kaya gibi sabit kalıyor.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Titin ve Uzunluk–Gerilim Eğrisi">
+Sarkomerde aktin ve miyozin dışında bilinen en büyük insan proteini olan **titin** (yaklaşık $34\,000$ amino asit!) bulunur. Titin, miyozini Z çizgisine esnek bir yay gibi bağlayarak kasın aşırı gerilmesini önler ve pasif esneklik sağlar. Ayrıca **Frank-Starling yasasının** temelinde yatan *uzunluk–gerilim ilişkisine* göre, bir sarkomer maksimum aktif kuvvetini en çok çapraz köprü kurabildiği optimum boyda ($2{,}0\text{–}2{,}2\ \mu\text{m}$) üretir; aşırı gerilmiş veya aşırı kısalmış sarkomerlerde kuvvet düşer.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Kasılma sırasında sarkomer bant hesaplaması">
+Gevşek hâldeki bir sarkomerin boyu $2{,}80\ \mu\text{m}$, A bandı $1{,}60\ \mu\text{m}$ ve H bandı $0{,}80\ \mu\text{m}$'dir. Bu sarkomer kasılarak boyunu $2{,}20\ \mu\text{m}$'ye indirdiğinde yeni A bandı, I bandı ve H bandı uzunlukları kaç $\mu\text{m}$ olur?
+
+<Fragment slot="cozum">
+**1. Adım — Kısalma miktarını ($\Delta x$) bul:**
+$$
+\Delta x = 2{,}80 - 2{,}20 = 0{,}60\ \mu\text{m}
+$$
+
+**2. Adım — Her bandın yeni uzunluğunu hesapla:**
+- **A bandı:** Miyozin boyuna eşittir ve değişmez $\implies 1{,}60\ \mu\text{m}$.
+- **I bandı:** $L_{\text{I}} = L_{\text{sarkomer}} - L_{\text{A}} = 2{,}20 - 1{,}60 = 0{,}60\ \mu\text{m}$ (başlangıçta $1{,}20\ \mu\text{m}$ idi, $\Delta x = 0{,}60\ \mu\text{m}$ daraldı).
+- **H bandı:** Başlangıçta $0{,}80\ \mu\text{m}$ idi, $\Delta x = 0{,}60\ \mu\text{m}$ daraldı $\implies 0{,}80 - 0{,}60 = 0{,}20\ \mu\text{m}$.
+
+**Kontrol:** I bandı ve H bandı eşit miktarda ($0{,}60\ \mu\text{m}$) daraldı; A bandı sabit kaldı. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Üç kas çeşidinin ortak ve ayırt edici özellikleri">
+İskelet kası, düz kas ve kalp kası için aşağıdaki özelliklerden hangileri **her üçünde de ortaktır**?
+I. Aktin ve miyozin proteinleri içerme
+II. Enine bantlaşma (sarkomer) gösterme
+III. Kasılma sırasında ATP harcama
+IV. Otonom sinir sistemi tarafından kontrol edilme
+
+<Fragment slot="cozum">
+**Tek tek inceleyelim:**
+- **I. İfade (Ortak):** Üç kas çeşidinin tamamı kasılabilmek için aktin ve miyozin flamentleri içerir. (Düz kasta sadece düzenli bant oluşturmazlar.)
+- **II. İfade (Ortak değil):** Enine bantlaşma iskelet ve kalp kasında vardır, **düz kasta yoktur**.
+- **III. İfade (Ortak):** Her üç kas tipinde de kasılma (ve gevşeme!) aktif bir süreçtir ve ATP harcanır.
+- **IV. İfade (Ortak değil):** Düz kas ve kalp kası otonom sinirlerle, iskelet kası ise **somatik (istemli)** sinirlerle kontrol edilir.
+
+**Sonuç:** Yalnızca **I ve III** her üç kas dokusunda ortaktır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir çizgili kasın kasılması sırasında meydana gelen değişimlerle ilgili aşağıdakilerden hangisi YANLIŞTIR?"
+  options={[
+    "Z çizgileri birbirine yaklaşır ve sarkomer kısalır",
+    "I bandı daralır, H bandı daralır ya da kaybolur",
+    "A bandının uzunluğu daralarak miyozin iplikleri kısalır",
+    "Kasın toplam hacmi ve kütlesi değişmez"
+  ]}
+  answer={2}
+  explanation="Huxley Kayan İplikler Hipotezi'ne göre aktin ve miyozin ipliklerinin kendi boyları değişmez; bu nedenle miyozin boyuna eşit olan A bandı kasılma ve gevşeme sırasında kesinlikle sabit kalır."
+/>
+
+<NumericQuestion
+  question="Bir çizgili kas lifinde ardışık $5$ adet sarkomer uç uca dizilmiştir. Her bir sarkomer kasılma sırasında $0{,}5\ \mu\text{m}$ kısalırsa bu 5 sarkomerlik bölüm toplamda kaç $\mu\text{m}$ kısalır?"
+  answer={2.5}
+  tolerance={0.05}
+  unit="µm"
+  hint="Uç uca (seri) bağlı sarkomerlerin kısalma miktarları doğrudan toplanır."
+  explanation="$5 \times 0{,}5 = 2{,}5\ \mu\text{m}$ toplam kısalma gerçekleşir."
+/>
+
+<NumericQuestion
+  question="A bandı $1{,}60\ \mu\text{m}$ olan bir sarkomer tam gevşek hâlde $2{,}80\ \mu\text{m}$ uzunluğundadır. Bu sarkomerde bir tam I bandının (iki yarım I bandının toplamı) uzunluğu kaç $\mu\text{m}$'dir?"
+  answer={1.2}
+  tolerance={0.02}
+  unit="µm"
+  hint="$L_{\text{sarkomer}} = L_{\text{A}} + L_{\text{I}}$ bağıntısından $L_{\text{I}}$ değerini çek."
+  explanation="$L_{\text{I}} = 2{,}80 - 1{,}60 = 1{,}20\ \mu\text{m}$ bulunur."
+/>
+
+## Özet
+
+- **İskelet kası** çok çekirdekli, bantlı ve istemli; **düz kas** mekik şekilli, tek çekirdekli, bantsız ve istemsiz; **kalp kası** dallanmış, bantlı, interkalar diskli ve istemsizdir.
+- **Sarkomer**, iki Z çizgisi arasındaki kasılma birimidir; **aktin** (ince) ve **miyozin** (kalın) ipliklerinden oluşur.
+- **Huxley Kayan İplikler Hipotezi**'ne göre kasılmada Z çizgileri yaklaşır, I ve H bantları daralır; ancak **A bandı**, aktin/miyozin boyları ve **kasın hacmi kesinlikle değişmez**.

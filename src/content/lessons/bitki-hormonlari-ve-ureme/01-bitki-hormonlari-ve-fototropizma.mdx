@@ -1,0 +1,159 @@
+---
+title: "Bitki Hormonları, Tropizma ve Fototropizma"
+description: "Beş temel bitki hormonunun (oksin, giberellin, sitokinin, etilen, absisik asit) görevleri, asit-büyüme hipotezi, Darwin'in koleoptil deneyleri ile tropizma ve nasti hareketlerinin farkı."
+unit: bitki-hormonlari-ve-ureme
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Oksin, giberellin, sitokinin, etilen ve absisik asit hormonlarının büyüme, gelişme ve stres yanıtlarındaki rollerini karşılaştırmak"
+  - "Oksinin gölge tarafa göçü ve asit-büyüme hipotezi üzerinden pozitif fototropizma mekanizmasını açıklamak"
+  - "Uyaranın yönüne bağlı tropizma hareketleri ile yön bağımsız nasti hareketlerini ayırt etmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PhototropismSim from '../../../components/sims/PhototropismSim.astro';
+
+## Sinir sistemi olmayan bir bitki pencereden gelen ışığı nasıl bulur?
+
+Odanın penceresine koyduğun bir sardunya ya da fesleğen saksısını birkaç gün sonra incelediğinde, tüm gövde ve yaprakların ışığa doğru zarifçe eğildiğini fark edersin. Hayvanlarda çevreye verilen bu tür tepkileri sinir sistemi ve kaslar yönetir; peki beyni, gözü ve kası olmayan bir bitki güneşin hangi yönden geldiğini nasıl algılar ve gövdesini tam o tarafa nasıl büker?
+
+Yanıt, bitkilerin hücreden hücreye gönderdiği son derece hassas kimyasal habercilerde — yani **bitki hormonlarında (fitohormonlarda)** — saklıdır. Hayvan hormonlarından farklı olarak bitkilerde özelleşmiş endokrin bezler yoktur; hormonlar meristem dokuları, genç yapraklar, kök uçları, tohumlar ve olgunlaşan meyveler tarafından üretilir. Çok düşük derişimlerde ($10^{-9}\ \text{M}$ ile $10^{-6}\ \text{M}$ arası) bile gen ifadesini, hücre bölünmesini, hücre uzamasını ve su dengesini kökten değiştirebilirler.
+
+### Beş Temel Bitki Hormonu ve Görevleri
+
+Bitki fizyolojisinde klasik olarak beş ana hormon grubu incelenir. Bunların ilk üçü (**oksin, giberellin, sitokinin**) genellikle büyüme ve gelişmeyi teşvik ederken, son ikisi (**absisik asit ve etilen**) stres yanıtı, dinlenme (dormansi), yaşlanma ve meyve olgunlaşması süreçlerini yönetir.
+
+| Hormon | Başlıca Üretim Yeri | Temel Fizyolojik Görevleri | Sınavda Anahtar İpucu |
+| :--- | :--- | :--- | :--- |
+| **Oksin (IAA)** | Sürgün ucu meristemi, genç yapraklar | Hücre uzaması, fototropizma, geotropizma, apikal dominansi (tepe tomurcuğu baskınlığı), yan kök oluşumu | Gölge tarafa göç eder; ışığa yönelimi sağlar |
+| **Giberellin (GA)** | Genç yapraklar, kök uçları, embriyo | Gövde uzaması (cüceliği giderir), tohum çimlenmesini başlatma, iri ve çekirdeksiz meyve gelişimi | Çimlenme sırasında $\alpha$-amilaz enzimini uyarır |
+| **Sitokinin** | Kök uçları (ksilemle yukarı taşınır) | Hücre bölünmesini (sitokinezi) hızlandırma, yanal tomurcuk gelişimi, yaprak yaşlanmasını geciktirme | Oksin ile oranına göre kök/gövde farklılaşmasını belirler |
+| **Absisik Asit (ABA)** | Olgun yapraklar, kök şapkası, tohumlar | Kuraklıkta stomaların kapanmasını sağlama, tohum ve tomurcuk dormansisini (uyku hâlini) koruma | Stres hormonu; çimlenmeyi frenler |
+| **Etilen ($\text{C}_2\text{H}_4$)** | Olgunlaşan meyveler, yaşlanan yapraklar | Meyve olgunlaşması, yaprak dökümü (absisyon), mekanik strese karşı üçlü yanıt | **Gaz hâlindeki tek bitki hormonudur!** |
+
+Bir muzun yanına olgunlaşmamış bir avokado ya da yeşil bir domates koyduğunda hepsinin hızla olgunlaştığını görmüşsündür. Bunun nedeni, olgun muzun havaya saldığı **etilen** gazının komşu meyvelerdeki hücre duvarını yumuşatan ve nişastayı şekere çeviren enzimleri tetiklemesidir. Üstelik etilen üretimi kendi kendini besleyen nadir **pozitif geri bildirim** döngülerinden biridir: biraz etilen üretildikçe meyve daha fazla etilen sentezler!
+
+### Darwin'in Koleoptil Deneyleri ve Fototropizmanın Sırrı
+
+Bitkinin ışığa yönelmesine **pozitif fototropizma** denir. Bu olayın mekanizmasını ilk kez 1880'lerde Charles Darwin ve oğlu Francis Darwin, yulaf fidelerinin filiz kını (*koleoptil*) üzerinde yaptıkları zekice deneylerle aydınlattı:
+
+1. **Kontrol (Normal Uç):** Tek yönden ışık verildiğinde koleoptil ışığa doğru büküldü.
+2. **Ucu Kesilmiş veya Işık Geçirmez Kılıfla Kapalı Uç:** Koleoptil bükülmedi! Ancak gövdenin alt kısmı kılıfla örtülüp uç açık bırakıldığında bükülme yine gerçekleşti. Sonuç: **Işığı algılayan bölge uç kısmıdır**, bükülmenin gerçekleştiği bölge ise ucun biraz altındaki uzama bölgesidir.
+3. **Boysen-Jensen ve Went Deneyleri (1913–1926):** Uç ile gövde arasına su geçirgen *agar* bloğu konduğunda bükülme sürdü; ancak kimyasal geçişi engelleyen *mika* levhası gölge tarafa yerleştirildiğinde bükülme tamamen durdu. Frits Went, agar bloğuna geçen bu kimyasala **oksin** adını verdi.
+
+Peki oksin neden gövdeyi ışığa doğru büker? Tek yönden gelen mavi ışık, uçtaki **fototropin** reseptörlerini uyarır. Bunun üzerine PIN taşıyıcı proteinleri, **indol-3-asetik asit (IAA)** moleküllerini yatay olarak **gölge tarafa** pompalar. Gölge tarafta derişimi artan oksin, hücre duvarındaki proton pompalarını ($\text{H}^+$-ATPaz) çalıştırır; hücre duvarı asitleşir ($\text{pH} \approx 4{,}5$), *ekspansin* proteinleri selüloz liflerini gevşetir ve turgor basıncıyla gölge taraftaki hücreler daha hızlı uzar (**asit-büyüme hipotezi**). Bir tarafı diğerinden daha uzun olan silindir zorunlu olarak kısa (ışık alan) tarafa doğru eğilir!
+
+### Tropizma ve Nasti Hareketleri Arasındaki Fark
+
+Bitkiler yer değiştiremez ama durum değiştirebilir. Bu hareketler uyaranın **yönüne** bağlı olup olmamasına göre ikiye ayrılır:
+
+- **Tropizma (Yönelim) Hareketleri:** Uyaranın yönüne bağlıdır ve **asimetrik büyüme** (oksin dağılımı) ile gerçekleşir; bu nedenle yavaştır ve kalıcıdır. Gövdenin ışığa yönelmesi *pozitif fototropizma*, kökün yerçekimine yönelmesi *pozitif geotropizma (gravitropizma)*, sarmaşığın desteğe sarılması *pozitif haptotropizma (tigmotropizma)*, kökün suya yönelmesi *pozitif hidrotropizma*, gübreye yönelmesi ise *pozitif kemotropizma*dır.
+- **Nasti (Irganım) Hareketleri:** Uyaranın yönünden bağımsızdır; uyaran nereden gelirse gelsin tepki her zaman aynı yönde ve **turgor basıncı değişimleriyle** hızlı biçimde gerçekleşir. Küstüm otunun (*Mimosa pudica*) dokunulunca yapraklarını kapatması (*sismonasti / tigmonasti*), akşamsefası çiçeklerinin karanlıkta açılıp ışıkta kapanması (*fotonasti*) ve lale çiçeklerinin sıcaklık artışıyla açılması (*termonasti*) nasti örnekleridir.
+
+<Callout type="formul" title="Asit-Büyüme Hipotezi ve Oksin Asimetrisi">
+$$
+\text{Işık (Tek Yönlü)} \xrightarrow{\text{Fototropin}} \text{PIN Yeniden Konumlanması} \implies [\text{IAA}]_{\text{gölge}} > [\text{IAA}]_{\text{ışık}}
+$$
+$$
+\text{IAA} \longrightarrow \text{H}^+\text{-ATPaz Aktivasyonu} \longrightarrow \text{Hücre Duvarı pH}\downarrow \longrightarrow \text{Ekspansin + Turgor} \implies L_{\text{gölge}} > L_{\text{ışık}}
+$$
+Gölge taraftaki hücre boyu ($L_{\text{gölge}}$) ışık alan taraftan ($L_{\text{ışık}}$) büyük olduğunda, gövde zorunlu olarak **ışık kaynağına doğru** bükülür.
+</Callout>
+
+<Callout type="dikkat" title="Kök ve gövde aynı oksin derişimine ters tepki verir!">
+Sınavlarda en çok şaşırtan nokta budur: Gövde hücrelerinin uzamasını maksimuma çıkaran oksin derişimi ($\approx 10^{-5}\ \text{M}$), **kök hücreleri için aşırı yüksek ve engelleyicidir**! Bu yüzden yatay konulan bir fidede yerçekimiyle alt tarafa biriken oksin, gövdede alt hücreleri uzatarak gövdeyi yukarı büker (**negatif geotropizma**), kökte ise alt hücrelerin uzamasını *yavaşlatıp* üst hücrelerin daha çok uzamasına yol açarak kökü aşağı büker (**pozitif geotropizma**).
+</Callout>
+
+## Simülasyonla keşfet: Darwin'in koleoptil deneylerini kendin tekrarla!
+
+Aşağıdaki etkileşimli laboratuvarda ışık yönünü, ışık süresini ve Darwin / Boysen-Jensen deney koşullarını değiştirerek 3 adımlı deneyi uygula:
+
+1. **Asimetrik oksin göçünü gözle:** `Normal Uç` ve `☀️ Sol` ışık seçiliyken **Işık Süresi** sürgüsünü $0$ saatten $12$ saate kaydır. Oksin parçacıklarının gölge (sağ) tarafa yoğunlaştığını, sağdaki hücrelerin uzadığını ve gövdenin sola ($46^\circ$'ye kadar) büküldüğünü gör.
+2. **Darwin'in kılıf deneyini dene:** Işık `☀️ Sol` iken `Kapalı Uç` seçeneğine tıkla. Uç ışığı algılayamadığı için oksin dağılımının $\%50 / \%50$ kaldığını ve bükülme açısının $0^\circ$ olduğunu doğrula.
+3. **Mika engelini test et:** `Mika Engel` seçeneğini aç. Gölge tarafa sokulan geçirimsiz mika levhasının oksin akışını kestiğini ve gövdenin bükülmesini tamamen engellediğini incele.
+
+<PhototropismSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Işık `☀️ Tepe` konumundayken de `Kapalı Uç` konumundayken de koleoptil dik büyür ($0^\circ$), ama nedenleri farklıdır: Tepe ışığında oksin her iki yana eşit dağılır; kapalı uçta ise uç ışık yönünü hiç algılayamaz. Mika engelinde ise uç ışığı algılar ama oksin gölge taraftaki uzama bölgesine ulaşamaz!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Apikal Dominansi ve Oksin/Sitokinin Oranı">
+Bitki doku kültüründe (*in vitro* kallus kültürü) hücrelerin köke mi yoksa sürgüne mi farklılaşacağını tek bir hormon değil, **oksin / sitokinin derişim oranı** belirler. Yüksek oksin / düşük sitokinin oranı kök oluşumunu (*rizogenez*), düşük oksin / yüksek sitokinin oranı ise gövde ve yaprak tomurcuğu oluşumunu (*kaulogenez*) tetikler. Doğada tepe tomurcuğundan aşağı akan oksinin yanal tomurcukları baskılamasına **apikal dominansi** denir; bahçıvanlar çalıların daha gür dallanması için tepe ucunu budayarak bu baskıyı kaldırır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Oksin dağılımı ve bükülme yönü tahmini">
+Karanlık ortamda yetiştirilen bir yulaf koleoptiline sağ taraftan tek yönlü ışık veriliyor. Bir süre sonra koleoptilin sol yarısındaki hücrelerin ortalama boyu $140\ \mu\text{m}$, sağ yarısındaki hücrelerin ortalama boyu ise $100\ \mu\text{m}$ ölçülüyor.
+a) Koleoptil hangi yöne bükülmüştür?
+b) Oksin derişimi hangi tarafta daha yüksektir?
+
+<Fragment slot="cozum">
+**1. Adım — Işık ve gölge tarafını belirle:**
+Işık sağdan geldiği için **sağ taraf ışık alan**, **sol taraf ise gölge** taraftır.
+
+**2. Adım — Oksin göçü ve hücre boyunu ilişkilendir:**
+Tek yönlü ışıkta oksin (IAA) gölge tarafa — yani **sol tarafa** — taşınır. Bu nedenle sol tarafta oksin derişimi yüksektir ve hücreler daha fazla uzamıştır ($140\ \mu\text{m} > 100\ \mu\text{m}$).
+
+**3. Adım — Bükülme yönünü bul:**
+Sol taraf daha uzun, sağ taraf daha kısa olduğundan koleoptil kısa tarafa, yani **sağa (ışığa doğru)** bükülür. Bu olay **pozitif fototropizma**dır. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Tropizma ile nasti hareketlerini ayırt etme">
+Aşağıdaki bitki hareketlerinden hangileri **uyaranın yönünden bağımsız** olup turgor basıncı değişimiyle gerçekleşir?
+I. Ayçiçeği gövdesinin güneşe doğru bükülmesi
+II. Böcekçil *Dionaea* (Venüs sinekkapanı) yaprağının böcek konduğunda kapanması
+III. Fasulye kökünün toprakta suya doğru uzaması
+IV. Lale çiçeğinin $15\ ^\circ\text{C}$'ta kapanıp $25\ ^\circ\text{C}$'ta açılması
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Soruda "uyaranın yönünden bağımsız ve turgor basıncıyla" ifadesi doğrudan **nasti** hareketlerini tarif eder; tropizma hareketleri ise oksinle sağlanan asimetrik büyümeye dayanır.
+
+- **I (Tropizma):** Pozitif fototropizma — ışığın yönüne bağlıdır.
+- **II (Nasti):** Sismonasti / tigmonasti — böcek yaprağın neresine dokunursa dokunsun kapanma hep aynı yöndedir ve turgor değişimiyle saniyeler içinde olur.
+- **III (Tropizma):** Pozitif hidrotropizma — suyun bulunduğu yöne doğru büyümedir.
+- **IV (Nasti):** Termonasti — sıcaklık artışının yönü yoktur; çiçeğin açılması turgor değişimiyle olur.
+
+**Sonuç:** Yalnızca **II ve IV** nasti hareketidir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir yulaf koleoptilinin tepe ucu kesilip yerine ışık geçirmeyen bir mika levhası konulduktan sonra tepe ucu mikanın üzerine geri yerleştiriliyor ve bitkiye sağdan tek yönlü ışık veriliyor. Bu düzenekte nasıl bir sonuç gözlenir?"
+  options={[
+    "Koleoptil sağa (ışığa) doğru kuvvetlice bükülür",
+    "Koleoptil sola (gölgeye) doğru bükülür",
+    "Oksin aşağıya geçemediği için koleoptil uzamaz ve bükülmez",
+    "Mika levhası oksin sentezini artırarak iki kat hızlı bükülme sağlar"
+  ]}
+  answer={2}
+  explanation="Mika geçirimsiz bir mineral levhadır. Tepe ucunda üretilen oksin (IAA) mika tabakasından alt uzama bölgesine geçemediği için hücre uzaması ve bükülme gerçekleşmez."
+/>
+
+<NumericQuestion
+  question="Normal bir fototropizma deneyinde tek yönlü ışık alan koleoptilin ışık gören tarafında oksin oranı %30 olarak ölçülüyorsa, gölge tarafındaki oksin oranı yüzde (%) kaçtır?"
+  answer={70}
+  tolerance={0.5}
+  unit="%"
+  hint="Toplam oksinin %100'ü ışık gören taraf ile gölge taraf arasında paylaşılır."
+  explanation="Işık gören tarafta %30 oksin varsa, gölge tarafa taşınan oksin oranı $100 - 30 = \%70$ olur; bu asimetri gölge tarafın daha hızlı uzamasını sağlar."
+/>
+
+<NumericQuestion
+  question="Bitki fizyolojisinde klasik olarak incelenen beş temel hormondan (oksin, giberellin, sitokinin, absisik asit, etilen) kaç tanesi oda sıcaklığında gaz hâlinde bulunur?"
+  answer={1}
+  tolerance={0.05}
+  unit="hormon"
+  hint="Meyve olgunlaşmasını komşu meyvelere hava yoluyla ileten hormonu düşün."
+  explanation="Beş temel bitki hormonundan yalnızca 1 tanesi — etilen ($\text{C}_2\text{H}_4$) — gaz hâlindedir."
+/>
+
+## Özet
+
+- Bitkilerde büyüme, gelişme ve çevreye uyum beş temel hormonla yönetilir: **oksin**, **giberellin** ve **sitokinin** büyümeyi desteklerken **absisik asit (ABA)** dormansi ve kuraklık stresini, gaz hâlindeki **etilen** ise meyve olgunlaşması ve yaprak dökümünü düzenler.
+- Tek yönlü ışıkta oksin (IAA) **gölge tarafa** taşınır; **asit-büyüme hipotezi** uyarınca gölge taraftaki hücreler daha fazla uzadığı için gövde **ışığa doğru bükülür** (*pozitif fototropizma*).
+- **Tropizma** hareketleri uyaranın yönüne bağlı, asimetrik büyümeyle gerçekleşen kalıcı yönelimlerdir; **nasti** hareketleri ise uyaranın yönünden bağımsız, turgor basıncı değişimiyle gerçekleşen hızlı tepkilerdir.

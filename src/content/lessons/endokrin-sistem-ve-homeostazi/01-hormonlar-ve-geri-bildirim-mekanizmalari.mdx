@@ -1,0 +1,158 @@
+---
+title: "Hormonlar ve Geri Bildirim Mekanizmaları"
+description: "Endokrin ve ekzokrin bezlerin farkı, protein ve steroid hormonların hücre içi etki mekanizmaları, negatif ve pozitif geri bildirim döngüleri ile iyot eksikliğine bağlı basit guatr."
+unit: endokrin-sistem-ve-homeostazi
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Endokrin, ekzokrin ve karma bezleri örnekleriyle ayırt etmek ve hormonların hedef hücreleri nasıl tanıdığını açıklamak"
+  - "Protein (suda çözünen) ve steroid (yağda çözünen) hormonların reseptör konumları ile sinyal iletim yollarını karşılaştırmak"
+  - "Negatif geri bildirim (TRH-TSH-tiroksin) ile pozitif geri bildirim (oksitosin) arasındaki farkı ve iyot eksikliğinde guatr oluşumunu kavramak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import FeedbackLoopSim from '../../../components/sims/FeedbackLoopSim.astro';
+
+## Kan damarlarında yüzen görünmez mektuplar: Hormonlar
+
+Sinir sistemi saniyeler içinde acil mesajlar yollayan bir fiber optik hat gibidir; ancak büyüme, metabolizma hızı, kan şekeri dengesi veya üreme döngüsü gibi saatler, günler hatta yıllar süren uzun soluklu işler için vücudumuzun ikinci bir iletişim ağına ihtiyacı vardır: **endokrin sistem**. Endokrin bezlerin doğrudan kana salgıladığı, yalnızca belirli hedef organları uyaran organik kimyasal habercilere **hormon** denir.
+
+Vücuttaki salgı bezleri salgılarını nereye bıraktıklarına göre üçe ayrılır:
+- **Endokrin Bezler (İç Salgı):** Kanalları yoktur; hormonlarını doğrudan **kana** verirler (hipofiz, tiroit, paratiroit, böbrek üstü bezleri).
+- **Ekzokrin Bezler (Dış Salgı):** Salgılarını özel **kanallarla** vücut boşluklarına veya dış yüzeye bırakırlar (ter, tükürük, süt ve gözyaşı bezleri).
+- **Karma Bezler:** Hem kana hormon hem de kanala dış salgı veren bezlerdir (**pankreas**, **mide**, **ince bağırsak**, **eşeysel bezler — yumurtalık ve testis**).
+
+Peki kana karışan bir hormon tüm vücudu dolaştığı hâlde neden yalnızca belirli organları etkiler? Çünkü hormonlar **anahtar-kilit uyumu** ile çalışır: bir hormon, yalnızca hücre zarında veya hücre içinde kendisine özgü **reseptör proteini** taşıyan **hedef hücrelerde** yanıt oluşturur!
+
+### Protein vs. Steroid Hormonların Etki Mekanizması
+
+Hormonlar kimyasal yapılarına göre üç grupta incelenir: **peptit/protein yapılı** (insülin, büyüme hormonu, TSH), **amino asit türevli** (adrenalin, tiroksin) ve **steroid (yağ) yapılı** (kortizol, aldosteron, östrojen, testosteron). Yağda mı yoksa suda mı çözündükleri, hücreye nasıl etki edeceklerini belirler:
+
+| Özellik | Protein / Peptit Hormonlar | Steroid (Yağ) Hormonlar |
+| :--- | :--- | :--- |
+| **Hücre Zarından Geçiş** | Büyük ve suda çözünür → Zardan **geçemez** | Küçük ve yağda çözünür → Çift fosfolipit zardan **difüzyonla geçer** |
+| **Reseptör Konumu** | **Hücre zarının dış yüzeyinde** | **Sitoplazma veya çekirdek içinde** |
+| **İkincil Haberci (cAMP)** | **Kullanır** (hızlı sinyal yükseltme kaskadı) | **Kullanmaz** (hormon-reseptör kompleksi doğrudan DNA'ya bağlanır) |
+| **Etki Hızı ve Süresi** | Genellikle **hızlı** başlar, kısa sürer (mevcut enzimleri aktive eder) | Daha **yavaş** başlar, uzun sürer (yeni mRNA ve protein sentezletir) |
+| **Örnekler** | İnsülin, glukagon, adrenalin*, ADH, STH | Kortizol, aldosteron, östrojen, progesteron, testosteron |
+
+*(Not: Adrenalin amino asit türevli olup suda çözündüğü için zar reseptörüne bağlanır; tiroksin ise amino asit türevli olmasına karşın zardan geçip çekirdek reseptörüne bağlanan özel bir istisnadır.)*
+
+### Homeostazinin Sırrı: Negatif ve Pozitif Geri Bildirim (Feedback)
+
+Bir odanın sıcaklığını $22\ ^\circ\text{C}$'ta sabit tutan akıllı termostatı düşün: oda $24\ ^\circ\text{C}$'a çıkınca kombi kendini kapatır, $20\ ^\circ\text{C}$'a inince yeniden çalışır. Endokrin sistemin neredeyse tamamı tam olarak bu mantıkla, yani **negatif geri bildirim (negative feedback)** ilkesiyle çalışır!
+
+En klasik örnek **Hipotalamus → Ön Hipofiz → Tiroit** eksenidir:
+1. Vücudun metabolizma hızını artırması gerektiğinde **hipotalamus**, **TRH** (tirotropin salgılatıcı hormon) salgılar.
+2. TRH, **ön hipofiz bezini** uyararak kana **TSH** (tiroit uyarıcı hormon) salgılatır.
+3. TSH, **tiroit bezini** uyarır ve kana **tiroksin ($\text{T}_4$)** salgılanır.
+4. Kanda yükselen **tiroksin**, hipotalamusa ve ön hipofize geri dönerek **"Yeterli, artık dur!"** sinyali verir; TRH ve TSH salgısını **baskılar**. Böylece tiroksin belirli bir fizyolojik aralıkta dengede kalır.
+
+Peki **iyot eksikliğinde** ne olur? Tiroksin hormonunun yapısında **4 adet iyot atomu** bulunur. Besinlerle yeterli iyot alınmazsa tiroit bezi tiroksin üretemez. Kanda tiroksin yükselmediği için hipotalamus ve hipofiz üzerindeki **negatif geri bildirim freni kalkar**! Hipofiz durmaksızın aşırı miktarda **TSH** salgılar. Sürekli TSH bombardımanına tutulan tiroit bezi hücreleri çoğalıp şişer ve boyunda gözle görülür büyüme — **basit guatr** — meydana gelir.
+
+Buna karşılık doğada nadir görülen **pozitif geri bildirim (positive feedback)** döngülerinde sonuç, başlangıç uyarısını durdurmak yerine **daha da şiddetlendirir** (kartopu etkisi). Örneğin doğum sırasında bebeğin başı rahim ağzını gerdikçe beyne giden sinir impulsları arka hipofizden **oksitosin** salgılatır; oksitosin rahim kaslarını daha güçlü kasar, bu da daha fazla gerilmeye ve daha çok oksitosine yol açar — ta ki bebek doğup döngü sonlanana kadar!
+
+<Callout type="formul" title="Endokrin Eksen ve Geri Bildirim Kuralları">
+$$
+\text{Hipotalamus (TRH)} \xrightarrow{(+)} \text{Ön Hipofiz (TSH)} \xrightarrow{(+)} \text{Tiroit (Tiroksin)}
+$$
+$$
+\text{Yüksek Tiroksin} \xrightarrow{(-)\text{ Negatif Geri Bildirim}} \text{TRH} \downarrow\ \text{ve}\ \text{TSH} \downarrow
+$$
+$$
+\text{İyot Eksikliği} \implies \text{Tiroksin} \downarrow \implies \text{Fren kalkar} \implies \text{TSH} \uparrow\uparrow \implies \text{Basit Guatr}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sinir sistemi ile endokrin sistemin temel farkları">
+Sinir sistemi mesajı **aksonlar boyunca hızlı** (milisaniyeler) ama **kısa süreli** iletir. Endokrin sistem ise mesajı **kan dolaşımıyla daha yavaş** (saniyeler-dakikalar) taşır ama etkisi çok **daha uzun sürer** (saatler-günler). Ayrıca hormonlar kanla tüm vücuda dağılır; ancak her hormon **yalnızca kendi reseptörünü taşıyan** hücreleri etkiler!
+</Callout>
+
+## Simülasyonla keşfet: Negatif fren kesilirse ne olur?
+
+Aşağıdaki endokrin geri bildirim simülasyonunda 3 adımlı deneyi uygula:
+
+1. **Sağlıklı Negatif Geri Bildirim:** **⚖️ Negatif Geri Bildirim (Tiroksin)** modunu seç ve başlangıç uyarısı sürgüsünü değiştir. Kanda yükselen tiroksinin sağdaki kırmızı **⊖** hattıyla hipotalamus ve hipofizi nasıl frenleyerek dengeyi koruduğunu izle.
+2. **İyot Eksikliği ve Basit Guatr:** **⚠️ İyot Eksikliği (Basit Guatr)** düğmesine tıkla. Tiroksin üretilemediği için sağdaki negatif geri bildirim freninin kesildiğini, hipofizden aşırı **TSH** aktığını ve alttaki tiroit bezinin nasıl **şiştiğini** gözlemle!
+3. **Pozitif Geri Bildirim:** **📈 Pozitif Geri Bildirim (Oksitosin)** moduna geç. Sağdaki yeşil **⊕** hattının sistemi durdurmak yerine kasılmaları ve oksitosin salgısını nasıl sürekli büyüttüğünü doğrula.
+
+<FeedbackLoopSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Basit guatrda hastanın tiroit bezi **büyümüş** olsa da kandaki tiroksin miktarı **düşüktür** (hipotiroidi)! Yani bezin büyümesi çok hormon ürettiği için değil, iyot eksikliğinde sürekli **TSH uyarısına** maruz kaldığı için gerçekleşir. Sofra tuzlarının iyotlanması bu hastalığı büyük ölçüde önlemiştir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: G-Protein Bağlı Reseptörler (GPCR) ve Sinyal Amplifikasyonu">
+Suda çözünen peptit hormonlar (örneğin glukagon veya adrenalin) zar üzerindeki **GPCR** proteinine bağlandığında hücre içindeki *adenilat siklaz* enzimini aktive eder ve ATP'den ikincil haberci olan **cAMP** (siklik AMP) üretir. cAMP, *Protein Kinaz A*'yı tetikleyerek bir fosforilasyon şelalesi başlatır. Bu **sinyal amplifikasyonu (yükseltmesi)** sayesinde tek bir hormon molekülü hücre içinde milyonlarca glikoz molekülünün serbest kalmasını sağlayabilir!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Bir kan tahlilinden endokrin eksen yorumlama">
+Bir hastanın kan tahlilinde **TSH düzeyi çok yüksek**, **serbest tiroksin ($\text{T}_4$) düzeyi ise çok düşük** bulunmuştur. Bu hastada sorun hipofiz bezinde mi yoksa tiroit bezinde midir? Neden?
+
+<Fragment slot="cozum">
+**1. Adım — Hipofizin tepkisini değerlendir:**
+Hipofiz bezi yüksek miktarda TSH üretebildiğine göre **hipofiz bezi sağlamdır** ve görevini yapmaktadır.
+
+**2. Adım — Negatif geri bildirimi uygula:**
+Kanda tiroksin düşük olduğu için hipofiz üzerindeki negatif fren kalkmıştır; bu yüzden hipofiz daha fazla tiroksin ürettirebilmek için sürekli TSH salgılamaktadır.
+
+**Sonuç:** Sorun **tiroit bezindedir** (iyot eksikliği veya tiroit dokusu hasarına bağlı *birincil hipotiroidi*). ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Hormonların taşınma ve etki özellikleri">
+Hormonlarla ilgili aşağıdaki ifadelerden hangisi **yanlıştır**?
+I. Yalnızca hedef organlara giden özel damarlarla taşınırlar.
+II. Kanda çok düşük derişimlerde bile etkilidirler.
+III. Steroid yapılı hormonlar hücre zarından geçerek hücre içi reseptörlere bağlanır.
+IV. Görevini tamamlayan hormonlar hedef hücrelerde veya karaciğerde parçalanır.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler hormonların hedefe özel bir kanalla taşındığını sanabilir.
+
+- **I. İfade (Yanlış):** Hormonların özel taşıma damarları yoktur; kan dolaşımıyla **tüm vücuda** dağılırlar, ancak yalnızca reseptör taşıyan hedef hücreleri etkilerler.
+- **II, III ve IV. İfadeler (Doğru):** Hormonlar eser miktarda etkilidir, steroidler zardan geçer ve işlevi biten hormonlar parçalanarak sinyalin takılı kalması önlenir.
+
+**Sonuç:** Yalnızca **I** yanlıştır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="İyot eksikliği yaşayan bir bireyde boyundaki tiroit bezinin büyüyerek basit guatr oluşturmasının doğrudan nedeni aşağıdakilerden hangisidir?"
+  options={[
+    "Kandaki aşırı yüksek tiroksinin tiroit bezini şişirmesi",
+    "Tiroksin üretilemediği için negatif geri bildirimin kalkması ve hipofizin sürekli aşırı TSH salgılaması",
+    "Oksitosin hormonunun pozitif geri bildirimle tiroit bezini uyarması",
+    "İnsülin hormonunun tiroit bezinde glikojen depolaması"
+  ]}
+  answer={1}
+  explanation="İyot olmadan tiroksin sentezlenemez; düşük tiroksin hipofizi frenleyemediği için aşırı TSH salgılanır ve bu sürekli uyarım tiroit bezini büyüterek basit guatra yol açar."
+/>
+
+<NumericQuestion
+  question="Bir tiroksin ($\text{T}_4$) hormon molekülünün sentezlenmesi için $4$ iyot atomu gereklidir. Tiroit bezi $250$ adet $\text{T}_4$ molekülü üretmek için toplam kaç adet iyot atomu kullanır?"
+  answer={1000}
+  tolerance={1}
+  unit="atom"
+  hint="Her $\text{T}_4$ molekülü $4$ iyot atomu içerir; $250 \times 4$ işlemini yap."
+  explanation="$250 \times 4 = 1000$ adet iyot atomu gerekir."
+/>
+
+<NumericQuestion
+  question="Endokrin sistemde bir peptit hormonun zar reseptörüne bağlanmasıyla başlayan sinyal yükseltme (amplifikasyon) şelalesinde, 1 reseptör 10 adenilat siklazı, her biri de 100 cAMP molekülünü aktive ediyorsa, tek bir hormon molekülü kaç cAMP molekülü oluşturur?"
+  answer={1000}
+  tolerance={1}
+  unit="cAMP"
+  hint="$1 \times 10 \times 100$ çarpımını hesapla."
+  explanation="Sinyal amplifikasyonu sayesinde tek bir hormon molekülü $10 \times 100 = 1000$ adet ikincil haberci (cAMP) molekülü üreterek hücre yanıtını hızla büyütür."
+/>
+
+## Özet
+
+- **Endokrin bezler** salgılarını doğrudan kana verir; **hormonlar** kanla tüm vücuda dağılır ama yalnızca uygun **reseptör** taşıyan hedef hücreleri etkiler.
+- **Protein/peptit hormonlar** zardan geçemez (zar reseptörü + ikincil haberci kullanır); **steroid hormonlar** zardan geçerek hücre içi/çekirdek reseptörüne bağlanır.
+- **Negatif geri bildirim** (örneğin TRH–TSH–Tiroksin) homeostaziyi korurken, **pozitif geri bildirim** (örneğin oksitosin) süreci tamamlanana kadar şiddetlendirir; iyot eksikliğinde fren kalktığı için aşırı TSH **basit guatra** yol açar.

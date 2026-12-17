@@ -1,0 +1,263 @@
+---
+// Lotka-Volterra Av-Avcı (Vaşak-Tavşan) Salınım Simülasyonu
+---
+
+<ab-predprey class="widget">
+  <div class="widget-header">🐾 Simülasyon: Lotka–Volterra Av–Avcı (Tavşan–Vaşak) Döngüsü</div>
+  <div class="widget-body">
+    <canvas aria-label="Tavşan ve vaşak popülasyonlarının zaman içindeki faz kaymalı salınım grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Av (Tavşan) Üreme Hızı (α) <output data-for="alpha"></output></label>
+        <input type="range" name="alpha" min="0.4" max="1.6" step="0.1" value="1.0" />
+      </div>
+      <div class="control">
+        <label>Avlanma Oranı (β) <output data-for="beta"></output></label>
+        <input type="range" name="beta" min="0.01" max="0.05" step="0.005" value="0.025" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-preset="classic">⚖️ Klasik Döngü</button>
+        <button type="button" class="btn-secondary" data-preset="boom">🐇 Hızlı Üreme</button>
+        <button type="button" class="btn-secondary" data-preset="hunt">🐆 Yoğun Avlanma</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Tavşan Zirvesi: <b data-r="maxprey">0</b></span>
+      <span class="readout">Vaşak Zirvesi: <b data-r="maxpred">0</b></span>
+      <span class="readout">Faz Gecikmesi: <b data-r="lag">~2,1</b> yıl</span>
+    </div>
+    <p class="sim-note">Dikkat et: <b>Vaşak (avcı)</b> popülasyonunun zirvesi her zaman <b>tavşan (av)</b> zirvesini bir <b>faz gecikmesiyle</b> takip eder. Tavşan azaldığında vaşak aç kalıp düşer; vaşak düşünce tavşan yeniden çoğalır!</p>
+  </div>
+</ab-predprey>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbPredPrey extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const alphaSlider = this.querySelector<HTMLInputElement>('input[name="alpha"]')!;
+      const betaSlider = this.querySelector<HTMLInputElement>('input[name="beta"]')!;
+
+      const alphaIn = bindRange(this, 'alpha', () => draw(), 1);
+      const betaIn = bindRange(this, 'beta', () => draw(), 3);
+      let cv = fitCanvas(canvas, 0.5);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const p = b.dataset.preset;
+          if (p === 'classic') { alphaSlider.value = '1.0'; betaSlider.value = '0.025'; }
+          else if (p === 'boom') { alphaSlider.value = '1.5'; betaSlider.value = '0.020'; }
+          else if (p === 'hunt') { alphaSlider.value = '0.8'; betaSlider.value = '0.045'; }
+          alphaSlider.dispatchEvent(new Event('input'));
+          betaSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const simulate = (alpha: number, beta: number) => {
+        // Lotka-Volterra with RK4 integration
+        const gamma = 0.6; // predator mortality
+        const delta = beta * 0.45; // predator growth efficiency
+        let x = 60; // Hare (prey)
+        let y = 20; // Lynx (predator)
+        const dt = 0.04;
+        const tMax = 30;
+        const pts: { t: number; x: number; y: number }[] = [];
+
+        const dx = (px: number, py: number) => alpha * px - beta * px * py;
+        const dy = (px: number, py: number) => delta * px * py - gamma * py;
+
+        for (let t = 0; t <= tMax; t += dt) {
+          pts.push({ t, x, y });
+          const k1x = dx(x, y), k1y = dy(x, y);
+          const k2x = dx(x + 0.5 * dt * k1x, y + 0.5 * dt * k1y);
+          const k2y = dy(x + 0.5 * dt * k1x, y + 0.5 * dt * k1y);
+          const k3x = dx(x + 0.5 * dt * k2x, y + 0.5 * dt * k2y);
+          const k3y = dy(x + 0.5 * dt * k2x, y + 0.5 * dt * k2y);
+          const k4x = dx(x + dt * k3x, y + dt * k3y);
+          const k4y = dy(x + dt * k3x, y + dt * k3y);
+          x = Math.max(1, x + (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x));
+          y = Math.max(1, y + (dt / 6) * (k1y + 2 * k2y + 2 * k3y + k4y));
+        }
+        return { pts, tMax };
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const alpha = alphaIn();
+        const beta = betaIn();
+        const { pts, tMax } = simulate(alpha, beta);
+
+        let maxX = 0;
+        let maxY = 0;
+        pts.forEach((p) => {
+          if (p.x > maxX) maxX = p.x;
+          if (p.y > maxY) maxY = p.y;
+        });
+        const yCeiling = Math.max(120, Math.ceil(Math.max(maxX, maxY) / 20) * 20);
+
+        const pad = 14;
+        const gx0 = pad + 42;
+        const gy0 = H - pad - 28;
+        const gw = W - gx0 - pad - 12;
+        const gh = H - pad * 2 - 54;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+        // Title & legend
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Popülasyon Salınımları (Yıllık Döngü)', pad + 12, pad + 8);
+
+        const legX = W - pad - 220;
+        const legY = pad + 12;
+        ctx.fillStyle = c.primary;
+        ctx.fillRect(legX, legY, 14, 3);
+        ctx.fillStyle = c.text;
+        ctx.font = '10.5px system-ui';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🐇 Tavşan (Av)', legX + 18, legY + 1.5);
+
+        ctx.fillStyle = c.danger;
+        ctx.fillRect(legX + 110, legY, 14, 3);
+        ctx.fillStyle = c.text;
+        ctx.fillText('🐆 Vaşak (Avcı)', legX + 128, legY + 1.5);
+
+        // Grid
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 0.8;
+        for (let i = 1; i <= 4; i++) {
+          const val = (yCeiling * i) / 4;
+          const gy = gy0 - (i / 4) * gh;
+          ctx.beginPath();
+          ctx.moveTo(gx0, gy);
+          ctx.lineTo(gx0 + gw, gy);
+          ctx.stroke();
+          ctx.fillStyle = c.muted;
+          ctx.font = '9.5px system-ui';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(Math.round(val)), gx0 - 6, gy);
+        }
+
+        // Axes
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(gx0, gy0 - gh);
+        ctx.lineTo(gx0, gy0);
+        ctx.lineTo(gx0 + gw, gy0);
+        ctx.stroke();
+
+        const mapX = (t: number) => gx0 + (t / tMax) * gw;
+        const mapY = (v: number) => gy0 - (Math.min(yCeiling, v) / yCeiling) * gh;
+
+        // Prey curve (Hare)
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const px = mapX(p.t);
+          const py = mapY(p.x);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        // Predator curve (Lynx)
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        pts.forEach((p, i) => {
+          const px = mapX(p.t);
+          const py = mapY(p.y);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+
+        // Find first prey peak and subsequent predator peak to visualize phase lag
+        let firstPreyPeak = -1;
+        let firstPredPeak = -1;
+        for (let i = 5; i < pts.length - 5; i++) {
+          if (firstPreyPeak < 0 && pts[i].x > pts[i - 1].x && pts[i].x >= pts[i + 1].x && pts[i].t > 1) {
+            firstPreyPeak = i;
+          }
+          if (firstPreyPeak >= 0 && firstPredPeak < 0 && i > firstPreyPeak && pts[i].y > pts[i - 1].y && pts[i].y >= pts[i + 1].y) {
+            firstPredPeak = i;
+            break;
+          }
+        }
+
+        let lagYears = 2.0;
+        if (firstPreyPeak >= 0 && firstPredPeak >= 0) {
+          const p1 = pts[firstPreyPeak];
+          const p2 = pts[firstPredPeak];
+          lagYears = p2.t - p1.t;
+
+          const x1 = mapX(p1.t);
+          const x2 = mapX(p2.t);
+          const barY = gy0 - gh + 10;
+
+          ctx.save();
+          ctx.strokeStyle = c.accent;
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(x1, mapY(p1.x));
+          ctx.lineTo(x1, barY);
+          ctx.moveTo(x2, mapY(p2.y));
+          ctx.lineTo(x2, barY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(x1, barY);
+          ctx.lineTo(x2, barY);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = c.accent;
+          ctx.font = 'bold 9.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`Faz gecikmesi: ${fmt(lagYears, 1)} yıl`, (x1 + x2) / 2, barY - 2);
+        }
+
+        // X axis ticks
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let tt = 0; tt <= tMax; tt += 5) {
+          ctx.fillText(`${tt}`, mapX(tt), gy0 + 6);
+        }
+        ctx.fillText('Zaman (yıl)', gx0 + gw / 2, gy0 + 17);
+
+        out('maxprey').textContent = String(Math.round(maxX));
+        out('maxpred').textContent = String(Math.round(maxY));
+        out('lag').textContent = fmt(lagYears, 1);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-predprey')) customElements.define('ab-predprey', AbPredPrey);
+</script>
+
+<style>
+  ab-predprey { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,244 @@
+---
+// DNA Mutasyon Laboratuvarı: Normal, Sessiz, Yanlış Anlamlı (Orak Hücre), Anlamsız, Çerçeve Kayması
+---
+
+<ab-mutation class="widget">
+  <div class="widget-header">🧪 Simülasyon: DNA Nokta Mutasyonları ve Çerçeve Kaymasının Proteine Etkisi</div>
+  <div class="widget-body">
+    <canvas aria-label="DNA kalıp dizisi, mRNA kodonları ve oluşan polipeptit zincirinde mutasyon etkilerinin karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-mut="normal">Normal (Yabanıl)</button>
+        <button type="button" class="btn-secondary" data-mut="silent">Sessiz</button>
+        <button type="button" class="btn-secondary" data-mut="missense">Yanlış Anlamlı (Orak Hücre)</button>
+        <button type="button" class="btn-secondary" data-mut="nonsense">Anlamsız (Erken DUR)</button>
+        <button type="button" class="btn-secondary" data-mut="frameshift">Çerçeve Kayması (+1 Baz)</button>
+      </div>
+      <div class="control">
+        <label>İncelenen Kodon Pozisyonu <output data-for="pos" data-unit=". kodon"></output></label>
+        <input type="range" name="pos" min="1" max="5" step="1" value="4" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Mutasyon Tipi: <b data-r="mtype">Normal (Mutasyon Yok)</b></span>
+      <span class="readout">Değişen Kodon: <b data-r="codon">4. Kodon: GAG (Glu)</b></span>
+      <span class="readout">Protein Etkisi: <b data-r="impact">Tam ve işlevsel β-globin</b></span>
+    </div>
+    <p class="sim-note">Tek bir baz değişimi bazen hiçbir amino asidi değiştirmez (<b>sessiz</b>), bazen <b>orak hücre anemisinde</b> olduğu gibi tek bir amino asidi değiştirir (<b>yanlış anlamlı</b>), bazen proteini yarıda keser (<b>anlamsız</b>). Bir baz eklenmesi/silinmesi ise okuma çerçevesini kaydırarak tüm zinciri bozar!</p>
+  </div>
+</ab-mutation>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type MutKey = 'normal' | 'silent' | 'missense' | 'nonsense' | 'frameshift';
+
+  interface MutCase {
+    title: string;
+    dna: string[];
+    mrna: string[];
+    aa: string[];
+    changed: number[]; // 0-indexed affected codons
+    impact: string;
+    severity: 'ok' | 'warn' | 'bad';
+  }
+
+  const CASES: Record<MutKey, MutCase> = {
+    normal: {
+      title: 'Normal (Mutasyon Yok)',
+      dna: ['TAC', 'CAC', 'GTG', 'CTC', 'ATT'],
+      mrna: ['AUG', 'GUG', 'CAC', 'GAG', 'UAA'],
+      aa: ['Met', 'Val', 'His', 'Glu', 'DUR'],
+      changed: [],
+      impact: 'Normal, işlevsel polipeptit',
+      severity: 'ok',
+    },
+    silent: {
+      title: 'Sessiz Mutasyon (CTC → CTT)',
+      dna: ['TAC', 'CAC', 'GTG', 'CTT', 'ATT'],
+      mrna: ['AUG', 'GUG', 'CAC', 'GAA', 'UAA'],
+      aa: ['Met', 'Val', 'His', 'Glu', 'DUR'],
+      changed: [3],
+      impact: 'Amino asit değişmedi (Genetik kod yozlaşması)',
+      severity: 'ok',
+    },
+    missense: {
+      title: 'Yanlış Anlamlı — Orak Hücre (CTC → CAC)',
+      dna: ['TAC', 'CAC', 'GTG', 'CAC', 'ATT'],
+      mrna: ['AUG', 'GUG', 'CAC', 'GUG', 'UAA'],
+      aa: ['Met', 'Val', 'His', 'Val!', 'DUR'],
+      changed: [3],
+      impact: 'Glu → Val değişimi; hemoglobin kümeleşir!',
+      severity: 'warn',
+    },
+    nonsense: {
+      title: 'Anlamsız Mutasyon (CTC → ATC)',
+      dna: ['TAC', 'CAC', 'GTG', 'ATC', 'ATT'],
+      mrna: ['AUG', 'GUG', 'CAC', 'UAG', 'UAA'],
+      aa: ['Met', 'Val', 'His', 'DUR!', '—'],
+      changed: [3, 4],
+      impact: 'Erken DUR kodonu: kısa, işlevsiz protein!',
+      severity: 'bad',
+    },
+    frameshift: {
+      title: 'Çerçeve Kayması (+1 Baz Ekleme: +A)',
+      dna: ['TAC', 'CAC', 'AGT', 'GCT', 'CAT'],
+      mrna: ['AUG', 'GUG', 'UCA', 'CGA', 'GUA'],
+      aa: ['Met', 'Val', 'Ser!', 'Arg!', 'Val!'],
+      changed: [2, 3, 4],
+      impact: '3. kodondan itibaren tüm amino asitler bozuldu!',
+      severity: 'bad',
+    },
+  };
+
+  class AbMutation extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let mut: MutKey = 'normal';
+      const posIn = bindRange(this, 'pos', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.50);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-mut]').forEach((b) => {
+        b.addEventListener('click', () => {
+          mut = b.dataset.mut as MutKey;
+          draw();
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const data = CASES[mut];
+        const selIdx = Math.max(0, Math.min(4, Math.round(posIn()) - 1));
+
+        // Başlık
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(data.title, 16, 22);
+
+        const startX = 96;
+        const boxW = Math.min(92, (W - startX - 24) / 5 - 8);
+        const gap = 8;
+
+        const rowY = [46, 108, 174];
+        const rowLabels = ["DNA (3'→5')", "mRNA (5'→3')", 'Polipeptit'];
+
+        rowLabels.forEach((lbl, r) => {
+          ctx.fillStyle = c.muted;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(lbl, startX - 12, rowY[r] + 22);
+        });
+
+        for (let i = 0; i < 5; i++) {
+          const x = startX + i * (boxW + gap);
+          const isChanged = data.changed.includes(i);
+          const isSel = i === selIdx;
+
+          // Seçili sütun arka plan vurgusu
+          if (isSel) {
+            ctx.fillStyle = 'rgba(25, 113, 194, 0.08)';
+            ctx.fillRect(x - 4, 34, boxW + 8, H - 56);
+          }
+
+          // Kodon numarası
+          ctx.fillStyle = isSel ? c.primary : c.muted;
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`#${fmt(i + 1, 0)}`, x + boxW / 2, 42);
+
+          // 1. Satır: DNA kutusu
+          ctx.fillStyle = isChanged ? 'rgba(224, 49, 49, 0.14)' : c.surface;
+          ctx.strokeStyle = isChanged ? '#e03131' : isSel ? c.primary : c.border;
+          ctx.lineWidth = isChanged || isSel ? 2 : 1;
+          ctx.beginPath();
+          ctx.roundRect(x, rowY[0], boxW, 34, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 13px monospace';
+          ctx.fillText(data.dna[i], x + boxW / 2, rowY[0] + 22);
+
+          // Ok: DNA -> mRNA
+          ctx.fillStyle = c.muted;
+          ctx.font = '11px system-ui, sans-serif';
+          ctx.fillText('↓', x + boxW / 2, rowY[0] + 52);
+
+          // 2. Satır: mRNA kutusu
+          ctx.fillStyle = isChanged ? 'rgba(240, 140, 0, 0.16)' : c.surface;
+          ctx.strokeStyle = isChanged ? '#f08c00' : isSel ? c.primary : c.border;
+          ctx.beginPath();
+          ctx.roundRect(x, rowY[1], boxW, 34, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 13px monospace';
+          ctx.fillText(data.mrna[i], x + boxW / 2, rowY[1] + 22);
+
+          // Ok: mRNA -> Amino asit
+          ctx.fillStyle = c.muted;
+          ctx.font = '11px system-ui, sans-serif';
+          ctx.fillText('↓', x + boxW / 2, rowY[1] + 54);
+
+          // 3. Satır: Amino asit dairesi / kapsülü
+          const aa = data.aa[i];
+          const isStop = aa.startsWith('DUR');
+          const isMissing = aa === '—';
+          let aaBg = '#0ca678';
+          if (isMissing) aaBg = c.border;
+          else if (isStop) aaBg = isChanged ? '#e03131' : '#868e96';
+          else if (isChanged && mut !== 'silent') aaBg = '#e03131';
+          else if (isChanged && mut === 'silent') aaBg = '#2b8a3e';
+
+          // Peptit bağı çizgisi
+          if (i > 0 && !isMissing && !data.aa[i - 1].startsWith('DUR')) {
+            ctx.strokeStyle = c.muted;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(x - gap, rowY[2] + 18);
+            ctx.lineTo(x, rowY[2] + 18);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = aaBg;
+          ctx.beginPath();
+          ctx.roundRect(x + 4, rowY[2], boxW - 8, 36, 18);
+          ctx.fill();
+          ctx.fillStyle = isMissing ? c.muted : '#ffffff';
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.fillText(aa, x + boxW / 2, rowY[2] + 23);
+        }
+
+        // Alt durum şeridi
+        const badgeCol = data.severity === 'ok' ? '#2b8a3e' : data.severity === 'warn' ? '#e8590c' : '#e03131';
+        ctx.fillStyle = badgeCol;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`Sonuç: ${data.impact}`, 16, H - 12);
+
+        out('mtype').textContent = data.title;
+        out('codon').textContent = `${selIdx + 1}. Kodon: ${data.mrna[selIdx]} (${data.aa[selIdx]})`;
+        out('impact').textContent = data.impact;
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.50);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('ab-mutation')) customElements.define('ab-mutation', AbMutation);
+</script>
+
+<style>
+  ab-mutation { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

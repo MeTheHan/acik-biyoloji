@@ -1,0 +1,271 @@
+---
+// Kan Şekeri Homeostazisi: İnsülin, Glukagon, Sağlıklı vs. Tip 1 ve Tip 2 Diyabet Simülasyonu
+---
+
+<ab-glucose class="widget">
+  <div class="widget-header">🩸 Simülasyon: Kan Şekeri Dengesi (İnsülin, Glukagon ve Diyabet)</div>
+  <div class="widget-body">
+    <canvas aria-label="Kan glikozu, insülin ve glukagon seviyelerinin zamana göre canlı grafiği"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <span class="ctrl-tag">Birey:</span>
+        <button type="button" class="btn-secondary" data-cond="healthy">💚 Sağlıklı</button>
+        <button type="button" class="btn-secondary" data-cond="t1">💉 Tip 1 Diyabet (İnsülin Yok)</button>
+        <button type="button" class="btn-secondary" data-cond="t2">🧱 Tip 2 Diyabet (İnsülin Direnci)</button>
+      </div>
+      <div class="control btn-row">
+        <span class="ctrl-tag">Olay:</span>
+        <button type="button" class="btn-primary" data-evt="meal">🍽️ Yemek Ye (+Glikoz)</button>
+        <button type="button" class="btn-secondary" data-evt="exercise">🏃 Egzersiz Yap (-Glikoz)</button>
+        <button type="button" class="btn-secondary" data-evt="reset">🔄 Sıfırla</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kan Glikozu: <b data-r="glu">90</b> mg/dL</span>
+      <span class="readout">İnsülin: <b data-r="ins">25</b> µU/mL</span>
+      <span class="readout">Glukagon: <b data-r="glc">25</b> pg/mL</span>
+      <span class="readout">Karaciğer: <b data-r="liver">Dengede</b></span>
+    </div>
+    <p class="sim-note">Normal açlık kan şekeri <b>70–110 mg/dL</b> aralığındadır. Yemekten sonra pankreasın <b>beta hücreleri insülin</b> salgılayarak glikozu karaciğerde glikojene dönüştürür; egzersizde ise <b>alfa hücreleri glukagon</b> salgılayarak glikojeni yıkar.</p>
+  </div>
+</ab-glucose>
+
+<script>
+  import { fitCanvas, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbGlucose extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+
+      let cond: 'healthy' | 't1' | 't2' = 'healthy';
+      let glucose = 90;
+      let insulin = 22;
+      let glucagon = 24;
+      let mealBoost = 0;
+      let exDrain = 0;
+      let frameCount = 0;
+
+      const maxPts = 140;
+      const histG: number[] = Array(maxPts).fill(90);
+      const histI: number[] = Array(maxPts).fill(22);
+      const histC: number[] = Array(maxPts).fill(24);
+
+      const condBtns = this.querySelectorAll<HTMLButtonElement>('[data-cond]');
+      const updateCondUI = () => {
+        condBtns.forEach((b) => {
+          b.style.outline = b.dataset.cond === cond ? '2px solid var(--primary)' : 'none';
+        });
+      };
+
+      const resetState = () => {
+        glucose = cond === 'healthy' ? 90 : cond === 't1' ? 165 : 140;
+        insulin = cond === 't1' ? 2 : cond === 't2' ? 45 : 22;
+        glucagon = 24;
+        mealBoost = 0;
+        exDrain = 0;
+        histG.fill(glucose);
+        histI.fill(insulin);
+        histC.fill(glucagon);
+      };
+
+      condBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          cond = b.dataset.cond as typeof cond;
+          updateCondUI();
+          resetState();
+        });
+      });
+
+      this.querySelectorAll<HTMLButtonElement>('[data-evt]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const e = b.dataset.evt;
+          if (e === 'meal') mealBoost += 85;
+          if (e === 'exercise') exDrain += 45;
+          if (e === 'reset') resetState();
+        });
+      });
+
+      const stepPhysics = () => {
+        // Apply pending meal absorption or exercise consumption
+        if (mealBoost > 0.5) {
+          const dm = mealBoost * 0.08;
+          glucose += dm;
+          mealBoost -= dm;
+        }
+        if (exDrain > 0.5) {
+          const de = exDrain * 0.08;
+          glucose -= de;
+          exDrain -= de;
+        }
+
+        // Hormone secretion logic
+        if (cond === 'healthy') {
+          const targetIns = Math.max(8, Math.min(100, 20 + (glucose - 90) * 1.1));
+          const targetGlc = Math.max(8, Math.min(100, 24 + (90 - glucose) * 1.2));
+          insulin += (targetIns - insulin) * 0.1;
+          glucagon += (targetGlc - glucagon) * 0.1;
+          // Glucose uptake by insulin & release by glucagon
+          glucose -= (insulin - 20) * 0.055;
+          glucose += (glucagon - 22) * 0.055;
+        } else if (cond === 't1') {
+          // Beta cells destroyed -> near-zero insulin!
+          insulin += (2 - insulin) * 0.12;
+          const targetGlc = Math.max(18, Math.min(100, 32 + (90 - glucose) * 0.9));
+          glucagon += (targetGlc - glucagon) * 0.08;
+          // Very slow passive clearance (kidney spillover only at high glucose)
+          if (glucose > 180) glucose -= (glucose - 180) * 0.015;
+          glucose += (glucagon - 24) * 0.04;
+        } else {
+          // Type 2: high insulin secreted, but receptors are resistant (~22% effectiveness)
+          const targetIns = Math.max(25, Math.min(100, 35 + (glucose - 90) * 1.3));
+          const targetGlc = Math.max(12, Math.min(100, 24 + (90 - glucose) * 1.0));
+          insulin += (targetIns - insulin) * 0.1;
+          glucagon += (targetGlc - glucagon) * 0.1;
+          glucose -= (insulin - 20) * 0.014; // Resistant!
+          glucose += (glucagon - 22) * 0.05;
+        }
+
+        glucose = Math.max(45, Math.min(300, glucose));
+
+        histG.push(glucose); histG.shift();
+        histI.push(insulin); histI.shift();
+        histC.push(glucagon); histC.shift();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 14;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+        const gx = pad + 44;
+        const gy = pad + 26;
+        const gw = W - pad * 2 - 58;
+        const gh = H - pad * 2 - 48;
+
+        const mapYGlu = (v: number) => gy + ((300 - v) / 260) * gh; // 40 to 300 mg/dL
+        const mapYHor = (v: number) => gy + ((105 - v) / 105) * gh; // 0 to 105
+
+        // Normal Glucose Band (70 - 110 mg/dL)
+        ctx.fillStyle = c.success;
+        ctx.globalAlpha = 0.13;
+        ctx.fillRect(gx, mapYGlu(110), gw, mapYGlu(70) - mapYGlu(110));
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = c.success;
+        ctx.font = 'bold 9.5px system-ui';
+        ctx.textAlign = 'right';
+        ctx.fillText('Normal Aralık (70–110 mg/dL)', gx + gw - 4, mapYGlu(110) - 4);
+
+        // Axes & Y ticks
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.lineTo(gx, gy + gh);
+        ctx.lineTo(gx + gw, gy + gh);
+        ctx.stroke();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '9.5px system-ui';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        [70, 110, 180, 250].forEach((val) => {
+          const y = mapYGlu(val);
+          ctx.fillText(`${val}`, gx - 6, y);
+          ctx.save();
+          ctx.strokeStyle = c.border;
+          ctx.setLineDash([2, 4]);
+          ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + gw, y); ctx.stroke();
+          ctx.restore();
+        });
+
+        const drawSeries = (arr: number[], mapper: (v: number) => number, color: string, width: number) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          arr.forEach((v, i) => {
+            const x = gx + (i / (maxPts - 1)) * gw;
+            const y = mapper(v);
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        };
+
+        drawSeries(histC, mapYHor, c.accent, 2);
+        drawSeries(histI, mapYHor, c.primary, 2);
+        drawSeries(histG, mapYGlu, c.danger, 2.8);
+
+        // Legend at top
+        const items = [
+          { col: c.danger, txt: 'Kan Glikozu (mg/dL)' },
+          { col: c.primary, txt: 'İnsülin (β hücresi)' },
+          { col: c.accent, txt: 'Glukagon (α hücresi)' },
+        ];
+        let lx = gx;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        items.forEach((it) => {
+          ctx.fillStyle = it.col;
+          ctx.fillRect(lx, pad + 9, 10, 10);
+          ctx.fillStyle = c.text;
+          ctx.fillText(it.txt, lx + 14, pad + 8);
+          lx += ctx.measureText(it.txt).width + 28;
+        });
+
+        // Readouts
+        out('glu').textContent = fmt(glucose, 0);
+        out('ins').textContent = fmt(insulin, 0);
+        out('glc').textContent = fmt(glucagon, 0);
+        if (cond === 't1' && glucose > 140) {
+          out('liver').textContent = 'İnsülin Yok → Glikoz Hücreye Giremiyor!';
+        } else if (cond === 't2' && glucose > 130) {
+          out('liver').textContent = 'Reseptör Direnci → Yavaş Depolama';
+        } else if (glucose > 115) {
+          out('liver').textContent = 'Glikoz → Glikojen (Depolama)';
+        } else if (glucose < 75) {
+          out('liver').textContent = 'Glikojen → Glikoz (Kana Salım)';
+        } else {
+          out('liver').textContent = 'Homeostazi Dengede ✓';
+        }
+      };
+
+      const tick = () => {
+        frameCount++;
+        if (frameCount % 4 === 0) stepPhysics();
+        draw();
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      updateCondUI();
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-glucose')) customElements.define('ab-glucose', AbGlucose);
+</script>
+
+<style>
+  ab-glucose { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+  .ctrl-tag { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-right: 0.25rem; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

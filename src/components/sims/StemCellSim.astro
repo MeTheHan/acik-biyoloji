@@ -1,0 +1,312 @@
+---
+// Kök Hücre Potansiyel Hiyerarşisi ve Aktif / Susturulmuş Gen İfadesi Simülasyonu
+---
+
+<ab-stem class="widget">
+  <div class="widget-header">🔬 Simülasyon: Kök Hücre Potansiyeli ve Diferansiyel Gen İfadesi</div>
+  <div class="widget-body">
+    <canvas aria-label="Totipotent, pluripotent, multipotent kök hücreler ve farklılaşmış hücrelerde aktif ve susturulmuş gen anahtarları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Farklılaşma Düzeyi <output data-for="level" data-unit=""></output></label>
+        <input type="range" name="level" min="0" max="5" step="1" value="0" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-l="0">🌟 Totipotent (Zigot)</button>
+        <button type="button" class="btn-secondary" data-l="1">✨ Pluripotent (Embriyonik)</button>
+        <button type="button" class="btn-secondary" data-l="2">🩸 Multipotent (Kemik İliği)</button>
+        <button type="button" class="btn-secondary" data-l="3">🧠 Nöron</button>
+        <button type="button" class="btn-secondary" data-l="4">💪 Kas Hücresi</button>
+        <button type="button" class="btn-secondary" data-l="5">🔴 Alyuvar</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Potansiyel: <b data-r="pot">Tam (Tüm organizma + plasenta)</b></span>
+      <span class="readout">DNA Dizilimi: <b data-r="dna">%100 Aynı (46 Kromozom)</b></span>
+      <span class="readout">Farklılaşma: <b data-r="diff">Başlamadı</b></span>
+    </div>
+    <p class="sim-note" data-r="note">Vücudundaki tüm somatik hücreler aynı DNA dizilimine sahiptir; bir nöronu kas hücresinden ayıran şey genlerinin farklı olması değil, hangi genlerin <b>açık (aktif)</b> ve hangilerinin <b>kapalı (susturulmuş)</b> olduğudur!</p>
+  </div>
+</ab-stem>
+
+<script>
+  import { fitCanvas, bindRange, themeColors } from '../../scripts/canvas';
+
+  interface CellProfile {
+    name: string;
+    potency: string;
+    diff: string;
+    color: string;
+    // 6 genes: [Temel Metabolizma, Pluripotensi (Oct4), Plasenta, Sinaps/Miyelin, Aktin/Miyozin, Hemoglobin]
+    genes: boolean[];
+    note: string;
+  }
+
+  const GENE_NAMES = [
+    'Ev İşleri (Glikoliz/ATP)',
+    'Kök Hücre (Oct4 / Sox2)',
+    'Trofoblast (Plasenta)',
+    'Nörofilament / Sinaps',
+    'Miyozin / Sarkomer',
+    'Hemoglobin (HBB)',
+  ];
+
+  const PROFILES: CellProfile[] = [
+    {
+      name: 'Totipotent (Zigot / Erken Morula)',
+      potency: 'Tam (Embriyo + Plasenta)',
+      diff: 'Başlamadı (En yüksek esneklik)',
+      color: '#f59f00',
+      genes: [true, true, true, false, false, false],
+      note: 'Totipotent hücreler (zigot ve ilk 4–8 blastomer) hem tüm embriyo dokularını hem de plasenta gibi embriyo dışı zarları tek başına oluşturabilir. Tek yumurta ikizleri bu sayede doğar!',
+    },
+    {
+      name: 'Pluripotent (Embriyonik Kök Hücre)',
+      potency: 'Yüksek (3 Germ Yaprağı — Plasenta Hariç)',
+      diff: 'Erken aşama',
+      color: '#7950f2',
+      genes: [true, true, false, false, false, false],
+      note: 'Blastosistin iç hücre kitlesinden elde edilen pluripotent kök hücreler vücuttaki 200+ hücre tipine dönüşebilir; ancak plasenta (trofoblast) oluşturamaz.',
+    },
+    {
+      name: 'Multipotent (Erişkin Kök Hücre)',
+      potency: 'Sınırlı (Tek doku ailesi)',
+      diff: 'Kısmi uzmanlaşma',
+      color: '#20c997',
+      genes: [true, false, false, false, false, false],
+      note: 'Kemik iliğindeki hematopoietik kök hücreler yalnızca kan hücrelerine (alyuvar, akyuvar, trombosit) dönüşebilir; sinir veya karaciğer hücresi yapamaz.',
+    },
+    {
+      name: 'Farklılaşmış Nöron (Sinir Hücresi)',
+      potency: 'Özelleşmiş (Unipotent / Post-mitotik)',
+      diff: 'Tamamlandı (Sinir iletimi)',
+      color: '#339af0',
+      genes: [true, false, false, true, false, false],
+      note: 'Nöronda miyozin ve hemoglobin genleri DNA\'da hâlâ mevcuttur ama epigenetik olarak susturulmuştur; yalnızca temel metabolizma ve sinirsel iletim genleri aktiftir.',
+    },
+    {
+      name: 'Farklılaşmış İskelet Kası Hücresi',
+      potency: 'Özelleşmiş (Kasılma)',
+      diff: 'Tamamlandı (Sarkomer)',
+      color: '#fa5252',
+      genes: [true, false, false, false, true, false],
+      note: 'Kas hücresinde aktin ve miyozin genleri yoğun biçimde transkribe edilirken nöron ve hemoglobin genleri kapalı (metillenmiş / sıkı kromatin) durumdadır.',
+    },
+    {
+      name: 'Farklılaşmış Alyuvar (Eritrosit)',
+      potency: 'Özelleşmiş (O₂ Taşıma)',
+      diff: 'Tamamlandı (Olgunlaşırken çekirdeğini atar)',
+      color: '#e03131',
+      genes: [true, false, false, false, false, true],
+      note: 'Alyuvar öncül hücreleri yoğun biçimde hemoglobin genini çalıştırır; olgun memeli alyuvarı daha fazla hemoglobin sığdırmak için çekirdeğini kaybederek kana geçer.',
+    },
+  ];
+
+  class AbStem extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="level"]')!;
+      const lvlIn = bindRange(this, 'level', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.52);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-l]').forEach((b) => {
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.l!;
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const idx = Math.round(lvlIn());
+        const prof = PROFILES[idx];
+        const pad = 12;
+        const splitX = W * 0.44;
+
+        // Left box: Cell morphology & Potency pyramid indicator
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+        ctx.strokeRect(pad, pad, splitX - pad * 1.5, H - pad * 2);
+
+        const lw = splitX - pad * 1.5;
+        const lh = H - pad * 2;
+        const cx = pad + lw / 2;
+        const cy = pad + lh * 0.50;
+
+        ctx.fillStyle = prof.color;
+        ctx.font = 'bold 11.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('HÜCRE MORFOLOJİSİ', cx, pad + 8);
+
+        // Draw cell shape according to type
+        ctx.fillStyle = `${prof.color}33`;
+        ctx.strokeStyle = prof.color;
+        ctx.lineWidth = 2.5;
+        if (idx <= 2) {
+          // Round stem cell with large euchromatic nucleus
+          const r = Math.min(lw, lh) * (0.28 - idx * 0.03);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = prof.color;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 11px system-ui';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(idx === 0 ? 'Toti' : idx === 1 ? 'Pluri' : 'Multi', cx, cy);
+        } else if (idx === 3) {
+          // Neuron: star soma + axon
+          ctx.beginPath();
+          ctx.arc(cx - 26, cy, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Dendrites
+          for (let i = 0; i < 5; i++) {
+            const a = Math.PI * 0.65 + i * 0.42;
+            ctx.beginPath();
+            ctx.moveTo(cx - 26 + Math.cos(a) * 18, cy + Math.sin(a) * 18);
+            ctx.lineTo(cx - 26 + Math.cos(a) * 34, cy + Math.sin(a) * 34);
+            ctx.stroke();
+          }
+          // Axon
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(cx - 8, cy);
+          ctx.lineTo(cx + 56, cy);
+          ctx.stroke();
+          // Myelin sheaths
+          ctx.fillStyle = prof.color;
+          [4, 24, 42].forEach((dx) => {
+            ctx.beginPath();
+            ctx.roundRect(cx + dx, cy - 5, 13, 10, 4);
+            ctx.fill();
+          });
+        } else if (idx === 4) {
+          // Striated muscle fiber
+          const mw = Math.min(lw * 0.72, 130);
+          ctx.beginPath();
+          ctx.roundRect(cx - mw / 2, cy - 18, mw, 36, 16);
+          ctx.fill();
+          ctx.stroke();
+          // Sarcomere stripes
+          ctx.strokeStyle = prof.color;
+          ctx.lineWidth = 1.6;
+          for (let sx = cx - mw / 2 + 12; sx < cx + mw / 2 - 10; sx += 11) {
+            ctx.beginPath();
+            ctx.moveTo(sx, cy - 16);
+            ctx.lineTo(sx, cy + 16);
+            ctx.stroke();
+          }
+        } else {
+          // Biconcave RBC
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 34, 24, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = c.surface;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, 14, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Potency meter bar at bottom of left panel
+        const potLevel = idx === 0 ? 1 : idx === 1 ? 0.78 : idx === 2 ? 0.48 : 0.14;
+        const barW = lw - 28;
+        const barY = pad + lh - 26;
+        ctx.fillStyle = c.border;
+        ctx.beginPath();
+        ctx.roundRect(pad + 14, barY, barW, 10, 5);
+        ctx.fill();
+        ctx.fillStyle = prof.color;
+        ctx.beginPath();
+        ctx.roundRect(pad + 14, barY, barW * potLevel, 10, 5);
+        ctx.fill();
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 9.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`Farklılaşma Esnekliği (Potansiyel): %${Math.round(potLevel * 100)}`, cx, barY - 3);
+
+        // Right box: Gene Expression Switches
+        const rx = splitX + 4;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, pad, rw, rh);
+        ctx.strokeRect(rx, pad, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('GEN İFADESİ ANAHTARLARI (AYNI DNA!)', rx + 12, pad + 8);
+
+        const rowH = (rh - 38) / GENE_NAMES.length;
+        GENE_NAMES.forEach((gName, i) => {
+          const on = prof.genes[i];
+          const gy = pad + 32 + i * rowH;
+
+          ctx.fillStyle = on ? c.text : c.muted;
+          ctx.font = on ? 'bold 10.5px system-ui' : '10.5px system-ui';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(gName, rx + 12, gy + rowH / 2);
+
+          // Toggle pill
+          const pillW = 54;
+          const pillH = 18;
+          const px = rx + rw - pillW - 12;
+          const py = gy + rowH / 2 - pillH / 2;
+          ctx.fillStyle = on ? '#2b8a3e' : c.border;
+          ctx.beginPath();
+          ctx.roundRect(px, py, pillW, pillH, 9);
+          ctx.fill();
+
+          // Knob
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(on ? px + pillW - 9 : px + 9, py + pillH / 2, 6.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = on ? '#fff' : c.muted;
+          ctx.font = 'bold 8.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.fillText(on ? 'AÇIK' : 'KAPALI', on ? px + 20 : px + 34, py + pillH / 2 + 0.5);
+        });
+
+        const outEl = this.querySelector<HTMLOutputElement>('output[data-for="level"]');
+        if (outEl) outEl.textContent = prof.name.split(' ')[0];
+        out('pot').textContent = prof.potency;
+        out('dna').textContent = idx === 5 ? 'Öncülde %100 Aynı (Olgunda çekirdek yok)' : '%100 Aynı (46 Kromozom)';
+        out('diff').textContent = prof.diff;
+        out('note').textContent = prof.note;
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-stem')) customElements.define('ab-stem', AbStem);
+</script>
+
+<style>
+  ab-stem { display: block; }
+  .btn-row { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

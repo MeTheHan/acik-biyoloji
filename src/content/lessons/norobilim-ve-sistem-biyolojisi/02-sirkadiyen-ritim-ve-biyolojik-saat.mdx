@@ -1,0 +1,148 @@
+---
+title: "Sirkadiyen Ritim ve Biyolojik Saat"
+description: "Dünya'nın 24 saatlik dönüşüne evrimleşmiş içsel zamanlayıcı: suprakiazmatik çekirdek (SCN), melanopsin mavi ışık algısı, melatonin-kortizol dengesi ve CLOCK-BMAL1/PER-CRY moleküler saati."
+unit: norobilim-ve-sistem-biyolojisi
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Suprakiazmatik çekirdeğin (SCN) retinadan gelen mavi ışık sinyalleriyle vücudun ana saatini nasıl senkronize ettiğini açıklamak"
+  - "Melatonin ve kortizol hormonlarının 24 saatlik salınım ritmini ve gece mavi ekran ışığı ile jet-lag'in bu ritmi nasıl bozduğunu analiz etmek"
+  - "CLOCK-BMAL1 ve PER-CRY proteinlerinin oluşturduğu moleküler negatif geri besleme döngüsünü kavramak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CircadianSim from '../../../components/sims/CircadianSim.astro';
+
+## Güneş doğmadan hemen önce vücudun saati nasıl bilir?
+
+Alarm çalmadan sadece birkaç dakika önce kendiliğinden uyandığın oldu mu? Ya da kıtalararası bir uçuşun ardından yerel saatle gece yarısı olduğu hâlde gözlerinin fal taşı gibi açık kaldığı? Tüm bu deneyimlerin arkasında, milyarlarca yıldır Dünya'nın kendi ekseni etrafındaki $24$ saatlik dönüşüne uyum sağlamak için evrimleşmiş biyolojik bir mucize yatar: **sirkadiyen ritim** (Latince *circa* = yaklaşık, *diem* = gün).
+
+Sirkadiyen ritim yalnızca "ne zaman uyuyup ne zaman uyanacağımızı" değil; vücut sıcaklığımızı, kan basıncımızı, sindirim enzimlerimizin salınımını, bağışıklık hücrelerimizin etkinliğini ve hormon düzeylerimizi de $24$ saatlik bir senfoni hâlinde yönetir. Üstelik bu saat tamamen dış ışığa bağımlı pasif bir tepki değildir: Işıktan tamamen yalıtılmış karanlık bir mağarada yaşasan bile vücudun yaklaşık **$24{,}2$ saatlik** içsel (endojen) bir periyotla çalışmaya devam eder!
+
+### Beynin Ana Şefi: Suprakiazmatik Çekirdek (SCN) ve Mavi Işık
+
+Vücudundaki neredeyse her organda — karaciğerinde, kalbinde, pankreasında, hatta deri hücrelerinde — kendi yerel moleküler saatleri vardır. Ancak bu milyarlarca saatin aynı tempoda çalabilmesi için bir orkestra şefine ihtiyaç duyulur. Memelilerde bu ana şef, hipotalamusun tabanında, görme sinirlerinin çaprazlaştığı optik kiazmanın hemen üzerinde yer alan yaklaşık $20\,000$ nöronluk **Suprakiazmatik Çekirdek (SCN)** bölgesidir.
+
+Peki SCN dışarıda gündüz mü gece mi olduğunu nasıl anlar? Gözünün retinasında çubuk ve koni hücrelerinden ayrı, özel bir gangliyon hücresi grubu bulunur: **içsel olarak ışığa duyarlı retina gangliyon hücreleri (ipRGC)**. Bu hücreler **melanopsin** adlı bir fotopigment taşır ve özellikle **$460$–$480\ \text{nm}$ dalga boyundaki mavi ışığa** (gökyüzünün sabah ışığına!) aşırı duyarlıdır. Mavi ışık göze girdiğinde ipRGC'ler doğrudan SCN'ye sinyal gönderir; SCN ise bu sinyali vücudun geri kalanına sinirsel ve hormonal komutlarla iletir.
+
+### İki Zıt Zaman Habercisi: Melatonin ve Kortizol
+
+SCN'nin tüm vücuda "gece oldu" ve "gündüz başladı" mesajlarını iletmekte kullandığı en önemli iki hormonal haberci **melatonin** ve **kortizol**dür:
+
+| Özellik | Melatonin | Kortizol |
+| :--- | :--- | :--- |
+| **Üretildiği Bez** | Epifiz (pineal) bezi | Böbrek üstü (adrenal) bezi kabuğu |
+| **Zirve Yaptığı Zaman** | Gece ($02{:}00$ – $04{:}00$ arası) | Sabah uyanma sonrası ($07{:}00$ – $09{:}00$ arası) |
+| **Temel Biyolojik İşlevi** | Karanlık sinyali verir, vücut sıcaklığını düşürür, uykuyu başlatır | Kan glikozunu ve dikkati artırır, uyanıklığı ve enerjiyi başlatır |
+| **Işığa Tepkisi** | Mavi ışık tarafından **anında baskılanır** | Sabah parlak ışığı salınımını **güçlendirir** (*CAR* yanıtı) |
+| **Bozulma Sonucu** | Uykuya dalma güçlüğü, bölünmüş uyku, antioksidan onarım azalması | Kronik stres, insülin direnci, gündüz yorgunluğu |
+
+### 2017 Nobel Ödüllü Keşif: Moleküler Saat Nasıl Tik-Taklar?
+
+Tek bir hücrenin içinde dişli çarklar olmadığına göre $24$ saatlik zaman ölçümü nasıl yapılır? Jeffrey Hall, Michael Rosbash ve Michael Young'ın (2017 Nobel Fizyoloji veya Tıp Ödülü) aydınlattığı mekanizma, **transkripsiyon-translasyon negatif geri besleme döngüsüne (TTFL)** dayanır:
+
+1. **Gündüz fazı (Aktivasyon):** Çekirdekte **CLOCK** ve **BMAL1** adlı iki transkripsiyon faktörü birleşerek *Per* (Period) ve *Cry* (Cryptochrome) genlerinin transkripsiyonunu başlatır.
+2. **Birikim ve çekirdeğe dönüş:** Sitoplazmada üretilen **PER** ve **CRY** proteinleri gün boyunca birikir, kompleks oluşturur ve akşam saatlerinde hücre çekirdeğine geri döner.
+3. **Gece fazı (Baskılama):** Çekirdeğe giren PER-CRY kompleksi, CLOCK-BMAL1'e bağlanarak kendi genlerinin üretimini durdurur (negatif geri besleme).
+4. **Sıfırlanma:** Gece ilerledikçe eski PER ve CRY proteinleri proteazomlarda parçalanır. Baskı kalkınca sabaha karşı CLOCK-BMAL1 yeniden serbest kalır ve yeni bir $24$ saatlik döngü başlar!
+
+<Callout type="formul" title="Sirkadiyen Periyot ve Faz Kayması (Jet-Lag) Hesabı">
+İçsel biyolojik saatin serbest çalışma periyodu $\tau \approx 24{,}2\ \text{saat}$ olup gün ışığıyla ($T = 24{,}0\ \text{saat}$) her gün yeniden hizalanır (*entrainment*). SCN saatini günde ortalama yalnızca $v_{\text{uyum}} \approx 1\ \text{saat/gün}$ hızla kaydırabilir. Dolayısıyla $\Delta \phi$ saatlik bir saat dilimi farkına tam uyum süresi yaklaşık:
+$$
+t_{\text{uyum}} \approx \frac{|\Delta \phi|}{v_{\text{uyum}}}
+$$
+Doğuya uçuşlarda (günü kısaltma) biyolojik saati ileri almak, batıya uçuşlara (günü uzatma) göre her zaman daha zordur çünkü içsel periyodumuz zaten $24$ saatten biraz uzundur!
+</Callout>
+
+<Callout type="dikkat" title="Gece telefon ekranı neden uykunu kaçırır?">
+Akıllı telefon, tablet ve LED ekranlar yüksek oranda **$460$–$480\ \text{nm}$ mavi ışık** yayar. Saat $23{:}00$'te yatağında ekrana baktığında retinadaki melanopsin hücreleri SCN'ye "güneş tepede!" mesajı gönderir. SCN, epifiz bezini frenleyerek **melatonin salınımını %50'den fazla baskılar** ve biyolojik saatini $2$ saat kadar geriye (faz gecikmesine) iter. Sabah uyandığında kendini jet-lag olmuş gibi hissetmenin ("sosyal jet-lag") nedeni tam olarak budur!
+</Callout>
+
+## Simülasyonla keşfet: Mavi ışık ve jet-lag hormon ritmini nasıl kaydırır?
+
+Aşağıdaki 24 saatlik biyolojik saat simülasyonunda 3 adımlı deneyi uygula:
+
+1. **Sağlıklı ritmi incele:** Tüm düğmeler kapalıyken **Günün Saati** sürgüsünü $00{:}00$'dan $24{:}00$'a kaydır (veya **▶️ Saati Oynat** düğmesine bas). Melatoninin gece $02{:}30$ civarında zirve yaptığını, kortizolün ise sabah $08{:}00$'de yükselerek seni uyandırdığını gözle.
+2. **Gece mavi ışığı aç:** Sürgüyü saat $22{:}30$'a getir ve **📱 Gece Mavi Ekran Işığı** düğmesine tıkla. Melatonin eğrisinin nasıl aniden çöktüğüne, saat çemberinde uyku penceresinin ileri kaydığına ve uyku kalitesinin düştüğüne dikkat et.
+3. **Jet-Lag etkisini test et:** Mavi ışığı kapatıp **✈️ Jet-Lag (+6 saat)** düğmesini aç. Yerel saatle gece yarısında ($00{:}00$) melatonin düzeyinin hâlâ düşük kaldığını, kortizol ve melatonin fazlarının $+6$ saat kaydığını incele.
+
+<CircadianSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Melatonin ve kortizol birbirinin neredeyse ayna görüntüsü gibi çalışır: biri yükselirken diğeri iner. Gece mavi ışık veya saat dilimi değişimi bu iki eğriyi dış dünyanın gece-gündüz döngüsünden kopardığında, hem uyku mimarisi bozulur hem de ertesi gün bilişsel performans düşer.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Periferik Saatler, Kronoterapi ve Kronotıp">
+Sirkadiyen kontrol yalnızca beyinle sınırlı değildir; karaciğer, kas ve yağ dokusundaki **periferik saatler** yemek saatleriyle (*zeitgeber* = zaman verici) senkronize olur. Gece geç saatte yemek yemek, SCN (ışıkla ayarlı) ile karaciğer saati (besinle ayarlı) arasında **içsel desenkronizasyon** yaratır ve glikoz toleransını bozar. Modern tıpta **kronoterapi** alanı, tansiyon ilaçlarından kemoterapi ajanlarına kadar pek çok ilacın günün hangi saatinde verildiğinde en yüksek etkiyi ve en düşük yan etkiyi gösterdiğini sirkadiyen gen ifadesine göre belirler.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Serbest çalışan biyolojik saatte faz kayması">
+Güneş ışığından tamamen yalıtılmış bir deney odasında kalan bir gönüllünün içsel sirkadiyen periyodu $\tau = 24{,}3\ \text{saat}$ olarak ölçülüyor. Gönüllü $10$ gün boyunca hiç ışık ipucu almadan yaşadığında, uyku başlangıç saati dış dünyadaki $24{,}0$ saatlik saate göre toplam kaç saat ileri kayar?
+
+<Fragment slot="cozum">
+**1. Adım — Günlük faz kaymasını bul:**
+$$
+\Delta t_{\text{günlük}} = \tau - 24{,}0 = 24{,}3 - 24{,}0 = +0{,}3\ \text{saat/gün}
+$$
+
+**2. Adım — 10 günlük toplam kaymayı hesapla:**
+$$
+\Delta t_{\text{toplam}} = 10 \times 0{,}3 = 3{,}0\ \text{saat}
+$$
+
+**Kontrol:** Gönüllü ilk gün $23{:}00$'te uyuyorsa $10$ gün sonra biyolojik olarak ancak $02{:}00$'de uykusu gelir. Sabah gün ışığının her gün saatimizi sıfırlaması bu yüzden vazgeçilmezdir. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Kavramsal): Moleküler saat mutasyonu analizi">
+Bir deney faresinde **PER** proteininin proteazomda parçalanmasını hızlandıran bir mutasyon oluşturuluyor. Bu farenin karanlık ortamdaki sirkadiyen periyodunda nasıl bir değişim beklenir?
+
+<Fragment slot="cozum">
+**Mekanizmayı adım adım izle:**
+1. Normalde PER-CRY kompleksi çekirdekte CLOCK-BMAL1'i baskılar ve parçalanması yaklaşık bir gece sürer.
+2. PER proteini normalden **daha hızlı parçalanırsa**, CLOCK-BMAL1 üzerindeki baskı daha erken kalkar.
+3. Baskı erken kalktığı için yeni transkripsiyon döngüsü daha erken başlar.
+
+**Sonuç:** Farenin sirkadiyen periyodu $24$ saatten **daha kısa** (örneğin $20$–$21$ saat) hâle gelir. (İnsanlarda *Ailesel İleri Uyku Fazı Sendromu* da benzer PER2 mutasyonlarıyla ortaya çıkar.) ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Retinadan gelen mavi ışık bilgisini alarak epifiz bezinin melatonin salınımını düzenleyen ana biyolojik saat merkezi aşağıdakilerden hangisidir?"
+  options={[
+    "Beyincik (Serebellum)",
+    "Omurilik soğanı (Medulla oblongata)",
+    "Hipotalamustaki Suprakiazmatik Çekirdek (SCN)",
+    "Tiroid bezi"
+  ]}
+  answer={2}
+  explanation="Hipotalamusta bulunan Suprakiazmatik Çekirdek (SCN), retinadaki melanopsin taşıyan ipRGC hücrelerinden doğrudan ışık sinyali alır ve vücudun tüm sirkadiyen ritimlerini yöneten ana saat görevi görür."
+/>
+
+<NumericQuestion
+  question="İstanbul'dan Tokyo'ya uçan bir yolcu $+6\ \text{saat}$ saat dilimi farkı yaşıyor. Biyolojik saatin günde ortalama $1\ \text{saat}$ uyum sağlayabildiği varsayılırsa, yolcunun yeni saat dilimine tam olarak alışması yaklaşık kaç gün sürer?"
+  answer={6}
+  tolerance={0.1}
+  unit="gün"
+  hint="Saat dilimi farkını ($6\ \text{saat}$) günlük uyum hızına ($1\ \text{saat/gün}$) böl."
+  explanation="$t_{\text{uyum}} = 6 / 1 = 6\ \text{gün}$ sürer. Sabah güneş ışığına çıkmak bu uyumu hızlandırır."
+/>
+
+<NumericQuestion
+  question="İçsel sirkadiyen periyodu $\tau = 24{,}2\ \text{saat}$ olan bir birey, gün ışığı olmadan $5$ gün geçirdiğinde biyolojik saati dış saate göre kaç saat ileri kayar?"
+  answer={1}
+  tolerance={0.05}
+  unit="saat"
+  hint="Her gün $0{,}2\ \text{saat}$ ileri kayma gerçekleşir; bunu $5$ gün ile çarp."
+  explanation="$5 \times (24{,}2 - 24{,}0) = 5 \times 0{,}2 = 1\ \text{saat}$ ileri kayar."
+/>
+
+## Özet
+
+- **Sirkadiyen ritim**, hipotalamustaki **Suprakiazmatik Çekirdek (SCN)** tarafından yönetilen ve retinadaki **melanopsin** hücrelerinin algıladığı $480\ \text{nm}$ mavi ışıkla güneşe senkronize edilen yaklaşık $24$ saatlik içsel zamanlayıcıdır.
+- **Melatonin** gece karanlığında epifiz bezinden salgılanıp uykuyu başlatırken, **kortizol** sabah uyanıklığını ve enerjiyi artırır; gece mavi ekran ışığı melatonini baskılayarak faz gecikmesine yol açar.
+- Hücre düzeyinde biyolojik saat, **CLOCK-BMAL1** aktivatörleri ile **PER-CRY** baskılayıcıları arasındaki $24$ saatlik transkripsiyon-translasyon negatif geri besleme döngüsüyle işler.

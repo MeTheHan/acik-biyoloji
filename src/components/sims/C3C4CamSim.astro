@@ -1,0 +1,196 @@
+---
+// C3 (Buğday), C4 (Mısır) ve CAM (Kaktüs) Bitkileri: Sıcaklık, Kuraklık ve Fotorespirasyon Karşılaştırması
+---
+
+<ab-c3c4cam class="widget">
+  <div class="widget-header">🌵 Simülasyon: C₃ (Buğday), C₄ (Mısır) ve CAM (Kaktüs) Fotosentez Verimi</div>
+  <div class="widget-body">
+    <canvas aria-label="Sıcaklık ve kuraklık düzeyine göre C3, C4 ve CAM bitkilerinin net fotosentez hızı ve fotorespirasyon kaybı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Ortam Sıcaklığı <output data-for="temp" data-unit="°C"></output></label>
+        <input type="range" name="temp" min="15" max="45" step="1" value="22" />
+      </div>
+      <div class="control">
+        <label>Kuraklık Stresi <output data-for="drought" data-unit="%"></output></label>
+        <input type="range" name="drought" min="0" max="100" step="5" value="20" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-env="20,15">🌾 Serin & Nemli (20 °C)</button>
+        <button type="button" class="btn-secondary" data-env="36,45">🌽 Sıcak Yaz (36 °C)</button>
+        <button type="button" class="btn-secondary" data-env="43,90">🌵 Çöl Kuraklığı (43 °C)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">C₃ Fotorespirasyon Kaybı: <b data-r="pr">14</b>%</span>
+      <span class="readout">En Verimli Strateji: <b data-r="win">C₃ (Buğday) 🌾</b></span>
+      <span class="readout">CAM Su Tasarrufu: <b data-r="wue">Çok Yüksek 💧</b></span>
+    </div>
+    <p class="sim-note">Sıcaklık ve kuraklık arttıkça stomalar kapanır; yaprak içinde O₂ birikir. <b>C₃</b> bitkisi fotorespirasyonla enerji kaybederken <b>C₄</b> CO₂'yi <i>mekânsal</i>, <b>CAM</b> ise <i>zamansal</i> olarak ayırıp RuBisCO'yu korur!</p>
+  </div>
+</ab-c3c4cam>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbC3C4Cam extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const tempSlider = this.querySelector<HTMLInputElement>('input[name="temp"]')!;
+      const droughtSlider = this.querySelector<HTMLInputElement>('input[name="drought"]')!;
+      const tempIn = bindRange(this, 'temp', () => draw(), 0);
+      const droughtIn = bindRange(this, 'drought', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.48);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-env]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const [tVal, dVal] = b.dataset.env!.split(',');
+          tempSlider.value = tVal;
+          droughtSlider.value = dVal;
+          tempSlider.dispatchEvent(new Event('input'));
+          droughtSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const compute = (T: number, D: number) => {
+        const d = D / 100;
+        // C3: 20-25 °C ve düşük kuraklıkta yüksek; sıcak + kurakta fotorespirasyon hızla artar
+        const c3TempOpt = Math.exp(-Math.pow((T - 23) / 13, 2));
+        const photoresp = Math.min(0.88, Math.max(0.08, 0.1 + Math.max(0, T - 20) * 0.02 + d * 0.42));
+        const c3Net = Math.max(4, Math.round(96 * c3TempOpt * (1 - photoresp * 0.82) * (1 - d * 0.55)));
+
+        // C4: 32-38 °C'ta zirve, ekstra ATP maliyeti yüzünden serinde C3'ün gerisinde; yüksek kuraklıkta orta düşüş
+        const c4TempOpt = Math.exp(-Math.pow((T - 35) / 14, 2));
+        const c4Net = Math.max(12, Math.round(98 * c4TempOpt * (1 - d * 0.48)));
+
+        // CAM: Genel maksimum büyüme hızı düşük ama aşırı sıcaklık ve kuraklıkta neredeyse sarsılmaz
+        const camTempOpt = 0.72 + 0.28 * Math.exp(-Math.pow((T - 34) / 18, 2));
+        const camNet = Math.max(24, Math.round(52 * camTempOpt * (1 - d * 0.14)));
+
+        return { c3Net, c4Net, camNet, photoresp: Math.round(photoresp * 100) };
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const T = tempIn();
+        const D = droughtIn();
+        const { c3Net, c4Net, camNet, photoresp } = compute(T, D);
+
+        const cards = [
+          {
+            name: 'C₃ · Buğday',
+            tag: 'Doğrudan RuBisCO',
+            sub: `Fotorespirasyon: %${photoresp}`,
+            val: c3Net,
+            color: '#2b8a3e',
+            warn: photoresp > 45,
+          },
+          {
+            name: 'C₄ · Mısır',
+            tag: 'Mekânsal Ayrım',
+            sub: 'Mezofil → Demet Kını',
+            val: c4Net,
+            color: '#e67700',
+            warn: false,
+          },
+          {
+            name: 'CAM · Kaktüs',
+            tag: 'Zamansal Ayrım',
+            sub: 'Gece 🌙 CO₂ · Gündüz ☀️ Calvin',
+            val: camNet,
+            color: '#1971c2',
+            warn: false,
+          },
+        ];
+
+        const maxVal = Math.max(c3Net, c4Net, camNet);
+        const pad = 16;
+        const gap = 14;
+        const cardW = (W - pad * 2 - gap * 2) / 3;
+        const cardH = H - pad * 2;
+
+        cards.forEach((item, i) => {
+          const x = pad + i * (cardW + gap);
+          const y = pad;
+          const isWinner = item.val === maxVal;
+
+          ctx.fillStyle = c.surface;
+          ctx.strokeStyle = isWinner ? item.color : c.border;
+          ctx.lineWidth = isWinner ? 2.4 : 1;
+          ctx.beginPath();
+          ctx.roundRect(x, y, cardW, cardH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          // Başlık
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(item.name, x + cardW / 2, y + 22);
+
+          ctx.fillStyle = item.color;
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.fillText(item.tag, x + cardW / 2, y + 37);
+
+          // Dikey verim çubuğu
+          const barTop = y + 50;
+          const barH = Math.max(40, cardH - 108);
+          const barW = Math.min(44, cardW * 0.34);
+          const barX = x + cardW / 2 - barW / 2;
+
+          ctx.fillStyle = c.border;
+          ctx.beginPath();
+          ctx.roundRect(barX, barTop, barW, barH, 6);
+          ctx.fill();
+
+          const fillH = (item.val / 100) * barH;
+          ctx.fillStyle = item.warn ? '#e03131' : item.color;
+          ctx.beginPath();
+          ctx.roundRect(barX, barTop + barH - fillH, barW, fillH, 6);
+          ctx.fill();
+
+          // Değer yazısı
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          ctx.fillText(`%${item.val}`, x + cardW / 2, barTop + barH + 18);
+
+          // Alt bilgi
+          ctx.fillStyle = item.warn ? '#e03131' : c.muted;
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.fillText(item.sub, x + cardW / 2, barTop + barH + 34);
+
+          if (isWinner) {
+            ctx.fillStyle = item.color;
+            ctx.font = 'bold 10px system-ui, sans-serif';
+            ctx.fillText('★ En Avantajlı', x + cardW / 2, y + cardH - 8);
+          }
+        });
+
+        out('pr').textContent = fmt(photoresp, 0);
+        if (c3Net >= c4Net && c3Net >= camNet) out('win').textContent = 'C₃ (Buğday) 🌾';
+        else if (c4Net >= c3Net && c4Net >= camNet) out('win').textContent = 'C₄ (Mısır) 🌽';
+        else out('win').textContent = 'CAM (Kaktüs) 🌵';
+        out('wue').textContent = D >= 65 ? 'Kritik Üstünlük 💧💧💧' : 'Yüksek 💧💧';
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.48);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('ab-c3c4cam')) customElements.define('ab-c3c4cam', AbC3C4Cam);
+</script>
+
+<style>
+  ab-c3c4cam { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

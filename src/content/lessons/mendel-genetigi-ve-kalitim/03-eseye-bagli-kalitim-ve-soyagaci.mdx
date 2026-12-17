@@ -1,0 +1,155 @@
+---
+title: "Eşeye Bağlı Kalıtım ve Soyağacı Analizi"
+description: "İnsanlarda cinsiyet belirlenmesini (XX/XY), X'e bağlı çekinik hastalıkları (kırmızı-yeşil renk körlüğü, hemofili), Y'ye bağlı kalıtımı ve sınavlarda soyağacı çözme stratejilerini ustalıkla öğren."
+unit: mendel-genetigi-ve-kalitim
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "İnsanlarda otozom ve gonozom ayrımını, cinsiyet belirlenmesini ve X ile Y kromozomlarının homolog olmayan bölgelerini açıklamak"
+  - "X'e bağlı çekinik kalıtılan renk körlüğü ve hemofili hastalıklarının erkeklerde neden kadınlardan çok daha sık görüldüğünü olasılıklarla kanıtlamak"
+  - "Verilen bir soyağacının otozomal çekinik, otozomal baskın, X'e bağlı çekinik veya Y'ye bağlı kalıtım kurallarına uyup uymadığını sistematik biçimde test etmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SexLinkedPedigreeSim from '../../../components/sims/SexLinkedPedigreeSim.astro';
+
+## Kırmızı-yeşil renk körlüğü erkeklerde neden kadınlardan neredeyse 15 kat daha sıktır?
+
+Toplumda yaklaşık her $12$ erkekten biri kırmızı ile yeşili ayırt etmekte zorlanırken, kadınlarda bu oran yalnızca $200$'de $1$ civarındadır. Neden doğa bu konuda erkeklere karşı bu kadar "acımasız" davranıyor? Cevap, DNA'mızın 23. kromozom çiftinde — yani cinsiyetimizi belirleyen **eşey kromozomlarında (gonozomlarda)** gizlidir.
+
+Sağlıklı bir insanın $46$ kromozomunun $44$'ü her iki cinsiyette de ortak olan **otozomlar**, son $2$'si ise **gonozomlardır**: Dişilerde **$44 + \text{XX}$**, erkeklerde **$44 + \text{XY}$**. Yumurta hücresi her zaman **$22 + \text{X}$** taşır; spermlerin ise yarısı **$22 + \text{X}$**, yarısı **$22 + \text{Y}$** taşır. Dolayısıyla doğacak bebeğin cinsiyetini her seferinde %50 olasılıkla **babadan gelen sperm** belirler.
+
+### X ve Y Kromozomlarının Asimetrisi
+
+X kromozomu büyük ve yaklaşık $1000$'den fazla hayati gen taşır; Y kromozomu ise oldukça küçüktür ve çoğunlukla erkek gelişimini başlatan genleri (örneğin **SRY** geni) barındırır. Bu nedenle X kromozomunun büyük bir bölümünün Y üzerinde karşılığı (**homolog bölgesi**) yoktur! İşte bu **X'in Y ile homolog olmayan bölgesinde** taşınan çekinik genler, eşeye bağlı kalıtımın en çarpıcı sonuçlarını doğurur:
+
+- **Kırmızı-yeşil renk körlüğü ($X^r$):** Retina koni hücrelerindeki pigment bozukluğu.
+- **Hemofili ($X^h$):** Kanın pıhtılaşma faktörlerinden birinin (Faktör VIII veya IX) eksikliği.
+- **Duchenne kas distrofisi:** Kas liflerinin zamanla zayıflaması.
+
+Erkekler yalnızca **tek bir X kromozomu** (hemizigot durum) taşıdıkları için, annelerinden $X^r$ alelini aldıkları anda Y kromozomunda onu bastıracak bir $X^R$ aleli bulunmaz ve doğrudan hasta olurlar! Kadınlar ise iki X kromozomu taşıdıkları için $X^R X^r$ genotipinde **taşıyıcı** (fenotipte sağlam) kalabilirler; bir kadının renk körü olabilmesi için **hem annesinden hem de babasından** $X^r$ alması gerekir ($X^r X^r$).
+
+| Kalıtım Türü | Temel Ayırt Edici Kural (Soyağacı İpucu) | Klasik Örnek |
+| :--- | :--- | :--- |
+| **X'e Bağlı Çekinik** | Hasta dişinin ($X^r X^r$) **babası ve tüm erkek çocukları kesinlikle hastadır**; sağlıklı anne-babadan yalnızca **erkek** hasta çocuk doğabilir | Kırmızı-yeşil renk körlüğü, Hemofili |
+| **X'e Bağlı Baskın** | Hasta erkeğin ($X^D Y$) **tüm kız çocukları kesinlikle hastadır**, erkek çocuklarına babadan geçmez | Bozuk dentin hastalığı |
+| **Y'ye Bağlı (Holandrik)** | **Yalnızca erkeklerde** görülür; hasta babanın **tüm erkek çocuklarına** %100 geçer, dişilerde asla görülmez | Kulak kıllılığı (klasik ders örneği), SRY bölgesi özellikleri |
+| **Otozomal Çekinik** | Cinsiyet ayrımı yapmaz; sağlıklı (taşıyıcı $Aa \times Aa$) anne-babadan hem kız hem erkek hasta ($aa$) çocuk doğabilir | Albinizm, Orak hücre anemisi, Kistik fibrozis |
+| **Otozomal Baskın** | Kuşak atlamaz; her hasta çocuğun **en az bir hasta ebeveyni** vardır; hasta anne-babadan ($Aa \times Aa$) sağlıklı ($aa$) çocuk doğabilir | Huntington hastalığı, Çok parmaklılık |
+
+### Soyağacı (Pedigri) Çözümünde 4 Altın Kural
+
+Sınavlarda karşına bir soyağacı (yuvarlak = dişi, kare = erkek, taralı = özelliği gösteren birey) çıktığında rastgele deneme yapmak yerine şu 4 eleme kuralını sırayla uygula:
+
+1. **Y'ye bağlıyı ilk saniyede ele:** Taralı tek bir dişi bile varsa veya hasta bir babanın sağlıklı bir oğlu varsa **Y'ye bağlı olamaz**!
+2. **Otozomal çekinik testi:** Sağlıklı (tarasız) anne-babadan taralı bir **kız veya erkek** çocuk doğmuşsa, özellik kesinlikle **çekinik** olabilir ($Aa \times Aa \to aa$).
+3. **X'e bağlı çekinik altın testi:** Taralı bir **dişi ($X^r X^r$)** bul! Onun **babası** veya **oğullarından biri** tarasız (sağlam) ise, o soyağacı **kesinlikle X'e bağlı çekinik olamaz!** (Çünkü $X^r X^r$ dişi bir $X^r$'yi babasından almıştır ve tüm oğullarına $X^r$ vermek zorundadır.)
+4. **Otozomal baskın testi:** Taralı anne-babadan tarasız (sağlam) çocuk doğuyorsa, özellik **baskın** olabilir ($Aa \times Aa \to aa$).
+
+<Callout type="formul" title="X'e Bağlı Çekinik Kalıtımda Kesin Aktarım Yasaları">
+Renk körlüğü için ($X^R$: sağlam, $X^r$: renk körü):
+- **Renk körü anne ($X^r X^r$):** Tüm erkek çocukları **$\%100$ renk körü ($X^r Y$)** olur.
+- **Renk körü baba ($X^r Y$):** Oğullarına yalnızca $Y$ verdiği için renk körlüğünü **oğullarına asla aktarmaz**; ancak tüm kız çocuklarına mutlaka $X^r$ verir (**en azından taşıyıcı** olurlar).
+- **Kız çocuk riski vs. genel risk:** Soruda "Doğacak **erkek çocuğun** hasta olma olasılığı" ile "Doğacak çocuğun **hasta bir erkek** olma olasılığı" farklıdır! İkincisinde cinsiyet olasılığı ($\frac{1}{2}$) ayrıca çarpılır!
+</Callout>
+
+<Callout type="dikkat" title="Sınavların en acımasız Türkçe kelime oyunu!">
+$X^R X^r \times X^R Y$ çaprazlamasında çıkan $4$ olasılık şudur: $X^R X^R$, $X^R X^r$, $X^R Y$, $X^r Y$.
+- "**Erkek çocuklarının** renk körü olma olasılığı nedir?" diye sorulursa yalnızca $2$ erkek olasılığına bakarsın: **$1/2$ (%50)**!
+- "Doğacak çocuğun **renk körü bir erkek** olma olasılığı nedir?" diye sorulursa tüm $4$ olasılığa bakarsın: **$1/4$ (%25)**!
+Soru kökündeki bu tek kelimelik farkı mutlaka altını çizerek oku!
+</Callout>
+
+## Simülasyonla keşfet: Renk körlüğü soyağacı ve cinsiyet olasılıkları
+
+Aşağıdaki soyağacı simülatöründe 4 farklı anne-baba çaprazlamasını 3 adımda karşılaştır:
+
+1. **Taşıyıcı anne $\times$ Sağlam baba ($X^R X^r \times X^R Y$):** İlk butona bas. Kız çocuklarının **%0'ının hasta** (%50 taşıyıcı), erkek çocuklarının ise **%50'sinin hasta** olduğunu gör.
+2. **Sağlam anne $\times$ Renk körü baba ($X^R X^R \times X^r Y$):** İkinci butona geç! Renk körü babanın **hiçbir oğlunun hasta olmadığını** (%0), buna karşılık **tüm kızlarının taşıyıcı** (%100) olduğunu gözlemle — buna genetikte **çapraz kalıtım** denir (özellik dededen taşıyıcı kız aracılığıyla erkek toruna geçer).
+3. **Hasta anne $\times$ Sağlam baba ($X^r X^r \times X^R Y$):** Dördüncü butona bas. Anne hasta olduğunda **tüm erkek çocukların (%100) renk körü**, tüm kız çocukların ise **%100 taşıyıcı** olduğunu doğrula!
+
+<SexLinkedPedigreeSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Simülasyonda gördüğün gibi, bir erkek çocuk X kromozomunu **sadece annesinden**, Y kromozomunu ise **sadece babasından** alır. Dolayısıyla X'e bağlı bir özellik **babadan oğula asla geçmez**!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: X-İnaktivasyonu ve Barr Cisimciği (Lyon Hipotezi)">
+Dişilerde iki X kromozomu bulunduğu hâlde neden erkeklerin iki katı kadar X-kromozomu proteini üretilmez? Çünkü erken embriyonik dönemde her dişi vücut hücresindeki iki X kromozomundan biri **rastgele olarak yoğunlaşıp susturulur** (**Barr cisimciği**). Bu nedenle heterozigot dişiler aslında hücresel bir **mozaiktir** — alacalı (üç renkli / calico) kedilerin neredeyse tamamının dişi olmasının sebebi tam olarak bu X-inaktivasyonudur!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Hemofili taşıyıcısı anne ve hemofili baba">
+Hemofili bakımından **taşıyıcı** bir kadın ($X^H X^h$) ile **hemofili hastası** bir erkek ($X^h Y$) evleniyor. Bu çiftin doğacak bir çocuğunun **hemofili hastası bir kız** olma olasılığı kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Çaprazlamayı yaz:**
+$$
+X^H X^h \times X^h Y \to X^H X^h,\ X^h X^h,\ X^H Y,\ X^h Y
+$$
+
+**2. Adım — İstenen sonucu ($X^h X^h$) tüm olasılıklar içinde bul:**
+$4$ eşit olasılıktan yalnızca $1$ tanesi ($X^h X^h$) hemofili hastası bir kız çocuktur:
+$$
+P(\text{Hasta kız}) = \frac{1}{4} = \%25
+$$
+
+**Kontrol:** Eğer soru "Doğacak **kız çocuğunun** hasta olma olasılığı" deseydi, sadece $2$ kız olasılığı ($X^H X^h, X^h X^h$) arasından $1/2$ (%50) diyecektik. Burada cinsiyet belirtilmediği için doğru yanıt $1/4$'tür. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Soyağacında X'e bağlı çekinik elemesi">
+Bir ailede renk körü olmayan sağlıklı bir anne ve sağlıklı bir babanın **ilk kız çocukları renk körü** olarak doğduğu iddia ediliyor. Bu iddianın (mutasyon ve kromozom ayrılmaması hariç) X'e bağlı çekinik kalıtım kurallarına göre **mümkün olup olmadığını** genotiplerle kanıtla.
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler bazen "anne taşıyıcı ($X^R X^r$) ise kız hasta olabilir" diye acele eder; oysa kız çocuğun **babasına** bakmayı unuturlar!
+
+**1. Adım — Kız çocuğun renk körü olması için gereken genotipi yaz:**
+Kız çocuk renk körü ise genotipi kesinlikle **$X^r X^r$** olmalıdır. Bu iki $X^r$ kromozomundan biri anneden, **diğeri mutlaka babadan** gelmek zorundadır.
+
+**2. Adım — Babanın genotipini kontrol et:**
+Baba sağlıklı olduğuna göre tek X kromozomunda baskın alel taşır: **$X^R Y$**. Yani baba kızına yalnızca **$X^R$** verebilir, $X^r$ veremez!
+
+**3. Adım — Sonuç:**
+Sağlıklı bir babanın ($X^R Y$) kızı en fazla taşıyıcı ($X^R X^r$) olabilir; **X'e bağlı çekinik bir özellikte sağlıklı babadan hasta kız çocuk doğamaz!** Dolayısıyla bu iddia klasik kalıtım kurallarına göre **imkânsızdır**. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir soyağacında taralı bireylerin tamamı belirli bir genetik özelliği fenotipinde göstermektedir. Taralı (hasta) bir annenin sağlıklı (tarasız) bir erkek çocuğunun bulunduğu görülüyorsa, bu özellik aşağıdakilerden hangisiyle KESİNLİKLE kalıtılamaz?"
+  options={[
+    "Otozomal baskın",
+    "Otozomal çekinik",
+    "X'e bağlı çekinik",
+    "X'e bağlı baskın"
+  ]}
+  answer={2}
+  explanation="Eğer özellik X'e bağlı çekinik olsaydı, hasta annenin genotipi kesinlikle XʳXʳ olurdu ve tüm erkek çocuklarına Xʳ kromozomu vereceği için sağlıklı erkek çocuğu (XᴿY) asla doğamazdı."
+/>
+
+<NumericQuestion
+  question="Kırmızı-yeşil renk körlüğü bakımından taşıyıcı bir anne ($X^R X^r$) ile sağlıklı bir babanın ($X^R Y$) doğacak bir **erkek çocuğunun** renk körü olma olasılığı yüzde kaçtır?"
+  answer={50}
+  tolerance={0.1}
+  unit="%"
+  hint="Erkek çocuk Y kromozomunu babadan, X kromozomunu ise %50 $X^R$ veya %50 $X^r$ olarak anneden alır."
+  explanation="Erkek çocukların genotip olasılıkları $X^R Y$ ve $X^r Y$'dir; dolayısıyla erkek çocuğun renk körü olma olasılığı $1/2 = \%50$'dir."
+/>
+
+<NumericQuestion
+  question="Renk körü bir anne ($X^r X^r$) ile sağlıklı bir babanın ($X^R Y$) doğacak bir **erkek çocuğunun** renk körü olma olasılığı yüzde kaçtır?"
+  answer={100}
+  tolerance={0.1}
+  unit="%"
+  hint="Anne yalnızca $X^r$ kromozomu taşıdığı için tüm erkek çocuklarına $X^r$ aktarır."
+  explanation="$X^r X^r \times X^R Y$ çaprazlamasında oluşan tüm erkek çocuklar $X^r Y$ genotipli, yani %100 renk körü olur."
+/>
+
+## Özet
+
+- İnsanlarda cinsiyet $44 + \text{XX}$ (dişi) ve $44 + \text{XY}$ (erkek) kromozomlarıyla belirlenir; bebeğin cinsiyetini babadan gelen X veya Y taşıyan sperm tayin eder.
+- **X'e bağlı çekinik** hastalıklar (renk körlüğü, hemofili) erkeklerde tek $X^r$ ile ortaya çıktığı için çok daha sık görülür; hasta annenin tüm oğulları hasta, hasta kızın babası kesinlikle hastadır.
+- **Soyağacı analizinde** hasta dişinin babası/oğulları (X'e bağlı çekinik testi), taralı dişi varlığı (Y'ye bağlı elemesi) ve sağlıklı anne-babadan hasta çocuk çıkışı (çekinik testi) en hızlı eleme anahtarlarıdır.

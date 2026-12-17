@@ -1,0 +1,162 @@
+---
+title: "DNA Çift Sarmalı, Nükleik Asitler ve Chargaff Kuralı"
+description: "DNA ve RNA'nın yapı taşı olan nükleotitleri, antiparalel çift sarmal mimarisini, Chargaff kuralını, hidrojen bağlarını ve GC oranının DNA kararlılığına etkisini keşfet."
+unit: dna-replikasyonu-ve-kromozomlar
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Bir nükleotidin üç temel bileşenini (fosfat, beş karbonlu şeker ve azotlu organik baz) ve DNA ile RNA arasındaki yapısal farkları ayırt etmek"
+  - "Antiparalel 5'→3' ve 3'→5' şeker-fosfat omurgalarını, fosfodiester bağlarını ve pürin-pirimidin eşleşmesini açıklamak"
+  - "Chargaff kuralını ve hidrojen bağı sayılarını kullanarak DNA moleküllerinin baz bileşimini ve termal kararlılığını hesaplamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DnaHelixSim from '../../../components/sims/DnaHelixSim.astro';
+
+## Hücrenin genetik kütüphanesi nasıl sadece dört harfle yazılır?
+
+Vücudundaki tek bir insan hücresinin çekirdeğinde yaklaşık $2\ \text{metre}$ uzunluğunda **DNA** (deoksiribonükleik asit) bulunur. Gözle görülemeyecek kadar küçük bir çekirdeğin içine sığdırılan bu molekül, saç renginden kan grubuna, sindirim enzimlerinden bağışıklık antikorlarına kadar tüm biyolojik talimatları taşır. İşin en şaşırtıcı yanı ise bu dev kütüphanenin yalnızca dört kimyasal harfle — **A, T, G ve C** — yazılmış olmasıdır.
+
+Nükleik asitler, **nükleotit** adı verilen yapı taşlarının uç uca eklenmesiyle oluşan polimerlerdir. Her bir nükleotit üç parçadan oluşur: negatif yüklü bir **fosfat grubu** ($\text{PO}_4^{3-}$), beş karbonlu bir **pentoz şekeri** (DNA'da **deoksiriboz**, RNA'da **riboz**) ve bir **azotlu organik baz**. Azotlu bazlar halka sayılarına göre iki gruba ayrılır: çift halkalı **pürinler** (Adenin ve Guanin) ile tek halkalı **pirimidinler** (Timin, Sitozin ve RNA'daki Urasil).
+
+### DNA ve RNA'nın Yapısal Karşılaştırması
+
+Hücrede genetik bilginin uzun vadeli arşivi DNA iken, bu bilgiyi işleyen ve protein sentezine taşıyan molekül **RNA** (ribonükleik asit) ailesidir. Aralarındaki küçük kimyasal farklar, biyolojik görevlerinin tamamen ayrılmasını sağlar:
+
+| Özellik | DNA (Deoksiribonükleik Asit) | RNA (Ribonükleik Asit) |
+| :--- | :--- | :--- |
+| **Pentoz Şekeri** | Deoksiriboz ($2'$ karbonunda $-\text{H}$ bulunur) | Riboz ($2'$ karbonunda $-\text{OH}$ bulunur) |
+| **Azotlu Bazlar** | Adenin (A), Guanin (G), Sitozin (C), **Timin (T)** | Adenin (A), Guanin (G), Sitozin (C), **Urasil (U)** |
+| **İplik Yapısı** | Genellikle **çift iplikli** (antiparalel çift sarmal) | Genellikle **tek iplikli** (kendi üzerine katlanabilir) |
+| **Kimyasal Kararlılık** | $2'$-OH olmadığı için hidrolize dirençli, uzun ömürlü | $2'$-OH nedeniyle daha reaktif, kısa ömürlü |
+| **Ökaryotlarda Konumu** | Çekirdek, mitokondri ve kloroplast | Çekirdek, sitoplazma, ribozom, mitokondri, kloroplast |
+| **Kendi Kendini Eşleme** | Evet (replikasyon ile) | Hayır (DNA kalıbı üzerinden transkripsiyonla üretilir) |
+
+### Antiparalel Çift Sarmal, Rosalind Franklin ve Chargaff Kuralı
+
+1950'lerin başında **Rosalind Franklin** ve Maurice Wilkins'in elde ettiği ünlü **Fotoğraf 51** X-ışını kırınım görüntüsü, DNA'nın düzenli çapa sahip bir sarmal olduğunu ortaya koydu. Aynı dönemde **Erwin Chargaff**, farklı canlıların DNA'larını analiz ettiğinde çarpıcı bir eşitlik keşfetti: Her türde Adenin miktarı Timin miktarına ($\text{A} = \text{T}$), Guanin miktarı ise Sitozin miktarına ($\text{G} = \text{C}$) eşitti.
+
+**James Watson** ve **Francis Crick**, 1953'te bu bulguları bir araya getirerek **antiparalel çift sarmal** modelini kurdu. Bir DNA ipliğinde nükleotitler birbirine güçlü kovalent **fosfodiester bağlarıyla** bağlanır: Bir nükleotidin $3'$ karbonundaki $-\text{OH}$ grubu, bir sonraki nükleotidin $5'$ karbonundaki fosfat grubuna bağlanır. Bu nedenle her ipliğin kimyasal bir yönü vardır: bir ucu serbest fosfat taşıyan **$5'$ ucu**, diğer ucu ise serbest hidroksil taşıyan **$3'$ ucu**dur. Çift sarmaldaki iki iplik birbirine ters yönde, yani **antiparalel** uzanır: biri $5' \to 3'$ giderken karşısındaki $3' \to 5'$ yönündedir.
+
+Sarmalın çapının her yerde sabit ($2\ \text{nm}$) kalabilmesi için daima çift halkalı bir pürin, tek halkalı bir pirimidinle eşleşir:
+- **Adenin (A)** ile **Timin (T)** arasında **2 zayıf hidrojen bağı** ($\text{A}=\text{T}$) kurulur.
+- **Guanin (G)** ile **Sitozin (C)** arasında **3 zayıf hidrojen bağı** ($\text{G}\equiv\text{C}$) kurulur.
+
+Tek bir hidrojen bağı zayıf olsa da milyonlarca baz çifti bir araya geldiğinde DNA sarmalına olağanüstü bir kararlılık kazandırır. Üstelik **%GC oranı** yüksek olan DNA bölgeleri, baz çifti başına daha fazla hidrojen bağı taşıdığı için ısıya karşı daha dayanıklıdır; bu yüzden kaplıcalarda yaşayan termofil arkelerin DNA'ları yüksek GC içeriğine sahiptir.
+
+<Callout type="formul" title="Chargaff Kuralı ve DNA Hesaplama Formülleri">
+Çift iplikli doğrusal bir DNA molekülünde toplam nükleotit sayısı $N_{\text{top}}$ ve baz çifti sayısı $N_{\text{bç}} = N_{\text{top}}/2$ olmak üzere:
+$$
+\text{A} = \text{T}, \qquad \text{G} = \text{C}, \qquad \frac{\text{A} + \text{G}}{\text{T} + \text{C}} = 1
+$$
+- **Toplam hidrojen bağı sayısı:** $H = 2\text{A} + 3\text{G}$ (veya $H = N_{\text{top}} + \text{G}$)
+- **Toplam fosfodiester bağı sayısı** (doğrusal çift iplikli DNA): $F = N_{\text{top}} - 2$
+- **Toplam glikozit bağı sayısı** (şeker–baz arası): $N_{\text{top}}$
+- **Erime sıcaklığı yaklaşımı ($T_m$):** $T_m \approx 69{,}3 + 0{,}41 \times (\%\text{GC})\ ^\circ\text{C}$
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda en çok düşülen iki tuzak!">
+Birincisi, $\dfrac{\text{A}+\text{T}}{\text{G}+\text{C}}$ oranı **türe özgüdür** ve $1$'e eşit olmak zorunda değildir! Daima $1$'e eşit olan oran pürin/pirimidin oranıdır: $\dfrac{\text{A}+\text{G}}{\text{T}+\text{C}} = 1$. İkincisi, Chargaff eşitlikleri ($\text{A}=\text{T}$ ve $\text{G}=\text{C}$) yalnızca **çift iplikli DNA** için geçerlidir; tek iplikli RNA'da veya tek bir DNA zincirinde $\text{A}=\text{T}$ aranmaz!
+</Callout>
+
+## Simülasyonla keşfet: Antiparalel sarmal, hidrojen bağları ve erime sıcaklığı
+
+Aşağıdaki interaktif DNA laboratuvarında **%GC oranını** ve **baz çifti sayısını** değiştirerek 3 adımlı deneyi uygula:
+
+1. **AT-Zengin DNA'yı incele:** **AT-Zengin (%30 GC)** butonuna tıkla. Çift sarmaldaki ikili ($\text{A}=\text{T}$) hidrojen bağlarının baskın olduğunu ve erime sıcaklığının ($T_m$) yaklaşık $81^\circ\text{C}$ civarında kaldığını gözlemle.
+2. **Termofil DNA'ya geç:** **Termofil (%75 GC)** butonuna bas. Üçlü ($\text{G}\equiv\text{C}$) bağların hızla arttığını, toplam hidrojen bağı sayısının yükseldiğini ve termometrede $T_m$ değerinin $100^\circ\text{C}$ sınırına dayandığını gör.
+3. **Chargaff dengesini doğrula:** **%GC** sürgüsünü istediğin değere kaydır; sağdaki grafikte $\%\text{A} = \%\text{T}$ ve $\%\text{G} = \%\text{C}$ eşitliğinin her koşulda korunduğunu kontrol et.
+
+<DnaHelixSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Aynı uzunluktaki ($16$ baz çiftli) bir DNA molekülünde %GC oranı %30'dan %75'e çıktığında toplam hidrojen bağı sayısı belirgin biçimde artar. Biyolojide replikasyonun başladığı **replikasyon orijinleri** tam da bu nedenle **AT-zengin** diziler içerir: ikili bağları açmak, üçlü bağları açmaktan daha az enerji gerektirir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Baz İstiflenmesi ve Büyük/Küçük Oluk">
+Çift sarmalı bir arada tutan tek kuvvet hidrojen bağları değildir; sulu ortamda hidrofobik aromatik baz halkalarının üst üste binmesiyle oluşan **baz istiflenme (base-stacking / $\pi\text{–}\pi$) etkileşimleri** termodinamik kararlılığa en az hidrojen bağları kadar katkı yapar. Ayrıca B-form DNA'da şeker-fosfat omurgalarının asimetrik bağlanması **büyük oluk (major groove)** ve **küçük oluk (minor groove)** oluşturur; transkripsiyon faktörleri baz dizisini tanımak için genellikle büyük oluğa bağlanır.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Nükleotit ve hidrojen bağı hesabı">
+Çift iplikli doğrusal bir DNA molekülünde toplam $1200$ nükleotit bulunmaktadır. Bu DNA'daki Adenin sayısı $250$ olduğuna göre, moleküldeki **Guanin sayısını** ve **toplam zayıf hidrojen bağı sayısını** hesapla.
+
+<Fragment slot="cozum">
+**1. Adım — Chargaff kuralıyla baz sayılarını bul:**
+- $\text{A} = \text{T} = 250$ olduğundan $\text{A} + \text{T} = 500$ nükleotit vardır.
+- Geriye kalan nükleotitler Guanin ve Sitozindir: $\text{G} + \text{C} = 1200 - 500 = 700$.
+- $\text{G} = \text{C}$ olduğundan $\text{G} = 700 / 2 = \mathbf{350}$.
+
+**2. Adım — Toplam hidrojen bağı sayısını hesapla:**
+$$
+H = 2\text{A} + 3\text{G} = 2(250) + 3(350) = 500 + 1050 = \mathbf{1550}
+$$
+
+**Kontrol:** Pratik formülle $H = N_{\text{top}} + \text{G} = 1200 + 350 = 1550$ sonucunu elde ederiz. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Tek iplik baz oranı ile tüm DNA analizi">
+Çift iplikli bir DNA molekülünün **1. ipliğinde** $\text{A}_1 = 120$, $\text{T}_1 = 80$, $\text{G}_1 = 150$ ve $\text{C}_1 = 50$ nükleotit bulunmaktadır. Bu DNA molekülünün **tamamında** toplam hidrojen bağı sayısı ve $\dfrac{\text{A} + \text{T}}{\text{G} + \text{C}}$ oranı kaçtır?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler bazen yalnızca 1. iplikteki $\text{A}_1$ değerini alıp $2\text{A}_1$ yazar! Oysa 1. iplikteki her Timin, 2. iplikteki bir Adeninle eşleşir.
+
+**1. Adım — 2. ipliğin (tamamlayıcı iplik) baz sayılarını yaz:**
+- $\text{A}_2 = \text{T}_1 = 80$, $\quad \text{T}_2 = \text{A}_1 = 120$
+- $\text{G}_2 = \text{C}_1 = 50$, $\quad \text{C}_2 = \text{G}_1 = 150$
+
+**2. Adım — Tüm DNA'daki A–T ve G–C çiftlerini topla:**
+- Toplam A–T baz çifti sayısı: $\text{A}_{\text{top}} = \text{A}_1 + \text{A}_2 = 120 + 80 = 200$
+- Toplam G–C baz çifti sayısı: $\text{G}_{\text{top}} = \text{G}_1 + \text{G}_2 = 150 + 50 = 200$
+
+**3. Adım — Hidrojen bağı ve oranı hesapla:**
+$$
+H = 2(200) + 3(200) = 400 + 600 = \mathbf{1000}
+$$
+$$
+\frac{\text{A} + \text{T}}{\text{G} + \text{C}} = \frac{400}{400} = \mathbf{1}
+$$
+
+**Kontrol:** 1. iplikte toplam $120+80+150+50 = 400$ nükleotit, tüm DNA'da $800$ nükleotit vardır; $H = 800 + 200 = 1000$. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Çift iplikli doğrusal bir DNA molekülünün yapısı için aşağıdakilerden hangisi HER ZAMAN doğrudur?"
+  options={[
+    "Adenin ve Timin toplamı, Guanin ve Sitozin toplamına eşittir.",
+    "Pürin bazlarının (A+G) toplam sayısı, pirimidin bazlarının (T+C) toplam sayısına eşittir.",
+    "İki DNA ipliği aynı yönde (5'→3' ve 5'→3') paralel olarak uzanır.",
+    "Tek bir DNA ipliğindeki Adenin sayısı, aynı iplikteki Timin sayısına eşittir."
+  ]}
+  answer={1}
+  explanation="Çift iplikli DNA'da her pürin (A, G) karşısına bir pirimidin (T, C) geldiği için (A+G)/(T+C) = 1 oranı her zaman geçerlidir. (A+T)/(G+C) ise türe göre değişir ve iplikler antiparaleldir."
+/>
+
+<NumericQuestion
+  question="Çift iplikli bir DNA molekülünde nükleotitlerin %20'si Guanin (G) ise, bu DNA'daki Timin (T) yüzdesi kaçtır?"
+  answer={30}
+  tolerance={0.1}
+  unit="%"
+  hint="G = C olduğuna göre %G + %C toplamını 100'den çıkar ve ikiye böl."
+  explanation="G = %20 ise C = %20'dir; toplam %G + %C = %40 olur. Kalan %60, A ve T arasında eşit paylaşılır: %A = %T = %30."
+/>
+
+<NumericQuestion
+  question="Toplam $200$ baz çiftinden (400 nükleotit) oluşan çift iplikli bir DNA molekülünde $60$ adet Sitozin (C) bulunduğuna göre toplam zayıf hidrojen bağı sayısı kaçtır?"
+  answer={460}
+  tolerance={0.1}
+  unit="H-bağı"
+  hint="C = G = 60 ise A = T = 200 - 60 = 140 baz çifti vardır. H = 2(AT) + 3(GC) formülünü uygula."
+  explanation="60 adet G≡C çiftinden 60 × 3 = 180, kalan 140 adet A=T çiftinden 140 × 2 = 280 bağ gelir. Toplam 180 + 280 = 460 hidrojen bağı bulunur."
+/>
+
+## Özet
+
+- **Nükleotitler**, fosfat, beş karbonlu şeker (deoksiriboz veya riboz) ve azotlu organik bazdan oluşur; aynı iplikte **fosfodiester bağlarıyla** $5' \to 3'$ yönünde birleşir.
+- **DNA çift sarmalı** antiparalel ($5' \to 3'$ karşısında $3' \to 5'$) iki iplikten oluşur; **Chargaff kuralına** göre $\text{A}=\text{T}$ (2 hidrojen bağı) ve $\text{G}\equiv\text{C}$ (3 hidrojen bağı) eşleşir.
+- **%GC oranı** arttıkça baz çifti başına hidrojen bağı sayısı ve DNA'nın erime sıcaklığı ($T_m$) yükselir; bir sonraki derste bu çift sarmalın hücre bölünmesi öncesinde nasıl kusursuzca kopyalandığını inceleyeceğiz.

@@ -1,0 +1,257 @@
+---
+// Endokrin Geri Bildirim Döngüsü: Negatif Geri Bildirim (TRH-TSH-Tiroksin + İyot Eksikliği/Guatr) ve Pozitif Geri Bildirim (Oksitosin)
+---
+
+<ab-feedbk class="widget">
+  <div class="widget-header">🔄 Simülasyon: Negatif ve Pozitif Geri Bildirim Döngüleri (Guatr Modeli)</div>
+  <div class="widget-body">
+    <canvas aria-label="Hipotalamus, hipofiz ve tiroit arasındaki negatif geri bildirim ve oksitosin pozitif geri bildirim döngüsü"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-mode="neg">⚖️ Negatif Geri Bildirim (Tiroksin)</button>
+        <button type="button" class="btn-secondary" data-mode="guatr">⚠️ İyot Eksikliği (Basit Guatr)</button>
+        <button type="button" class="btn-secondary" data-mode="pos">📈 Pozitif Geri Bildirim (Oksitosin)</button>
+      </div>
+      <div class="control">
+        <label>Başlangıç Uyarısı / İhtiyaç <output data-for="drive" data-unit="%"></output></label>
+        <input type="range" name="drive" min="20" max="100" step="5" value="60" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Mekanizma: <b data-r="mech">Negatif Geri Bildirim</b></span>
+      <span class="readout">Hipofiz (TSH / Oksitosin): <b data-r="pit">Normal</b></span>
+      <span class="readout">Hedef Hormon / Tepki: <b data-r="target">Tiroksin Dengede</b></span>
+      <span class="readout">Klinik Durum: <b data-r="status">Homeostazi Korunuyor ✓</b></span>
+    </div>
+    <p class="sim-note"><b>Negatif geri bildirimde</b> artan tiroksin, hipotalamus ve hipofizi baskılayarak dengeyi korur. <b>İyot eksikliğinde</b> tiroksin üretilemediği için fren kalkar, aşırı <b>TSH</b> tiroit bezini büyüterek <b>basit guatra</b> yol açar. <b>Pozitif geri bildirimde</b> (oksitosin) ise sonuç, uyarıyı daha da şiddetlendirir.</p>
+  </div>
+</ab-feedbk>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors, arrow } from '../../scripts/canvas';
+
+  class AbFeedbk extends HTMLElement {
+    private rafId = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const driveIn = bindRange(this, 'drive', () => draw(), 0);
+
+      let cv = fitCanvas(canvas, 0.52);
+      let mode: 'neg' | 'guatr' | 'pos' = 'neg';
+      let animT = 0;
+
+      const modeBtns = this.querySelectorAll<HTMLButtonElement>('[data-mode]');
+      const updateModeUI = () => {
+        modeBtns.forEach((b) => {
+          b.style.outline = b.dataset.mode === mode ? '2px solid var(--primary)' : 'none';
+        });
+        draw();
+      };
+
+      modeBtns.forEach((b) => {
+        b.addEventListener('click', () => {
+          mode = b.dataset.mode as typeof mode;
+          updateModeUI();
+        });
+      });
+
+      const drawBox = (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        title: string,
+        sub: string,
+        stroke: string,
+        c: ReturnType<typeof themeColors>,
+        swell = 0,
+      ) => {
+        ctx.save();
+        ctx.fillStyle = c.bg;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = swell > 0 ? 3 : 2;
+        ctx.beginPath();
+        ctx.roundRect(x - swell, y - swell * 0.6, w + swell * 2, h + swell * 1.2, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(title, x + w / 2, y + h * 0.36);
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '10.5px system-ui';
+        ctx.fillText(sub, x + w / 2, y + h * 0.68);
+        ctx.restore();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 14;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+        const drive = driveIn();
+        const cx = W * 0.44;
+        const bw = Math.min(200, W * 0.32);
+        const bh = 46;
+
+        const y1 = pad + 24;
+        const y2 = H * 0.42;
+        const y3 = H - pad - bh - 20;
+
+        if (mode === 'neg' || mode === 'guatr') {
+          const isGuatr = mode === 'guatr';
+          const tshLevel = isGuatr ? Math.min(100, drive * 1.45) : Math.max(25, drive * 0.65);
+          const thyroxineLevel = isGuatr ? 12 : Math.min(95, drive * 0.95);
+          const swell = isGuatr ? 8 + Math.sin(animT * 3) * 2.5 : 0;
+
+          // 3 endocrine nodes
+          drawBox(ctx, cx - bw / 2, y1, bw, bh, 'Hipotalamus', 'Salgı: TRH', c.primary, c);
+          drawBox(ctx, cx - bw / 2, y2, bw, bh, 'Ön Hipofiz Bezi', `Salgı: TSH (${Math.round(tshLevel)}%)`, c.primary, c);
+          drawBox(
+            ctx,
+            cx - bw / 2,
+            y3,
+            bw,
+            bh,
+            isGuatr ? 'Tiroit Bezi (ŞİŞMİŞ — GUATR!)' : 'Tiroit Bezi',
+            isGuatr ? 'İyot YOK → Tiroksin Çok Düşük!' : `Salgı: Tiroksin (${Math.round(thyroxineLevel)}%)`,
+            isGuatr ? c.danger : c.success,
+            c,
+            swell,
+          );
+
+          // Downward excitatory arrows
+          arrow(ctx, cx, y1 + bh + 4, cx, y2 - 4, c.primary, 'TRH (+)', 2.4);
+          arrow(ctx, cx, y2 + bh + 4, cx, y3 - 4 - swell * 0.6, isGuatr ? c.danger : c.primary, isGuatr ? 'AŞIRI TSH!' : 'TSH (+)', isGuatr ? 3.5 : 2.4);
+
+          // Animated flow dots downward
+          const dotY1 = y1 + bh + 6 + ((animT * 32) % (y2 - y1 - bh - 12));
+          ctx.fillStyle = c.primary;
+          ctx.beginPath(); ctx.arc(cx, dotY1, 3.5, 0, Math.PI * 2); ctx.fill();
+
+          const dotY2 = y2 + bh + 6 + ((animT * (isGuatr ? 58 : 32)) % (y3 - y2 - bh - 12));
+          ctx.fillStyle = isGuatr ? c.danger : c.primary;
+          ctx.beginPath(); ctx.arc(cx, dotY2, isGuatr ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill();
+
+          // Negative feedback loop on the right
+          const loopX = cx + bw / 2 + 54;
+          ctx.save();
+          ctx.strokeStyle = isGuatr ? c.muted : c.danger;
+          ctx.lineWidth = isGuatr ? 1.5 : 2.6;
+          if (isGuatr) ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          ctx.moveTo(cx + bw / 2 + swell, y3 + bh / 2);
+          ctx.lineTo(loopX, y3 + bh / 2);
+          ctx.lineTo(loopX, y1 + bh / 2);
+          ctx.lineTo(cx + bw / 2 + 8, y1 + bh / 2);
+          ctx.stroke();
+
+          // Branch to pituitary
+          ctx.beginPath();
+          ctx.moveTo(loopX, y2 + bh / 2);
+          ctx.lineTo(cx + bw / 2 + 8, y2 + bh / 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Feedback blunt/inhibition markers
+          ctx.fillStyle = isGuatr ? c.muted : c.danger;
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'left';
+          ctx.fillText(
+            isGuatr ? '✗ Negatif Fren KESİLDİ!' : '⊖ Negatif Geri Bildirim',
+            loopX + 8,
+            y2 + bh / 2 - 8,
+          );
+          ctx.font = '10px system-ui';
+          ctx.fillStyle = c.muted;
+          ctx.fillText(
+            isGuatr ? '(Tiroksin yok, TSH durmuyor)' : '(Yüksek tiroksin TRH/TSH\'ı baskılar)',
+            loopX + 8,
+            y2 + bh / 2 + 8,
+          );
+
+          // Readouts
+          out('mech').textContent = isGuatr ? 'Negatif Fren Bozulmuş' : 'Negatif Geri Bildirim';
+          out('pit').textContent = isGuatr ? `Çok Yüksek TSH (%${Math.round(tshLevel)})` : `Dengeli TSH (%${Math.round(tshLevel)})`;
+          out('target').textContent = isGuatr ? 'Tiroksin Çok Düşük (%12)' : `Tiroksin Dengede (%${Math.round(thyroxineLevel)})`;
+          out('status').textContent = isGuatr ? 'Basit Guatr (Tiroit Büyümesi) ⚠️' : 'Homeostazi Korunuyor ✓';
+        } else {
+          // Positive Feedback: Oxytocin loop
+          const amp = Math.min(100, drive + 20 + Math.sin(animT * 2.5) * 12);
+          drawBox(ctx, cx - bw / 2, y1, bw, bh, 'Hipotalamus → Arka Hipofiz', `Oksitosin Salgısı (%${Math.round(amp)})`, c.accent, c);
+          drawBox(ctx, cx - bw / 2, y2, bw, bh, 'Rahim Düz Kasları', 'Kasılma Şiddeti Artar', c.danger, c);
+          drawBox(ctx, cx - bw / 2, y3, bw, bh, 'Rahim Ağzı Gerilme Reseptörü', 'Beyne Daha Güçlü Sinir İmpulsu', c.primary, c);
+
+          arrow(ctx, cx, y1 + bh + 4, cx, y2 - 4, c.accent, 'Oksitosin (+)', 2.8);
+          arrow(ctx, cx, y2 + bh + 4, cx, y3 - 4, c.danger, 'Gerilme Artar (+)', 2.8);
+
+          // Positive loop on right
+          const loopX = cx + bw / 2 + 54;
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.moveTo(cx + bw / 2, y3 + bh / 2);
+          ctx.lineTo(loopX, y3 + bh / 2);
+          ctx.lineTo(loopX, y1 + bh / 2);
+          ctx.lineTo(cx + bw / 2 + 8, y1 + bh / 2);
+          ctx.stroke();
+
+          // Moving green pulse along positive loop
+          const p = (animT * 0.45) % 1;
+          const py = y3 + bh / 2 - p * (y3 - y1);
+          ctx.fillStyle = c.success;
+          ctx.beginPath(); ctx.arc(loopX, py, 4.5, 0, Math.PI * 2); ctx.fill();
+
+          ctx.fillStyle = c.success;
+          ctx.font = 'bold 11px system-ui';
+          ctx.textAlign = 'left';
+          ctx.fillText('⊕ Pozitif Geri Bildirim', loopX + 8, y2 + bh / 2 - 8);
+          ctx.font = '10px system-ui';
+          ctx.fillStyle = c.muted;
+          ctx.fillText('(Doğum gerçekleşene kadar artar!)', loopX + 8, y2 + bh / 2 + 8);
+
+          out('mech').textContent = 'Pozitif Geri Bildirim (Kartopu Etkisi)';
+          out('pit').textContent = `Artan Oksitosin (%${Math.round(amp)})`;
+          out('target').textContent = 'Kasılmalar Giderek Şiddetlenir';
+          out('status').textContent = 'Doğum Gerçekleşince Döngü Biter';
+        }
+      };
+
+      const tick = () => {
+        animT += 0.03;
+        draw();
+        this.rafId = requestAnimationFrame(tick);
+      };
+
+      updateModeUI();
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      this.rafId = requestAnimationFrame(tick);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.rafId);
+    }
+  }
+
+  if (!customElements.get('ab-feedbk')) customElements.define('ab-feedbk', AbFeedbk);
+</script>
+
+<style>
+  ab-feedbk { display: block; }
+  .btn-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

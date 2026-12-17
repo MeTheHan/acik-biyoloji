@@ -1,0 +1,276 @@
+---
+// Calvin Döngüsü (Işıktan Bağımsız Tepkimeler): 6 CO2 + 18 ATP + 12 NADPH -> 1 Glikoz
+---
+
+<ab-calvin class="widget">
+  <div class="widget-header">🔄 Simülasyon: Calvin Döngüsü Stokiometrisi (6 CO₂ + 18 ATP + 12 NADPH → 1 Glikoz)</div>
+  <div class="widget-body">
+    <canvas aria-label="Calvin döngüsünün üç evresi: Karbon Tutulması, İndirgenme ve RuBP Yenilenmesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Giren CO₂ Molekülü <output data-for="co2" data-unit="adet"></output></label>
+        <input type="range" name="co2" min="0" max="12" step="1" value="6" />
+      </div>
+      <div class="control">
+        <label>ATP / NADPH Arzı <output data-for="energy" data-unit="%"></output></label>
+        <input type="range" name="energy" min="0" max="100" step="5" value="100" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-preset="3,100">🧪 1 Net G3P (3 CO₂)</button>
+        <button type="button" class="btn-secondary" data-preset="6,100">🍬 1 Glikoz (6 CO₂)</button>
+        <button type="button" class="btn-secondary" data-preset="6,0">🌑 ATP/NADPH Yok</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Harcanan: <b data-r="cost">18 ATP · 12 NADPH</b></span>
+      <span class="readout">Net G3P (3C): <b data-r="g3p">2,0</b> adet</span>
+      <span class="readout">Glikoz (C₆H₁₂O₆): <b data-r="glc">1,00</b> mol</span>
+    </div>
+    <p class="sim-note">Calvin döngüsü doğrudan ışığı soğurmaz; ancak <b>ışığa bağımlı tepkimelerden gelen ATP ve NADPH</b> kesildiği anda döngü saniyeler içinde durur!</p>
+  </div>
+</ab-calvin>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbCalvin extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const co2Slider = this.querySelector<HTMLInputElement>('input[name="co2"]')!;
+      const enSlider = this.querySelector<HTMLInputElement>('input[name="energy"]')!;
+      const co2In = bindRange(this, 'co2', () => draw(), 0);
+      const enIn = bindRange(this, 'energy', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.50);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const [cVal, eVal] = b.dataset.preset!.split(',');
+          co2Slider.value = cVal;
+          enSlider.value = eVal;
+          co2Slider.dispatchEvent(new Event('input'));
+          enSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const drawNode = (
+        ctx: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        title: string,
+        sub: string,
+        accent: string,
+        c: ReturnType<typeof themeColors>,
+      ) => {
+        ctx.save();
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x - w / 2, y - h / 2, w, h, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, x, y - 4);
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.fillText(sub, x, y + 11);
+        ctx.restore();
+      };
+
+      const drawArcArrow = (
+        ctx: CanvasRenderingContext2D,
+        cx: number,
+        cy: number,
+        r: number,
+        a1: number,
+        a2: number,
+        color: string,
+        active: boolean,
+      ) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = active ? 3.2 : 1.6;
+        if (!active) ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, a1, a2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const ex = cx + Math.cos(a2) * r;
+        const ey = cy + Math.sin(a2) * r;
+        const tan = a2 + Math.PI / 2;
+        const hs = 8;
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(ex - hs * Math.cos(tan - 0.45), ey - hs * Math.sin(tan - 0.45));
+        ctx.lineTo(ex - hs * Math.cos(tan + 0.45), ey - hs * Math.sin(tan + 0.45));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const co2Req = co2In();
+        const energyPct = enIn() / 100;
+        // Tam kapasitede 12 CO2 için 36 ATP, 24 NADPH mevcut kabul edelim;
+        // ancak enerji arzı seçilen CO2'nin işlenebilme oranını sınırlar.
+        const maxCO2ByEnergy = 12 * energyPct;
+        const effectiveCO2 = Math.min(co2Req, maxCO2ByEnergy);
+
+        const usedATP = effectiveCO2 * 3;
+        const usedNADPH = effectiveCO2 * 2;
+        const pga = effectiveCO2 * 2;
+        const totalG3P = effectiveCO2 * 2;
+        const netG3P = effectiveCO2 / 3;
+        const regenG3P = totalG3P - netG3P;
+        const glucose = effectiveCO2 / 6;
+
+        const running = effectiveCO2 > 0.05;
+        const cx = W * 0.44;
+        const cy = H * 0.52;
+        const R = Math.min(W * 0.24, H * 0.34);
+
+        // Döngü yayları (3 evre)
+        drawArcArrow(ctx, cx, cy, R, -Math.PI * 0.44, Math.PI * 0.14, '#2f9e44', running);
+        drawArcArrow(ctx, cx, cy, R, Math.PI * 0.22, Math.PI * 0.80, '#1971c2', running);
+        drawArcArrow(ctx, cx, cy, R, Math.PI * 0.88, Math.PI * 1.46, '#e67700', running);
+
+        // Merkez etiket
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('CALVIN DÖNGÜSÜ', cx, cy - 8);
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.fillText('(Kloroplast Stroması)', cx, cy + 7);
+        ctx.fillStyle = running ? '#2f9e44' : '#e03131';
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.fillText(
+          !running
+            ? '⏸ Döngü Durdu'
+            : co2Req > maxCO2ByEnergy + 0.05
+              ? '⚠ ATP/NADPH Sınırlı'
+              : '✓ Aktif Karbon Özümleme',
+          cx,
+          cy + 23,
+        );
+
+        // 3 ana düğüm
+        const nW = Math.min(128, W * 0.23);
+        const nH = 38;
+        drawNode(
+          ctx,
+          cx,
+          cy - R,
+          nW,
+          nH,
+          '1. Karbon Tutulması',
+          `RuBisCO · ${fmt(effectiveCO2, 1)} CO₂ + RuBP`,
+          '#2f9e44',
+          c,
+        );
+        drawNode(
+          ctx,
+          cx + R * 0.92,
+          cy + R * 0.55,
+          nW,
+          nH,
+          '2. İndirgenme',
+          `${fmt(pga, 1)} 3-PGA → ${fmt(totalG3P, 1)} G3P`,
+          '#1971c2',
+          c,
+        );
+        drawNode(
+          ctx,
+          cx - R * 0.92,
+          cy + R * 0.55,
+          nW,
+          nH,
+          '3. RuBP Yenilenmesi',
+          `${fmt(regenG3P, 1)} G3P → ${fmt(effectiveCO2, 1)} RuBP`,
+          '#e67700',
+          c,
+        );
+
+        // Evre enerji etiketleri
+        ctx.font = 'bold 10px system-ui, sans-serif';
+        ctx.fillStyle = '#1971c2';
+        ctx.textAlign = 'center';
+        ctx.fillText(`-${fmt(effectiveCO2 * 2, 1)} ATP, -${fmt(usedNADPH, 1)} NADPH`, cx + R * 0.95, cy + R * 0.55 + 30);
+
+        ctx.fillStyle = '#e67700';
+        ctx.fillText(`-${fmt(effectiveCO2 * 1, 1)} ATP`, cx - R * 0.95, cy + R * 0.55 + 30);
+
+        // Sağ tarafta Net Çıktı Kutusu
+        const boxX = Math.max(cx + R + 66, W * 0.72);
+        const boxW = Math.max(110, W - boxX - 14);
+        const boxY = 24;
+        const boxH = H - 48;
+
+        if (boxW >= 95) {
+          ctx.fillStyle = c.surface;
+          ctx.strokeStyle = c.border;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(boxX, boxY, boxW, boxH, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Net Sentez', boxX + boxW / 2, boxY + 20);
+
+          const barMax = boxH - 96;
+          const fillRatio = Math.min(1, glucose / 2);
+          const bx = boxX + boxW * 0.32;
+          const bw = boxW * 0.36;
+          const by = boxY + 34;
+
+          ctx.fillStyle = c.border;
+          ctx.fillRect(bx, by, bw, barMax);
+          ctx.fillStyle = '#2f9e44';
+          ctx.fillRect(bx, by + barMax * (1 - fillRatio), bw, barMax * fillRatio);
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.fillText(`${fmt(glucose, 2)} Glikoz`, boxX + boxW / 2, by + barMax + 20);
+          ctx.fillStyle = c.muted;
+          ctx.font = '10px system-ui, sans-serif';
+          ctx.fillText(`(${fmt(netG3P, 1)} net G3P)`, boxX + boxW / 2, by + barMax + 35);
+          ctx.fillText('1 Glikoz = 2 G3P', boxX + boxW / 2, by + barMax + 49);
+        }
+
+        out('cost').textContent = `${fmt(usedATP, 1)} ATP · ${fmt(usedNADPH, 1)} NADPH`;
+        out('g3p').textContent = fmt(netG3P, 1);
+        out('glc').textContent = fmt(glucose, 2);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.50);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('ab-calvin')) customElements.define('ab-calvin', AbCalvin);
+</script>
+
+<style>
+  ab-calvin { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

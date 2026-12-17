@@ -1,0 +1,218 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Biyoloji Araçları & Çözücü" description="DNA–mRNA–Amino Asit çevirici, Chargaff baz oranı, Hardy–Weinberg, mikroskop boyut dönüştürücü ve adım adım genetik/solunum çözücü.">
+  <div class="container">
+    <h1>🧬 Biyoloji Araçları ve Hesaplayıcılar</h1>
+    <p class="lead">Genetik, moleküler biyoloji, mikroskopi ve ekolojide en sık kullanılan dönüşümler ve adım adım çözücüler — hepsi tek sayfada.</p>
+
+    <div class="conv-grid">
+      <section class="card conv">
+        <h2>🧬 DNA → mRNA → Amino Asit</h2>
+        <div class="field"><label>Kalıp DNA (3'→5')</label><input type="text" id="dna-in" value="TACGGCATGATT" /></div>
+        <div class="out-box" id="dna-out">mRNA: AUG-CCG-UAC-UAA → Met–Pro–Tyr–DUR</div>
+      </section>
+
+      <section class="card conv">
+        <h2>🔗 Chargaff DNA Baz Oranı</h2>
+        <div class="field"><label>Adenin (%A)</label><input type="number" min="1" max="49" step="0.5" id="ch-a" value="22" /></div>
+        <div class="out-box" id="ch-out">%A = 22 · %T = 22 · %G = 28 · %C = 28</div>
+      </section>
+
+      <section class="card conv">
+        <h2>🔬 Mikroskop Büyütme & Boyut</h2>
+        <div class="field"><label>Görüntü (mm)</label><input type="number" step="any" id="mic-img" value="40" /></div>
+        <div class="field"><label>Büyütme (×)</label><input type="number" step="any" id="mic-mag" value="400" /></div>
+        <div class="out-box" id="mic-out">Gerçek boyut = 0,10 mm = 100 µm = 100.000 nm</div>
+      </section>
+
+      <section class="card conv">
+        <h2>⚖️ Hardy–Weinberg Dengesi</h2>
+        <div class="field"><label>Baskın Alel (p)</label><input type="number" min="0" max="1" step="0.05" id="hw-p" value="0.7" /></div>
+        <div class="out-box" id="hw-out">q = 0,30 · AA = %49 · Aa = %42 · aa = %9</div>
+      </section>
+
+      <section class="card conv">
+        <h2>⚡ Solunum ATP Hesaplayıcı</h2>
+        <div class="field"><label>Glikoz Sayısı</label><input type="number" min="1" max="100" id="atp-g" value="2" /></div>
+        <div class="out-box" id="atp-out">Oksijenli: ~64 ATP · Fermantasyon: 4 ATP</div>
+      </section>
+
+      <section class="card conv">
+        <h2>🌿 Enerji Piramidi (%10 Kuralı)</h2>
+        <div class="field"><label>Üretici (kcal)</label><input type="number" min="100" step="100" id="eco-e" value="10000" /></div>
+        <div class="out-box" id="eco-out">1. Tüketici: 1.000 · 2. Tüketici: 100 · 3. Tüketici: 10 kcal</div>
+      </section>
+    </div>
+
+    <section class="solver-section">
+      <h2>🧠 Adım Adım Biyoloji Problem Çözücü</h2>
+      <p class="lead">Parametreleri değiştir, biyolojik çözüm adımlarını anında gör.</p>
+
+      <div class="solver-grid">
+        <div class="card solver">
+          <h3>1. Monohibrit Punnett Çaprazlaması</h3>
+          <div class="row2">
+            <label>Anne <select id="pun-m"><option value="AA">AA</option><option value="Aa" selected>Aa</option><option value="aa">aa</option></select></label>
+            <label>Baba <select id="pun-f"><option value="AA">AA</option><option value="Aa" selected>Aa</option><option value="aa">aa</option></select></label>
+          </div>
+          <div class="steps-box" id="pun-out"></div>
+        </div>
+
+        <div class="card solver">
+          <h3>2. Bakteri Üstel Bölünme (N = N₀ · 2ⁿ)</h3>
+          <div class="row3">
+            <label>Başlangıç (N₀) <input type="number" min="1" id="bac-n0" value="10" /></label>
+            <label>Bölünme (dk) <input type="number" min="1" id="bac-t" value="20" /></label>
+            <label>Süre (dk) <input type="number" min="0" id="bac-tot" value="120" /></label>
+          </div>
+          <div class="steps-box" id="bac-out"></div>
+        </div>
+
+        <div class="card solver">
+          <h3>3. DNA Hidrojen Bağı Hesaplayıcı</h3>
+          <div class="row2">
+            <label>Toplam Nükleotit <input type="number" min="4" step="2" id="hb-tot" value="200" /></label>
+            <label>Guanin (G) Sayısı <input type="number" min="0" id="hb-g" value="40" /></label>
+          </div>
+          <div class="steps-box" id="hb-out"></div>
+        </div>
+
+        <div class="card solver">
+          <h3>4. Kalp Debisi (CO = HR × SV)</h3>
+          <div class="row2">
+            <label>Nabız (atım/dk) <input type="number" min="30" max="220" id="co-hr" value="72" /></label>
+            <label>Atım Hacmi (mL) <input type="number" min="20" max="150" id="co-sv" value="70" /></label>
+          </div>
+          <div class="steps-box" id="co-out"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const fmt = (v: number, d = 2) => String(Number(v.toFixed(d))).replace('.', ',');
+
+  const CODONS: Record<string, string> = {
+    AUG: 'Met', UUU: 'Phe', UUC: 'Phe', UUA: 'Leu', UUG: 'Leu', CCU: 'Pro', CCC: 'Pro', CCA: 'Pro', CCG: 'Pro',
+    UAU: 'Tyr', UAC: 'Tyr', GCU: 'Ala', GCC: 'Ala', GCA: 'Ala', GCG: 'Ala', GGU: 'Gly', GGC: 'Gly', GGA: 'Gly', GGG: 'Gly',
+    UAA: 'DUR', UAG: 'DUR', UGA: 'DUR', AAA: 'Lys', AAG: 'Lys', GAA: 'Glu', GAG: 'Glu', UGU: 'Cys', UGC: 'Cys',
+  };
+  const comp: Record<string, string> = { A: 'U', T: 'A', G: 'C', C: 'G' };
+  const updateDna = () => {
+    const raw = (document.getElementById('dna-in') as HTMLInputElement).value.toUpperCase().replace(/[^ATGC]/g, '');
+    const out = document.getElementById('dna-out')!;
+    if (raw.length < 3) { out.textContent = 'En az 3 baz (A, T, G, C) gir.'; return; }
+    const mrna = [...raw].map((b) => comp[b] || '?').join('');
+    const trips = mrna.match(/.{1,3}/g) || [];
+    const aas = trips.filter((t) => t.length === 3).map((t) => CODONS[t] || 'AA');
+    out.textContent = `mRNA: ${trips.join('-')} → ${aas.join('–')}`;
+  };
+  document.getElementById('dna-in')!.addEventListener('input', updateDna);
+  updateDna();
+
+  const updateCh = () => {
+    const a = Math.max(1, Math.min(49, parseFloat((document.getElementById('ch-a') as HTMLInputElement).value) || 25));
+    const g = 50 - a;
+    document.getElementById('ch-out')!.textContent = `%A = ${fmt(a, 1)} · %T = ${fmt(a, 1)} · %G = ${fmt(g, 1)} · %C = ${fmt(g, 1)}`;
+  };
+  document.getElementById('ch-a')!.addEventListener('input', updateCh);
+  updateCh();
+
+  const updateMic = () => {
+    const img = parseFloat((document.getElementById('mic-img') as HTMLInputElement).value) || 0;
+    const mag = parseFloat((document.getElementById('mic-mag') as HTMLInputElement).value) || 1;
+    const mm = img / mag;
+    document.getElementById('mic-out')!.textContent = `Gerçek boyut = ${fmt(mm, 3)} mm = ${fmt(mm * 1000, 1)} µm = ${Math.round(mm * 1e6).toLocaleString('tr-TR')} nm`;
+  };
+  ['mic-img', 'mic-mag'].forEach((id) => document.getElementById(id)!.addEventListener('input', updateMic));
+  updateMic();
+
+  const updateHw = () => {
+    const p = Math.max(0, Math.min(1, parseFloat((document.getElementById('hw-p') as HTMLInputElement).value) || 0.5));
+    const q = 1 - p;
+    document.getElementById('hw-out')!.textContent = `q = ${fmt(q, 2)} · AA = %${fmt(p * p * 100, 1)} · Aa = %${fmt(2 * p * q * 100, 1)} · aa = %${fmt(q * q * 100, 1)}`;
+  };
+  document.getElementById('hw-p')!.addEventListener('input', updateHw);
+  updateHw();
+
+  const updateAtp = () => {
+    const g = Math.max(1, parseInt((document.getElementById('atp-g') as HTMLInputElement).value) || 1);
+    document.getElementById('atp-out')!.textContent = `Oksijenli Solunum: ~${g * 32} ATP · Fermantasyon: ${g * 2} ATP (${g * 6} CO₂ / 0 CO₂ laktik)`;
+  };
+  document.getElementById('atp-g')!.addEventListener('input', updateAtp);
+  updateAtp();
+
+  const updateEco = () => {
+    const e = Math.max(1, parseFloat((document.getElementById('eco-e') as HTMLInputElement).value) || 10000);
+    document.getElementById('eco-out')!.textContent = `1. Tüketici: ${fmt(e * 0.1, 0)} · 2. Tüketici: ${fmt(e * 0.01, 0)} · 3. Tüketici: ${fmt(e * 0.001, 1)} kcal`;
+  };
+  document.getElementById('eco-e')!.addEventListener('input', updateEco);
+  updateEco();
+
+  const solvePun = () => {
+    const m = (document.getElementById('pun-m') as HTMLSelectElement).value;
+    const f = (document.getElementById('pun-f') as HTMLSelectElement).value;
+    const c: Record<string, number> = { AA: 0, Aa: 0, aa: 0 };
+    for (const a of m) for (const b of f) {
+      const k = [a, b].sort().join('');
+      c[k] = (c[k] || 0) + 1;
+    }
+    const dom = ((c.AA + c.Aa) / 4) * 100;
+    document.getElementById('pun-out')!.innerHTML =
+      `1. Genotip: <b>%${c.AA * 25} AA</b>, <b>%${c.Aa * 25} Aa</b>, <b>%${c.aa * 25} aa</b><br>2. Fenotip: <b>%${dom} Baskın</b> · <b>%${100 - dom} Çekinik</b>`;
+  };
+  ['pun-m', 'pun-f'].forEach((id) => document.getElementById(id)!.addEventListener('change', solvePun));
+  solvePun();
+
+  const solveBac = () => {
+    const n0 = parseFloat((document.getElementById('bac-n0') as HTMLInputElement).value) || 1;
+    const t = Math.max(1, parseFloat((document.getElementById('bac-t') as HTMLInputElement).value) || 20);
+    const tot = Math.max(0, parseFloat((document.getElementById('bac-tot') as HTMLInputElement).value) || 0);
+    const n = Math.floor(tot / t);
+    const N = n0 * Math.pow(2, Math.min(n, 30));
+    document.getElementById('bac-out')!.innerHTML =
+      `1. Bölünme sayısı: n = ${tot} / ${t} = <b>${n}</b><br>2. Son popülasyon: N = ${n0} × 2^${n} = <b>${Math.round(N).toLocaleString('tr-TR')} bakteri</b>`;
+  };
+  ['bac-n0', 'bac-t', 'bac-tot'].forEach((id) => document.getElementById(id)!.addEventListener('input', solveBac));
+  solveBac();
+
+  const solveHb = () => {
+    const tot = Math.max(4, parseInt((document.getElementById('hb-tot') as HTMLInputElement).value) || 200);
+    const g = Math.max(0, parseInt((document.getElementById('hb-g') as HTMLInputElement).value) || 40);
+    const out = document.getElementById('hb-out')!;
+    if (2 * g > tot) { out.innerHTML = 'Hata: 2G toplam nükleotitten büyük olamaz!'; return; }
+    const a = (tot - 2 * g) / 2;
+    const hb = 2 * a + 3 * g;
+    out.innerHTML = `1. A = T = <b>${a}</b>, G = C = <b>${g}</b><br>2. Zayıf H-Bağı = 2A + 3G = 2(${a}) + 3(${g}) = <b>${hb} hidrojen bağı</b>`;
+  };
+  ['hb-tot', 'hb-g'].forEach((id) => document.getElementById(id)!.addEventListener('input', solveHb));
+  solveHb();
+
+  const solveCo = () => {
+    const hr = parseFloat((document.getElementById('co-hr') as HTMLInputElement).value) || 72;
+    const sv = parseFloat((document.getElementById('co-sv') as HTMLInputElement).value) || 70;
+    const ml = hr * sv;
+    document.getElementById('co-out')!.innerHTML =
+      `1. Kalp Debisi: CO = ${hr} × ${sv} = <b>${ml.toLocaleString('tr-TR')} mL/dk</b><br>2. Litre cinsinden: <b>${fmt(ml / 1000, 2)} L/dk</b> (Günde ~${fmt((ml * 1440) / 1000, 0)} L!)`;
+  };
+  ['co-hr', 'co-sv'].forEach((id) => document.getElementById(id)!.addEventListener('input', solveCo));
+  solveCo();
+</script>
+
+<style>
+  .conv-grid, .solver-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+  .conv, .solver { padding: 1.2rem; }
+  .conv h2, .solver h3 { margin: 0 0 0.8rem; font-size: 1.05rem; }
+  .field { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; margin-bottom: 0.5rem; }
+  .field label { font-size: 0.9rem; color: var(--text-muted); }
+  .field input, .row2 input, .row2 select, .row3 input { width: 135px; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+  .row2, .row3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin-bottom: 0.7rem; }
+  .row3 { grid-template-columns: repeat(3, 1fr); }
+  .row2 label, .row3 label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--text-muted); }
+  .row2 input, .row2 select, .row3 input { width: 100%; }
+  .out-box, .steps-box { margin-top: 0.6rem; padding: 0.65rem 0.85rem; border-radius: 10px; background: var(--primary-soft); color: var(--text); font-size: 0.9rem; line-height: 1.55; }
+  .solver-section { margin-top: 2.5rem; }
+</style>

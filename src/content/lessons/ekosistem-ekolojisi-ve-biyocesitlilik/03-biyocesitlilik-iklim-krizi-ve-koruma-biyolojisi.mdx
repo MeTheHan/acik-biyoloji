@@ -1,0 +1,157 @@
+---
+title: "Biyoçeşitlilik, İklim Krizi ve Koruma Biyolojisi"
+description: "Biyoçeşitliliğin üç düzeyi, kilit taşı türler ve trofik çağlayan (deniz samuru–kelp ormanı), habitat parçalanması, küresel iklim krizi ve sürdürülebilir koruma stratejileri."
+unit: ekosistem-ekolojisi-ve-biyocesitlilik
+order: 3
+duration: 20
+level: İleri
+objectives:
+  - "Biyoçeşitliliğin genetik çeşitlilik, tür çeşitliliği ve ekosistem çeşitliliği düzeylerini ayırt etmek"
+  - "Kilit taşı türlerin (örneğin deniz samuru) yokluğunda ortaya çıkan trofik çağlayan etkisini analiz etmek"
+  - "Habitat parçalanması, istilacı türler, aşırı avlanma ve iklim krizi karşısında ekolojik koridorlar ve sürdürülebilir koruma stratejilerini değerlendirmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import BiodiversitySim from '../../../components/sims/BiodiversitySim.astro';
+
+## Tek bir su samuru türü yok olunca koca bir denizaltı ormanı nasıl çöle döner?
+
+Kuzey Pasifik kıyılarında dev su yosunlarının (*kelp*) oluşturduğu 30 metre boyundaki su altı ormanları yüzlerce balık, yengeç ve deniz kuşuna yuva olur. 18. ve 19. yüzyıllarda kürk ticareti yüzünden bu kıyılardaki **deniz samurları** (*Enhydra lutris*) neredeyse tükenene kadar avlandı. Kimse küçük, sevimli bir memelinin eksilmesinin tüm okyanus tabanını değiştireceğini tahmin etmiyordu. Oysa yalnızca birkaç yıl içinde dev kelp ormanları tamamen yok oldu ve yerini bomboş kayalık **"deniz kestanesi çöllerine"** bıraktı!
+
+Neden? Çünkü deniz samurları **deniz kestanelerinin** en önemli avcısıydı. Samurlar ortadan kalkınca deniz kestanelerinin sayısı patladı ve kestaneler kelp yosunlarının köklerini kemirerek tüm su altı ormanını biçti. Bir üst trofik basamaktaki **kilit taşı türün** eksilmesinin besin zincirinde aşağı doğru dalga dalga çöküş yaratmasına **trofik çağlayan (trophic cascade)** diyoruz. Bu çarpıcı örnek bize **biyoçeşitliliğin** yalnızca "estetik bir doğa süsü" değil, gezegenin yaşam destek sisteminin omurgası olduğunu gösterir.
+
+### Biyoçeşitliliğin Üç Temel Düzeyi
+
+Biyoçeşitlilik denildiğinde çoğu kişi yalnızca tür sayısını düşünür; oysa koruma biyolojisi yaşam çeşitliliğini birbirine bağlı üç ölçekte ele alır:
+
+1. **Genetik Çeşitlilik:** Aynı türün bireyleri ve popülasyonları arasındaki alel (gen) farklılıklarıdır. Bir popülasyonda genetik çeşitlilik ne kadar yüksekse, yeni bir hastalığa veya iklim değişikliğine karşı hayatta kalma (adaptasyon) şansı o kadar artar.
+2. **Tür Çeşitliliği:** Belirli bir ekosistemde veya yeryüzünde bulunan farklı türlerin sayısı ve dağılımıdır. Yalnızca belirli bir coğrafyada yaşayan ve dünyanın başka hiçbir yerinde bulunmayan türlere **endemik tür** denir (Türkiye'nin Köyceğiz gölü çevresindeki *sığla ağacı* veya *Van kedisi* ve *Anadolu parsı* gibi). Türkiye, üç farklı iklim kuşağının kesişiminde yer aldığı için Avrupa kıtasının tamamına yakın bitki türüne ve 3.500'ün üzerinde endemik bitki türüne ev sahipliği yapar!
+3. **Ekosistem Çeşitliliği:** Mercan resifleri, sulak alanlar, bozkırlar, tropikal ormanlar ve alpin çayırlar gibi farklı yaşam ortamlarının ve bunların sunduğu **ekosistem hizmetlerinin** (su arıtma, tozlaşma, karbon depolama, sel önleme) bütünüdür.
+
+### Biyoçeşitliliğe Yönelik Başlıca Tehditler (HIPPO Kısaltması)
+
+Koruma biyologları, günümüzde yaşanan ve **Altıncı Kitlesel Yok Oluş** olarak adlandırılan hızlı tür kaybının beş temel insan kaynaklı nedenini özetler:
+
+| Tehdit Faktörü | Mekanizma ve Ekolojik Sonuç | Somut Örnek |
+| :--- | :--- | :--- |
+| **Habitat Kaybı ve Parçalanması** | En büyük tehdit! Kesintisiz ormanların otoyollar, barajlar ve tarım alanlarıyla küçük adacıklara bölünmesi; **kenar etkisinin** artması ve gen akışının kesilmesi | Amazon ormanlarının parçalanması, sulak alanların kurutulması |
+| **İstilacı (Yabancı) Türler** | Doğal avcısı olmayan yeni bir ekosisteme taşınan türlerin yerli türleri rekabet veya avlanma yoluyla yok etmesi | Akdeniz'de hızla yayılan **aslan balığı** ve **balon balığı** |
+| **Kirlilik (Pollution)** | Tarım ilaçları, ağır metaller, plastikler ve asit yağmurlarının besin ağlarını zehirlemesi | DDT ve cıva biyolojik birikimi, okyanus mikroplastikleri |
+| **Aşırı Kullanım (Overexploitation)** | Bir türün kendi kendini yenileme hızından daha hızlı avlanması veya toplanması | Aşırı ton balığı avcılığı, kaçak fildişi ve orkide (salep) sökümü |
+| **İklim Krizi** | Küresel sıcaklık artışı, okyanus asitlenmesi ($\text{CO}_2 + \text{H}_2\text{O} \to \text{H}_2\text{CO}_3$) ve aşırı hava olayları | Mercan resiflerinin beyazlaması, kutup buzullarının erimesi |
+
+### Koruma Biyolojisi: Çözüm Nasıl Tasarlanır?
+
+Modern koruma biyolojisi yalnızca "çit çekip beklemek" değildir; bilimsel verilere dayalı aktif yöntemler uygular:
+- **Yerinde Koruma (*In situ*):** Türleri kendi doğal ekosistemleri içinde koruma (milli parklar, biyosfer rezervleri, deniz koruma alanları). En etkili yöntemdir çünkü türlerin birlikte evrimleştiği tüm etkileşimleri yaşatır.
+- **Yer Dışında Koruma (*Ex situ*):** Nesli kritik tehlikedeki türlerin tohum bankaları, botanik bahçeleri ve üreme merkezlerinde güvenceye alınması.
+- **Ekolojik Koridorlar (Yaban Hayatı Köprüleri):** Parçalanmış habitat adacıklarını birbirine bağlayan yeşil geçitlerdir. Bu koridorlar sayesinde izole popülasyonlar arasında **gen akışı** yeniden sağlanır ve akraba evliliği (*inbreeding*) depresyonu önlenir.
+- **Ekolojik Ayak İzi ve Karbon Ayak İzi:** Bir bireyin veya toplumun tükettiği kaynakları üretmek ve oluşturduğu atıkları (özellikle $\text{CO}_2$'yi) absorbe etmek için gereken verimli kara ve su alanına **ekolojik ayak izi** denir. Dünya'nın biyolojik kapasitesi aşıldığında **ekolojik açık** oluşur.
+
+<Callout type="formul" title="Tür–Alan İlişkisi ve Okyanus Asitlenmesi">
+Ada biyocoğrafyası ve koruma biyolojisinde habitat alanı ($A$) ile destekleyebileceği tür sayısı ($S$) arasında üssel bir ilişki vardır:
+$$
+S = c \cdot A^z \qquad (z \approx 0{,}25\text{ – }0{,}35)
+$$
+Bu denklem çarpıcı bir sonuç verir: Bir ormanın alanını **%90 küçültürsen** ($A \to 0{,}1A$), uzun vadede türlerin yaklaşık **%50'si yok olur**! Ayrıca atmosferdeki fazla $\text{CO}_2$ okyanus suyunda çözünerek karbonik asit oluşturur ve mercanların kireç iskeletlerini eritir:
+$$
+\text{CO}_2 + \text{H}_2\text{O} \rightleftharpoons \text{H}_2\text{CO}_3 \rightleftharpoons \text{H}^+ + \text{HCO}_3^-
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda sık yapılan kavram yanılgısı: Küçük popülasyon girdabı">
+Habitat parçalanması yalnızca alanı küçültmekle kalmaz; küçük ve izole kalmış bir popülasyonda **genetik sürüklenme** ve **akraba evliliği** hızlanır. Genetik çeşitlilik azaldıkça üreme başarısı düşer, birey sayısı daha da küçülür ve popülasyon kendi kendini yok oluşa sürükleyen **yok oluş girdabına (extinction vortex)** girer! Bu yüzden parçalanmış ormanları **ekolojik koridorlarla** birleştirmek yaşamsaldır.
+</Callout>
+
+## Simülasyonla keşfet: Kilit taşı tür ve habitat parçalanması ekosistemi nasıl etkiler?
+
+Aşağıdaki etkileşimli biyoçeşitlilik simülasyonunda deniz samuru anahtarını ve habitat parçalanması sürgüsünü kullanarak 3 adımlı deneyi uygula:
+
+1. **Sağlıklı kelp ormanını incele:** **🦦 Kilit Taşı Tür (Deniz Samuru) VAR** modunda ve parçalanma %10 iken kelp örtüsünün %90'ın üzerinde, deniz kestanelerinin kontrol altında ve biyoçeşitliliğin çok yüksek olduğunu gör.
+2. **Trofik çağlayanı tetikle:** **❌ Deniz Samuru YOK** düğmesine tıkla. Kestanelerin aniden patladığını (%85+), dev kelp ormanının neredeyse sıfırlandığını ve ekosistemin **"Kestane Çölüne"** çöktüğünü gözlemle.
+3. **Habitat parçalanmasını test et:** Deniz samurunu yeniden **VAR** yap, ancak **Habitat Parçalanması** sürgüsünü %10'dan %80'e çek. Kırmızı bölünme çizgileri arttıkça kilit taşı tür mevcut olsa bile kelp örtüsünün ve biyoçeşitlilik indeksinin ciddi biçimde gerilediğini doğrula!
+
+<BiodiversitySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Bir ekosistemi korumak için tek bir önlem yetmez: Hem besin ağındaki **kilit taşı türleri** (avlanma yasağıyla) korumak hem de **habitat bütünlüğünü** (parçalanmayı önleyip ekolojik koridorlar kurarak) sürdürmek gerekir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Etkin Popülasyon Büyüklüğü (Ne) ve SLOSS Tartışması">
+Koruma genetiğinde bir popülasyonun üremeye fiilen katılan bireylerinin genetik eşdeğerine **etkin popülasyon büyüklüğü ($N_e$)** denir ve cinsiyet oranı dengesizse toplam sayıdan ($N$) çok daha küçüktür: $N_e = \dfrac{4 N_m N_f}{N_m + N_f}$ ($N_m$: üreyen erkek, $N_f$: üreyen dişi). Koruma alanı tasarımında ise **SLOSS** (*Single Large or Several Small*) ilkesi tartışılır: Tek bir büyük park geniş alan isteyen tepe avcıları (ayı, kurt) korur ve kenar etkisini azaltırken, birbirine koridorlarla bağlı birkaç rezerv tek bir salgın hastalık veya yangında tüm türün silinmesini önler.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Etkin popülasyon büyüklüğünün hesaplanması">
+Koruma altındaki bir yaban keçisi popülasyonunda üreyebilen toplam 100 birey vardır. Eğer bu bireylerin 50'si erkek ve 50'si dişi ise etkin popülasyon büyüklüğü ($N_e$) kaçtır? Peki yalnızca 10 erkek ve 90 dişi üremeye katılsaydı $N_e$ kaça düşerdi?
+
+<Fragment slot="cozum">
+**1. Adım — Eşit cinsiyet oranı ($N_m = 50,\ N_f = 50$):**
+$$
+N_e = \frac{4 \cdot N_m \cdot N_f}{N_m + N_f} = \frac{4 \times 50 \times 50}{50 + 50} = \frac{10\,000}{100} = 100\ \text{birey}
+$$
+
+**2. Adım — Dengesiz cinsiyet oranı ($N_m = 10,\ N_f = 90$):**
+$$
+N_e = \frac{4 \times 10 \times 90}{10 + 90} = \frac{3\,600}{100} = 36\ \text{birey}
+$$
+
+**Kontrol:** Toplam birey sayısı hâlâ 100 olmasına rağmen, yalnızca 10 erkeğin üremeye katılması popülasyonun genetik çeşitliliğini 36 bireylik küçücük bir popülasyon düzeyine indirir! ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Koruma stratejilerini eşleştirme">
+Aşağıdaki üç koruma uygulamasını *in situ*, *ex situ* ve *ekolojik koridor* kavramlarıyla eşleştir:
+I. Nesli tehlikedeki endemik bir orkide türünün tohumlarının $-20\ ^\circ\text{C}$'ta Ulusal Tohum Gen Bankasında saklanması
+II. Otoyolun ikiye böldüğü orman parçalarının üzerinden yaban hayvanlarının geçebilmesi için bitkilendirilmiş üst geçit kurulması
+III. Akdeniz fokunun üreme mağaralarının bulunduğu kıyı şeridinin Özel Çevre Koruma Bölgesi ilan edilmesi
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Canlının doğal yaşam alanının içinde mi yoksa dışında mı korunduğuna dikkat et!
+
+- **I. Uygulama (*Ex situ* — Yer dışında koruma):** Tohumlar doğal habitatından alınıp laboratuvar/tohum bankasında güvenceye alınmıştır.
+- **II. Uygulama (Ekolojik Koridor):** Parçalanmış iki habitat parçasını birleştirerek gen akışını ve güvenli göçü sağlar.
+- **III. Uygulama (*In situ* — Yerinde koruma):** Tür kendi doğal mağara ve deniz ekosisteminde korunmaktadır.
+
+**Sonuç:** I = *Ex situ*, II = Ekolojik koridor, III = *In situ*. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Kuzey Pasifik kıyılarında deniz samurlarının aşırı avlanarak yok olması sonucu deniz kestanelerinin aşırı çoğalması ve dev kelp yosun ormanlarının tamamen tahrip olması aşağıdaki ekolojik olaylardan hangisinin doğrudan sonucudur?"
+  options={[
+    "Birincil ekolojik süksesyon",
+    "Kilit taşı türün kaybıyla tetiklenen trofik çağlayan",
+    "Karbon döngüsünde fotosentezin hızlanması",
+    "Zorunlu mutualizmin kommensalizme dönüşmesi"
+  ]}
+  answer={1}
+  explanation="Deniz samuru, deniz kestanesi popülasyonunu kontrol altında tutan bir kilit taşı türdür. Yokluğunda otçul kestaneler patlar ve üretici kelp ormanını yok eder; bu aşağı yönlü zincirleme çöküşe trofik çağlayan denir."
+/>
+
+<NumericQuestion
+  question="Bir koruma programındaki geyik popülasyonunda üremeye katılan $20$ erkek ($N_m = 20$) ve $80$ dişi ($N_f = 80$) bulunmaktadır. Bu popülasyonun etkin popülasyon büyüklüğü ($N_e$) kaçtır?"
+  answer={64}
+  tolerance={0.5}
+  unit="birey"
+  hint="$N_e = \frac{4 N_m N_f}{N_m + N_f}$ formülünde $N_m = 20$ ve $N_f = 80$ değerlerini yerine koy."
+  explanation="$N_e = \frac{4 \times 20 \times 80}{20 + 80} = \frac{6400}{100} = 64$ bireydir."
+/>
+
+<NumericQuestion
+  question="Bir bölgenin toplam ekolojik ayak izi $4{,}8\ \text{küresel hektar/kişi}$, aynı bölgenin yenilenebilir biyolojik kapasitesi ise $1{,}6\ \text{küresel hektar/kişi}$ olarak ölçülmüştür. Bu bölgenin kişi başı **ekolojik açığı** kaç küresel hektar/kişidir?"
+  answer={3.2}
+  tolerance={0.05}
+  unit="kha/kişi"
+  hint="Ekolojik açık $= \text{Ekolojik Ayak İzi} - \text{Biyolojik Kapasite}$."
+  explanation="$4{,}8 - 1{,}6 = 3{,}2\ \text{küresel hektar/kişi}$ ekolojik açık vardır; yani bölge kendi ekosisteminin yenileyebileceğinin 3 katı hızla kaynak tüketmektedir."
+/>
+
+## Özet
+
+- **Biyoçeşitlilik** genetik çeşitlilik, tür çeşitliliği (endemik türler dâhil) ve ekosistem çeşitliliği olmak üzere üç düzeyde incelenir.
+- **Kilit taşı türlerin** (örneğin deniz samuru) ekosistemden eksilmesi, alt trofik basamaklarda yıkıcı **trofik çağlayan** etkisine yol açar.
+- Biyoçeşitliliği tehdit eden en büyük insan kaynaklı etkenler **habitat kaybı/parçalanması**, **istilacı türler**, **kirlilik**, **aşırı avlanma** ve **küresel iklim krizidir** (okyanus asitlenmesi dâhil).
+- Koruma biyolojisi **yerinde (*in situ*)** ve **yer dışında (*ex situ*)** koruma stratejilerini, **ekolojik koridorları** ve ekolojik ayak izini azaltan sürdürülebilir yaşam politikalarını birleştirir.

@@ -1,0 +1,193 @@
+---
+// %10 Ekolojik Enerji Piramidi ve Biyolojik Birikim (DDT / Cıva) Simülasyonu
+---
+
+<ab-pyramid class="widget">
+  <div class="widget-header">🔺 Simülasyon: %10 Enerji Piramidi ve Biyolojik Birikim (DDT/Cıva)</div>
+  <div class="widget-body">
+    <canvas aria-label="Trofik basamaklarda yüzde 10 enerji aktarımı, yüzde 90 ısı kaybı ve biyolojik birikim artışı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Üretici Enerjisi (1. Basamak) <output data-for="energy" data-unit="kcal"></output></label>
+        <input type="range" name="energy" min="1000" max="50000" step="1000" value="10000" />
+      </div>
+      <div class="control">
+        <label>Başlangıç Zehir Derişimi (Üretici) <output data-for="toxin" data-unit="ppm"></output></label>
+        <input type="range" name="toxin" min="0.05" max="1.0" step="0.05" value="0.1" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-preset="normal">🌿 Standart (10.000 kcal)</button>
+        <button type="button" class="btn-secondary" data-preset="polluted">☠️ Yüksek DDT/Cıva (0,8 ppm)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">3. Tüketici Enerjisi: <b data-r="tope">10</b> kcal</span>
+      <span class="readout">Toplam Isı Kaybı: <b data-r="loss">99,9</b>%</span>
+      <span class="readout">Tepe Avcı Zehir Derişimi: <b data-r="topt">100</b> ppm</span>
+    </div>
+    <p class="sim-note">Yukarı çıktıkça her basamakta enerjinin <b>%90'ı ısı olarak kaybolur</b>, yalnızca <b>%10'u</b> aktarılır. Buna karşılık yağ dokusunda biriken DDT ve cıva gibi parçalanmayan zehirler her basamakta yaklaşık <b>10 kat yoğunlaşır</b> (<b>biyolojik birikim</b>)!</p>
+  </div>
+</ab-pyramid>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbPyramid extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const eSlider = this.querySelector<HTMLInputElement>('input[name="energy"]')!;
+      const tSlider = this.querySelector<HTMLInputElement>('input[name="toxin"]')!;
+
+      const energyIn = bindRange(this, 'energy', () => draw(), 0);
+      const toxinIn = bindRange(this, 'toxin', () => draw(), 2);
+      let cv = fitCanvas(canvas, 0.52);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (b.dataset.preset === 'normal') { eSlider.value = '10000'; tSlider.value = '0.10'; }
+          else { eSlider.value = '10000'; tSlider.value = '0.80'; }
+          eSlider.dispatchEvent(new Event('input'));
+          tSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const e0 = energyIn();
+        const t0 = toxinIn();
+        const pad = 12;
+        const splitX = W * 0.62;
+
+        // Left: Energy Pyramid
+        const lx = pad;
+        const ly = pad;
+        const lw = splitX - pad * 1.5;
+        const lh = H - pad * 2;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(lx, ly, lw, lh);
+        ctx.strokeRect(lx, ly, lw, lh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11.5px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Enerji Piramidi (%10 Kuralı)', lx + lw / 2, ly + 8);
+
+        const levels = [
+          { name: 'Üreticiler (Bitki / Alg)', energy: e0, toxin: t0, color: '#2f9e44', wRatio: 0.88 },
+          { name: '1. Tüketiciler (Otçul)', energy: e0 * 0.1, toxin: t0 * 10, color: '#74b816', wRatio: 0.66 },
+          { name: '2. Tüketiciler (Etçil)', energy: e0 * 0.01, toxin: t0 * 100, color: '#f08c00', wRatio: 0.45 },
+          { name: '3. Tüketiciler (Tepe Avcı)', energy: e0 * 0.001, toxin: t0 * 1000, color: '#e03131', wRatio: 0.28 },
+        ];
+
+        const pyrTop = ly + 34;
+        const pyrH = lh - 46;
+        const rowH = pyrH / 4;
+        const cx = lx + lw * 0.46;
+
+        levels.forEach((lv, i) => {
+          // Bottom = index 0
+          const rowY = pyrTop + (3 - i) * rowH;
+          const bw = (lw - 30) * lv.wRatio;
+          const bx = cx - bw / 2;
+
+          ctx.fillStyle = lv.color;
+          ctx.fillRect(bx, rowY + 3, bw, rowH - 6);
+          ctx.strokeStyle = c.surface;
+          ctx.lineWidth = 1.5;
+          ctx.strokeRect(bx, rowY + 3, bw, rowH - 6);
+
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 10.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const eStr = lv.energy >= 100 ? Math.round(lv.energy).toLocaleString('tr-TR') : fmt(lv.energy, 1);
+          ctx.fillText(`${eStr} kcal`, cx, rowY + rowH * 0.38);
+          ctx.font = '9.5px system-ui';
+          ctx.fillText(lv.name, cx, rowY + rowH * 0.72);
+
+          // 90% heat loss arrow to the right
+          if (i < 3) {
+            const ax1 = bx + bw + 4;
+            const ay = rowY + rowH * 0.5;
+            const ax2 = lx + lw - 10;
+            ctx.strokeStyle = c.danger;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(ax1, ay);
+            ctx.lineTo(ax2 - 6, ay);
+            ctx.stroke();
+            ctx.fillStyle = c.danger;
+            ctx.font = 'bold 9px system-ui';
+            ctx.textAlign = 'right';
+            ctx.fillText('-90% Isı', ax2, ay - 9);
+          }
+        });
+
+        // Right: Inverted Biomagnification bars (DDT / Mercury)
+        const rx = splitX + 4;
+        const ry = pad;
+        const rw = W - rx - pad;
+        const rh = H - pad * 2;
+
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeRect(rx, ry, rw, rh);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Biyolojik Birikim (DDT/Cıva)', rx + rw / 2, ry + 8);
+
+        const maxBarW = rw - 28;
+        const barCX = rx + rw / 2;
+
+        levels.forEach((lv, i) => {
+          const rowY = pyrTop + (3 - i) * rowH;
+          // Log-like visual width expanding upwards
+          const widthFrac = [0.16, 0.36, 0.64, 0.94][i];
+          const bw = maxBarW * widthFrac;
+          const bx = barCX - bw / 2;
+
+          ctx.fillStyle = i === 3 ? '#c92a2a' : i === 2 ? '#e8590c' : i === 1 ? '#f59f00' : '#fab005';
+          ctx.fillRect(bx, rowY + 6, bw, rowH - 12);
+
+          ctx.fillStyle = i >= 2 ? '#fff' : '#1a1a1a';
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const tStr = lv.toxin >= 10 ? fmt(lv.toxin, 0) : fmt(lv.toxin, 2);
+          ctx.fillText(`${tStr} ppm`, barCX, rowY + rowH / 2);
+        });
+
+        // Readouts
+        const topE = e0 * 0.001;
+        const topT = t0 * 1000;
+        out('tope').textContent = topE >= 10 ? fmt(topE, 0) : fmt(topE, 1);
+        out('loss').textContent = '99,9';
+        out('topt').textContent = fmt(topT, 0);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-pyramid')) customElements.define('ab-pyramid', AbPyramid);
+</script>
+
+<style>
+  ab-pyramid { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

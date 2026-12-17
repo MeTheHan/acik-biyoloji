@@ -1,0 +1,216 @@
+---
+// Sindirim Kanalı pH ve Enzim Laboratuvarı: Ağız → Mide → İnce Bağırsak
+---
+
+<ab-digest class="widget">
+  <div class="widget-header">🧪 Simülasyon: Sindirim Kanalında pH Değişimi ve Makrobesinlerin Parçalanması</div>
+  <div class="widget-body">
+    <canvas aria-label="Ağız, mide ve ince bağırsak boyunca pH değişimi ve nişasta, protein, yağ sindirim yüzdeleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Besin Lokmasının Kanaldaki Konumu <output data-for="pos" data-unit="%"></output></label>
+        <input type="range" name="pos" min="0" max="100" step="1" value="15" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-p="12">👄 Ağız (pH 7)</button>
+        <button type="button" class="btn-secondary" data-p="45">🔥 Mide (pH 2)</button>
+        <button type="button" class="btn-secondary" data-p="78">🧫 İnce Bağırsak (pH 8)</button>
+        <button type="button" class="btn-secondary" data-p="100">✅ Emilime Hazır (%100)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Bölge: <b data-r="organ">Ağız Boşluğu</b></span>
+      <span class="readout">Ortam pH: <b data-r="ph">7,0</b></span>
+      <span class="readout">Aktif Enzimler: <b data-r="enz">Tükürük Amilazı</b></span>
+    </div>
+    <p class="sim-note"><b>Karbonhidrat (Nişasta)</b> sindirimi ağızda başlar, midede asidik pH (2) nedeniyle durur, ince bağırsakta tamamlanır. <b>Protein</b> sindirimi midede (pepsin), <b>yağ</b> sindirimi ise yalnızca ince bağırsakta (safra + lipaz) başlar ve biter!</p>
+  </div>
+</ab-digest>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbDigest extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const slider = this.querySelector<HTMLInputElement>('input[name="pos"]')!;
+      const posIn = bindRange(this, 'pos', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-p]').forEach((b) => {
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.p!;
+          slider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+
+      const calcState = (p: number) => {
+        // Regions: 0..25 Mouth, 25..33 Esophagus, 33..58 Stomach, 58..100 Small Intestine
+        let organ = 'Ağız Boşluğu';
+        let ph = 7.0;
+        let enz = 'Tükürük Amilazı (Pityalin)';
+
+        if (p < 25) {
+          organ = 'Ağız Boşluğu';
+          ph = 7.0;
+          enz = 'Tükürük Amilazı (Nişasta → Maltoz)';
+        } else if (p < 33) {
+          organ = 'Yemek Borusu (Peristaltizm)';
+          ph = 7.0;
+          enz = 'Kimyasal sindirim yok';
+        } else if (p < 58) {
+          organ = 'Mide (Asidik Ortam)';
+          ph = 2.0;
+          enz = 'Pepsin (HCl ile aktifleşir)';
+        } else {
+          organ = 'İnce Bağırsak (Onikiparmak → İleum)';
+          ph = 8.0;
+          enz = 'Pankreas Amilazı, Tripsin, Lipaz + Safra';
+        }
+
+        // Breakdown percentages (0..100)
+        // Starch: 0 -> 28% in mouth, flat in esophagus & stomach, 28 -> 100% in small intestine
+        let starch = 0;
+        if (p <= 25) starch = (p / 25) * 28;
+        else if (p <= 58) starch = 28;
+        else starch = 28 + ((p - 58) / 42) * 72;
+
+        // Protein: 0 in mouth/esophagus, 0 -> 42% in stomach, 42 -> 100% in small intestine
+        let protein = 0;
+        if (p > 33 && p <= 58) protein = ((p - 33) / 25) * 42;
+        else if (p > 58) protein = 42 + ((p - 58) / 42) * 58;
+
+        // Lipid (Fat): 0 until small intestine, 0 -> 100% in small intestine
+        let fat = 0;
+        if (p > 58) fat = ((p - 58) / 42) * 100;
+
+        return { organ, ph, enz, starch: clamp01(starch / 100) * 100, protein: clamp01(protein / 100) * 100, fat: clamp01(fat / 100) * 100 };
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pos = posIn();
+        const st = calcState(pos);
+        const pad = 12;
+
+        // Top section: GI Tract schematic tube with pH color zones
+        const tubeBoxH = H * 0.42;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, W - pad * 2, tubeBoxH);
+        ctx.strokeRect(pad, pad, W - pad * 2, tubeBoxH);
+
+        const tx = pad + 18;
+        const tw = W - pad * 2 - 36;
+        const ty = pad + 34;
+        const th = tubeBoxH - 54;
+
+        ctx.fillStyle = c.muted;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('SİNDİRİM KANALI BOYUNCA ORTAM pH BÖLGELERİ', pad + 10, pad + 7);
+
+        const zones = [
+          { start: 0, end: 25, label: 'Ağız', sub: 'pH ~7', col: 'rgba(51, 154, 240, 0.25)', border: c.primary },
+          { start: 25, end: 33, label: 'Y.B.', sub: 'Geçiş', col: 'rgba(134, 142, 150, 0.20)', border: c.muted },
+          { start: 33, end: 58, label: 'Mide', sub: 'pH ~2 (HCl)', col: 'rgba(224, 49, 49, 0.25)', border: c.danger },
+          { start: 58, end: 100, label: 'İnce Bağırsak', sub: 'pH ~8 (HCO₃⁻)', col: 'rgba(47, 158, 68, 0.25)', border: c.success },
+        ];
+
+        zones.forEach((z) => {
+          const x1 = tx + (z.start / 100) * tw;
+          const zw = ((z.end - z.start) / 100) * tw;
+          ctx.fillStyle = z.col;
+          ctx.strokeStyle = z.border;
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(x1, ty, zw, th);
+          ctx.strokeRect(x1, ty, zw, th);
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10.5px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(z.label, x1 + zw / 2, ty + th * 0.36);
+          ctx.fillStyle = c.muted;
+          ctx.font = '9.5px system-ui';
+          ctx.fillText(z.sub, x1 + zw / 2, ty + th * 0.72);
+        });
+
+        // Bolus / Chyme marker
+        const bx = tx + (pos / 100) * tw;
+        ctx.fillStyle = '#f59f00';
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(bx, ty + th / 2, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bottom section: Breakdown percentage bars for Starch, Protein, Fat
+        const botY = pad + tubeBoxH + 10;
+        const botH = H - botY - pad;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, botY, W - pad * 2, botH);
+        ctx.strokeRect(pad, botY, W - pad * 2, botH);
+
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 10.5px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('KİMYASAL SİNDİRİM TAMAMLANMA ORANI (Monomere Dönüşüm %)', pad + 10, botY + 8);
+
+        const bars = [
+          { name: '🍞 Nişasta → Glikoz', val: st.starch, col: c.primary, note: 'Ağızda başlar, midede durur, ince bağırsakta biter' },
+          { name: '🥩 Protein → Amino Asit', val: st.protein, col: c.danger, note: 'Midede (pepsin) başlar, ince bağırsakta biter' },
+          { name: '🫒 Yağ (Trigliserit) → Yağ Asidi + Gliserol', val: st.fat, col: '#d97706', note: 'Yalnızca ince bağırsakta başlar ve biter' },
+        ];
+
+        const barX = pad + 14;
+        const barW = W - pad * 2 - 28;
+        const rowH = (botH - 34) / 3;
+        bars.forEach((b, idx) => {
+          const y0 = botY + 28 + idx * rowH;
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 10px system-ui';
+          ctx.textAlign = 'left';
+          ctx.fillText(b.name, barX, y0);
+          ctx.fillStyle = c.muted;
+          ctx.font = '9.5px system-ui';
+          ctx.textAlign = 'right';
+          ctx.fillText(`%${fmt(b.val, 0)}  (${b.note})`, barX + barW, y0);
+
+          ctx.fillStyle = c.border;
+          ctx.fillRect(barX, y0 + 14, barW, 12);
+          ctx.fillStyle = b.col;
+          ctx.fillRect(barX, y0 + 14, barW * (b.val / 100), 12);
+        });
+
+        // Readouts
+        out('organ').textContent = st.organ;
+        out('ph').textContent = fmt(st.ph, 1);
+        out('enz').textContent = st.enz;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('ab-digest')) customElements.define('ab-digest', AbDigest);
+</script>
+
+<style>
+  ab-digest { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

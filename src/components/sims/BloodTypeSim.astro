@@ -1,0 +1,343 @@
+---
+// ABO & Rh Kan Grubu Kalıtımı ve Kan Nakli Çökelme (Aglütinasyon) Testi
+---
+
+<ab-blood class="widget">
+  <div class="widget-header">🩸 Simülasyon: ABO & Rh Kan Grubu Kalıtımı ve Kan Nakli Çökelme Testi</div>
+  <div class="widget-body">
+    <canvas aria-label="ABO ve Rh kan grubu kalıtım olasılıkları ile kan nakli uyumluluk çökelme testini gösteren simülasyon"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Örneklem / Antikor Yoğunluğu <output data-for="conc" data-unit="%"></output></label>
+        <input type="range" name="conc" min="20" max="100" step="10" value="80" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-tab="gen">🧬 Kalıtım (Anne × Baba)</button>
+        <button type="button" class="btn-secondary" data-tab="tx">🏥 Kan Nakli (Çökelme Testi)</button>
+      </div>
+      <div class="control btn-row" data-gen-ui>
+        <span class="lbl">Anne:</span>
+        <button type="button" class="btn-secondary" data-m="A0">A0</button>
+        <button type="button" class="btn-secondary" data-m="B0">B0</button>
+        <button type="button" class="btn-secondary" data-m="AB">AB</button>
+        <button type="button" class="btn-secondary" data-m="00">00</button>
+        <span class="lbl" style="margin-left:0.4rem;">Baba:</span>
+        <button type="button" class="btn-secondary" data-f="A0">A0</button>
+        <button type="button" class="btn-secondary" data-f="B0">B0</button>
+        <button type="button" class="btn-secondary" data-f="AB">AB</button>
+        <button type="button" class="btn-secondary" data-f="00">00</button>
+      </div>
+      <div class="control btn-row" data-tx-ui style="display:none;">
+        <span class="lbl">Verici (Antijen):</span>
+        <button type="button" class="btn-secondary" data-don="0">0</button>
+        <button type="button" class="btn-secondary" data-don="A">A</button>
+        <button type="button" class="btn-secondary" data-don="B">B</button>
+        <button type="button" class="btn-secondary" data-don="AB">AB</button>
+        <span class="lbl" style="margin-left:0.4rem;">Alıcı (Antikor):</span>
+        <button type="button" class="btn-secondary" data-rec="0">0</button>
+        <button type="button" class="btn-secondary" data-rec="A">A</button>
+        <button type="button" class="btn-secondary" data-rec="B">B</button>
+        <button type="button" class="btn-secondary" data-rec="AB">AB</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Aktif Mod: <b data-r="mode">Kalıtım</b></span>
+      <span class="readout">Seçim: <b data-r="sel">A0 × B0</b></span>
+      <span class="readout">Sonuç: <b data-r="res">4 Fenotip (%25'er)</b></span>
+      <span class="readout">Biyolojik İlke: <b data-r="note">Eş Baskınlık (A = B > 0)</b></span>
+    </div>
+    <p class="sim-note">Kalıtım modunda <b>A0 × B0</b> çaprazlamasının 4 farklı kan grubunu (A, B, AB, 0) verebildiğini gör; ardından <b>Kan Nakli</b> sekmesine geçerek verici alyuvar antijenlerinin alıcı plazma antikorlarıyla karşılaşınca nasıl <b>çökeldiğini (aglütinasyon)</b> test et!</p>
+  </div>
+</ab-blood>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbBlood extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const genUI = this.querySelector<HTMLElement>('[data-gen-ui]')!;
+      const txUI = this.querySelector<HTMLElement>('[data-tx-ui]')!;
+
+      let tab: 'gen' | 'tx' = 'gen';
+      let mom = 'A0';
+      let dad = 'B0';
+      let donor = 'A';
+      let recip = 'B';
+      let cv = fitCanvas(canvas, 0.5);
+
+      const concIn = bindRange(this, 'conc', () => render(), 0);
+
+      const syncUI = () => {
+        genUI.style.display = tab === 'gen' ? 'flex' : 'none';
+        txUI.style.display = tab === 'tx' ? 'flex' : 'none';
+        this.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
+          b.style.borderColor = b.dataset.tab === tab ? 'var(--primary)' : '';
+        });
+        this.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => {
+          b.style.borderColor = b.dataset.m === mom ? 'var(--primary)' : '';
+        });
+        this.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) => {
+          b.style.borderColor = b.dataset.f === dad ? 'var(--primary)' : '';
+        });
+        this.querySelectorAll<HTMLButtonElement>('[data-don]').forEach((b) => {
+          b.style.borderColor = b.dataset.don === donor ? 'var(--primary)' : '';
+        });
+        this.querySelectorAll<HTMLButtonElement>('[data-rec]').forEach((b) => {
+          b.style.borderColor = b.dataset.rec === recip ? 'var(--primary)' : '';
+        });
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-tab]').forEach((b) => {
+        b.addEventListener('click', () => { tab = b.dataset.tab as 'gen' | 'tx'; syncUI(); render(); });
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) => {
+        b.addEventListener('click', () => { mom = b.dataset.m!; syncUI(); render(); });
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) => {
+        b.addEventListener('click', () => { dad = b.dataset.f!; syncUI(); render(); });
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-don]').forEach((b) => {
+        b.addEventListener('click', () => { donor = b.dataset.don!; syncUI(); render(); });
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-rec]').forEach((b) => {
+        b.addEventListener('click', () => { recip = b.dataset.rec!; syncUI(); render(); });
+      });
+
+      const phenoOf = (a: string, b: string) => {
+        const pair = [a, b].sort().join('');
+        if (pair === 'AB') return 'AB';
+        if (pair.includes('A')) return 'A';
+        if (pair.includes('B')) return 'B';
+        return '0';
+      };
+
+      const genoOf = (a: string, b: string) => {
+        const arr = [a, b].sort((x, y) => {
+          const rank: Record<string, number> = { A: 0, B: 1, '0': 2 };
+          return rank[x] - rank[y];
+        });
+        return arr.join('');
+      };
+
+      const render = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        const conc = concIn() / 100;
+        ctx.clearRect(0, 0, W, H);
+
+        if (tab === 'gen') {
+          const mG = [mom[0], mom[1]];
+          const fG = [dad[0], dad[1]];
+          const counts: Record<string, number> = { A: 0, B: 0, AB: 0, '0': 0 };
+          const cells: { geno: string; pheno: string }[][] = [[], []];
+
+          for (let i = 0; i < 2; i++) {
+            for (let j = 0; j < 2; j++) {
+              const g = genoOf(mG[i], fG[j]);
+              const ph = phenoOf(mG[i], fG[j]);
+              counts[ph]++;
+              cells[i].push({ geno: g, pheno: ph });
+            }
+          }
+
+          const activeTypes = Object.entries(counts).filter(([, v]) => v > 0).map(([k, v]) => `${k}(%${v * 25})`).join(', ');
+          out('mode').textContent = 'ABO Kalıtımı';
+          out('sel').textContent = `${mom} × ${dad}`;
+          out('res').textContent = activeTypes;
+          out('note').textContent = 'A = B > 0 (Çok Alellilik & Eş Baskınlık)';
+
+          // Sol panel: 2x2 ABO Punnett Karesi
+          const sqW = W * 0.52;
+          const cell = Math.min((sqW - 56) / 2, (H - 64) / 2, 82);
+          const x0 = (sqW - cell * 2) / 2 + 12;
+          const y0 = (H - cell * 2) / 2 + 14;
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 12px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`ABO Çaprazlaması (${mom} × ${dad})`, sqW / 2, 18);
+
+          ctx.fillStyle = '#e03131';
+          ctx.font = 'bold 13px system-ui, sans-serif';
+          fG.forEach((g, j) => ctx.fillText(g, x0 + cell * (j + 0.5), y0 - 10));
+          mG.forEach((g, i) => ctx.fillText(g, x0 - 16, y0 + cell * (i + 0.5) + 5));
+
+          const pCol: Record<string, string> = { A: '#fa5252', B: '#228be6', AB: '#9c36b5', '0': '#12b886' };
+
+          for (let i = 0; i < 2; i++) {
+            for (let j = 0; j < 2; j++) {
+              const item = cells[i][j];
+              const cx = x0 + j * cell;
+              const cy = y0 + i * cell;
+              ctx.fillStyle = pCol[item.pheno] + '26';
+              ctx.strokeStyle = pCol[item.pheno];
+              ctx.lineWidth = 1.8;
+              ctx.fillRect(cx, cy, cell, cell);
+              ctx.strokeRect(cx, cy, cell, cell);
+
+              ctx.fillStyle = c.text;
+              ctx.font = 'bold 15px system-ui, sans-serif';
+              ctx.fillText(`${item.pheno} Grubu`, cx + cell * 0.5, cy + cell * 0.48);
+              ctx.fillStyle = c.muted;
+              ctx.font = '11px system-ui, sans-serif';
+              ctx.fillText(`(${item.geno})`, cx + cell * 0.5, cy + cell * 0.72);
+            }
+          }
+
+          // Sağ panel: Fenotip Olasılık Çubukları
+          const rX = sqW + 10;
+          const rW = W - rX - 14;
+          const rY = 26;
+          const rH = H - 38;
+          ctx.fillStyle = c.surface;
+          ctx.strokeStyle = c.border;
+          ctx.fillRect(rX, rY, rW, rH);
+          ctx.strokeRect(rX, rY, rW, rH);
+
+          ctx.fillStyle = c.text;
+          ctx.font = 'bold 11px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Çocukta Kan Grubu Olasılıkları', rX + rW / 2, rY - 8);
+
+          const types = ['A', 'B', 'AB', '0'];
+          const rowH = (rH - 18) / 4;
+          types.forEach((t, idx) => {
+            const frac = counts[t] / 4;
+            const y0r = rY + 12 + idx * rowH;
+            ctx.fillStyle = c.text;
+            ctx.font = 'bold 11px system-ui, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`${t} Kan Grubu`, rX + 12, y0r + 10);
+            ctx.textAlign = 'right';
+            ctx.fillStyle = c.muted;
+            ctx.fillText(`%${fmt(frac * 100, 0)}`, rX + rW - 12, y0r + 10);
+
+            const bW = rW - 24;
+            ctx.fillStyle = c.border;
+            ctx.fillRect(rX + 12, y0r + 16, bW, 12);
+            ctx.fillStyle = pCol[t];
+            ctx.fillRect(rX + 12, y0r + 16, bW * frac, 12);
+          });
+        } else {
+          // Kan Nakli & Çökelme (Aglütinasyon) Testi
+          const donorAntigens = donor === '0' ? [] : donor === 'AB' ? ['A', 'B'] : [donor];
+          const recipAntibodies = recip === 'AB' ? [] : recip === '0' ? ['A', 'B'] : recip === 'A' ? ['B'] : ['A'];
+          const clashing = donorAntigens.filter((ag) => recipAntibodies.includes(ag));
+          const compatible = clashing.length === 0;
+
+          out('mode').textContent = 'Kan Nakli Testi';
+          out('sel').textContent = `Verici ${donor} → Alıcı ${recip}`;
+          out('res').textContent = compatible ? 'UYUMLU NAKİL ✓ (Çökelme Yok)' : `ÇÖKELME VAR ❌ (Anti-${clashing.join('/')} tepkisi!)`;
+          out('note').textContent = `Verici Antijen: ${donorAntigens.join('+') || 'Yok'} | Alıcı Antikor: ${recipAntibodies.map((x) => 'Anti-' + x).join(', ') || 'Yok'}`;
+
+          // Mikroskop Lamı Sahnesi
+          const sX = 20, sY = 28, sW = W - 40, sH = H - 46;
+          ctx.fillStyle = compatible ? 'rgba(18, 184, 134, 0.08)' : 'rgba(224, 49, 49, 0.09)';
+          ctx.strokeStyle = compatible ? '#0ca678' : '#e03131';
+          ctx.lineWidth = 2;
+          ctx.fillRect(sX, sY, sW, sH);
+          ctx.strokeRect(sX, sY, sW, sH);
+
+          ctx.fillStyle = compatible ? '#099268' : '#c92a2a';
+          ctx.font = 'bold 12.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            compatible
+              ? `✓ UYUMLU: ${donor} grubu alyuvarlar ${recip} plazmasında serbestçe akar`
+              : `❌ AGLÜTİNASYON (ÇÖKELME): Alıcının Anti-${clashing.join('/')} antikorları verici alyuvarları kenetledi!`,
+            W / 2,
+            18,
+          );
+
+          // Alyuvarlar (RBC) çizimi: uyumluysa düzenli dağınık, uyumsuzsa merkeze kümelenmiş!
+          const count = Math.round(8 + conc * 10);
+          for (let i = 0; i < count; i++) {
+            let rx: number, ry: number;
+            if (compatible) {
+              const cols = 6;
+              const col = i % cols;
+              const row = Math.floor(i / cols);
+              rx = sX + 46 + (col / (cols - 1)) * (sW - 92) + Math.sin(i * 2.1) * 10;
+              ry = sY + 42 + row * 46 + Math.cos(i * 1.7) * 8;
+            } else {
+              // 2 büyük çökelme kümesi
+              const clusterX = i % 2 === 0 ? sX + sW * 0.34 : sX + sW * 0.66;
+              const clusterY = sY + sH * 0.52;
+              const ang = i * 2.4;
+              const rad = 12 + (i % 5) * 9 * (1.2 - conc * 0.45);
+              rx = clusterX + Math.cos(ang) * rad;
+              ry = clusterY + Math.sin(ang) * rad;
+            }
+
+            // Alyuvar diski
+            ctx.fillStyle = '#fa5252';
+            ctx.strokeStyle = '#c92a2a';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(rx, ry, 13, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Antijen işaretleri
+            if (donorAntigens.includes('A')) {
+              ctx.fillStyle = '#ffd43b';
+              ctx.beginPath();
+              ctx.moveTo(rx, ry - 17);
+              ctx.lineTo(rx - 4, ry - 11);
+              ctx.lineTo(rx + 4, ry - 11);
+              ctx.closePath();
+              ctx.fill();
+            }
+            if (donorAntigens.includes('B')) {
+              ctx.fillStyle = '#4dabf7';
+              ctx.beginPath();
+              ctx.arc(rx + 14, ry, 3.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Çökelme köprüleri (Y-şekilli antikor bağları)
+            if (!compatible && i > 1) {
+              const cx2 = i % 2 === 0 ? sX + sW * 0.34 : sX + sW * 0.66;
+              const cy2 = sY + sH * 0.52;
+              ctx.strokeStyle = '#fab005';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(rx, ry);
+              ctx.lineTo(cx2, cy2);
+              ctx.stroke();
+            }
+          }
+
+          // Alt açıklama şeridi
+          ctx.fillStyle = c.muted;
+          ctx.font = '10.5px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            `0 grubu (genel verici: antijen yok) • AB grubu (genel alıcı: antikor yok) • Antikor yoğunluğu: %${fmt(conc * 100, 0)}`,
+            W / 2,
+            sY + sH - 10,
+          );
+        }
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+        render();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', render);
+      syncUI();
+      render();
+    }
+  }
+
+  if (!customElements.get('ab-blood')) customElements.define('ab-blood', AbBlood);
+</script>
+
+<style>
+  ab-blood { display: block; }
+  .btn-row { display: flex; gap: 0.35rem; flex-wrap: wrap; align-items: center; }
+  .lbl { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

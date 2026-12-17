@@ -1,0 +1,312 @@
+---
+// Hemoglobin O2 Ayrışma Eğrisi, Bohr Etkisi ve Fetal Hemoglobin (HbF) Simülasyonu
+---
+
+<ab-hbo2 class="widget">
+  <div class="widget-header">🩸 Simülasyon: Hemoglobin O₂ Ayrışma Eğrisi, Bohr Etkisi ve HbF</div>
+  <div class="widget-body">
+    <canvas aria-label="Sigmoidal hemoglobin oksijen ayrışma eğrisi, pH ve sıcaklık etkisi ile HbF karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Kan pH Değeri <output data-for="ph" data-unit=""></output></label>
+        <input type="range" name="ph" min="7.2" max="7.6" step="0.05" value="7.4" />
+      </div>
+      <div class="control">
+        <label>Kan Sıcaklığı <output data-for="temp" data-unit="°C"></output></label>
+        <input type="range" name="temp" min="34" max="41" step="0.5" value="37" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-preset="normal">⚖️ Normal (pH 7,4 / 37 °C)</button>
+        <button type="button" class="btn-secondary" data-preset="bohr">🏃 Egzersiz / Bohr (pH 7,2 / 39,5 °C)</button>
+        <button type="button" class="btn-secondary" data-preset="hbf" aria-pressed="false">👶 Fetal Hemoglobin (HbF) Göster</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">P₅₀ Değeri: <b data-r="p50">27,0</b> mmHg</span>
+      <span class="readout">Alveol (100 mmHg): <b data-r="s100">97,2</b>%</span>
+      <span class="readout">Dinlenen Doku (40 mmHg): <b data-r="s40">74,3</b>%</span>
+      <span class="readout">Aktif Kasa Verilen O₂: <b data-r="unload">65,4</b>%</span>
+    </div>
+    <p class="sim-note"><b>Bohr Etkisi:</b> Aktif kaslarda artan CO₂ ve laktik asit kan pH'ını düşürür; sıcaklık yükselir. Eğri <b>sağa kayar</b>, hemoglobinin O₂'ye ilgisi azalır ve dokulara çok daha fazla O₂ bırakılır! <b>HbF</b> ise sola kayıktır ve plasentada anne kanından O₂ çekebilir.</p>
+  </div>
+</ab-hbo2>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AbHbo2 extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const phSlider = this.querySelector<HTMLInputElement>('input[name="ph"]')!;
+      const tempSlider = this.querySelector<HTMLInputElement>('input[name="temp"]')!;
+      const hbfBtn = this.querySelector<HTMLButtonElement>('[data-preset="hbf"]')!;
+
+      const phIn = bindRange(this, 'ph', () => draw(), 2);
+      const tempIn = bindRange(this, 'temp', () => draw(), 1);
+
+      let cv = fitCanvas(canvas, 0.5);
+      let showHbF = false;
+
+      this.querySelector<HTMLButtonElement>('[data-preset="normal"]')!.addEventListener('click', () => {
+        phSlider.value = '7.4';
+        tempSlider.value = '37';
+        phSlider.dispatchEvent(new Event('input'));
+        tempSlider.dispatchEvent(new Event('input'));
+      });
+
+      this.querySelector<HTMLButtonElement>('[data-preset="bohr"]')!.addEventListener('click', () => {
+        phSlider.value = '7.2';
+        tempSlider.value = '39.5';
+        phSlider.dispatchEvent(new Event('input'));
+        tempSlider.dispatchEvent(new Event('input'));
+      });
+
+      hbfBtn.addEventListener('click', () => {
+        showHbF = !showHbF;
+        hbfBtn.setAttribute('aria-pressed', String(showHbF));
+        hbfBtn.textContent = showHbF ? '👶 HbF Eğrisini Gizle' : '👶 Fetal Hemoglobin (HbF) Göster';
+        draw();
+      });
+
+      // Hill equation with Bohr (pH) and temperature shift
+      const calcP50 = (ph: number, temp: number) =>
+        27 * Math.pow(10, 0.48 * (7.4 - ph)) * Math.pow(10, 0.024 * (temp - 37));
+
+      const sat = (po2: number, p50: number, n = 2.7) => {
+        if (po2 <= 0) return 0;
+        const pn = Math.pow(po2, n);
+        return (pn / (pn + Math.pow(p50, n))) * 100;
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const ph = phIn();
+        const temp = tempIn();
+        const p50 = calcP50(ph, temp);
+        const p50Normal = 27.0;
+        const p50HbF = 19.0;
+
+        const padL = 52;
+        const padR = 24;
+        const padT = 26;
+        const padB = 42;
+        const gw = W - padL - padR;
+        const gh = H - padT - padB;
+
+        const mapX = (p: number) => padL + (p / 100) * gw;
+        const mapY = (s: number) => padT + gh - (s / 100) * gh;
+
+        // Background panel
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(padL, padT, gw, gh);
+        ctx.strokeRect(padL, padT, gw, gh);
+
+        // Grid lines
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 0.7;
+        ctx.beginPath();
+        for (let p = 20; p < 100; p += 20) {
+          ctx.moveTo(mapX(p), padT);
+          ctx.lineTo(mapX(p), padT + gh);
+        }
+        for (let s = 20; s < 100; s += 20) {
+          ctx.moveTo(padL, mapY(s));
+          ctx.lineTo(padL + gw, mapY(s));
+        }
+        ctx.stroke();
+
+        // Physiological PO2 reference bands (Active muscle 20, Resting tissue 40, Alveoli 100)
+        const markers = [
+          { p: 20, label: 'Aktif Kas (20)', color: 'rgba(224, 49, 49, 0.12)', text: c.danger },
+          { p: 40, label: 'Dinlenen Doku (40)', color: 'rgba(240, 140, 0, 0.12)', text: c.accent },
+          { p: 100, label: 'Alveol (100)', color: 'rgba(64, 192, 87, 0.12)', text: c.success },
+        ];
+
+        markers.forEach((m) => {
+          const mx = mapX(m.p);
+          ctx.save();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = m.text;
+          ctx.globalAlpha = 0.55;
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(mx, padT);
+          ctx.lineTo(mx, padT + gh);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = m.text;
+          ctx.font = 'bold 9.5px system-ui, sans-serif';
+          ctx.textAlign = m.p === 100 ? 'right' : 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(m.label, m.p === 100 ? mx - 4 : mx, padT - 4);
+        });
+
+        // 50% horizontal guide for P50
+        ctx.save();
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padL, mapY(50));
+        ctx.lineTo(mapX(Math.min(100, p50)), mapY(50));
+        ctx.lineTo(mapX(Math.min(100, p50)), padT + gh);
+        ctx.stroke();
+        ctx.restore();
+
+        // Draw normal reference HbA curve (pH 7.4, 37 °C)
+        ctx.save();
+        ctx.setLineDash([6, 4]);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let p = 0; p <= 100; p += 1) {
+          const x = mapX(p);
+          const y = mapY(sat(p, p50Normal));
+          if (p === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Optional Fetal Hemoglobin (HbF) curve
+        if (showHbF) {
+          ctx.strokeStyle = c.success;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          for (let p = 0; p <= 100; p += 1) {
+            const x = mapX(p);
+            const y = mapY(sat(p, p50HbF));
+            if (p === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+
+          ctx.fillStyle = c.success;
+          ctx.font = 'bold 10.5px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('HbF (P₅₀ = 19 mmHg)', mapX(18) + 8, mapY(sat(18, p50HbF)) - 14);
+        }
+
+        // Draw active HbA curve (Bohr / temp shifted)
+        const isRightShift = p50 > p50Normal + 0.5;
+        const isLeftShift = p50 < p50Normal - 0.5;
+        const activeColor = isRightShift ? c.danger : isLeftShift ? '#339af0' : c.primary;
+
+        ctx.strokeStyle = activeColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let p = 0; p <= 100; p += 1) {
+          const x = mapX(p);
+          const y = mapY(sat(p, p50));
+          if (p === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Highlight O2 unloading at active muscle (PO2 = 20 mmHg vs 100 mmHg)
+        const s100 = sat(100, p50);
+        const s40 = sat(40, p50);
+        const s20 = sat(20, p50);
+        const unloaded = s100 - s20;
+
+        // Vertical unloading bracket at PO2 = 20 mmHg
+        const bx = mapX(20);
+        ctx.save();
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(bx, mapY(s100));
+        ctx.lineTo(bx, mapY(s20));
+        ctx.stroke();
+        ctx.fillStyle = c.danger;
+        ctx.beginPath();
+        ctx.arc(bx, mapY(s20), 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = c.success;
+        ctx.beginPath();
+        ctx.arc(mapX(100), mapY(s100), 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // P50 dot
+        if (p50 <= 100) {
+          ctx.fillStyle = activeColor;
+          ctx.beginPath();
+          ctx.arc(mapX(p50), mapY(50), 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = 'bold 10px system-ui, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(`P₅₀ = ${fmt(p50, 1)}`, mapX(p50) + 6, mapY(50) + 4);
+        }
+
+        // Shift direction badge
+        ctx.fillStyle = activeColor;
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        const shiftText = isRightShift
+          ? '→ Sağa Kayma (Bohr Etkisi: O₂ kolay bırakılır)'
+          : isLeftShift
+            ? '← Sola Kayma (O₂ sıkı tutulur)'
+            : 'Normal Yetişkin HbA (pH 7,4 · 37 °C)';
+        ctx.fillText(shiftText, padL + gw - 8, padT + gh - 8);
+
+        // Axis ticks & labels
+        ctx.fillStyle = c.muted;
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let p = 0; p <= 100; p += 20) {
+          ctx.fillText(String(p), mapX(p), padT + gh + 6);
+        }
+        ctx.font = 'bold 10.5px system-ui, sans-serif';
+        ctx.fillText('Oksijen Kısmi Basıncı, P(O₂) (mmHg)', padL + gw / 2, padT + gh + 22);
+
+        ctx.font = '10px system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let s = 0; s <= 100; s += 20) {
+          ctx.fillText(`${s}%`, padL - 6, mapY(s));
+        }
+
+        ctx.save();
+        ctx.translate(14, padT + gh / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.font = 'bold 10.5px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('HbO₂ Doygunluğu (%)', 0, 0);
+        ctx.restore();
+
+        // Update readouts
+        out('p50').textContent = fmt(p50, 1);
+        out('s100').textContent = fmt(s100, 1);
+        out('s40').textContent = fmt(s40, 1);
+        out('unload').textContent = fmt(unloaded, 1);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.5);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('ab-hbo2')) customElements.define('ab-hbo2', AbHbo2);
+</script>
+
+<style>
+  ab-hbo2 { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

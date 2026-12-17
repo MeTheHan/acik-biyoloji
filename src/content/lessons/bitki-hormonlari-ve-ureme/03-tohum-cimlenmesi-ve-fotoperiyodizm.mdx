@@ -1,0 +1,158 @@
+---
+title: "Tohum Çimlenmesi, Dormansi ve Fotoperiyodizm"
+description: "Tohumun yapısı, su-oksijen-sıcaklık üçlüsü ve giberellin/ABA dengesiyle çimlenme fizyolojisi; kısa gün ve uzun gün bitkilerinde kritik gece süresi ile fitokrom (Pr/Pfr) anahtarı."
+unit: bitki-hormonlari-ve-ureme
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - "Tohum dormansisinin adaptif değerini ve çimlenmede su, oksijen, uygun sıcaklık ile giberellin/ABA dengesinin rolünü açıklamak"
+  - "Çimlenme sırasında fotosentez yapmayan embriyonun kuru ağırlığının neden azaldığını ve çeneklerin işlevini yorumlamak"
+  - "Kısa gün, uzun gün ve nötr gün bitkilerinde çiçeklenmeyi belirleyen esas faktörün kesintisiz gece süresi ve fitokrom (Pr/Pfr) dengesi olduğunu kanıtlamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PhotoperiodSim from '../../../components/sims/PhotoperiodSim.astro';
+
+## Yıllarca kuru bir kavanozda bekleyen fasulye tohumu neden tam ilkbaharda uyanır?
+
+Mutfak dolabında aylarca hatta yıllarca kuru biçimde duran bir nohut ya da fasulye tanesi cansız bir çakıl taşı gibi görünür. Oysa o sert kabuğun içinde, metabolizması neredeyse durma noktasına inmiş canlı bir **embriyo** sabırla doğru anı beklemektedir. Bitkilerin elverişsiz kış koşullarında veya kurak mevsimde filizlenip ölmesini engelleyen bu kontrollü uyku hâline **tohum dormansisi** denir. Dormansiyi koruyan baş aktör, bir önceki dersten tanıdığın stres hormonu **absisik asittir (ABA)**.
+
+### Tohum Çimlenmesinin Fizyolojisi: Su, Oksijen ve Sıcaklık Üçlüsü
+
+Bir tohumun uykudan uyanıp yeni bir fideye dönüşmesine **çimlenme (germinasyon)** denir. Çimlenmenin başlaması için üç dış koşulun (kısaca **SOS**: **S**u, **O**ksijen, uygun **S**ıcaklık) bir arada sağlanması şarttır:
+
+1. **Su Alımı (İmbibisyon):** Kuru tohumun su oranı yalnızca %5–15 kadardır ve bu ortamda enzimler çalışamaz. Tohum ozmoz ve şişme yoluyla su aldığında tohum kabuğu çatlar, sitoplazma akışkanlaşır ve metabolik enzimler aktive olur.
+2. **Hormonal Şalter (Giberellin / ABA Oranı):** Su alan embriyo, **giberellin (GA)** hormonu salgılar. Giberellin, tohumun dış tabakasındaki *alöron* hücrelerini uyararak **$\alpha$-amilaz** ve proteaz gibi sindirim enzimlerinin sentezlenmesini tetikler. Bu enzimler endospermdeki (veya çeneklerdeki) çözünmez nişastayı çözünür **maltoz ve glikoza** hidrolize eder.
+3. **Oksijenli Solunum ve Büyüme:** Açığa çıkan glikoz, ortamdan alınan **oksijen ($\text{O}_2$)** ile hücresel solunumda yıkılarak bol miktarda **ATP** üretilir. Uygun **sıcaklık** ise bu enzimlerin optimum hızda çalışmasını sağlar. Hücre bölünmesi hızlanır; önce **embriyonik kök (radikula)** toprağa iner, ardından **embriyonik gövde (plumula)** yüzeye çıkar.
+
+Dikkat et: Çimlenme sırasında henüz yeşil yaprak ve kloroplast bulunmadığı için **ışık ve $\text{CO}_2$ şart değildir** (istisnai bazı çok küçük tohumlar ışığı sinyal olarak kullansa da fotosentez henüz başlamamıştır). Bu yüzden çimlenen tohum ilk yeşil yapraklarını açıp fotosenteze başlayana kadar yalnızca **hücresel solunum** yapar; dolayısıyla tohumun **kuru ağırlığı (organik madde miktarı) başlangıçta azalır**, sadece su aldığı için yaş ağırlığı artar!
+
+### Fotoperiyodizm: Bitkiler Mevsimleri Nasıl Bilir?
+
+Bir çilek ya da krizantem (kasımpatı) sonbaharda günler kısaldığında, ıspanak ya da arpa ise ilkbahar sonu ve yaz başında günler uzadığında çiçek açar. Bitkilerin $24$ saatlik aydınlık/karanlık döngüsüne — yani **fotoperiyoda** — verdiği bu gelişimsel tepkiye **fotoperiyodizm** denir.
+
+Uzun yıllar boyunca botanikçiler bitkilerin *gündüz süresini* ölçtüğünü sandı. Ancak 1930'larda yapılan **gece ortası ışık flaşı (night-break)** deneyleri ezber bozan bir gerçeği ortaya çıkardı: **Bitkiler gündüzün değil, kesintisiz karanlığın (gecenin) uzunluğunu ölçer!**
+
+| Bitki Grubu | Çiçeklenme Koşulu (Kritik Gece Süresi $= T_c$) | Örnek Türler | Uzun Gecede Kırmızı Flaş (Night-Break) Etkisi |
+| :--- | :--- | :--- | :--- |
+| **Kısa Gün (Uzun Gece) Bitkileri** | Kesintisiz gece süresi $\ge T_c$ olmalı | Krizantem, çilek, soya fasulyesi, tütün | Gece bölündüğü için **çiçeklenme engellenir** |
+| **Uzun Gün (Kısa Gece) Bitkileri** | Kesintisiz gece süresi $< T_c$ olmalı | Ispanak, marul, arpa, buğday, turp | Gece bölündüğü için **çiçeklenme tetiklenir** |
+| **Nötr Gün Bitkileri** | Fotoperiyottan bağımsız (olgunluğa bağlı) | Domates, salatalık, ayçiçeği, karahindiba | Etkilenmez; her iki koşulda da çiçeklenir |
+
+### Biyolojik Saat ve Fitokrom ($P_r \leftrightarrow P_{fr}$) Moleküler Anahtarı
+
+Peki yapraklar karanlık süresini hangi molekülle ölçer? Yanıt, **fitokrom** adı verilen ışığa duyarlı mavi-yeşil bir pigment proteinidir. Fitokromun birbirine tersinir olarak dönüşebilen iki formu vardır:
+
+- **$P_r$ (Kırmızı ışık soğuran — inaktif form):** $660\ \text{nm}$ dalga boyundaki **kırmızı ışığı** soğurduğunda hızla aktif **$P_{fr}$** formuna dönüşür.
+- **$P_{fr}$ (Uzak-kırmızı ışık soğuran — biyolojik olarak aktif form):** $730\ \text{nm}$ dalga boyundaki **uzak-kırmızı ışığı** soğurduğunda hızla $P_r$'ye geri döner. Ayrıca karanlıkta da kendiliğinden yavaşça $P_r$'ye dönüşür (*karanlık geri dönüşümü*).
+
+Güneş ışığı kırmızı dalga boyunca zengin olduğundan gündüz boyunca yapraklarda **$P_{fr}$** baskındır. Gece çöktüğünde $P_{fr}$ yavaş yavaş $P_r$'ye dönüşmeye başlar. Eğer gece **uzunsa**, sabah olmadan önce $P_{fr}$ düzeyi kritik eşiğin altına düşer: bu durum **kısa gün bitkilerinde** çiçeklenmeyi uyarır, **uzun gün bitkilerinde** ise baskılar. Buna karşılık uzun bir gecenin ortasında verilen birkaç dakikalık **kırmızı ışık flaşı ($660\ \text{nm}$)**, $P_r$'yi anında tekrar $P_{fr}$'ye çevirir ve bitkinin gece sayacını sıfırlar! Şaşırtıcı biçimde, kırmızı flaşın hemen ardından bir **uzak-kırmızı flaş ($730\ \text{nm}$)** verilirse $P_{fr}$ tekrar $P_r$'ye döner ve ilk flaşın etkisi silinir — belirleyici olan her zaman **son verilen flaşın rengidir**!
+
+<Callout type="formul" title="Fitokrom Tersinir Anahtarı ve Çiçeklenme Kuralı">
+$$
+P_r\ \text{(İnaktif)} \xrightleftharpoons[\text{Uzak Kırmızı (}730\ \text{nm) veya Uzun Karanlık}]{\text{Kırmızı Işık (}660\ \text{nm)}} P_{fr}\ \text{(Aktif)}
+$$
+Kritik gece süresi $T_c$ iken kesintisiz en uzun karanlık dilimi $T_{\text{gece}}$ olsun:
+$$
+\text{Kısa Gün Bitkisi Çiçeklenir} \iff T_{\text{gece}} \ge T_c \qquad \text{Uzun Gün Bitkisi Çiçeklenir} \iff T_{\text{gece}} < T_c
+$$
+</Callout>
+
+<Callout type="dikkat" title="Gündüzü karanlıkla bölmek çiçeklenmeyi etkilemez!">
+Öğrencilerin en sık düştüğü yanılgı şudur: "Geceyi ışıkla bölünce çiçeklenme değişiyorsa, gündüzü de kısa bir karanlıkla bölünce değişir." **Hayır!** Uzun bir gündüzün ortasında bitkiyi $15$ dakika karanlıkta bırakmak çiçeklenme sonucunu değiştirmez; çünkü bitkinin iç saati yalnızca **kesintisiz karanlık süresinin** kritik gece uzunluğunu aşıp aşmadığına bakar.
+</Callout>
+
+## Simülasyonla keşfet: Gece ortası kırmızı flaşı nasıl mucize yaratır?
+
+Aşağıdaki etkileşimli fotoperiyodizm laboratuvarında kritik gece süresi $12\ \text{saat}$ olan bir Kısa Gün Bitkisi ile bir Uzun Gün Bitkisini aynı anda test et:
+
+1. **Kış gecesini kur:** `❄️ Kış (15s gece)` düğmesine tıkla (veya sürgüyü $15$ saate çek). Kesintisiz gece $15\ \text{saat} \ge 12\ \text{saat}$ olduğu için $P_{fr}$'nin $P_r$'ye dönüştüğünü, **Kısa Gün Bitkisinin çiçeklendiğini**, Uzun Gün Bitkisinin ise vejetatif kaldığını gör.
+2. **Gece ortası kırmızı flaşı aç:** Gece süresi hâlâ $15\ \text{saat}$ iken `🔴 Gece Ortası Kırmızı Flaş (Night-Break)` düğmesine bas. Kırmızı flaşın ($660\ \text{nm}$) geceyi $7{,}5\ \text{saat} + 7{,}5\ \text{saat}$ olarak ikiye böldüğünü, aktif $P_{fr}$'nin yükseldiğini ve **iki bitkinin çiçeklenme durumunun anında tersine döndüğünü** gözle!
+3. **Yaz gecesini test et:** Flaşı kapatıp `☀️ Yaz (8s gece)` düğmesine bas. Kesintisiz gece $8\ \text{saat} < 12\ \text{saat}$ olduğu için Uzun Gün Bitkisinin çiçeklendiğini doğrula.
+
+<PhotoperiodSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Seracılar bu prensibi ticari olarak her gün kullanır! Örneğin kasımpatı (kısa gün bitkisi) üreticileri, çiçeklerin sonbaharda erken açmasını engellemek için serada gece yarısı lambaları birkaç dakikalığına yakar; böylece bitkiler "yaz hâlâ bitmedi" sanarak yaprak büyütmeye devam eder ve tam satış zamanında çiçeklendirilir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Florigen (FT Proteini) ve Vernalizasyon">
+Fotoperiyodu algılayan organ çiçek tomurcuğu değil, **yapraklardır**. Uygun gece süresi sağlandığında yapraklarda sentezlenen ve floem (soymuk boruları) yoluyla sürgün ucu meristemine taşınarak çiçeklenme genlerini başlatan mobil sinyal molekülü yıllarca gizemini korumuş ve **florigen** olarak adlandırılmıştı. Modern moleküler biyoloji, florigenin **FT (FLOWERING LOCUS T)** adlı küçük bir protein olduğunu ortaya çıkardı! Bazı ılıman iklim bitkilerinde (örneğin kışlık buğday) fotoperiyot tek başına yetmez; çiçeklenmeden önce haftalarca soğuk döneme ($0$–$10\ ^\circ\text{C}$) maruz kalma zorunluluğu vardır ki buna **vernalizasyon** denir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Çimlenme sırasında kuru ağırlık ve gaz değişimi">
+Karanlık bir inkübatörde, nemli pamuk üzerine yerleştirilen $100$ adet sağlıklı mısır tohumu $25\ ^\circ\text{C}$'ta $5$ gün boyunca çimlendiriliyor. Bu süreçte:
+a) Ortamdaki $\text{O}_2$ ve $\text{CO}_2$ miktarları nasıl değişir?
+b) Tohumların toplam kuru ağırlığı artar mı, azalır mı? Neden?
+
+<Fragment slot="cozum">
+**1. Adım — Metabolik olayı belirle:**
+Karanlık ortamda ve henüz yeşil yaprak oluşmadan önce embriyo fotosentez yapamaz; yalnızca endospermden hidroliz edilen glikozu kullanarak **oksijenli solunum** yapar:
+$$
+\text{C}_6\text{H}_{12}\text{O}_6 + 6\text{O}_2 \longrightarrow 6\text{CO}_2 + 6\text{H}_2\text{O} + \text{ATP} + \text{Isı}
+$$
+
+**2. Adım — Gaz ve ağırlık değişimlerini yorumla:**
+- **a)** Solunum nedeniyle ortamdaki **$\text{O}_2$ miktarı azalır**, **$\text{CO}_2$ miktarı artar**.
+- **b)** Depolanmış organik besinler (nişasta $\to$ glikoz) $\text{CO}_2$ gazına parçalanıp atmosfere verildiği için tohumların **kuru ağırlığı azalır**! Kuru ağırlık ancak ilk yeşil yapraklar ışığa ulaşıp fotosentez hızı solunum hızını geçtiğinde artmaya başlar. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Ardışık Kırmızı (R) ve Uzak-Kırmızı (FR) Flaş Deneyi">
+Kritik gece süresi $12\ \text{saat}$ olan bir **kısa gün bitkisi**, $10\ \text{saat}$ gündüz / $14\ \text{saat}$ gece döngüsüne alınıyor. Gecenin tam $7$. saatinde bitkiye sırasıyla aşağıdaki kısa ışık flaşları uygulanıyor:
+- **Grup A:** Kırmızı (R)
+- **Grup B:** Kırmızı (R) $\to$ Uzak-Kırmızı (FR)
+- **Grup C:** Kırmızı (R) $\to$ Uzak-Kırmızı (FR) $\to$ Kırmızı (R)
+
+Hangi gruplardaki bitkiler çiçek açar?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Fitokrom tersinir bir anahtar olduğundan, art arda verilen kısa flaşlarda sonucu yalnızca **en son verilen flaşın dalga boyu** belirler!
+
+- **Grup A (Son flaş: R):** Kırmızı ışık ($660\ \text{nm}$) $P_r \to P_{fr}$ dönüşümü yapar, geceyi $7 + 7\ \text{saat}$ olarak böler. Kesintisiz gece ($7\ \text{s} < 12\ \text{s}$) yetmediği için kısa gün bitkisi **çiçeklenmez**.
+- **Grup B (Son flaş: FR):** Uzak-kırmızı ışık ($730\ \text{nm}$) $P_{fr} \to P_r$ dönüşümü yaparak kırmızı flaşın etkisini iptal eder! Bitki geceyi $14\ \text{saat}$ kesintisiz algılar ($14\ \text{s} \ge 12\ \text{s}$) ve **çiçeklenir**.
+- **Grup C (Son flaş: R):** Son flaş yine kırmızı olduğu için $P_{fr}$ aktifleşir ve gece bölünür; kısa gün bitkisi **çiçeklenmez**.
+
+**Sonuç:** Yalnızca **Grup B** çiçek açar. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Kritik gece süresi 11 saat olan bir uzun gün (kısa gece) bitkisi, aşağıdaki 24 saatlik fotoperiyot uygulamalarının hangisinde çiçek AÇAMAZ?"
+  options={[
+    "15 saat aydınlık + 9 saat kesintisiz karanlık",
+    "10 saat aydınlık + 14 saat karanlık (gecenin ortasında kırmızı ışık flaşı ile)",
+    "10 saat aydınlık + 14 saat kesintisiz karanlık",
+    "16 saat aydınlık + 8 saat kesintisiz karanlık"
+  ]}
+  answer={2}
+  explanation="Uzun gün bitkilerinin çiçeklenebilmesi için kesintisiz karanlık süresinin kritik gece süresinden (11 saat) kısa olması gerekir. C seçeneğinde kesintisiz karanlık 14 saat (> 11 saat) olduğundan çiçeklenme gerçekleşmez; B seçeneğinde ise kırmızı flaş geceyi 7+7 saat olarak böldüğü için çiçek açar."
+/>
+
+<NumericQuestion
+  question="Kritik gece süresi $12\ \text{saat}$ olan bir kısa gün bitkisi $24$ saatlik doğal bir günde çiçek açabilmesi için gündüz süresi **en fazla** kaç saat olabilir?"
+  answer={12}
+  tolerance={0.1}
+  unit="saat"
+  hint="Bir gün $24$ saattir: $\text{Gündüz} + \text{Gece} = 24$. Kısa gün bitkisi için $\text{Gece} \ge 12$ olmalıdır."
+  explanation="Kesintisiz gece süresi en az $12\ \text{saat}$ olmalıysa, gündüz süresi en fazla $24 - 12 = 12\ \text{saat}$ olabilir."
+/>
+
+<NumericQuestion
+  question="Toplam $16\ \text{saat}$ karanlık uygulanan bir deneyde, gecenin tam ortasında tek bir kısa kırmızı ışık flaşı ($660\ \text{nm}$) verildiğinde bitkinin algıladığı en uzun kesintisiz karanlık dilimi kaç saate düşer?"
+  answer={8}
+  tolerance={0.1}
+  unit="saat"
+  hint="Gecenin tam ortasına verilen kırmızı flaş karanlık periyodu iki eşit parçaya böler."
+  explanation="$16\ \text{saat}$ karanlığın tam ortasında verilen kırmızı flaş, geceyi $16 / 2 = 8\ \text{saatlik}$ iki kesintisiz karanlık dilimine böler."
+/>
+
+## Özet
+
+- **Tohum dormansisi** absisik asit (ABA) ile korunur; çimlenme için **su, oksijen ve uygun sıcaklık** gerekir. Su alan embriyonun salgıladığı **giberellin**, $\alpha$-amilaz üretimini uyararak depolanmış besinleri hidrolize eder; fotosentez başlayana kadar tohumun **kuru ağırlığı azalır**.
+- **Fotoperiyodizmde** belirleyici olan gündüz değil, **kesintisiz gece süresidir**: kısa gün bitkileri kritik gece süresinden uzun karanlıkta, uzun gün bitkileri ise kritik gece süresinden kısa karanlıkta çiçeklenir.
+- **Fitokrom** pigmenti kırmızı ışıkta ($660\ \text{nm}$) aktif **$P_{fr}$** formuna, uzak-kırmızı ışıkta ($730\ \text{nm}$) veya uzun karanlıkta inaktif **$P_r$** formuna dönüşerek gece ortası flaşlarının çiçeklenme üzerindeki tersinir etkisini yönetir.

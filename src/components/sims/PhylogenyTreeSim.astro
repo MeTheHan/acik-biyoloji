@@ -1,0 +1,288 @@
+---
+// Omurgalı Kladogramı ve Ortak Türemiş Karakterler (Sinapomorfi) Simülasyonu
+---
+
+<ab-phylo class="widget">
+  <div class="widget-header">🌳 Simülasyon: Omurgalı Filogenetik Ağacı (Kladogram)</div>
+  <div class="widget-body">
+    <canvas aria-label="Balık, Amfibi, Sürüngen, Kuş ve Memeli kladogramı ve ortak türemiş karakterler"></canvas>
+    <div class="controls">
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary active" data-trait="0">🦴 Omurga</button>
+        <button type="button" class="btn-secondary" data-trait="1">🐾 Dört Üye (Tetrapod)</button>
+        <button type="button" class="btn-secondary" data-trait="2">🥚 Amniyotik Yumurta</button>
+        <button type="button" class="btn-secondary" data-trait="3">🪶 Tüy (Kuşlar)</button>
+        <button type="button" class="btn-secondary" data-trait="4">🍼 Süt Bezleri &amp; Kıl</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Seçili Karakter: <b data-r="trait">Omurga</b></span>
+      <span class="readout">Klad (İçeren Gruplar): <b data-r="clade">Balık, Amfibi, Sürüngen, Kuş, Memeli</b></span>
+      <span class="readout">Klad Büyüklüğü: <b data-r="count">5</b> / 5 grup</span>
+    </div>
+    <p class="sim-note"><b>Kladogram okuma kuralı:</b> Bir düğüme (ortak ataya) veya karakter çentiğine tıkladığında, o düğümden yukarıda kalan <b>tüm dallar</b> tek bir ortak atadan türeyen <b>monofiletik bir klad</b> oluşturur. Kuşlar ve sürüngenler, memelilerden daha yakın bir ortak atayı paylaşır!</p>
+  </div>
+</ab-phylo>
+
+<script>
+  import { fitCanvas, fmt, themeColors } from '../../scripts/canvas';
+
+  interface TraitDef {
+    name: string;
+    short: string;
+    clade: string[];
+    desc: string;
+    // Branch indices included: 0=Balık, 1=Amfibi, 2=Memeli, 3=Sürüngen, 4=Kuş
+    included: number[];
+    // Position ratio along the main tree for clickable marker
+    markerId: number;
+  }
+
+  class AbPhylo extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.52);
+
+      const taxa = [
+        { name: '🐟 Balık', short: 'Balık' },
+        { name: '🐸 Amfibi', short: 'Amfibi' },
+        { name: '🦊 Memeli', short: 'Memeli' },
+        { name: '🦎 Sürüngen', short: 'Sürüngen' },
+        { name: '🦅 Kuş', short: 'Kuş' },
+      ];
+
+      const traits: TraitDef[] = [
+        {
+          name: 'Omurga',
+          short: 'Omurga',
+          clade: ['Balık', 'Amfibi', 'Memeli', 'Sürüngen', 'Kuş'],
+          desc: 'Tüm omurgalıların paylaştığı temel ortak türemiş karakter (sinapomorfi).',
+          included: [0, 1, 2, 3, 4],
+          markerId: 0,
+        },
+        {
+          name: 'Dört Üye (Tetrapod)',
+          short: 'Dört Üye',
+          clade: ['Amfibi', 'Memeli', 'Sürüngen', 'Kuş'],
+          desc: 'Karaya geçişle birlikte yüzgeçlerin dört üyeye evrimleştiği ortak ata.',
+          included: [1, 2, 3, 4],
+          markerId: 1,
+        },
+        {
+          name: 'Amniyotik Yumurta',
+          short: 'Amniyotik Yumurta',
+          clade: ['Memeli', 'Sürüngen', 'Kuş'],
+          desc: 'Embriyoyu kurumaktan koruyan zarlar sayesinde karasal üreme bağımsızlaştı.',
+          included: [2, 3, 4],
+          markerId: 2,
+        },
+        {
+          name: 'Tüy ve İçi Boş Kemikler',
+          short: 'Tüy',
+          clade: ['Kuş'],
+          desc: 'Kuşlar, sürüngenlerle (özellikle timsahlar ve teropod dinozorlarla) kardeş gruptur.',
+          included: [4],
+          markerId: 3,
+        },
+        {
+          name: 'Süt Bezleri ve Kıl',
+          short: 'Süt & Kıl',
+          clade: ['Memeli'],
+          desc: 'Memelilere özgü türemiş karakterler (amniyot kladının sinapsid kolu).',
+          included: [2],
+          markerId: 4,
+        },
+      ];
+
+      let activeTrait = 0;
+      let hitBoxes: { id: number; x: number; y: number; r: number }[] = [];
+
+      const setTrait = (idx: number) => {
+        activeTrait = idx;
+        this.querySelectorAll<HTMLButtonElement>('[data-trait]').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.trait) === idx);
+        });
+        draw();
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-trait]').forEach((btn) => {
+        btn.addEventListener('click', () => setTrait(Number(btn.dataset.trait)));
+      });
+
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        for (const h of hitBoxes) {
+          if (Math.hypot(mx - h.x, my - h.y) <= h.r + 6) {
+            setTrait(h.id);
+            break;
+          }
+        }
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const pad = 16;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(pad, pad, W - pad * 2, H - pad * 2);
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+        const tr = traits[activeTrait];
+        const inc = new Set(tr.included);
+
+        // Cladogram geometry: diagonal spine from bottom-left to top-right
+        const topY = pad + 44;
+        const botY = H - pad - 42;
+        const leftX = pad + 46;
+        const rightX = W - pad - 44;
+
+        // Leaf X positions for 5 taxa: 0=Balık, 1=Amfibi, 2=Memeli, 3=Sürüngen, 4=Kuş
+        const leafX = taxa.map((_, i) => leftX + ((i + 0.35) / 5) * (rightX - leftX));
+        const spineEndX = leafX[4];
+        const spineStartX = leftX - 10;
+
+        // Helper for point along main diagonal spine (u in [0, 1])
+        const spinePt = (u: number) => ({
+          x: spineStartX + u * (spineEndX - spineStartX),
+          y: botY - u * (botY - topY),
+        });
+
+        // Node positions along spine
+        const n0 = spinePt(0.14); // Balık splits
+        const n1 = spinePt(0.36); // Amfibi splits
+        const n2 = spinePt(0.58); // Memeli splits (Amniota node)
+        const n3 = spinePt(0.78); // Sürüngen vs Kuş split
+
+        // Draw shaded clade highlight box behind included leaves
+        const incIndices = tr.included;
+        const minIdx = Math.min(...incIndices);
+        const maxIdx = Math.max(...incIndices);
+        ctx.save();
+        ctx.fillStyle = c.primary;
+        ctx.globalAlpha = 0.1;
+        ctx.fillRect(leafX[minIdx] - 32, topY - 26, leafX[maxIdx] - leafX[minIdx] + 64, 38);
+        ctx.restore();
+
+        const drawSeg = (x1: number, y1: number, x2: number, y2: number, highlighted: boolean) => {
+          ctx.strokeStyle = highlighted ? c.primary : c.muted;
+          ctx.lineWidth = highlighted ? 3.5 : 2;
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        };
+
+        // Main spine segments
+        drawSeg(spineStartX, botY, n0.x, n0.y, activeTrait === 0);
+        drawSeg(n0.x, n0.y, n1.x, n1.y, activeTrait <= 0);
+        drawSeg(n1.x, n1.y, n2.x, n2.y, activeTrait <= 1);
+        drawSeg(n2.x, n2.y, n3.x, n3.y, activeTrait <= 2);
+        drawSeg(n3.x, n3.y, leafX[4], topY, inc.has(4));
+
+        // Side branches to leaves
+        drawSeg(n0.x, n0.y, leafX[0], topY, inc.has(0));
+        drawSeg(n1.x, n1.y, leafX[1], topY, inc.has(1));
+        drawSeg(n2.x, n2.y, leafX[2], topY, inc.has(2));
+        drawSeg(n3.x, n3.y, leafX[3], topY, inc.has(3));
+
+        // Common ancestor nodes (circles)
+        const nodes = [
+          { pt: n0, label: 'Ortak Ata 1' },
+          { pt: n1, label: 'Ortak Ata 2' },
+          { pt: n2, label: 'Amniyot Atası' },
+          { pt: n3, label: 'Sürüngen-Kuş Atası' },
+        ];
+        nodes.forEach((nd) => {
+          ctx.fillStyle = c.surface;
+          ctx.strokeStyle = c.text;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(nd.pt.x, nd.pt.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Clickable synapomorphy markers (character ticks)
+        const m0 = spinePt(0.06); // Omurga
+        const m1 = spinePt(0.25); // Dört Üye
+        const m2 = spinePt(0.47); // Amniyotik Yumurta
+        const m3 = { x: (n3.x + leafX[4]) * 0.55, y: (n3.y + topY) * 0.55 }; // Tüy
+        const m4 = { x: (n2.x + leafX[2]) * 0.55, y: (n2.y + topY) * 0.55 }; // Süt & Kıl
+
+        const markers = [
+          { id: 0, pt: m0, label: 'Omurga' },
+          { id: 1, pt: m1, label: 'Dört Üye' },
+          { id: 2, pt: m2, label: 'Amniyotik Yumurta' },
+          { id: 3, pt: m3, label: 'Tüy' },
+          { id: 4, pt: m4, label: 'Süt & Kıl' },
+        ];
+
+        hitBoxes = [];
+        markers.forEach((m) => {
+          const isAct = m.id === activeTrait;
+          hitBoxes.push({ id: m.id, x: m.pt.x, y: m.pt.y, r: 9 });
+          ctx.fillStyle = isAct ? c.danger : c.accent;
+          ctx.beginPath();
+          ctx.arc(m.pt.x, m.pt.y, isAct ? 7 : 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = isAct ? c.danger : c.text;
+          ctx.font = isAct ? 'bold 10.5px system-ui' : '10px system-ui';
+          ctx.textAlign = m.id === 4 ? 'right' : 'left';
+          ctx.textBaseline = 'middle';
+          const ox = m.id === 4 ? -10 : 10;
+          ctx.fillText(m.label, m.pt.x + ox, m.pt.y + 2);
+        });
+
+        // Leaf labels (taxa)
+        taxa.forEach((tx, i) => {
+          const isInc = inc.has(i);
+          ctx.fillStyle = isInc ? c.primary : c.muted;
+          ctx.font = isInc ? 'bold 12px system-ui' : '11px system-ui';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(tx.name, leafX[i], topY - 8);
+        });
+
+        // Description footer inside canvas
+        ctx.fillStyle = c.text;
+        ctx.font = '11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`💡 ${tr.name}: ${tr.desc}`, pad + 14, H - pad - 10);
+
+        // Readouts
+        out('trait').textContent = tr.name;
+        out('clade').textContent = tr.clade.join(', ');
+        out('count').textContent = fmt(tr.clade.length, 0);
+      };
+
+      new ResizeObserver(() => {
+        cv = fitCanvas(canvas, 0.52);
+        draw();
+      }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+
+  if (!customElements.get('ab-phylo')) customElements.define('ab-phylo', AbPhylo);
+</script>
+
+<style>
+  ab-phylo { display: block; }
+  ab-phylo canvas { cursor: pointer; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .btn-secondary.active { border-color: var(--primary); color: var(--primary); font-weight: 600; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,145 @@
+---
+title: "Akıcı Mozaik Zar Modeli ve Seçici Geçirgenlik"
+description: "Hücre zarının fosfolipit çift tabaka mimarisi, kolesterolün akışkanlık tamponu rolü, zar proteinleri, glikokaliks ve seçici geçirgenlik kuralları."
+unit: hucre-zari-ve-madde-tasinimi
+order: 1
+duration: 15
+level: Temel
+objectives:
+  - "Singer ve Nicolson'ın Akıcı Mozaik Zar Modeli'ni ve fosfolipit çift tabakanın amfipatik yapısını açıklamak"
+  - "Kolesterolün sıcaklık değişimlerine karşı zar akışkanlığını nasıl tamponladığını kavramak"
+  - "Zar proteinlerinin, glikoproteinlerin ve glikolipitlerin hücre tanıma ve madde geçişindeki rollerini ayırt etmek"
+  - "Moleküllerin boyut, polarite ve elektriksel yüklerine göre zardan geçiş kolaylığını tahmin etmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import FluidMosaicSim from '../../../components/sims/FluidMosaicSim.astro';
+
+## Canlı bir hücrenin sınır kapısı neden beton duvar değildir?
+
+Bir şehri koruyan taş surları düşün: İçeri hiçbir şey giremez, dışarı da hiçbir şey çıkamazsa o şehir birkaç gün içinde çöker. Canlı bir hücrenin etrafını saran **hücre zarı (plazma zarı)** ise taş bir duvar değil, saniyede milyonlarca molekülün hareket ettiği, kendi kendini onarabilen ve kimlik kontrolü yapan **dinamik bir sınır kapısıdır**. Yaklaşık $7\text{–}8\ \text{nm}$ kalınlığındaki bu incecik film, hücrenin iç ortamını (sitoplazma) dış dünyadan ayırırken oksijen, besin ve sinyallerin düzenli biçimde içeri alınmasını, atıkların ise dışarı verilmesini sağlar.
+
+1972 yılında Jonathan Singer ve Garth Nicolson tarafından ortaya konan **Akıcı Mozaik Zar Modeli**, zarın yapısını tek bir cümleyle özetler: Zar, sürekli hareket hâlindeki **akıcı** bir fosfolipit denizi ve bu denizin içine gömülü proteinlerin oluşturduğu **mozaik** bir desendir. Fosfolipitler yerlerinde çakılı durmaz; yan yana saniyede milyonlarca kez yer değiştirir (yanal difüzyon) ve zarın esnek kalmasını sağlar.
+
+### Fosfolipit Çift Tabaka ve Amfipatik Mimari
+
+Hücre zarının temel iskeletini **fosfolipit** molekülleri oluşturur. Her fosfolipit molekülü **amfipatik** (çift karakterli) bir yapıya sahiptir:
+
+- **Hidrofilik (suyu seven) baş:** Polar fosfat grubu içerir. Su molekülleriyle hidrojen bağı kurabildiği için zarın hem hücre dışına hem de sitoplazmaya bakan yüzeylerine dönüktür.
+- **Hidrofobik (sudan kaçan) kuyruklar:** İki adet apolar yağ asidi zincirinden oluşur. Sudan kaçtıkları için birbirlerine dönerek zarın tam ortasında **su geçirmeyen yağlı bir çekirdek** meydana getirirler.
+
+Bu kendiliğinden örgütlenme o kadar kararlıdır ki suya fosfolipit bıraktığında enerji harcamadan çift tabakalı kesecikler oluşur. Yağ asidi kuyruklarında **doymamış** (çift bağ içeren) zincirlerin oranı arttıkça kuyruklar dirsek gibi kıvrılır; bu kıvrımlar moleküllerin birbirine sıkıca yapışmasını engelleyerek zarın **akışkanlığını artırır**.
+
+### Kolesterol, Proteinler ve Glikokaliks
+
+Hayvan hücrelerinin zarında fosfolipit kuyruklarının arasına yerleşen **kolesterol**, zar için gerçek bir **akışkanlık tamponu** görevi görür. Sıcaklık yükseldiğinde fosfolipitlerin aşırı hareket edip zarın dağılmasını frenler; sıcaklık düştüğünde ise yağ asidi kuyruklarının birbirine kenetlenip zarın katılaşmasını (donmasını) önler. Unutma: Bitki hücrelerinde kolesterol bulunmaz; bitkiler akışkanlığı farklı steroller ve doymamış yağ asidi oranıyla ayarlar.
+
+Zarın "mozaik" kısmını ise **zar proteinleri** oluşturur. Çift tabakayı boydan boya geçen **integral (transmembran) proteinler** madde taşınımında kanal veya taşıyıcı görevi görürken, zarın yalnızca iç veya dış yüzeyine tutunan **periferal (çevresel) proteinler** hücre iskeletine bağlanma ve sinyal iletiminde rol alır. Zarın **yalnızca dış yüzeyinde** bulunan karbonhidrat zincirleri proteinlere bağlandığında **glikoprotein**, lipitlere bağlandığında **glikolipit** adını alır. Bu iki yapı birlikte **glikokaliks** tabakasını oluşturur ve hücreye özgül kimlik kazandırarak hormonları tanıma, doku uyumu ve bağışıklık tepkisinde belirleyici olur.
+
+| Molekül Sınıfı | Örnekler | Lipit Çift Tabakadan Geçiş | Kullanılan Mekanizma |
+| :--- | :--- | :---: | :--- |
+| **Küçük apolar gazlar** | $\text{O}_2$, $\text{CO}_2$, $\text{N}_2$ | Çok hızlı (Doğrudan) | Basit difüzyon |
+| **Yağda çözünen moleküller** | A, D, E, K vitaminleri, steroidler | Hızlı (Doğrudan) | Basit difüzyon |
+| **Küçük yüksüz polar** | $\text{H}_2\text{O}$, gliserol, etanol | Yavaş (Doğrudan) / Hızlı (Kanal) | Ozmoz (akuaporin kanalları) |
+| **Büyük yüksüz polar** | Glikoz, fruktoz, amino asitler | Geçemez (Lipit tabakadan) | Taşıyıcı proteinler |
+| **Yüklü iyonlar** | $\text{Na}^+$, $\text{K}^+$, $\text{Ca}^{2+}$, $\text{Cl}^-$ | Hiç geçemez (Lipit tabakadan) | İyon kanalları veya aktif pompalar |
+
+<Callout type="formul" title="Seçici Geçirgenlik Öncelik Kuralları">
+Bir molekülün fosfolipit çift tabakadan **doğrudan** geçme hızını belirleyen dört altın kural vardır:
+1. **Küçük moleküller** büyük moleküllere göre daha hızlı geçer.
+2. **Apolar (yağda çözünen)** moleküller polar moleküllere göre çok daha hızlı geçer.
+3. **Yüksüz (nötr) atom ve moleküller**, aynı boyuttaki **yüklü iyonlara** göre çok daha kolay geçer.
+4. **Negatif yüklü iyonlar** ($\text{Cl}^-$), zarın dış yüzeyindeki elektriksel etkileşimler nedeniyle genellikle **pozitif yüklü iyonlara** ($\text{Na}^+$) kıyasla daha kolay geçer.
+</Callout>
+
+<Callout type="dikkat" title="Sınavların klasik tuzağı: Hücre zarı mı, hücre çeperi mi?">
+**Hücre zarı** canlı, esnek ve **seçici geçirgendir**; tüm prokaryot ve ökaryot hücrelerde ortaktır. Bitki, mantar ve bakterilerde zarın dışında bulunan **hücre çeperi (duvarı)** ise cansız, sert ve **tam geçirgendir** (üzerindeki geçitlerden büyük moleküller de geçebilir). Ayrıca kolesterol **yalnızca hayvan hücre zarında** bulunur; bakteri veya bitki hücre zarında kolesterol aramak klasik bir sınav tuzağıdır!
+</Callout>
+
+## Simülasyonla keşfet: Sıcaklık ve seçici geçirgenlik testi
+
+Aşağıdaki etkileşimli Akıcı Mozaik Zar simülasyonunda 3 adımlı deneyi uygula:
+
+1. **Oksijen geçişini izle:** Başlangıçta $\text{O}_2$ seçili ve sıcaklık $37\ ^\circ\text{C}$'tur. Küçük ve apolar $\text{O}_2$ moleküllerinin hiçbir proteine ihtiyaç duymadan fosfolipit kuyruklarının arasından doğrudan geçtiğini gözlemle.
+2. **Glikoz ve $\text{Na}^+$ farkını gör:** Önce **Glikoz** butonuna tıkla; büyük ve polar olduğu için yalnızca mor **taşıyıcı proteinden** geçebildiğini izle. Ardından **$\text{Na}^+$** butonuna bas; pozitif yüklü iyonun hidrofobik lipit çekirdekten geri sektiğini gör.
+3. **Sıcaklık ve kolesterol etkileşimini test et:** Sıcaklık sürgüsünü önce $8\ ^\circ\text{C}$'a indir, sonra $44\ ^\circ\text{C}$'a çıkar. Kuyrukların titreşim hızındaki değişimi ve sarı kolesterol halkalarının akışkanlığı nasıl dengelediğini incele.
+
+<FluidMosaicSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Fosfolipit çift tabakanın ortasındaki hidrofobik (apolar) bölge, suyla çevrili yüklü iyonlar ($\text{Na}^+$) ve büyük polar şekerler (glikoz) için aşılmaz bir bariyerdir. Hücre bu bariyeri **seçici geçirgenlik** lehine kullanır: Yalnızca istediği maddeler için zarına özel protein kanalları yerleştirerek sitoplazma bileşimini milimetrik kontrol altında tutar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Lipit salları (Lipid Rafts) ve zar asimetrisi">
+Hücre zarı homojen bir yağ filmi değildir. Zar üzerinde kolesterol ve sfingolipitlerce zengin, daha kalın ve düzenli mikro-bölgeler bulunur; bunlara **lipit salları (lipid rafts)** denir. Sinyal reseptörleri ve belirli enzimler bu sallarda kümelenerek hücre içi sinyal iletimini hızlandırır. Ayrıca zarın iç ve dış yaprakçıkları simetrik değildir (**zar asimetrisi**): Glikokaliks yalnızca dış yüzeyde yer alırken, negatif yüklü **fosfatidilserin** normalde iç yüzeyde tutulur; programlı hücre ölümü (apoptoz) başladığında dış yüzeye çevrilerek makrofajlara "beni fagosite et" sinyali verir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Moleküllerin zardan geçiş hızını sıralama">
+Aşağıdaki üç molekülün fosfolipit çift tabakadan **doğrudan** (protein kullanmadan) geçiş hızını büyükten küçüğe doğru sıralayınız:
+- **I.** Karbondioksit ($\text{CO}_2$)
+- **II.** Glikoz ($\text{C}_6\text{H}_{12}\text{O}_6$)
+- **III.** Sodyum iyonu ($\text{Na}^+$)
+
+<Fragment slot="cozum">
+**1. Adım — Moleküllerin polarite ve yük durumunu belirle:**
+- $\text{CO}_2$: Küçük, yüksüz ve **apolar** bir gazdır. Hidrofobik yağ asidi kuyruklarında kolayca çözünerek doğrudan geçer.
+- Glikoz: Yüksüz ama **büyük ve polar** bir monosakkarittir; lipit tabakadan doğrudan geçişi yok denecek kadar yavaştır (normalde taşıyıcı protein gerektirir).
+- $\text{Na}^+$: Küçük olmasına karşın **elektriksel yüklü** bir iyondur; çevresindeki su kabuğu (hidratasyon küresi) nedeniyle hidrofobik çekirdekten kesinlikle geçemez.
+
+**2. Adım — Sıralamayı oluştur:**
+Geçiş hızı sırası: **$\text{I} > \text{II} > \text{III}$** ($\text{CO}_2$ en hızlı, $\text{Na}^+$ en yavaş / geçemez). ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Soğuk iklim balıklarında zar adaptasyonu">
+Kutup denizlerinde $0\ ^\circ\text{C}$'a yakın sularda yaşayan bir balığın hücre zarındaki fosfolipitlerin donmasını engellemek için, sıcak sularda yaşayan bir balığa kıyasla zar yapısında hangi değişikliğin daha belirgin olması beklenir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Öğrenciler sıkça "soğukta zar sağlam olsun diye doymuş yağ asidi artar" yanılgısına düşer. Oysa doymuş yağ asitlerinin düz zincirleri soğukta tıpkı tereyağı gibi hızla katılaşır ve zar işlevini yitirir!
+
+**1. Adım — Akışkanlık mekanizmasını hatırla:**
+Doymamış yağ asitlerindeki *cis* çift bağlar zincirde bükülme yaratır. Bu bükülmeler fosfolipitlerin birbirine sıkı paketlenmesini engelleyerek düşük sıcaklıklarda bile zarın **akışkan** kalmasını sağlar.
+
+**2. Adım — Sonuca ulaş:**
+Soğuk su balığının hücre zarında **doymamış yağ asidi oranı** ve kısa zincirli yağ asitleri daha yüksek olur; ayrıca **kolesterol** molekülleri kuyrukların kristalleşmesini önleyerek akışkanlığı korur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki ifadelerden hangisi Akıcı Mozaik Zar Modeli için **yanlıştır**?"
+  options={[
+    "Fosfolipitlerin hidrofilik başları hem hücre dışına hem de sitoplazmaya dönüktür.",
+    "Glikoprotein ve glikolipitlerin karbonhidrat zincirleri yalnızca zarın dış yüzeyinde bulunur.",
+    "Kolesterol molekülleri hem bitki hem de hayvan hücre zarlarında akışkanlığı düzenler.",
+    "Zar proteinleri seçici madde taşınımı, reseptör görevi ve enzim aktivitesi üstlenebilir."
+  ]}
+  answer={2}
+  explanation="Kolesterol yalnızca **hayvan** hücrelerinin zarında bulunur. Bitki hücre zarında kolesterol yerine fitosteroller görev yapar; diğer üç ifade tamamen doğrudur."
+/>
+
+<NumericQuestion
+  question="Ortalama bir hücre zarının kalınlığı yaklaşık $8\ \text{nm}$'dir. $1\ \mu\text{m} = 1000\ \text{nm}$ olduğuna göre, toplam kalınlığı $4\ \mu\text{m}$ olan bir mesafeye yan yana kaç adet hücre zarı sığdırılabilir?"
+  answer={500}
+  tolerance={0.01}
+  unit="adet"
+  hint="Önce $4\ \mu\text{m}$'yi nanometreye çevir: $4 \times 1000 = 4000\ \text{nm}$, ardından $8\ \text{nm}$'ye böl."
+  explanation="$4\ \mu\text{m} = 4000\ \text{nm}$. Zar sayısı $= 4000 / 8 = 500$ adet."
+/>
+
+<NumericQuestion
+  question="Bir hayvan hücresi zarının kuru ağırlığının %50'si protein, %40'ı lipit ve %10'u karbonhidrattır. Toplam kuru kütlesi $200\ \text{pg}$ olan bir zar örneğinde kaç $\text{pg}$ lipit bulunur?"
+  answer={80}
+  tolerance={0.01}
+  unit="pg"
+  hint="Toplam kütlenin %40'ını hesapla: $200 \times 0{,}40$."
+  explanation="Lipit kütlesi $= 200 \times \frac{40}{100} = 80\ \text{pg}$."
+/>
+
+## Özet
+
+- **Akıcı Mozaik Zar Modeli**, hücre zarını hareketli bir **fosfolipit çift tabaka** ve buna gömülü **integral/periferal proteinler** olarak tanımlar.
+- **Kolesterol** (hayvan hücrelerinde) sıcaklık dalgalanmalarına karşı akışkanlık tamponu görevi görür; **glikokaliks** (glikoprotein + glikolipit) hücreye özgül kimlik kazandırır.
+- Zar **seçici geçirgendir**: Küçük ve apolar gazlar ($\text{O}_2$, $\text{CO}_2$) doğrudan geçerken, büyük polar moleküller (glikoz) ve yüklü iyonlar ($\text{Na}^+$) protein kanalları veya taşıyıcılar gerektirir.

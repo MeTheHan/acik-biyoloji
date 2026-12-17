@@ -1,0 +1,154 @@
+---
+title: "Besin Zinciri, Besin Ağı ve %10 Enerji Piramidi"
+description: "Ekosistemde biyotik ve abiyotik bileşenler, üretici–tüketici–ayrıştırıcı ilişkileri, Lindeman'ın %10 enerji aktarımı yasası, biyokütle piramidi ve biyolojik birikim."
+unit: ekosistem-ekolojisi-ve-biyocesitlilik
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - "Ekosistemin abiyotik ve biyotik bileşenleri ile üretici, tüketici ve ayrıştırıcıların rollerini ayırt etmek"
+  - "Lindeman'ın %10 yasasını kullanarak trofik basamaklar arasındaki enerji aktarımını ve ısı kaybını hesaplamak"
+  - "Enerji piramidinde yukarı çıkıldıkça biyokütlenin azalmasına karşın biyolojik birikimin (DDT/cıva) neden arttığını açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EnergyPyramidSim from '../../../components/sims/EnergyPyramidSim.astro';
+
+## Neden dünyada milyarlarca çekirge varken yalnızca birkaç bin kartal yaşar?
+
+Bir yaz günü bozkırda yürüdüğünde ayaklarının altından yüzlerce çekirge sıçrar, ama başını gökyüzüne kaldırdığında ancak tek bir kartalın süzüldüğünü görürsün. Peki doğada neden her zaman bitkiler en fazla, otçullar ondan az, etçiller ise çok daha az sayıdadır? Ve neden 10 basamaklı devasa bir besin zincirine doğada hiç rastlamayız? Yanıt termodinamiğin ikinci yasasında ve ekosistemdeki **enerji akışında** gizlidir: **Madde ekosistemde döngü yapar ama enerji tek yönlü akar ve her basamakta büyük bölümü ısı olarak uzaya kaçar!**
+
+Bir bölgedeki tüm canlı komüniteler (*biyotik faktörler*) ile onların etkileşim içinde olduğu ışık, sıcaklık, su, pH, mineral ve iklim gibi cansız çevrenin (*abiyotik faktörler*) oluşturduğu işlevsel bütüne **ekosistem** denir. Ekosistemin canlı motoru üç ana gruptan oluşur:
+
+1. **Üreticiler (Ototroflar):** Güneş enerjisini (fotosentez: bitkiler, algler, siyanobakteriler) ya da inorganik kimyasal bağ enerjisini (kemosentez: bazı bakteriler ve arkeler) kullanarak inorganik maddelerden organik besin sentezlerler.
+2. **Tüketiciler (Heterotroflar):** Kendi besinini üretemeyen, diğer canlıları yiyerek beslenen otçullar (*birincil tüketiciler*), etçiller (*ikincil ve üçüncül tüketiciler*) ve hepçillerdir.
+3. **Ayrıştırıcılar (Saprofitler / Çürükçüller):** Ölü organizmaları ve organik atıkları hücre dışı enzimlerle parçalayarak yeniden inorganik minerallere ($\text{NH}_3$, $\text{CO}_2$, fosfat) dönüştüren mantarlar ve bakterilerdir. Dikkat: Ayrıştırıcılar besin piramidinin tek bir katmanında değil, **tüm trofik basamaklarla doğrudan bağlantılı** olarak yer alır!
+
+### Besin Zinciri, Besin Ağı ve %10 Enerji Yasası
+
+Organik besin ve enerjinin üreticiden başlayarak tüketicilere doğru izlediği tek hatlı yola **besin zinciri** (örneğin $\text{Buğday} \to \text{Çekirge} \to \text{Kurbağa} \to \text{Yılan} \to \text{Kartal}$), gerçek doğada birbirine geçen çok sayıda besin zincirinin oluşturduğu karmaşık yapıya ise **besin ağı** denir.
+
+Ekolojist Raymond Lindeman'ın ortaya koyduğu **%10 Yasasına** göre, bir trofik (beslenme) basamakta depolanan kimyasal enerjinin ortalama yalnızca **%10'u** bir üst basamaktaki canlıların yeni doku (biyokütle) yapımına aktarılır. Kalan **%90'lık enerji** ise canlının kendi hücresel solunumu sırasında **ısı** olarak çevreye yayılır, sindirilemeyen kısımlarla (dışkı, odunsu lifler) ayrıştırıcılara gider ya da hiç yenmeden kalır. İşte bu devasa kayıp nedeniyle besin zincirleri doğada genellikle **4–5 basamaktan** uzun olamaz; 6. basamağa yetecek enerji kalmaz!
+
+### Piramitte Yukarı Çıkıldıkça Neler Değişir?
+
+Besin (ekoloji) piramidinin tabanından tepesine doğru çıkıldıkça değişen büyüklükler biyoloji sınavlarının klasik favorisidir:
+
+| Ekolojik Özellik | Tabandan Tepeye (Üretici → Tepe Avcı) | Temel Nedeni |
+| :--- | :---: | :--- |
+| **Aktarılan Toplam Enerji** | **Azalır** (her basamakta $\div 10$) | %90'ı hücresel solunumla ısıya dönüşür |
+| **Toplam Biyokütle (Canlı Ağırlık)** | **Genellikle Azalır** | Daha az enerji daha az canlı doku destekler |
+| **Birey Sayısı** | **Genellikle Azalır** | Tepe avcı geniş avlanma alanı gerektirir |
+| **Birey Vücut Büyüklüğü** | **Genellikle Artar** | Avcılar çoğunlukla avlarından iridir (parazitler hariç) |
+| **Biyolojik Birikim (Zehir Derişimi)** | **ARTAR!** (her basamakta $\times 10$) | Yağda çözünen DDT ve cıva vücuttan atılamaz |
+| **Üreme Hızı** | **Genellikle Azalır** | Alt basamaklar $r$-seçilimli, üst basamaklar $K$-seçilimlidir |
+
+### Biyolojik Birikim (Biyomagnifikasyon): Sessiz Tehlike
+
+Enerji yukarı çıkıldıkça azalırken tam tersi yönde katlanarak **artan** çok kritik bir olgu vardır: **biyolojik birikim**. Tarım ilacı **DDT**, ağır metallerden **cıva ($\text{Hg}$)**, kurşun ve mikroplastikler gibi maddeler canlıların yağ dokusunda çözünür ama metabolizma tarafından parçalanıp boşaltılamaz. Bir zooplankton binlerce fitoplankton yer, bir küçük balık yüzlerce zooplankton yer, bir balıkçıl kuş onlarca büyük balık yer. Sonuçta sudaki milyonda bir ($0{,}001\ \text{ppm}$) düzeyindeki zehir, besin piramidinin tepesindeki kel kartalda veya ton balığında **binlerce kat yoğunlaşarak** ölümcül düzeylere ulaşır! 1960'larda Rachel Carson'ın *Sessiz Bahar* kitabıyla gündeme gelen kel kartal yumurta kabuklarının incelip kırılması tam olarak DDT biyolojik birikiminin sonucuydu.
+
+<Callout type="formul" title="%10 Enerji Aktarımı ve Birincil Üretkenlik">
+$1.$ trofik basamaktaki (üretici) enerji $E_1$ ise, $n.$ trofik basamakta depolanan enerji:
+$$
+E_n = E_1 \cdot (0{,}1)^{n-1}
+$$
+Ekosistemin bitkiler tarafından üretilen toplam organik madde enerjisine **Brüt Birincil Üretkenlik (GPP)**, bitkilerin kendi solunumunda ($R$) harcadığı enerji çıkarıldıktan sonra tüketicilere kalan kısma ise **Net Birincil Üretkenlik (NPP)** denir:
+$$
+\text{NPP} = \text{GPP} - R
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sınavlarda iki kritik istisna: Ters biyokütle piramidi ve ayrıştırıcıların yeri">
+Birincisi, **enerji piramidi asla ters dönmez** (termodinamik yasası gereği her zaman tabanı geniştir). Ancak açık okyanuslarda çok hızlı üreyen fitoplanktonların anlık ağırlığı zooplanktonlardan az olabildiği için **biyokütle piramidi** geçici olarak ters görünebilir; yine de yıllık toplam enerji akışı fitoplanktonda çok daha yüksektir! İkincisi, bir besin zincirinde üreticiler veya tüketiciler değil de **ayrıştırıcılar** aniden yok olursa, kısa sürede tüm ekosistem ölü organik atıklarla dolup mineral kıtlığından çöker.
+</Callout>
+
+## Simülasyonla keşfet: Enerji %90 erirken zehir nasıl 1000 katına çıkar?
+
+Aşağıdaki etkileşimli enerji piramidi ve biyolojik birikim simülasyonunda sürgüleri kullanarak 3 adımlı deneyi gerçekleştir:
+
+1. **%10 kuralını doğrula:** **🌿 Standart (10.000 kcal)** düğmesine tıkla. Üreticilerdeki $10\,000\ \text{kcal}$ enerjinin birincil tüketicide $1\,000\ \text{kcal}$, ikincil tüketicide $100\ \text{kcal}$ ve tepe avcıda yalnızca $10\ \text{kcal}$ kaldığını (%99,9 toplam ısı kaybı!) gözlemle.
+2. **Zehir birikimini test et:** **☠️ Yüksek DDT/Cıva (0,8 ppm)** düğmesine bas. Sol taraftaki enerji piramidi yukarı doğru **daralırken**, sağ taraftaki biyolojik birikim çubuklarının tersine yukarı doğru **genişlediğini** ve tepe avcıda $800\ \text{ppm}$'e fırladığını gör.
+3. **Üretici enerjisini yükselt:** Üretici enerjisi sürgüsünü $50\,000\ \text{kcal}$'e çek. Tepe avcıya ulaşan enerji 5 katına ($50\ \text{kcal}$) çıksa bile ısı kaybı oranının hâlâ %99,9 olduğunu fark et.
+
+<EnergyPyramidSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Aynı tarım arazisinde yetiştirilen tahılı doğrudan insanların tüketmesi, o tahılı önce sığırlara yedirip ardından et tüketmesine göre yaklaşık **10 kat daha fazla** insanı doyurabilecek kalori sağlar. İşte bu nedenle et ağırlıklı beslenmenin ekolojik ayak izi bitkisel beslenmeden çok daha büyüktür.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Ekolojik Verimlilik Bileşenleri">
+Trofik aktarım verimliliği aslında üç alt verimliliğin çarpımıdır: **Tüketim verimliliği** (avın ne kadarının yendiği), **Özümleme verimliliği** (yenenin ne kadarının sindirilip kana geçtiği) ve **Üretim verimliliği** (özümlenenin solunum yerine yeni doku yapımına giden oranı). Sıcakkanlı memeli ve kuşlar (*endotermler*) vücut ısısını sabit tutmak için enerjilerinin %95–98'ini solunuma harcadığından üretim verimlilikleri çok düşüktür (%1–3); soğukkanlı böcek ve balıklarda (*ektotermler*) ise bu oran %10–40'a kadar çıkabilir!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Dört basamaklı besin zincirinde enerji hesabı">
+Bir çayır ekosistemindeki $\text{Ot} \to \text{Çekirge} \to \text{Kertenkele} \to \text{Atmaca}$ besin zincirinde otlar (1. trofik basamak) toplam $250\,000\ \text{kJ}$ net birincil enerji depolamıştır. %10 kuralına göre atmacaya (4. trofik basamak) kaç $\text{kJ}$ enerji aktarılır?
+
+<Fragment slot="cozum">
+**1. Adım — Trofik basamak sayısını belirle:**
+- 1. basamak (Ot): $250\,000\ \text{kJ}$
+- 2. basamak (Çekirge): $250\,000 \times 0{,}1 = 25\,000\ \text{kJ}$
+- 3. basamak (Kertenkele): $25\,000 \times 0{,}1 = 2\,500\ \text{kJ}$
+- 4. basamak (Atmaca): $2\,500 \times 0{,}1 = 250\ \text{kJ}$
+
+**2. Adım — Formülle doğrula:**
+$$
+E_4 = E_1 \cdot (0{,}1)^{4-1} = 250\,000 \times 10^{-3} = 250\ \text{kJ}
+$$
+
+**Kontrol:** Enerjinin $250\,000 - 250 = 249\,750\ \text{kJ}$'lik kısmı (%99,9) ara basamaklarda ısı ve atık olarak kaybedildi. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Besin zincirinde bir türün azalmasının zincirleme etkisi">
+$\text{Bitki} \to \text{Tavşan} \to \text{Yılan} \to \text{Şahin}$ besin zincirinde aşırı avlanma sonucu **yılan** popülasyonu aniden büyük ölçüde azalırsa, kısa vadede diğer üç popülasyonda nasıl bir değişim beklenir?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Yılan azalınca hem bir üst basamağı (şahin) hem bir alt basamağı (tavşan) hem de iki alt basamağı (bitki) adım adım takip etmelisin!
+
+- **Şahin (Avcı):** Besin kaynağı olan yılan azaldığı için şahin sayısı **azalır**.
+- **Tavşan (Av):** Üzerindeki yılan avlanma baskısı kalktığı için tavşan sayısı hızla **artar**.
+- **Bitki (Üretici):** Artan tavşanlar daha fazla bitki tükettiği için bitki biyokütlesi **azalır**.
+
+**Sonuç:** Kısa vadede **Şahin ↓, Tavşan ↑, Bitki ↓** değişimi görülür. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir göl ekosistemindeki Fitoplankton → Zooplankton → Küçük Balık → Büyük Balık → Balıkçıl Kuş besin zincirinde, göle karışan ve yağ dokusunda biriken cıva (Hg) derişimi ile aktarılan toplam enerji bakımından en yüksek değerler sırasıyla hangi canlılarda bulunur?"
+  options={[
+    "En yüksek cıva: Fitoplankton | En yüksek enerji: Balıkçıl Kuş",
+    "En yüksek cıva: Balıkçıl Kuş | En yüksek enerji: Fitoplankton",
+    "Her ikisi de Fitoplanktonda en yüksektir",
+    "Her ikisi de Balıkçıl Kuşta en yüksektir"
+  ]}
+  answer={1}
+  explanation="Toplam enerji üreticiden (fitoplankton) yukarı çıkıldıkça her basamakta %90 kayıpla azalır; buna karşılık parçalanmayan ağır metaller (cıva, DDT) biyolojik birikimle yukarı çıkıldıkça yoğunlaşarak en tepe avcıda (balıkçıl kuş) maksimuma ulaşır."
+/>
+
+<NumericQuestion
+  question="Bir orman ekosisteminde üreticilerin brüt birincil üretkenliği $\text{GPP} = 18\,000\ \text{kcal/(m}^2\cdot\text{yıl)}$, bitkilerin kendi hücresel solunumunda harcadığı enerji ise $R = 7\,200\ \text{kcal/(m}^2\cdot\text{yıl)}$'dır. Bu ekosistemin tüketicilere sunabileceği net birincil üretkenlik ($\text{NPP}$) kaç $\text{kcal/(m}^2\cdot\text{yıl)}$ olur?"
+  answer={10800}
+  tolerance={1}
+  unit="kcal/(m²·yıl)"
+  hint="$\text{NPP} = \text{GPP} - R$ formülünü kullan."
+  explanation="$\text{NPP} = 18\,000 - 7\,200 = 10\,800\ \text{kcal/(m}^2\cdot\text{yıl)}$ olarak bulunur."
+/>
+
+<NumericQuestion
+  question="Üretici basamağında $40\,000\ \text{kcal}$ enerji bulunan bir besin piramidinde, %10 yasasına göre **ikincil tüketici** (3. trofik basamak) basamağına kaç $\text{kcal}$ enerji aktarılır?"
+  answer={400}
+  tolerance={0.5}
+  unit="kcal"
+  hint="İkincil tüketici 3. trofik basamaktır: $E_3 = E_1 \times (0{,}1)^2$."
+  explanation="1. basamak: $40\,000\ \text{kcal} \to$ 2. basamak (birincil tüketici): $4\,000\ \text{kcal} \to$ 3. basamak (ikincil tüketici): $400\ \text{kcal}$."
+/>
+
+## Özet
+
+- Ekosistemler cansız **abiyotik** faktörler ile canlı **üretici**, **tüketici** ve **ayrıştırıcı** organizmaların karşılıklı etkileşiminden oluşur.
+- Enerji ekosistemde **tek yönlü** akar; **%10 yasasına** göre her trofik basamaktan bir üst basamağa enerjinin yalnızca yaklaşık %10'u aktarılır, %90'ı ısı ve atık olarak kaybedilir.
+- Besin piramidinde yukarı çıkıldıkça aktarılan enerji ve toplam biyokütle azalırken, DDT ve cıva gibi parçalanmayan toksinlerin derişimi **biyolojik birikim** nedeniyle katlanarak artar.
+- **Ayrıştırıcılar** (saprofit bakteri ve mantarlar) tüm basamaklardaki ölü organik maddeleri inorganik minerallere dönüştürerek madde döngüsünün devamlılığını sağlar.

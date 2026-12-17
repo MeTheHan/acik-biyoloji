@@ -1,0 +1,161 @@
+---
+title: "Çiçek Yapısı, Tozlaşma ve Çifte Döllenme"
+description: "Tam çiçeğin dört halkası, polen ve embriyo kesesi oluşumu, tozlaşma stratejileri, kapalı tohumlulara özgü çifte döllenme (2n zigot + 3n endosperm) ve meyve-tohum gelişimi."
+unit: bitki-hormonlari-ve-ureme
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - "Çanak yaprak, taç yaprak, erkek organ ve dişi organın yapı ve görevlerini ayırt etmek"
+  - "Mikrosporogenez (polen oluşumu) ile megasporogenez (embriyo kesesi oluşumu) süreçlerindeki mayoz ve mitoz sayılarını izlemek"
+  - "Kapalı tohumlularda çifte döllenme sonucu oluşan 2n zigot, 3n endosperm, 2n tohum kabuğu ve 2n meyve dokularının genetik kökenlerini açıklamak"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DoubleFertSim from '../../../components/sims/DoubleFertSim.astro';
+
+## Bir elma çiçeği nasıl olur da sulu bir meyveye ve içindeki çekirdeklere dönüşür?
+
+İlkbaharda bembeyaz açan bir elma ya da kiraz çiçeğine yakından baktığında gördüğün şey yalnızca görsel bir şölen değildir; o çiçek, kapalı tohumlu bitkilerin (*Angiospermae*) yüz milyonlarca yıllık evrimle mükemmelleştirdiği bir **eşeyli üreme makinesidir**. Rüzgârın ya da bir bal arısının taşıdığı mikroskobik bir polen tanesi çiçeğin merkezine konduğunda, çıplak gözle görülmeyen ama biyolojinin en zarif olaylarından biri başlar: **çifte döllenme**.
+
+### Tam Çiçeğin Dört Halkası
+
+Tipik bir **tam (erselik / hermafrodit) çiçek**, çiçek tablası (*reseptakulum*) üzerine eş merkezli dört halka hâlinde dizilmiş organlardan oluşur:
+
+1. **Çanak Yapraklar (Sepaller / Kaliks):** En dış halkadır; genellikle yeşil renkli olup tomurcuk hâlindeki çiçeği mekanik hasardan ve kurumadan korur, fotosentez yapar.
+2. **Taç Yapraklar (Petaller / Korolla):** İkinci halkadır; parlak renkleri ve hoş kokularıyla böcek, kuş ve yarasa gibi tozlaştırıcıları çeker. Rüzgârla tozlaşan bitkilerde (buğday, mısır, çam) taç yapraklar körelmiştir.
+3. **Erkek Organ (Stamen / Androkeum):** İnce bir **sapçık** (*filament*) ve ucundaki polen keselerini taşıyan **başçık** (*anter*) kısımlarından oluşur.
+4. **Dişi Organ (Pistil / Karpel / Ginekeum):** Çiçeğin merkezindedir; polenlerin tutunduğu yapışkan **tepecik** (*stigma*), polen tüpünün içinden geçtiği **dişicik borusu** (*stilus*) ve içinde bir veya daha fazla **tohum taslağı** (*ovül*) barındıran şişkin **yumurtalık** (*ovaryum*) kısımlarından oluşur.
+
+### Gamet Oluşumu: Polen ve Embriyo Kesesi Nasıl Hazırlanır?
+
+Kapalı tohumlu bitkilerde üreme hücreleri doğrudan mayozla oluşmaz; önce mayozla haploit ($n$) sporlar üretilir, ardından bu sporlar **mitoz** geçirerek çok çekirdekli küçük gametofitlere dönüşür:
+
+- **Polen (Erkek Gametofit) Oluşumu:** Başçıktaki diploit ($2n$) *polen ana hücresi* (**mikrospor ana hücresi**) **1 mayoz** geçirerek $4$ haploit **mikrospor ($n$)** oluşturur. Her mikrospor **1 mitoz** geçirerek iki çekirdekli olgun bir **polen tanesine** dönüşür: biri polen tüpünü açacak olan **vejetatif (tüp) çekirdek ($n$)**, diğeri ise iki spermi oluşturacak olan **generatif (üretken) çekirdek ($n$)**tir.
+- **Embriyo Kesesi (Dişi Gametofit) Oluşumu:** Yumurtalıktaki tohum taslağında bulunan diploit ($2n$) *megaspor ana hücresi* **1 mayoz** geçirerek $4$ haploit megaspor oluşturur; bunlardan $3$'ü eriyip kaybolur, canlı kalan $1$ megaspor ($n$) art arda **3 mitoz** geçirir. Sonuçta **7 hücreli ve 8 çekirdekli** olgun **embriyo kesesi** ortaya çıkar:
+  - Üst kutupta $3$ **antipot çekirdek ($n$)**,
+  - Ortada iki çekirdekli tek büyük merkezi hücrede $2$ **polar çekirdek ($n + n$)**,
+  - Alt (mikropil) kutupta $1$ **yumurta hücresi ($n$)** ve onu çevreleyen $2$ **sinerjit hücre ($n$)**.
+
+### Tozlaşma ve Çifte Döllenme Mekanizması
+
+Polenin başçıktan dişi organın tepeciğine taşınmasına **tozlaşma (polinasyon)** denir. Aynı çiçeğin veya aynı bitkinin çiçekleri arasında olursa *kendi kendine tozlaşma*, aynı türden farklı iki bitki arasında olursa *çapraz tozlaşma* adını alır (çapraz tozlaşma genetik çeşitliliği artırır).
+
+Polen tepeciğe konduğunda çimlenerek dişicik borusundan aşağı doğru bir **polen tüpü** uzatır; bu yolu **vejetatif çekirdek** açar. Bu sırada **generatif çekirdek** polen tüpü içinde **1 mitoz** daha geçirerek genetik olarak birbirinin tıpatıp aynısı **2 sperm çekirdeği ($n$ ve $n$)** oluşturur. Polen tüpü tohum taslağının altındaki **mikropil** açıklığından embriyo kesesine girdiğinde iki ayrı döllenme aynı anda gerçekleşir:
+
+| Yapı / Ürün | Oluşum Denklemi | Kromozom Sayısı (Ploidi) | Kalıtsal Kökeni ve Görevi |
+| :--- | :--- | :--- | :--- |
+| **Zigot → Embriyo** | $\text{Sperm}_1\ (n) + \text{Yumurta}\ (n)$ | $2n$ (Diploit) | Yeni bitkinin kök, gövde ve yaprak taslaklarını oluşturur |
+| **Triploit Çekirdek → Endosperm** | $\text{Sperm}_2\ (n) + 2\text{ Polar Çekirdek}\ (n + n)$ | $3n$ (Triploit) | Embriyo ve çimlenme için nişasta, yağ ve protein depolar |
+| **Tohum Kabuğu (Testa)** | Tohum taslağının dış örtüleri (integüment) | $2n$ (Diploit) | Yalnızca **ana bitkiye** aittir; embriyoyu korur |
+| **Meyve (Perikarp)** | Yumurtalık (ovaryum) duvarının gelişmesi | $2n$ (Diploit) | Yalnızca **ana bitkiye** aittir; tohumu korur ve yayar |
+
+<Callout type="formul" title="Çifte Döllenme ve Ploidi Hesabı">
+$$
+\text{Sperm}_1\ (n) + \text{Yumurta}\ (n) \longrightarrow \text{Zigot}\ (2n) \xrightarrow{\text{Mitoz}} \text{Embriyo}\ (2n)
+$$
+$$
+\text{Sperm}_2\ (n) + \text{Polar}_1\ (n) + \text{Polar}_2\ (n) \longrightarrow \text{Triploit Çekirdek}\ (3n) \xrightarrow{\text{Mitoz}} \text{Endosperm}\ (3n)
+$$
+Diploit kromozom sayısı $2n$ olan bir kapalı tohumlu bitkide, endosperm hücrelerinin kromozom sayısı her zaman $\frac{3}{2} \times (2n) = 3n$ olur!
+</Callout>
+
+<Callout type="dikkat" title="Çimlenen tohumun kabuğu ile embriyosu aynı genetik yapıda değildir!">
+Sınavlarda sık sorulan harika bir ayrıntı: Bir bezelye tohumunun **embriyosu ($2n$)** ve **endospermi ($3n$)** döllenme ürünü olduğu için hem ana hem baba bitkiden alel taşır. Oysa **tohum kabuğu ($2n$)** ve **meyve eti ($2n$)** döllenmeye katılmayan ana bitki dokularından (tohum taslağı örtüsü ve yumurtalık duvarı) geliştiği için **%100 ana bitkinin genotipini** taşır! Örneğin saf sarı ($AA$) polenle döllenen yeşil tohumlu ($aa$) bir bezelyenin meyve kabuğu yine $aa$ genotipindedir.
+</Callout>
+
+## Simülasyonla keşfet: Polen tüpünden meyveye adım adım çifte döllenme
+
+Aşağıdaki etkileşimli simülasyonda aşama düğmelerini ve **Süreç İlerlemesi** sürgüsünü kullanarak 3 adımlı incelemeyi tamamla:
+
+1. **Tozlaşma ve polen tüpünü izle:** `1. Tozlaşma` ve ardından `2. Polen Tüpü` düğmelerine tıkla. Polen tanesinin tepecikte çimlenip dişicik borusu boyunca **mikropil** açıklığına uzandığını ve iki sperm çekirdeğini taşıdığını gözle.
+2. **Çifte döllenme anını yakala:** `3. Çifte Döllenme` aşamasına geç (veya `▶️ Oynat` düğmesiyle izle). Birinci spermin alt kutuptaki yumurtayla birleşip **$2n$ zigotu**, ikinci spermin ortadaki iki polar çekirdekle birleşip **$3n$ endospermi** oluşturduğunu ve sağdaki ploidi tablosunun güncellendiğini doğrula.
+3. **Tohum ve meyve dönüşümünü incele:** `4. Tohum & Meyve` adımına tıkla. Tohum taslağının tohuma (embriyo $2n$ + endosperm $3n$ + kabuk $2n$), yumurtalık duvarının ise etli **meyveye ($2n$)** dönüştüğünü karşılaştır.
+
+<DoubleFertSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kapalı tohumluların çifte döllenme geliştirmesi büyük bir enerji tasarrufudur: Bitki, yumurta gerçekten döllenmeden pahalı bir besin deposu (endosperm) üretmez! Oysa açık tohumlularda (çam gibi kozalaklılarda) besi doku haploittir ($n$) ve döllenmeden *önce* hazırlandığı için döllenme olmazsa enerji boşa harcanır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kendine Uyuşmazlık (Self-Incompatibility) ve S-Lokusu">
+Birçok erselik çiçekli bitki, kendi kendini dölleyerek genetik çeşitliliği azaltmaktan kaçınmak için moleküler bir güvenlik kilidine sahiptir: **S-genleri (self-incompatibility lokusu)**. Polen tanesi, tepecik hücreleriyle aynı $S$ alelini taşıyorsa (örneğin $S_1$ poleni $S_1 S_2$ tepeciğine konduğunda), dişi organ hücreleri polen tüpünün büyümesini durduran RNaz enzimleri veya $\text{Ca}^{2+}$ sinyalleri devreye sokarak kendi polenini reddeder. Böylece yalnızca farklı $S$ aleline sahip yabancı polenlerin döllenme yapması garanti altına alınır!
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): Kapalı tohumlu bitkide kromozom sayısı hesabı">
+Yaprak hücresinde $2n = 24$ kromozom bulunan bir domates bitkisinde:
+a) Polen tüpündeki bir sperm çekirdeğinin,
+b) Embriyo kesesindeki yumurta hücresinin,
+c) Çifte döllenme sonucu oluşan endosperm hücresinin,
+d) Olgun domates meyvesinin kabuk hücresinin kromozom sayıları kaçtır?
+
+<Fragment slot="cozum">
+**1. Adım — Haploit ($n$) sayısını bul:**
+Yaprak hücresi diploit ($2n = 24$) olduğundan:
+$$
+n = \frac{24}{2} = 12
+$$
+
+**2. Adım — Her yapının ploidisini uygula:**
+- **a) Sperm çekirdeği ($n$):** $12$ kromozom.
+- **b) Yumurta hücresi ($n$):** $12$ kromozom.
+- **c) Endosperm hücresi ($3n$):** $3 \times 12 = 36$ kromozom.
+- **d) Meyve kabuk hücresi ($2n$):** Yumurtalık duvarından (ana bitkinin vücut dokusu) geliştiği için $2n = 24$ kromozom. ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Endosperm genotipi bulma">
+Çiçek rengi bakımından homozigot mor ($MM$) bir bezelyenin dişi organı, beyaz çiçekli ($mm$) bir bezelyenin polenleriyle çapraz tozlaştırılıyor. Çifte döllenme sonucu oluşan tohumdaki **embriyo**, **endosperm** ve **tohum kabuğu** hücrelerinin genotipleri sırasıyla ne olur?
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Endospermde **iki polar çekirdek ana bitkiden**, **bir sperm çekirdeği baba bitkiden** gelir! Yani ana bitki endosperme $2$ alel, baba bitki $1$ alel verir.
+
+- **Ana bitki ($MM$):** Yumurta ($M$), iki polar çekirdek ($M$ ve $M$).
+- **Baba bitki ($mm$):** İki sperm çekirdeği ($m$ ve $m$).
+
+1. **Embriyo ($2n$):** $\text{Yumurta } (M) + \text{Sperm } (m) \implies \mathbf{Mm}$
+2. **Endosperm ($3n$):** $\text{2 Polar } (M + M) + \text{Sperm } (m) \implies \mathbf{MMm}$
+3. **Tohum kabuğu ($2n$):** Yalnızca ana bitkinin tohum taslağı örtüsünden gelişir $\implies \mathbf{MM}$
+
+**Sonuç:** Embriyo $Mm$, Endosperm $MMm$, Tohum kabuğu $MM$ genotipindedir. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Kapalı tohumlu bir bitkide olgun bir embriyo kesesi (dişi gametofit) oluşurken, tek bir megaspor ana hücresinden (2n) başlayarak sırasıyla kaç mayoz ve kaç ardışık mitoz bölünme gerçekleşir?"
+  options={[
+    "1 mayoz ve 1 mitoz",
+    "1 mayoz ve 3 mitoz",
+    "2 mayoz ve 2 mitoz",
+    "3 mayoz ve 1 mitoz"
+  ]}
+  answer={1}
+  explanation="Megaspor ana hücresi (2n) önce 1 mayoz geçirerek 4 haploit megaspor oluşturur; bunlardan 3'ü erir, kalan 1 megaspor 3 ardışık mitoz geçirerek 8 çekirdekli (7 hücreli) embriyo kesesini meydana getirir."
+/>
+
+<NumericQuestion
+  question="Vücut hücrelerinde $2n = 14$ kromozom bulunan bir bezelye (*Pisum sativum*) bitkisinde, çifte döllenme sonucu oluşan triploit endosperm hücresinde kaç kromozom bulunur?"
+  answer={21}
+  tolerance={0.05}
+  unit="kromozom"
+  hint="Önce $2n = 14$ değerinden $n$'i bul, ardından endosperm $3n$ olduğu için $3$ ile çarp."
+  explanation="$2n = 14$ ise $n = 7$'dir. Endosperm $3n$ kromozomlu olduğundan $3 \times 7 = 21$ kromozom taşır."
+/>
+
+<NumericQuestion
+  question="Tek bir elma meyvesinin içinde $8$ adet sağlıklı çekirdek (tohum) oluşabilmesi için, yumurtalıktaki tohum taslaklarını döllemek üzere en az kaç adet sperm çekirdeği görev yapmıştır?"
+  answer={16}
+  tolerance={0.05}
+  unit="sperm"
+  hint="Her bir tohumun oluşumu için 1 çifte döllenme gerekir; her çifte döllenmede kaç sperm harcanır?"
+  explanation="Her tohum için 1 sperm yumurtayı, 1 sperm de polar çekirdekleri döller (tohum başına 2 sperm). Dolayısıyla $8$ tohum için en az $8 \times 2 = 16$ sperm çekirdeği gerekir."
+/>
+
+## Özet
+
+- Tam bir çiçek dıştan içe **çanak yaprak**, **taç yaprak**, **erkek organ** ve **dişi organ** halkalarından oluşur.
+- Kapalı tohumlularda polen $1$ mayoz + $1$ mitozla (tozlaşma sonrası generatif çekirdeğin mitozuyla $2$ sperm oluşturur), embriyo kesesi ise $1$ mayoz + $3$ ardışık mitozla $8$ çekirdekli olarak gelişir.
+- **Çifte döllenmede** $\text{Sperm} + \text{Yumurta} \to \text{Zigot}\ (2n)$ ve $\text{Sperm} + 2\text{ Polar Çekirdek} \to \text{Endosperm}\ (3n)$ oluşur; tohum taslağı **tohuma**, yumurtalık duvarı ise **meyveye** dönüşür.

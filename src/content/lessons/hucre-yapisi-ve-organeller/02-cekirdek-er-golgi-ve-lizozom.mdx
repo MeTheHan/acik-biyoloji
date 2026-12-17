@@ -1,0 +1,149 @@
+---
+title: "Çekirdek, Endoplazmik Retikulum, Golgi ve Lizozom"
+description: "Ökaryot hücrenin yönetim merkezi çekirdek, granüllü ve düz ER'nin işlevleri, Golgi aygıtının paketleme-salgılama görevi, lizozom-otofaji ve iç zar sistemi."
+unit: hucre-yapisi-ve-organeller
+order: 2
+duration: 16
+level: Orta
+objectives:
+  - "Çekirdek zarı, çekirdekçik ve kromatin yapısının genetik bilgi yönetimindeki rolünü açıklamak"
+  - "Granüllü ER, düz ER ve Golgi aygıtının salgı yolağındaki sıralı iş birliğini takip etmek"
+  - "Lizozom, koful ve peroksizom organellerinin hücre içi sindirim ve detoksifikasyon görevlerini ayırt etmek"
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EndomembraneSim from '../../../components/sims/EndomembraneSim.astro';
+
+## Pankreasındaki tek bir hücre insülin hormonunu nasıl üretip kana gönderir?
+
+Yemekten hemen sonra kan şekerin yükseldiğinde, pankreasındaki beta hücreleri saniyeler içinde milyonlarca **insülin** (protein yapılı hormon) molekülünü üretip hücre dışına, kana salgılamak zorundadır. Peki genetik talimat çekirdekte kilitliyken, bitmiş hormon nasıl kusursuzca katlanır, doğru zarfın içine konur ve hücre zarından dışarı gönderilir? Bu iş, ökaryot hücrenin birbiriyle kesecikler aracılığıyla haberleşen **İç Zar Sistemi (Endomembran Sistemi)** sayesinde tıpkı kusursuz işleyen bir kargo fabrikası gibi yürür.
+
+### Yönetim Merkezi: Çekirdek (Nükleus)
+
+Çekirdek, hücrenin genetik kütüphanesidir ve dört temel bileşenden oluşur:
+- **Çekirdek Zarı:** Çift katlı fosfolipit zardır ve dış zarı doğrudan endoplazmik retikulumla devamlılık gösterir. Üzerindeki **çekirdek porları**, hücre zarındaki porlardan çok daha geniştir; böylece DNA dışarı çıkamasa da **mRNA**, **tRNA**, ATP ve ribozom alt birimleri kolayca giriş-çıkış yapabilir.
+- **Kromatin ve Kromozom:** DNA'nın *histon* proteinlerine sarılı ipliksi hâline kromatin denir; hücre bölünürken bu iplikler kısalıp kalınlaşarak kromozomlara dönüşür.
+- **Çekirdekçik (Nükleolus):** Zarsız, yoğun bir bölgedir; **rRNA sentezi** ve **ribozom alt birimlerinin montajı** burada yapılır. Protein sentezinin yoğun olduğu salgı hücrelerinde çekirdekçik büyük ve belirgindir.
+
+### Üretim, İşleme ve Kargo: ER, Golgi, Lizozom ve Koful
+
+Hücre içi üretim hattı tek zarlı organellerin kusursuz iş bölümüyle çalışır:
+
+| Organel | Zar Sayısı | Temel Görevleri | Yoğun Bulunduğu Hücre Örneği |
+| :--- | :---: | :--- | :--- |
+| **Çekirdek** | Çift | DNA korunması, replikasyon, RNA sentezi, ribozom alt birimi montajı | Tüm ökaryotlar (olgun memeli alyuvarı hariç) |
+| **Granüllü ER (GER)** | Tek | Üzerindeki ribozomlarla **salgı/zar proteini** sentezi, katlanma ve glikozilasyon | Pankreas, tükürük bezi, antikor üreten plazma hücresi |
+| **Düz ER (DER)** | Tek | **Lipit/steroid sentezi**, karaciğerde ilaç/zehir detoksifikasyonu, kaslarda $\text{Ca}^{2+}$ depolama | Karaciğer, eşey bezi (testis/yumurtalık), çizgili kas |
+| **Golgi Aygıtı** | Tek | Protein/lipitleri işleme, **glikoprotein/glikolipit** sentezi, paketleme ve **lizozom** oluşturma | Tüm salgı bezleri, mukus üreten goblet hücreleri |
+| **Lizozom** | Tek | Asidik hidrolitik enzimlerle **hücre içi sindirim**, yaşlı organel yıkımı (*otofaji*) ve *otoliz* | Akyuvarlar (makrofajlar) — gelişmiş bitkilerde yok! |
+| **Peroksizom** | Tek | Yağ asitlerini parçalama ve zehirli $\text{H}_2\text{O}_2$'yi **katalaz** enzimiyle $\text{H}_2\text{O} + \text{O}_2$'ye çevirme | Karaciğer ve böbrek hücreleri |
+
+**Golgi aygıtı**, üst üste dizilmiş yassı keselerden (*sisterna*) oluşan bir kargo merkezidir. Granüllü ER'den kopup gelen taşıma keseciklerini alıcı yüzünden (*cis* yüzü) kabul eder, içindeki proteinlere şeker veya fosfat etiketleri takarak son hâline getirir ve verici yüzünden (*trans* yüzü) hedef adresine göre yeni keseciklerle gönderir. Bu keseciklerden bazıları hücre zarına gidip **ekzositozla** dışarı salgılanır, bazıları ise asidik sindirim enzimleriyle dolu birer **lizozoma** dönüşür.
+
+**Lizozom**, pH değeri yaklaşık $5$ olan asidik bir geri dönüşüm merkezidir. Zarının iç yüzeyi kendi sindirim enzimlerine dayanıklı özel proteinlerle kaplıdır. Yaşlanmış bir mitokondriyi parçalayıp yapı taşlarını geri kazandırmasına **otofaji**, hücre hasarlandığında lizozom zarının yırtılıp tüm hücreyi sindirmesine ise **otoliz** (örneğin kurbağa larvalarının başkalaşım sırasında kuyruklarının erimesi) denir.
+
+<Callout type="formul" title="Salgı Yolağı Sırası ve Peroksizom Katalaz Tepkimesi">
+**Bir salgı proteininin (ör. insülin veya sindirim enzimi) izlediği zorunlu rota:**
+$$
+\text{Çekirdek (mRNA)} \longrightarrow \text{Granüllü ER} \longrightarrow \text{Taşıma Kesesi} \longrightarrow \text{Golgi Aygıtı} \longrightarrow \text{Salgı Kesesi} \longrightarrow \text{Ekzositoz}
+$$
+**Peroksizomda zehirli hidrojen peroksitin zararsızlaştırılması (katalaz enzimi):**
+$$
+2\,\text{H}_2\text{O}_2 \xrightarrow{\text{katalaz}} 2\,\text{H}_2\text{O} + \text{O}_2
+$$
+</Callout>
+
+<Callout type="dikkat" title="Üç kritik sınav tuzağı: Lizozom enzimini kim üretir?">
+1. **Lizozom kendi sindirim enzimlerini SENTEZLEMEZ!** Hidrolitik enzimler (protein) **granüllü ER ribozomlarında** sentezlenir, **Golgi'de** paketlenip lizozom keseciğine dönüştürülür.
+2. **Golgi aygıtı peptit bağı KURMAZ!** Peptit bağları yalnızca ribozomda kurulur; Golgi var olan proteinlere şeker/lipit ekler (glikoprotein, lipoprotein) ve onları paketler.
+3. **Peroksizom** iç zar sistemine (ER-Golgi hattına) ait değildir; hem bitki hem hayvan hücrelerinde bulunur ve oksijen tüketebilir ama **ATP üretmez**!
+</Callout>
+
+## Simülasyonla keşfet: Bir proteinin çekirdekten ekzositoza 5 adımlı yolculuğu
+
+Aşağıdaki salgı yolağı simülasyonunda adım düğmelerini veya otomatik oynatmayı kullanarak 3 adımlı deneyi gerçekleştir:
+
+1. **Başlangıç emrini izle:** **1. Çekirdek** ve **2. Granüllü ER** adımları arasında geçiş yap. DNA'nın çekirdekten hiç çıkmadığını, yalnızca mRNA kopyasının granüllü ER ribozomlarına ulaştığını gör.
+2. **Kargo aktarımını takip et:** **3. Taşıma Kesesi** ve **4. Golgi** adımlarına tıkla. Kırmızı proteinin bir zar keseciği içinde Golgi'nin *cis* yüzünden girip *trans* yüzünden etiketlenmiş olarak ayrıldığını incele.
+3. **Ekzositozu tamamla:** **5. Ekzositoz** adımına bas veya **▶ Otomatik Oynat** ile tüm 5 aşamalı döngüyü kesintisiz izleyerek salgı keseciğinin hücre zarıyla kaynaştığını doğrula.
+
+<EndomembraneSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+İç zar sistemi tek yönlü bir montaj hattıdır: **ER sentezler, kesecik taşır, Golgi işleyip etiketler, hücre zarı dışarı bırakır.** Üstelik her ekzositozda salgı keseciğinin zarı hücre zarına eklendiği için **hücre zarının yüzey alanı geçici olarak büyür**!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Lizozomal Depo Hastalıkları (Tay-Sachs)">
+Lizozomda tek bir hidrolitik enzimin genetik mutasyonla eksik olması, o enzimin sindirmesi gereken substratın hücre içinde birikmesine yol açar. Örneğin **Tay-Sachs hastalığında** sinir hücrelerindeki belirli bir lipiti parçalayan lizozomal enzim (*heksozaminidaz A*) eksiktir; biriken lipitler nöronların işlevini bozarak ağır nörolojik hasara neden olur. Bu durum, hücrede yıkım (geri dönüşüm) mekanizmalarının en az yapım kadar yaşamsal olduğunu gösterir.
+</Callout>
+
+<Example title="Çözümlü Örnek 1 (Temel): İşaretli amino asitlerin izleme deneyi">
+Pankreastan elde edilen bir salgı hücresinin besiyerine radyoaktif işaretli amino asitler ekleniyor. Hücrenin dışarı salgılayacağı sindirim enzimlerinin yapısına katılan bu işaretli amino asitler, zaman sırasına göre hangi organellerde görülür?
+
+<Fragment slot="cozum">
+**1. Adım — Sentez yerini belirle:**
+Hücre dışına salgılanacak proteinler serbest sitoplazma ribozomlarında değil, **granüllü endoplazmik retikulum (GER)** üzerindeki ribozomlarda sentezlenir.
+
+**2. Adım — İşleme ve paketleme durağını ekle:**
+GER'den taşıma keseciğiyle ayrılan protein **Golgi aygıtına** ulaşır, burada son şeklini alıp paketlenir.
+
+**3. Adım — Salgılama durağını yaz:**
+Golgi'den kopan **salgı keseciği (vezikül)** hücre zarıyla kaynaşarak proteini **ekzositozla** dışarı bırakır.
+
+**Sıralama:** $\text{Granüllü ER} \to \text{Golgi Aygıtı} \to \text{Salgı Keseciği} \to \text{Hücre Dışı}$. (Çekirdek bu yolda yoktur, çünkü amino asitler çekirdekte protein sentezlemez!) ✓
+</Fragment>
+</Example>
+
+<Example title="Çözümlü Örnek 2 (Sınav / Tuzaklı): Üç farklı organel arızasının sonuçları">
+Bir memeli hücresinde aşağıdaki üç olaydan hangilerinin doğrudan hangi organelin işlev bozukluğundan kaynaklandığını eşleştiriniz:
+1. Hücrede steroid yapılı hormon sentezinin ve ilaç detoksifikasyonunun durması
+2. Hücre içi yaşlı mitokondrilerin parçalanamayıp birikmesi (otofaji bozukluğu)
+3. Hücrede oluşan zehirli hidrojen peroksitin ($\text{H}_2\text{O}_2$) suya ve oksijene dönüştürülememesi
+
+<Fragment slot="cozum">
+**Tuzak nerede?** Detoksifikasyon deyince yalnızca düz ER'yi değil, hidrojen peroksit ($\text{H}_2\text{O}_2$) özelinde **peroksizomu** da ayırt etmelisin!
+
+- **1. Olay → Düz Endoplazmik Retikulum (DER):** Lipit/steroid sentezi ve karaciğerde alkol/ilaç detoksifikasyonu düz ER'nin görevidir.
+- **2. Olay → Lizozom:** Yaşlanmış organellerin asidik hidrolitik enzimlerle parçalanması (*otofaji*) lizozomun görevidir.
+- **3. Olay → Peroksizom:** Zehirli $\text{H}_2\text{O}_2$'yi katalaz enzimiyle $2\,\text{H}_2\text{O} + \text{O}_2$'ye çeviren organel peroksizomdur. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir salgı hücresinde, hücre dışına gönderilecek bir glikoproteinin sentezlenip salgılanması sürecinde aşağıdaki organel görev eşleştirmelerinden hangisi YANLIŞTIR?"
+  options={[
+    "Çekirdek: İlgili genden mRNA sentezlenmesi",
+    "Granüllü ER: Polipeptit zincirinin sentezlenmesi",
+    "Golgi aygıtı: Protein ve karbonhidratın birleştirilip paketlenmesi",
+    "Lizozom: Salgı keseciğinin hücre zarından ekzositozla dışarı atılması"
+  ]}
+  answer={3}
+  explanation="Salgı keseciklerinin hücre dışına atılması lizozomun değil, Golgi'den ayrılan salgı veziküllerinin hücre zarıyla kaynaşmasının (ekzositoz) sonucudur. Lizozom hücre içi sindirimle görevlidir."
+/>
+
+<NumericQuestion
+  question="Aşağıdaki organellerden kaç tanesi **tek katlı zarla** çevrilidir? (Çekirdek, Granüllü ER, Düz ER, Golgi Aygıtı, Lizozom, Peroksizom, Ribozom)"
+  answer={5}
+  tolerance={0.05}
+  unit="organel"
+  hint="Çekirdek çift zarlıdır, ribozom ise zarsızdır; kalanları say."
+  explanation="Granüllü ER, Düz ER, Golgi Aygıtı, Lizozom ve Peroksizom olmak üzere toplam 5 organel tek zarlıdır (Çekirdek çift zarlı, Ribozom zarsızdır)."
+/>
+
+<NumericQuestion
+  question="Peroksizomdaki katalaz enzimi $6$ molekül hidrojen peroksiti ($6\,\text{H}_2\text{O}_2$) tamamen parçaladığında kaç molekül oksijen gazı ($\text{O}_2$) açığa çıkar?"
+  answer={3}
+  tolerance={0.05}
+  unit="O₂"
+  hint="$2\,\text{H}_2\text{O}_2 \to 2\,\text{H}_2\text{O} + \text{O}_2$ denkleminde her $2$ molekül $\text{H}_2\text{O}_2$'den $1$ molekül $\text{O}_2$ oluşur."
+  explanation="Denklem oranına göre $6 / 2 = 3$ molekül $\text{O}_2$ gazı (ve $6$ molekül $\text{H}_2\text{O}$) oluşur."
+/>
+
+## Özet
+
+- **Çekirdek**, çift zarlı yapısı, geniş porları ve ribozom alt birimlerini üreten **çekirdekçiği** ile hücrenin genetik kontrol merkezidir.
+- **İç Zar Sistemi** boyunca salgı proteinleri $\text{Çekirdek (mRNA)} \to \text{Granüllü ER} \to \text{Kese} \to \text{Golgi} \to \text{Ekzositoz}$ hattını izler; **Düz ER** ise lipit sentezi, detoksifikasyon ve $\text{Ca}^{2+}$ depolamadan sorumludur.
+- **Lizozom** asidik enzimlerle hücre içi sindirim ve otofaji yapar; **peroksizom** ise zehirli $\text{H}_2\text{O}_2$'yi katalaz enzimiyle zararsızlaştırır.
