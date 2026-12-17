@@ -1,6 +1,7 @@
 # 🧬 Açık Biyoloji — Herkes İçin Ücretsiz, Etkileşimli Türkçe Biyoloji
 
 [![Canlı Site](https://img.shields.io/badge/Canlı_Site-GitHub_Pages-2b8a3e?style=for-the-badge&logo=github)](https://methehan.github.io/acik-biyoloji/)
+[![Açık Bilim Portalı](https://img.shields.io/badge/🌌_Açık_Bilim-Ana_Portal-2563eb?style=for-the-badge)](https://methehan.github.io/acik-bilim/)
 [![Ünite](https://img.shields.io/badge/Ünite-25_Ünite-0ca678?style=for-the-badge)](https://methehan.github.io/acik-biyoloji/konular/)
 [![Ders](https://img.shields.io/badge/Ders-75_Derin_Ders-1971c2?style=for-the-badge)](https://methehan.github.io/acik-biyoloji/konular/)
 [![Simülasyon](https://img.shields.io/badge/Simülasyon-75_Canvas_Lab-e64980?style=for-the-badge)](https://methehan.github.io/acik-biyoloji/simulasyonlar/)
@@ -59,10 +60,11 @@
 
 ---
 
-## 🌐 Açık Bilim Kardeş Platformları
+## 🌐 Açık Bilim Ekosistemi & Kardeş Platformlar
 
-Aynı açık kaynaklı, etkileşimli ve reklamsız öğrenme mimarisiyle hazırlanmış tüm kardeş platformlarımız:
+Tüm kardeş platformları, 100 ünitelik ortak aramayı ve birleşik ilerleme panelini tek yerden keşfetmek için **[🌌 Açık Bilim Ana Portalı](https://methehan.github.io/acik-bilim/)** adresini ziyaret edebilirsin:
 
+- 🌌 **[Açık Bilim Ana Portalı](https://methehan.github.io/acik-bilim/)** — 4 Platform · 100 Ünite · 303 Ders · 303 Simülasyon Tek Çatı Altında
 - ⚡ **[Açık Fizik](https://methehan.github.io/acik-fizik/)** — 25 Ünite · 78 Ders · 78 Fizik Simülasyonu
 - 🧪 **[Açık Kimya](https://methehan.github.io/acik-kimya/)** — 25 Ünite · 75 Ders · 75 Kimya Simülasyonu
 - 📐 **[Açık Matematik](https://methehan.github.io/acik-matematik/)** — 25 Ünite · 75 Ders · 75 Matematik Simülasyonu
