@@ -250,4 +250,45 @@ const editUrl = `${REPO_URL}/edit/main/src/content/lessons/${lesson.id}.mdx`;
       background: var(--surface);
     }
   }
+
+/* === MOBIL UYUMLULUK === */
+.lesson {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .lesson-wrap {
+    padding-top: 1.2rem;
+    gap: 1.25rem;
+  }
+  .sidebar {
+    padding: 0.8rem 0.9rem;
+  }
+  .lead {
+    font-size: 0.98rem;
+  }
+  .objectives {
+    padding: 0.85rem 1rem;
+  }
+  .complete {
+    margin-top: 2rem;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .complete .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .pager {
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .pager-link {
+    max-width: 100%;
+    width: 100%;
+  }
+  .pager-link.next {
+    text-align: left;
+    margin-left: 0;
+  }
+}
 </style>

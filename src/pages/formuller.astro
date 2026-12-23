@@ -241,4 +241,17 @@ const constants = [
   table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
   th, td { text-align: left; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--border); }
   @media print { .no-print { display: none !important; } }
+
+/* === MOBIL UYUMLULUK === */
+.grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+@media (max-width: 560px) {
+  .fcard {
+    padding: 1rem;
+  }
+  .feq {
+    font-size: 0.92rem;
+  }
+}
 </style>

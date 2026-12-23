@@ -160,4 +160,22 @@ const indexUrl = url('/search-index.json');
     font-size: 0.8rem;
     color: var(--text-muted);
   }
+
+/* === MOBIL UYUMLULUK === */
+@media (max-width: 600px) {
+  dialog {
+    width: calc(100% - 1rem);
+    margin: 0.75rem auto auto;
+  }
+  .search-head input {
+    font-size: 16px;
+  }
+  .search-results {
+    max-height: 62dvh;
+  }
+  .search-foot kbd,
+  .search-head kbd {
+    display: none;
+  }
+}
 </style>

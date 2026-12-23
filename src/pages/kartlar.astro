@@ -248,4 +248,34 @@ const cards = [
   .fc-actions { display: flex; justify-content: center; gap: 0.7rem; margin-top: 1.2rem; flex-wrap: wrap; }
   .done-box { text-align: center; padding: 2rem; }
   .done-box h2 { margin-top: 0; }
+
+/* === MOBIL UYUMLULUK === */
+@media (max-width: 560px) {
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.3rem;
+  }
+  .chip {
+    flex-shrink: 0;
+  }
+  .fc-card {
+    min-height: 220px;
+  }
+  .face {
+    padding: 1.3rem 1rem;
+  }
+  .face p {
+    font-size: 1.06rem;
+  }
+  .fc-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+  #btn-know {
+    grid-column: 1 / -1;
+  }
+}
 </style>

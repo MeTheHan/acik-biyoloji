@@ -126,4 +126,21 @@
   .pomo-btns { display: flex; gap: 0.4rem; }
   .pomo-btns .btn:first-child { flex: 1; justify-content: center; }
   @media print { .no-print { display: none !important; } }
+
+/* === MOBIL UYUMLULUK === */
+@media (max-width: 640px) {
+  .pomo-wrap {
+    left: 10px;
+    bottom: 10px;
+  }
+  .pomo-pill {
+    padding: 0.36rem 0.65rem;
+    font-size: 0.78rem;
+    opacity: 0.92;
+  }
+  .pomo-panel {
+    width: min(230px, calc(100vw - 24px));
+    bottom: 42px;
+  }
+}
 </style>

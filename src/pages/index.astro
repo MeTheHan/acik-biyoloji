@@ -215,4 +215,34 @@ const first = lessons[0];
       grid-template-columns: 1fr;
     }
   }
+
+/* === MOBIL UYUMLULUK === */
+.hero-inner > * {
+  min-width: 0;
+}
+.unit-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+}
+.showcase {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+@media (max-width: 560px) {
+  .hero-cta {
+    flex-direction: column;
+  }
+  .hero-cta .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .stat {
+    padding: 0.75rem 0.6rem;
+  }
+  .stat strong {
+    font-size: 1.4rem;
+  }
+  .contribute .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
 </style>
